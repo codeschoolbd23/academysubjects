@@ -3,22 +3,26 @@ import { useNavigate } from 'react-router-dom';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendEmailVerification,
+  signOut,
   sendPasswordResetEmail,
   GoogleAuthProvider,
   signInWithPopup,
-} from 'firebase/auth';
+} from "firebase/auth";
+
+import { isTrustedEmail } from "../utils/emailValidator";
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../../firebase';
 import { ADMIN_EMAIL } from '../../config';
 
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [fullName, setFullName] = useState("");
 
   const [loading, setLoading] = useState(false);
@@ -27,8 +31,8 @@ export default function LoginPage() {
 
   // এক ক্লিকে Google Sign-In
   const handleGoogleLogin = async () => {
-    setError('');
-    setMessage('');
+    setError("");
+    setMessage("");
     setLoading(true);
 
     try {
@@ -37,26 +41,26 @@ export default function LoginPage() {
       const user = result.user;
 
       await setDoc(
-        doc(db, 'users', user.uid),
+        doc(db, "users", user.uid),
         {
-          name: user.displayName || '',
+          name: user.displayName || "",
           email: user.email,
-          photoURL: user.photoURL || '',
-          role: user.email === ADMIN_EMAIL ? 'admin' : 'student',
+          photoURL: user.photoURL || "",
+          role: user.email === ADMIN_EMAIL ? "admin" : "student",
           lastLogin: serverTimestamp(),
         },
-        { merge: true }
+        { merge: true },
       );
 
       if (user.email === ADMIN_EMAIL) {
-        navigate('/admin');
+        navigate("/admin");
       } else {
-        navigate('/quiz');
+        navigate("/quiz");
       }
     } catch (err) {
       console.error(err);
-      if (err.code !== 'auth/popup-closed-by-user') {
-        setError('Google লগইনে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+      if (err.code !== "auth/popup-closed-by-user") {
+        setError("Google লগইনে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
       }
     } finally {
       setLoading(false);
@@ -66,33 +70,33 @@ export default function LoginPage() {
   // ইমেইল ও পাসওয়ার্ড লগইন / রেজিস্ট্রেশন
   const handleEmailAuth = async (e) => {
     e.preventDefault();
-    setError('');
-    setMessage('');
+    setError("");
+    setMessage("");
     setLoading(true);
 
     try {
       if (isRegister) {
         const res = await createUserWithEmailAndPassword(auth, email, password);
         await setDoc(
-          doc(db, 'users', res.user.uid),
+          doc(db, "users", res.user.uid),
           {
             email: res.user.email,
-            role: res.user.email === ADMIN_EMAIL ? 'admin' : 'student',
+            role: res.user.email === ADMIN_EMAIL ? "admin" : "student",
             createdAt: serverTimestamp(),
           },
-          { merge: true }
+          { merge: true },
         );
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
 
       if (email.trim() === ADMIN_EMAIL) {
-        navigate('/admin');
+        navigate("/admin");
       } else {
-        navigate('/quiz');
+        navigate("/quiz");
       }
     } catch (err) {
-      setError('ইমেইল বা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।');
+      setError("ইমেইল বা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।");
     } finally {
       setLoading(false);
     }
@@ -100,14 +104,89 @@ export default function LoginPage() {
 
   const handleForgotPassword = async () => {
     if (!email) {
-      setError('পাসওয়ার্ড রিসেট করতে প্রথমে আপনার ইমেইল লিখুন।');
+      setError("পাসওয়ার্ড রিসেট করতে প্রথমে আপনার ইমেইল লিখুন।");
       return;
     }
     try {
       await sendPasswordResetEmail(auth, email);
-      setMessage('আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।');
+      setMessage("আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।");
     } catch (err) {
-      setError('পাসওয়ার্ড রিসেট লিংক পাঠানো যায়নি।');
+      setError("পাসওয়ার্ড রিসেট লিংক পাঠানো যায়নি।");
+    }
+  };
+  // ১. নতুন অ্যাকাউন্ট তৈরির সময় (Sign Up)
+  const handleEmailSignUp = async (e) => {
+    e.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
+
+    // ভুয়া বা টেম্পোরারি ইমেইল চেক করা
+    if (!isTrustedEmail(cleanEmail)) {
+      alert(
+        "ভুয়া বা অস্থায়ী ইমেইল গ্রহণযোগ্য নয়! অনুগ্রহ করে আপনার আসল Gmail, Yahoo, Outlook বা প্রাতিষ্ঠানিক (.edu.bd) ইমেইল ব্যবহার করুন।",
+      );
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const userCred = await createUserWithEmailAndPassword(
+        auth,
+        cleanEmail,
+        password,
+      );
+
+      // ইমেইলে ভেরিফিকেশন লিংক পাঠানো
+      await sendEmailVerification(userCred.user);
+
+      // ভেরিফাই না করা পর্যন্ত লগআউট রাখা
+      await signOut(auth);
+
+      alert(
+        `আপনার "${cleanEmail}" ঠিকানায় একটি ভেরিফিকেশন লিংক পাঠানো হয়েছে! অনুগ্রহ করে ইনবক্স (বা Spam ফোল্ডার) চেক করে লিংকে ক্লিক করুন এবং তারপর লগইন করুন।`,
+      );
+    } catch (err) {
+      alert("রেজিস্ট্রেশন ব্যর্থ হয়েছে: " + err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ২. লগইন করার সময় (Sign In)
+  const handleEmailLogin = async (e) => {
+    e.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
+
+    setLoading(true);
+    try {
+      const userCred = await signInWithEmailAndPassword(
+        auth,
+        cleanEmail,
+        password,
+      );
+
+      // অ্যাডমিন না হলে এবং ইমেইল ভেরিফাইড না থাকলে লগইন আটকে দেওয়া
+      if (
+        cleanEmail !== ADMIN_EMAIL.toLowerCase() &&
+        !userCred.user.emailVerified
+      ) {
+        // পুনরায় ভেরিফিকেশন লিংক পাঠানোর অপশন
+        const resend = window.confirm(
+          "আপনার ইমেইলটি এখনো ভেরিফাই করা হয়নি! আপনি কি নতুন করে ভেরিফিকেশন লিংক পেতে চান?",
+        );
+        if (resend) {
+          await sendEmailVerification(userCred.user);
+          alert("নতুন ভেরিফিকেশন লিংক আপনার ইমেইলে পাঠানো হয়েছে!");
+        }
+        await signOut(auth);
+        return;
+      }
+
+      // ভেরিফাইড হলে ড্যাশবোর্ডে প্রবেশ
+      navigate(cleanEmail === ADMIN_EMAIL.toLowerCase() ? "/admin" : "/quiz");
+    } catch (err) {
+      alert("লগইন ব্যর্থ হয়েছে: " + err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -126,7 +205,7 @@ export default function LoginPage() {
       <main className="pt-20 sm:pt-24 flex-1 flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-gray-100 p-8">
           {/* Top Highlighted Banner (এ বাদ দিয়ে সরাসরি লগইন বা নতুন অ্যাকাউন্ট হাইলাইট) */}
-          <div className="w-full p-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 flex items-center justify-center mb-5 shadow-xs">
+          <div className="w-full p-2 rounded-xl bg-linear-to-r from-blue-400 to-orange-500 flex items-center justify-center mb-5 shadow-xs">
             <span className="text-gray-900 font-bold text-xl sm:text-lg tracking-wide">
               {isRegister ? "নতুন অ্যাকাউন্ট" : "লগইন"}
             </span>
@@ -157,7 +236,7 @@ export default function LoginPage() {
             type="button"
             onClick={handleGoogleLogin}
             disabled={loading}
-            className="w-full hover:bg-gray-300 text-gray-800 font-semibold text-sm py-3 px-4 rounded-xl border border-gray-300 shadow-2xs transition flex items-center justify-center gap-3 cursor-pointer"
+            className="w-full hover:bg-gray-300 text-gray-800 font-semibold text-sm py-3 px-4 rounded-xl border border-gray-300 shadow-2xs transition flex items-center justify-center gap-3 "
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path
@@ -239,7 +318,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3 text-xs text-gray-500 hover:text-gray-800 cursor-pointer"
+                  className="absolute right-3 top-3 text-xs text-gray-500 hover:text-gray-800 "
                 >
                   {showPassword ? "লুকান" : "দেখুন"}
                 </button>
@@ -248,7 +327,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={handleForgotPassword}
-                  className="text-xs text-[#16697a] hover:underline mt-1.5 block text-right w-full cursor-pointer"
+                  className="text-xs text-[#16697a] hover:underline mt-1.5 block text-right w-full "
                 >
                   পাসওয়ার্ড ভুলে গেছেন?
                 </button>
@@ -259,7 +338,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-[#16697a] hover:bg-[#115361] text-white font-medium text-sm px-6 py-2.5 rounded-xl shadow-md transition cursor-pointer"
+                className="bg-[#16697a] hover:bg-[#115361] text-white font-medium text-sm px-6 py-2.5 rounded-xl shadow-md transition "
               >
                 {loading
                   ? "অপেক্ষা করুন..."
@@ -274,7 +353,7 @@ export default function LoginPage() {
                   setIsRegister(!isRegister);
                   setError("");
                 }}
-                className="bg-white hover:bg-gray-50 text-gray-800 font-medium text-sm px-5 py-2.5 rounded-xl border border-gray-200 transition cursor-pointer"
+                className="bg-white hover:bg-gray-50 text-gray-800 font-medium text-sm px-5 py-2.5 rounded-xl border border-gray-200 transition "
               >
                 {isRegister ? "লগইন পেজে ফিরুন" : "নতুন অ্যাকাউন্ট খুলুন"}
               </button>

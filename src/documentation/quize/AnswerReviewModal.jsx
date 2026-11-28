@@ -21,7 +21,7 @@ export default function AnswerReviewModal({ result, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0"
+            className="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg transition  shrink-0"
           >
             ✕ বন্ধ করুন
           </button>

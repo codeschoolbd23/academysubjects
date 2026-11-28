@@ -97,7 +97,7 @@ export default function StudentPerformanceCharts({ results }) {
                     pct >= 80
                       ? "from-emerald-500 to-teal-500"
                       : pct >= 50
-                        ? "from-amber-400 to-orange-500"
+                        ? "from-blue-400 to-orange-500"
                         : "from-rose-500 to-red-500";
 
                   return (
@@ -112,7 +112,7 @@ export default function StudentPerformanceCharts({ results }) {
                         <div
                           style={{ height: `${Math.max(pct, 6)}%` }}
                           title={`${r.quizTitle}: ${r.score}/${r.total} (${pct}%)`}
-                          className={`w-full bg-gradient-to-t ${barColor} rounded-t-xl transition-all duration-700`}
+                          className={`w-full bg-linear-to-t ${barColor} rounded-t-xl transition-all duration-700`}
                         />
                       </div>
                       <span className="text-[10px] font-bold text-gray-500 mt-2 truncate max-w-[48px]">
@@ -149,7 +149,7 @@ export default function StudentPerformanceCharts({ results }) {
                   <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
                     <div
                       style={{ width: `${st.percentage}%` }}
-                      className="h-full bg-gradient-to-r from-[#000080] via-[#16697a] to-amber-400 rounded-full transition-all duration-700"
+                      className="h-full bg-linear-to-r from-[#000080] via-[#16697a] to-amber-400 rounded-full transition-all duration-700"
                     />
                   </div>
                 </div>

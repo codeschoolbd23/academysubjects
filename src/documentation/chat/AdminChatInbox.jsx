@@ -222,7 +222,7 @@ export default function AdminChatInbox() {
                 <button
                   type="button"
                   onClick={() => handleDeleteConversation(selectedStudentId)}
-                  className="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-semibold px-3 py-1.5 rounded-lg cursor-pointer"
+                  className="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-semibold px-3 py-1.5 rounded-lg "
                 >
                   সম্পূর্ণ চ্যাট ডিলিট
                 </button>
@@ -272,7 +272,7 @@ export default function AdminChatInbox() {
               <button
                 type="submit"
                 disabled={sending}
-                className="bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold text-sm px-5 py-2.5 rounded-xl cursor-pointer shrink-0"
+                className="bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold text-sm px-5 py-2.5 rounded-xl  shrink-0"
               >
                 {sending ? "..." : "পাঠান"}
               </button>

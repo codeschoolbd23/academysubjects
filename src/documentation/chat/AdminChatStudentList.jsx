@@ -40,7 +40,7 @@ export default function AdminChatStudentList({
               <div
                 key={conv.studentId}
                 onClick={() => onSelectStudent(conv.studentId)}
-                className={`p-3.5 cursor-pointer transition text-left ${
+                className={`p-3.5  transition text-left ${
                   isSelected
                     ? "bg-[#000080] text-white"
                     : "hover:bg-slate-100 text-gray-800"

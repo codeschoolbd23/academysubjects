@@ -153,7 +153,7 @@ const parseAndValidateJson = (rawString, label) => {
   };
 
   return (
-    <div className="bg-gradient-to-br from-slate-50 via-blue-50/40 to-amber-50/40 border border-blue-200/70 rounded-2xl p-4 sm:p-5 mb-6 shadow-2xs">
+    <div className="bg-linear-to-br from-slate-50 via-blue-50/40 to-amber-50/40 border border-blue-200/70 rounded-2xl p-4 sm:p-5 mb-6 shadow-2xs">
       {/* হেডার ও ট্যাব সুইচার */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="text-left">
@@ -174,7 +174,7 @@ const parseAndValidateJson = (rawString, label) => {
               setMode("paste");
               setParsedQuestions([]);
             }}
-            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer ${
+            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition  ${
               mode === "paste"
                 ? "bg-[#000080] text-white"
                 : "text-slate-600 hover:bg-slate-100"
@@ -188,7 +188,7 @@ const parseAndValidateJson = (rawString, label) => {
               setMode("file");
               setParsedQuestions([]);
             }}
-            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer ${
+            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition  ${
               mode === "file"
                 ? "bg-[#000080] text-white"
                 : "text-slate-600 hover:bg-slate-100"
@@ -217,7 +217,7 @@ const parseAndValidateJson = (rawString, label) => {
             <button
               type="button"
               onClick={handleInsertSample}
-              className="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold px-3 py-2 rounded-xl transition cursor-pointer"
+              className="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold px-3 py-2 rounded-xl transition "
             >
               ✨ উদাহরণ JSON বসান
             </button>
@@ -225,7 +225,7 @@ const parseAndValidateJson = (rawString, label) => {
             <button
               type="button"
               onClick={handleParseText}
-              className="text-xs bg-[#16697a] hover:bg-[#115361] text-white font-bold px-4 py-2 rounded-xl shadow-xs transition cursor-pointer"
+              className="text-xs bg-[#16697a] hover:bg-[#115361] text-white font-bold px-4 py-2 rounded-xl shadow-xs transition "
             >
               🔍 প্রশ্ন যাচাই করুন
             </button>
@@ -236,7 +236,7 @@ const parseAndValidateJson = (rawString, label) => {
       {/* মোড ২: JSON ফাইল আপলোড */}
       {mode === "file" && (
         <div className="bg-white border border-dashed border-slate-300 rounded-xl p-5 text-center">
-          <label className="inline-flex items-center gap-2 text-xs bg-[#16697a] hover:bg-[#115361] text-white font-bold px-5 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs bg-[#16697a] hover:bg-[#115361] text-white font-bold px-5 py-2.5 rounded-xl shadow-xs transition ">
             <span>📤 কম্পিউটার থেকে .json ফাইল নির্বাচন করুন</span>
             <input
               ref={fileInputRef}
@@ -268,7 +268,7 @@ const parseAndValidateJson = (rawString, label) => {
                 setSourceLabel("");
                 if (fileInputRef.current) fileInputRef.current.value = "";
               }}
-              className="text-xs text-slate-600 hover:bg-slate-100 px-3 py-2 rounded-lg cursor-pointer"
+              className="text-xs text-slate-600 hover:bg-slate-100 px-3 py-2 rounded-lg "
             >
               বাতিল
             </button>
@@ -276,7 +276,7 @@ const parseAndValidateJson = (rawString, label) => {
               type="button"
               onClick={handleBulkImport}
               disabled={uploading}
-              className="text-xs bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 font-extrabold px-4 py-2 rounded-xl shadow-sm cursor-pointer"
+              className="text-xs bg-linear-to-r from-blue-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 font-extrabold px-4 py-2 rounded-xl shadow-sm "
             >
               {uploading
                 ? "সেভ হচ্ছে..."

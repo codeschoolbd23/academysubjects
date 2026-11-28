@@ -4,9 +4,9 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full relative bg-gradient-to-b from-[#000066] via-[#00004d] to-[#000033] text-slate-300 border-t border-amber-400/30 font-sans overflow-hidden">
+    <footer className="w-full relative bg-linear-to-b from-[#000066] via-[#00004d] to-[#000033] text-slate-300 border-t border-amber-400/30 font-sans overflow-hidden">
       {/* ওপরের প্রিমিয়াম গোল্ডেন হাইলাইট লাইন */}
-      <div className="w-full h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent opacity-80" />
+      <div className="w-full h-1 bg-linear-to-r from-transparent via-amber-400 to-transparent opacity-80" />
 
       {/* ব্যাকগ্রাউন্ড ডেকোরেটিভ গ্লো ইফেক্ট */}
       <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-amber-500/10 blur-3xl" />
@@ -45,7 +45,7 @@ export default function Footer() {
                   key={idx}
                   href={social.href}
                   aria-label={social.label}
-                  className="w-9 h-9 rounded-xl bg-white/5 hover:bg-gradient-to-r hover:from-amber-400 hover:to-orange-500 text-slate-200 hover:text-gray-950 border border-white/10 hover:border-amber-400 flex items-center justify-center text-sm font-bold transition-all duration-300 shadow-sm"
+                  className="w-9 h-9 rounded-xl bg-white/5 hover:bg-linear-to-r hover:from-blue-400 hover:to-orange-500 text-slate-200 hover:text-gray-950 border border-white/10 hover:border-amber-400 flex items-center justify-center text-sm font-bold transition-all duration-300 shadow-sm"
                 >
                   {social.icon}
                 </a>
@@ -142,10 +142,10 @@ export default function Footer() {
           </p>
 
           <div className="flex items-center gap-5">
-            <span className="hover:text-amber-300 cursor-pointer transition">
+            <span className="hover:text-amber-300  transition">
               গোপনীয়তা নীতি (Privacy)
             </span>
-            <span className="hover:text-amber-300 cursor-pointer transition">
+            <span className="hover:text-amber-300  transition">
               শর্তাবলি (Terms)
             </span>
           </div>

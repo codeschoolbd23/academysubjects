@@ -182,7 +182,7 @@ const response = await fetch(apiUrl.toString(), {
     }
   };
   return (
-    <div className="bg-gradient-to-br from-[#000080]/5 via-teal-50/50 to-amber-50/60 border border-amber-300/70 rounded-2xl p-2 sm:p-3 mb-6 shadow-2xs">
+    <div className="bg-linear-to-br from-[#000080]/5 via-teal-50/50 to-amber-50/60 border border-amber-300/70 rounded-2xl p-2 sm:p-3 mb-6 shadow-2xs">
       <div className="flex flex-wrap items-center justify-between gap-1 mb-4">
         <div className="text-left">
           <div className="inline-flex items-center gap-1 bg-amber-400/25 text-amber-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full mb-1">
@@ -210,7 +210,7 @@ const response = await fetch(apiUrl.toString(), {
             accept="application/pdf,image/png,image/jpeg,image/webp"
             onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
             required
-            className="w-full bg-white border border-slate-200 rounded-xl px-2 py-2 text-xs sm:text-sm text-slate-700 file:mr-3 file:py-1.5 file:px-2 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#000080] file:text-white hover:file:bg-[#16697a] cursor-pointer"
+            className="w-full bg-white border border-slate-200 rounded-xl px-2 py-2 text-xs sm:text-sm text-slate-700 file:mr-3 file:py-1.5 file:px-2 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#000080] file:text-white hover:file:bg-[#16697a] "
           />
         </div>
 
@@ -231,7 +231,7 @@ const response = await fetch(apiUrl.toString(), {
           <button
             type="submit"
             disabled={generating}
-            className="w-full text-nowrap bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 font-bold text-xs sm:text-sm py-1 rounded-xl shadow-md transition cursor-pointer disabled:opacity-60"
+            className="w-full text-nowrap bg-linear-to-r from-blue-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 font-bold text-xs sm:text-sm py-1 rounded-xl shadow-md transition  disabled:opacity-60"
           >
             {generating ? "⏳ AI লিখছে..." : "✨প্রশ্ন তৈরি"}
           </button>
@@ -250,7 +250,7 @@ const response = await fetch(apiUrl.toString(), {
               type="button"
               onClick={handleSaveAllToQuiz}
               disabled={saving}
-              className="bg-[#16697a] hover:bg-[#115361] text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs cursor-pointer"
+              className="bg-[#16697a] hover:bg-[#115361] text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs "
             >
               {saving
                 ? "সেভ হচ্ছে..."
@@ -288,7 +288,7 @@ const response = await fetch(apiUrl.toString(), {
                   type="button"
                   onClick={() => handleRemovePreview(idx)}
                   title="প্রশ্নটি বাদ দিন"
-                  className="text-xs bg-red-50 hover:bg-red-100 text-red-600 font-bold px-2.5 py-1 rounded-lg cursor-pointer shrink-0"
+                  className="text-xs bg-red-50 hover:bg-red-100 text-red-600 font-bold px-2.5 py-1 rounded-lg  shrink-0"
                 >
                   ✕
                 </button>

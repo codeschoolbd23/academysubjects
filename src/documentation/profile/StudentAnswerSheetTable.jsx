@@ -28,7 +28,7 @@ export default function StudentAnswerSheetTable({ results, onReviewResult }) {
         <select
           value={selectedSubjectFilter}
           onChange={(e) => setSelectedSubjectFilter(e.target.value)}
-          className="w-full sm:w-auto bg-slate-100 text-xs sm:text-sm font-semibold text-gray-800 rounded-xl px-3.5 py-2.5 focus:outline-none cursor-pointer"
+          className="w-full sm:w-auto bg-slate-100 text-xs sm:text-sm font-semibold text-gray-800 rounded-xl px-3.5 py-2.5 focus:outline-none "
         >
           <option value="all">সব বিষয় ({results.length})</option>
           {uniqueSubjects.map((sub) => (
@@ -98,7 +98,7 @@ export default function StudentAnswerSheetTable({ results, onReviewResult }) {
                   <button
                     type="button"
                     onClick={() => onReviewResult(r)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#000080] to-[#16697a] text-white text-xs font-bold shadow-2xs active:scale-98 transition cursor-pointer text-center"
+                    className="w-full py-2.5 px-4 rounded-xl bg-linear-to-r from-[#000080] to-[#16697a] text-white text-xs font-bold shadow-2xs active:scale-98 transition  text-center"
                   >
                     📄 উত্তরপত্র ও সঠিক উত্তর দেখুন
                   </button>
@@ -157,7 +157,7 @@ export default function StudentAnswerSheetTable({ results, onReviewResult }) {
                         <button
                           type="button"
                           onClick={() => onReviewResult(r)}
-                          className="text-xs bg-gradient-to-r from-[#000080] to-[#16697a] hover:opacity-90 text-white font-bold px-3.5 py-2 rounded-xl shadow-2xs transition cursor-pointer"
+                          className="text-xs bg-linear-to-r from-[#000080] to-[#16697a] hover:opacity-90 text-white font-bold px-3.5 py-2 rounded-xl shadow-2xs transition "
                         >
                           উত্তরপত্র দেখুন
                         </button>

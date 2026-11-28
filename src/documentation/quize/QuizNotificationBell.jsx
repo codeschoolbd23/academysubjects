@@ -59,7 +59,7 @@ export default function QuizNotificationBell({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         title="নতুন কুইজ ও PDF নোটিফিকেশন"
-        className="relative bg-white/15 hover:bg-white/25 text-white p-2 rounded-lg transition cursor-pointer flex items-center justify-center"
+        className="relative bg-white/15 hover:bg-white/25 text-white p-2 rounded-lg transition  flex items-center justify-center"
       >
         <span className="text-base leading-none">🔔</span>
         {allNotifications.length > 0 && (
@@ -101,7 +101,7 @@ export default function QuizNotificationBell({
                         onSelectQuiz(sub, item);
                       }
                     }}
-                    className="p-3.5 hover:bg-amber-50/70 transition cursor-pointer"
+                    className="p-3.5 hover:bg-amber-50/70 transition "
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-[10px] font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded">

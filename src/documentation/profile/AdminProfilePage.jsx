@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { signOut, updatePassword } from 'firebase/auth';
+import {
+  signOut,
+  onAuthStateChanged,
+  updatePassword,
+} from 'firebase/auth';
 import {
   doc,
   getDoc,
@@ -10,198 +14,180 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { auth, db } from '../../firebase';
+import { ADMIN_EMAIL } from '../../config';
 import Footer from '../footer/Footer';
 
 export default function AdminProfilePage() {
-  const [name, setName] = useState('');
-  const [designation, setDesignation] = useState('');
-  const [institution, setInstitution] = useState('');
-  const [phone, setPhone] = useState('');
-  const [bio, setBio] = useState('');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  // সিস্টেম পরিসংখ্যান (Admin Overview Stats)
+  const [user, setUser] = useState(null);
+  const [name, setName] = useState("Administrator");
+  const [designation, setDesignation] = useState("");
+  const [phone, setPhone] = useState("");
+  const [bio, setBio] = useState("");
+
   const [stats, setStats] = useState({
-    totalSubjects: 0,
-    totalQuizBanks: 0,
-    totalQuestions: 0,
-    totalSubmissions: 0,
+    subjects: 0,
+    quizBanks: 0,
+    questions: 0,
+    attempts: 0,
   });
 
-  // পাসওয়ার্ড পরিবর্তনের স্টেট
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [passMessage, setPassMessage] = useState('');
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const [activePanel, setActivePanel] = useState("none");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [updatingPass, setUpdatingPass] = useState(false);
 
   const navigate = useNavigate();
-  const user = auth.currentUser;
 
-  // ১. অ্যাডমিন প্রোফাইল তথ্য লোড করা
   useEffect(() => {
-    if (!user) return;
-    const fetchProfile = async () => {
+    const unsubAuth = onAuthStateChanged(auth, async (currentUser) => {
+      if (!currentUser || currentUser.email !== ADMIN_EMAIL) {
+        navigate("/");
+        return;
+      }
+
+      setUser(currentUser);
       try {
-        const docRef = doc(db, 'users', user.uid);
-        const docSnap = await getDoc(docRef);
+        const docSnap = await getDoc(doc(db, "users", currentUser.uid));
         if (docSnap.exists()) {
           const data = docSnap.data();
-          setName(data.name || '');
-          setDesignation(data.designation || 'প্রধান অ্যাডমিন ও প্রশিক্ষক');
-          setInstitution(data.institution || '');
-          setPhone(data.phone || '');
-          setBio(data.bio || '');
-        } else {
-          setIsEditing(true);
+          setName(data.name || currentUser.displayName || "Administrator");
+          setDesignation(data.designation || "");
+          setPhone(data.phone || "");
+          setBio(data.bio || "");
         }
       } catch (err) {
-        console.error('Admin profile fetch error:', err);
+        console.error("Admin profile load error:", err);
       } finally {
         setLoading(false);
       }
-    };
-    fetchProfile();
-  }, [user]);
+    });
 
-  // ২. প্ল্যাটফর্মের সামগ্রিক পরিসংখ্যান রিয়েল-টাইমে লোড করা
-  useEffect(() => {
-    const unsubSub = onSnapshot(collection(db, 'subjects'), (snap) => {
-      setStats((prev) => ({ ...prev, totalSubjects: snap.size }));
-    });
-    const unsubBanks = onSnapshot(collection(db, 'quizBanks'), (snap) => {
-      setStats((prev) => ({ ...prev, totalQuizBanks: snap.size }));
-    });
-    const unsubQuizzes = onSnapshot(collection(db, 'quizzes'), (snap) => {
-      setStats((prev) => ({ ...prev, totalQuestions: snap.size }));
-    });
-    const unsubResults = onSnapshot(collection(db, 'results'), (snap) => {
-      setStats((prev) => ({ ...prev, totalSubmissions: snap.size }));
-    });
+    const unsubSub = onSnapshot(collection(db, "subjects"), (s) =>
+      setStats((prev) => ({ ...prev, subjects: s.size })),
+    );
+    const unsubQb = onSnapshot(collection(db, "quizBanks"), (s) =>
+      setStats((prev) => ({ ...prev, quizBanks: s.size })),
+    );
+    const unsubQ = onSnapshot(collection(db, "questions"), (s) =>
+      setStats((prev) => ({ ...prev, questions: s.size })),
+    );
+    const unsubRes = onSnapshot(collection(db, "results"), (s) =>
+      setStats((prev) => ({ ...prev, attempts: s.size })),
+    );
 
     return () => {
+      unsubAuth();
       unsubSub();
-      unsubBanks();
-      unsubQuizzes();
-      unsubResults();
+      unsubQb();
+      unsubQ();
+      unsubRes();
     };
-  }, []);
+  }, [navigate]);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
-    if (!user) return;
-    setIsSaving(true);
+    if (!user || !name.trim()) return;
+
+    setSaving(true);
     try {
       await setDoc(
-        doc(db, 'users', user.uid),
+        doc(db, "users", user.uid),
         {
-          role: 'admin',
-          email: user.email,
           name: name.trim(),
           designation: designation.trim(),
-          institution: institution.trim(),
           phone: phone.trim(),
           bio: bio.trim(),
+          email: user.email || "",
           updatedAt: serverTimestamp(),
         },
-        { merge: true }
+        { merge: true },
       );
-      setIsEditing(false);
-      alert('অ্যাডমিন প্রোফাইল সফলভাবে আপডেট হয়েছে!');
+      setActivePanel("none");
+      alert("অ্যাডমিন প্রোফাইল সফলভাবে আপডেট হয়েছে!");
     } catch (err) {
-      alert('প্রোফাইল সেভ করতে সমস্যা হয়েছে: ' + err.message);
+      alert("সেভ করতে সমস্যা হয়েছে: " + err.message);
     } finally {
-      setIsSaving(false);
+      setSaving(false);
     }
   };
 
-  const handleChangePassword = async (e) => {
+  const handleUpdatePassword = async (e) => {
     e.preventDefault();
-    setPassMessage('');
+    if (!user) return;
     if (newPassword.length < 6) {
-      setPassMessage('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
+      alert("নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPassMessage('নতুন পাসওয়ার্ড দুটি মিলছে না।');
+      alert("নতুন পাসওয়ার্ড এবং নিশ্চিতকরণ পাসওয়ার্ড মিলছে না!");
       return;
     }
+
+    setUpdatingPass(true);
     try {
       await updatePassword(user, newPassword);
-      setNewPassword('');
-      setConfirmPassword('');
-      alert('অ্যাডমিন পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!');
+      setNewPassword("");
+      setConfirmPassword("");
+      setActivePanel("none");
+      alert("পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!");
     } catch (err) {
-      setPassMessage(
-        'নিরাপত্তার কারণে পাসওয়ার্ড পরিবর্তনের আগে পুনরায় লগইন করুন। (' + err.code + ')'
+      alert(
+        "পাসওয়ার্ড আপডেট ব্যর্থ হয়েছে (পুনরায় লগইন করে চেষ্টা করুন): " +
+          err.message,
       );
+    } finally {
+      setUpdatingPass(false);
     }
   };
 
   const handleLogout = async () => {
     await signOut(auth);
-    navigate('/');
+    navigate("/");
   };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <p className="text-gray-600 font-medium">অ্যাডমিন প্রোফাইল লোড হচ্ছে...</p>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans">
-      {/* Top Navbar */}
-      {/* Smart & Responsive Admin Profile Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-40 w-full bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
-          {/* ব্র্যান্ড নাম ও Admin ব্যাজ */}
+      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+          {/* বামপাশ: ব্র্যান্ড লোগো */}
           <div
             onClick={() => navigate("/admin")}
-            className="flex items-center gap-2.5 cursor-pointer"
+            className="flex items-center gap-2  min-w-0"
           >
-            {/* <div className="w-1.5 h-8 rounded-full bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 shrink-0" /> */}
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-white font-extrabold text-base sm:text-lg lg:text-xl tracking-wide leading-tight">
+            
+            <div className="truncate">
+              <div className="flex items-center gap-1.5">
+                <span className="text-white font-extrabold text-sm sm:text-lg lg:text-xl tracking-wide leading-tight truncate">
                   একাডেমিক-সমাধান
                 </span>
-                <span className="bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                <span className="bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase shrink-0">
                   Admin
                 </span>
               </div>
-              <span className="hidden sm:block text-[10px] text-slate-300/80 font-medium tracking-wider">
-                অ্যাডমিন প্রোফাইল ও সেটিংস
+              <span className="hidden sm:block text-[10px] text-amber-300/90 font-semibold uppercase tracking-[0.18em]">
+                অ্যাডমিন প্রোফাইল ড্যাশবোর্ড
               </span>
             </div>
           </div>
 
-          {/* ডেস্কটপ ও ট্যাবলেট বাটনসমূহ */}
-          <div className="hidden md:flex items-center gap-2.5">
+          {/* ডানপাশ: রেসপন্সিভ বাটনসমূহ */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               onClick={() => navigate("/admin")}
-              className="inline-flex items-center gap-1.5 text-sm bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 font-medium px-3.5 py-2 rounded-xl transition cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 font-bold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl transition "
             >
-              <span>⚙️</span>
-              <span>অ্যাডমিন প্যানেল</span>
-            </button>
-
-            <button
-              onClick={() => navigate("/quiz")}
-              className="inline-flex items-center gap-1.5 text-sm bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 font-medium px-3.5 py-2 rounded-xl transition cursor-pointer"
-            >
-              <span>👁️</span>
-              <span>স্টুডেন্ট ভিউ</span>
+              <span>←</span>
+              <span>ড্যাশবোর্ড</span>
             </button>
 
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 text-sm bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 font-bold px-4 py-2 rounded-xl shadow-md transition cursor-pointer group"
+              title="লগআউট"
+              aria-label="লগআউট"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-linear-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 flex items-center justify-center shadow-md transition  shrink-0"
             >
-              <span>লগআউট</span>
               <svg
                 xmlns="http://w3.org"
                 viewBox="0 0 24 24"
@@ -210,7 +196,7 @@ export default function AdminProfilePage() {
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="w-4 h-4 group-hover:translate-x-0.5 transition-transform"
+                className="w-4 h-4 sm:w-5 sm:h-5"
               >
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                 <polyline points="16 17 21 12 16 7" />
@@ -218,334 +204,383 @@ export default function AdminProfilePage() {
               </svg>
             </button>
           </div>
-
-          {/* মোবাইল থ্রি-লাইন (Hamburger) বাটন */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="মেনু খুলুন"
-            className="md:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer"
-          >
-            {mobileMenuOpen ? (
-              <svg
-                xmlns="http://w3.org"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-6 h-6 text-amber-300"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://w3.org"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-6 h-6 text-amber-300"
-              >
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
-            )}
-          </button>
         </div>
-
-        {/* মোবাইল ড্রপডাউন মেনু */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-[#000066] border-t border-white/15 px-4 pt-3 pb-4 space-y-2 shadow-xl">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                navigate("/admin");
-              }}
-              className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-white font-medium text-sm"
-            >
-              <span>⚙️</span>
-              <span>অ্যাডমিন প্যানেল</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                navigate("/quiz");
-              }}
-              className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-white font-medium text-sm"
-            >
-              <span>👁️</span>
-              <span>স্টুডেন্ট ভিউ দেখুন</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                handleLogout();
-              }}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-gray-950 font-bold text-sm mt-2"
-            >
-              <span>লগআউট</span>
-              <svg
-                xmlns="http://w3.org"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-4 h-4"
-              >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-            </button>
-          </div>
-        )}
       </header>
 
-      {/* Main Content */}
-      <main className="pt-24 sm:pt-28 flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-6">
-        {/* Platform Stats Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
-            <p className="text-xs font-semibold text-gray-500">মোট বিষয়</p>
-            <p className="text-2xl font-extrabold text-[#000080] mt-1">
-              {stats.totalSubjects}টি
+      <main className="flex-1 pt-24 sm:pt-28 max-w-6xl w-full mx-auto px-4 sm:px-6 pb-12 space-y-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-2xs text-center">
+            <p className="text-xs font-bold text-gray-500">মোট বিষয়</p>
+            <p className="text-2xl sm:text-3xl font-black text-[#000080] mt-1">
+              {stats.subjects}টি
             </p>
           </div>
-          <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
-            <p className="text-xs font-semibold text-gray-500">মোট কুইজ সেট</p>
-            <p className="text-2xl font-extrabold text-[#16697a] mt-1">
-              {stats.totalQuizBanks}টি
+          <div className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-2xs text-center">
+            <p className="text-xs font-bold text-gray-500">মোট কুইজ সেট</p>
+            <p className="text-2xl sm:text-3xl font-black text-[#16697a] mt-1">
+              {stats.quizBanks}টি
             </p>
           </div>
-          <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
-            <p className="text-xs font-semibold text-gray-500">
-              মোট প্রশ্নব্যাংক
-            </p>
-            <p className="text-2xl font-extrabold text-amber-600 mt-1">
-              {stats.totalQuestions}টি
+          <div className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-2xs text-center">
+            <p className="text-xs font-bold text-gray-500">মোট প্রশ্নব্যাংক</p>
+            <p className="text-2xl sm:text-3xl font-black text-amber-600 mt-1">
+              {stats.questions}টি
             </p>
           </div>
-          <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
-            <p className="text-xs font-semibold text-gray-500">
+          <div className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-2xs text-center">
+            <p className="text-xs font-bold text-gray-500">
               শিক্ষার্থী অংশগ্রহণ
             </p>
-            <p className="text-2xl font-extrabold text-emerald-600 mt-1">
-              {stats.totalSubmissions} বার
+            <p className="text-2xl sm:text-3xl font-black text-emerald-700 mt-1">
+              {stats.attempts} বার
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* বাম পাশ: অ্যাডমিন পরিচয় ও তথ্য ফর্ম */}
-          <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-gray-200 shadow-2xs">
-            <div className="flex items-center justify-between pb-4 mb-5 border-b border-gray-100">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 flex items-center justify-center text-gray-900 font-extrabold text-xl">
-                  {(name || user?.email || "A")[0].toUpperCase()}
+        {loading ? (
+          <div className="bg-white rounded-3xl p-12 text-center border border-gray-200">
+            <p className="text-sm font-semibold text-gray-600">
+              অ্যাডমিন প্রোফাইল লোড হচ্ছে...
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* বাম পাশ: অ্যাডমিনের তথ্য ভিউ */}
+            <div className="lg:col-span-5 bg-white rounded-3xl border border-gray-200/80 shadow-2xs overflow-hidden text-left">
+              <div className="bg-linear-to-r from-[#000080] via-[#0a1960] to-[#16697a] p-6 text-white flex items-center gap-4">
+                <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-amber-300 to-orange-500 text-gray-950 font-black text-2xl flex items-center justify-center shadow-lg shrink-0">
+                  {(name || "A").charAt(0).toUpperCase()}
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="lg:text-md font-bold text-gray-900 text-sm">
-                      {name || "Adminastrator"}
-                    </p>
-                    <span className="bg-blue-100 text-[#000080] text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                    <h1 className="text-lg sm:text-xl font-extrabold truncate">
+                      {name}
+                    </h1>
+                    <span className="text-[10px] font-extrabold bg-amber-400 text-gray-950 px-2 py-0.5 rounded-full">
                       Admin
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500">{user?.email}</p>
-                </div>
-              </div>
-
-              {!isEditing && (
-                <button
-                  onClick={() => setIsEditing(true)}
-                  className="text-xs bg-[#16697a] hover:bg-[#115361] text-white font-semibold px-3.5 py-2 rounded-xl cursor-pointer"
-                >
-                  প্রোফাইল এডিট
-                </button>
-              )}
-            </div>
-
-            {isEditing ? (
-              <form onSubmit={handleSaveProfile} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    অ্যাডমিনের পূর্ণ নাম *
-                  </label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="আপনার নাম লিখুন"
-                    required
-                    className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
-                      পদবি (Designation)
-                    </label>
-                    <input
-                      type="text"
-                      value={designation}
-                      onChange={(e) => setDesignation(e.target.value)}
-                      placeholder="যেমন: প্রধান শিক্ষক / অ্যাডমিন"
-                      className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
-                      মোবাইল নম্বর
-                    </label>
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="01XXXXXXXXX"
-                      className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    প্রতিষ্ঠানের নাম
-                  </label>
-                  <input
-                    type="text"
-                    value={institution}
-                    onChange={(e) => setInstitution(e.target.value)}
-                    placeholder="যেমন: একাডেমিক-সমাধান অনলাইন পোর্টাল"
-                    className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    সংক্ষিপ্ত পরিচিতি (Bio)
-                  </label>
-                  <textarea
-                    rows="2"
-                    value={bio}
-                    onChange={(e) => setBio(e.target.value)}
-                    placeholder="আপনার সম্পর্কে সংক্ষেপে লিখুন..."
-                    className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsEditing(false)}
-                    className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl cursor-pointer"
-                  >
-                    বাতিল
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isSaving}
-                    className="bg-[#16697a] hover:bg-[#115361] text-white text-sm font-semibold px-5 py-2 rounded-xl cursor-pointer"
-                  >
-                    {isSaving ? "সেভ হচ্ছে..." : "তথ্য সেভ করুন"}
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between py-2 border-b border-gray-100">
-                  <span className="text-gray-500">পদবি:</span>
-                  <span className="font-semibold text-gray-900">
-                    {designation || "নির্ধারিত নয়"}
-                  </span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-gray-100">
-                  <span className="text-gray-500">প্রতিষ্ঠান:</span>
-                  <span className="font-semibold text-gray-900">
-                    {institution || "নির্ধারিত নয়"}
-                  </span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-gray-100">
-                  <span className="text-gray-500">মোবাইল নম্বর:</span>
-                  <span className="font-semibold text-gray-900">
-                    {phone || "যুক্ত করা হয়নি"}
-                  </span>
-                </div>
-                <div className="py-2">
-                  <span className="text-gray-500 block mb-1">পরিচিতি:</span>
-                  <p className="text-gray-800 bg-slate-50 p-3 rounded-xl text-xs">
-                    {bio || "কোনো পরিচিতি যুক্ত করা হয়নি।"}
+                  <p className="text-xs text-blue-200 mt-0.5 truncate">
+                    {designation || "প্ল্যাটফর্ম অ্যাডমিনিস্ট্রেটর"}
                   </p>
                 </div>
               </div>
-            )}
-          </div>
 
-          {/* ডান পাশ: অ্যাডমিন সিকিউরিটি ও পাসওয়ার্ড পরিবর্তন */}
-          <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-gray-200 shadow-2xs h-fit">
-            <h2 className="text-base font-bold text-gray-900 mb-1">
-              সিকিউরিটি ও পাসওয়ার্ড পরিবর্তন
-            </h2>
-            <p className="text-xs text-gray-500 mb-4">
-              অ্যাডমিন অ্যাকাউন্টের নিরাপত্তা জোরদার করতে পাসওয়ার্ড আপডেট করুন।
-            </p>
+              <div className="p-5 sm:p-6 space-y-3">
+                <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                  <p className="text-[11px] font-semibold text-gray-400">
+                    অ্যাডমিনের পূর্ণ নাম
+                  </p>
+                  <p className="text-sm font-bold text-gray-900 mt-0.5">
+                    {name || "দেওয়া হয়নি"}
+                  </p>
+                </div>
 
-            <form onSubmit={handleChangePassword} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  নতুন পাসওয়ার্ড
-                </label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="কমপক্ষে ৬ অক্ষর"
-                  required
-                  className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
-                />
+                <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                  <p className="text-[11px] font-semibold text-gray-400">
+                    ইমেইল ঠিকানা
+                  </p>
+                  <p className="text-sm font-bold text-gray-800 mt-0.5 break-all">
+                    {user?.email || "দেওয়া হয়নি"}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                    <p className="text-[11px] font-semibold text-gray-400">
+                      পদবি (Designation)
+                    </p>
+                    <p className="text-sm font-bold text-[#000080] mt-0.5">
+                      {designation || "দেওয়া হয়নি"}
+                    </p>
+                  </div>
+
+                  <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                    <p className="text-[11px] font-semibold text-gray-400">
+                      মোবাইল নম্বর
+                    </p>
+                    <p className="text-sm font-bold text-gray-900 mt-0.5">
+                      {phone || "দেওয়া হয়নি"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                  <p className="text-[11px] font-semibold text-gray-400">
+                    সংক্ষিপ্ত পরিচিতি (Bio)
+                  </p>
+                  <p className="text-xs sm:text-sm font-medium text-gray-700 mt-1 leading-relaxed">
+                    {bio || "কোনো পরিচিতি যোগ করা হয়নি।"}
+                  </p>
+                </div>
               </div>
+            </div>
+            {/* ডান পাশ: এডিট, পাসওয়ার্ড আপডেট এবং কন্টেন্ট ম্যানেজমেন্ট কার্ড */}
+            <div className="lg:col-span-7 space-y-5 text-left">
+              <div className="bg-white rounded-3xl p-5 border border-gray-200/80 shadow-2xs space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-extrabold text-gray-900">
+                      ⚙️ অ্যাডমিন অ্যাকাউন্ট সেটিংস
+                    </h2>
+                    <p className="text-xs text-gray-500">
+                      প্রোফাইল তথ্য বা পাসওয়ার্ড আপডেট করতে নিচের বাটনে ক্লিক
+                      করুন
+                    </p>
+                  </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  নতুন পাসওয়ার্ড নিশ্চিত করুন
-                </label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="পুনরায় পাসওয়ার্ড দিন"
-                  required
-                  className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
-                />
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActivePanel(
+                          activePanel === "editProfile"
+                            ? "none"
+                            : "editProfile",
+                        )
+                      }
+                      className={`text-xs sm:text-sm font-bold px-4 py-2 rounded-xl transition  ${
+                        activePanel === "editProfile"
+                          ? "bg-amber-400 text-gray-950 shadow-xs"
+                          : "bg-[#000080] hover:bg-[#0a1960] text-white"
+                      }`}
+                    >
+                      ✏️ প্রোফাইল এডিট
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActivePanel(
+                          activePanel === "changePassword"
+                            ? "none"
+                            : "changePassword",
+                        )
+                      }
+                      className={`text-xs sm:text-sm font-bold px-4 py-2 rounded-xl transition  ${
+                        activePanel === "changePassword"
+                          ? "bg-amber-400 text-gray-950 shadow-xs"
+                          : "bg-slate-100 hover:bg-slate-200 text-gray-800 border border-slate-200"
+                      }`}
+                    >
+                      🔐 পাসওয়ার্ড পরিবর্তন
+                    </button>
+                  </div>
+                </div>
+
+                {/* প্রোফাইল এডিট ফর্ম */}
+                {activePanel === "editProfile" && (
+                  <form
+                    onSubmit={handleSaveProfile}
+                    className="pt-4 border-t border-gray-100 space-y-3.5"
+                  >
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1">
+                        অ্যাডমিনের পূর্ণ নাম *
+                      </label>
+                      <input
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                        className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1">
+                          পদবি (Designation)
+                        </label>
+                        <input
+                          type="text"
+                          value={designation}
+                          onChange={(e) => setDesignation(e.target.value)}
+                          placeholder="যেমন: প্রভাষক, আইসিটি"
+                          className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1">
+                          মোবাইল নম্বর
+                        </label>
+                        <input
+                          type="tel"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="017XXXXXXXX"
+                          className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1">
+                        সংক্ষিপ্ত পরিচিতি (Bio)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={bio}
+                        onChange={(e) => setBio(e.target.value)}
+                        placeholder="আপনার সম্পর্কে সংক্ষেপে লিখুন..."
+                        className="w-full bg-slate-100 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+                      />
+                    </div>
+
+                    <div className="flex justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setActivePanel("none")}
+                        className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl "
+                      >
+                        বাতিল
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={saving}
+                        className="bg-[#16697a] hover:bg-[#115361] text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-xl shadow-xs "
+                      >
+                        {saving ? "সেভ হচ্ছে..." : "তথ্য সেভ করুন"}
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* পাসওয়ার্ড আপডেট ফর্ম */}
+                {activePanel === "changePassword" && (
+                  <form
+                    onSubmit={handleUpdatePassword}
+                    className="pt-4 border-t border-gray-100 space-y-3.5"
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1">
+                          নতুন পাসওয়ার্ড *
+                        </label>
+                        <input
+                          type="password"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          placeholder="কমপক্ষে ৬ অক্ষর"
+                          required
+                          className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1">
+                          নতুন পাসওয়ার্ড নিশ্চিত করুন *
+                        </label>
+                        <input
+                          type="password"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          placeholder="পুনরায় পাসওয়ার্ড দিন"
+                          required
+                          className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setActivePanel("none")}
+                        className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl "
+                      >
+                        বাতিল
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={updatingPass}
+                        className="bg-amber-500 hover:bg-amber-600 text-gray-950 text-xs sm:text-sm font-bold px-5 py-2 rounded-xl shadow-xs "
+                      >
+                        {updatingPass
+                          ? "আপডেট হচ্ছে..."
+                          : "পাসওয়ার্ড আপডেট করুন"}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
+              {/* ডানপাশের ৩টি রেসপন্সিভ কন্টেন্ট কার্ড (Video, PDF, Quiz) */}
+              <div className="grid grid-cols-1 gap-4">
+                {/* ১. ভিডিও কন্টেন্ট */}
+                <div
+                  onClick={() => navigate("/student/videos")}
+                  className="group bg-white hover:bg-rose-50/40 border border-gray-200/90 hover:border-red-500 rounded-3xl p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all  flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+                >
+                  <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-linear-to-br from-red-600 to-rose-500 text-white text-lg sm:text-xl flex items-center justify-center shadow-md shrink-0">
+                      ▶
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm sm:text-base font-extrabold text-gray-900 group-hover:text-red-700 transition-colors leading-snug">
+                        ক্লাস ভিডিও লেকচার (Video Content)
+                      </h3>
+                      <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                        YouTube থিয়েটার মোডে আপলোডকৃত ক্লাস ভিডিওগুলো দেখুন।
+                      </p>
+                    </div>
+                  </div>
+                  <span className="w-full sm:w-auto text-center bg-red-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0">
+                    ভিডিও দেখুন →
+                  </span>
+                </div>
 
-              {passMessage && (
-                <p className="text-xs text-red-600 bg-red-50 p-2.5 rounded-lg">
-                  {passMessage}
-                </p>
-              )}
+                {/* ২. PDF কন্টেন্ট */}
+                <div
+                  onClick={() => navigate("/admin")}
+                  className="group bg-white hover:bg-teal-50/40 border border-gray-200/90 hover:border-[#16697a] rounded-3xl p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all  flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+                >
+                  <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-linear-to-br from-[#16697a] to-teal-600 text-white text-lg sm:text-xl flex items-center justify-center shadow-md shrink-0">
+                      📄
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm sm:text-base font-extrabold text-gray-900 group-hover:text-[#16697a] transition-colors leading-snug">
+                        লেকচার শিট ও নোটস (PDF Content)
+                      </h3>
+                      <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                        অ্যাডমিন প্যানেল থেকে নতুন PDF লেকচার শিট যোগ ও পরিচালনা
+                        করুন।
+                      </p>
+                    </div>
+                  </div>
+                  <span className="w-full sm:w-auto text-center bg-[#16697a] text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0">
+                    পরিচালনা →
+                  </span>
+                </div>
 
-              <button
-                type="submit"
-                className="w-full bg-[#000080] hover:bg-blue-950 text-white text-sm font-semibold py-2.5 rounded-xl transition cursor-pointer"
-              >
-                পাসওয়ার্ড আপডেট করুন
-              </button>
-            </form>
+                {/* ৩. কুইজ কন্টেন্ট */}
+                <div
+                  onClick={() => navigate("/admin")}
+                  className="group bg-white hover:bg-blue-50/40 border border-gray-200/90 hover:border-[#000080] rounded-3xl p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all  flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+                >
+                  <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-linear-to-br from-[#000080] to-blue-700 text-amber-300 text-lg sm:text-xl flex items-center justify-center shadow-md shrink-0">
+                      📝
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm sm:text-base font-extrabold text-gray-900 group-hover:text-[#000080] transition-colors leading-snug">
+                        কুইজ সেট ও প্রশ্নব্যাংক (Quiz Content)
+                      </h3>
+                      <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                        নতুন কুইজ তৈরি, AI প্রশ্ন জেনারেশন এবং ফলাফল দেখুন।
+                      </p>
+                    </div>
+                  </div>
+                  <span className="w-full sm:w-auto text-center bg-[#000080] text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0">
+                    ড্যাশবোর্ড →
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </main>
+
       <Footer />
     </div>
   );

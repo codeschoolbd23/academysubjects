@@ -49,7 +49,7 @@ export default function AdminPdfSection({ activeSubject, pdfs }) {
   };
 
   return (
-    <div className="relative overflow-hidden bg-gradient-to-br from-amber-50/50 via-white to-blue-50/40 rounded-3xl p-6 sm:p-7 border border-amber-300/60 shadow-[0_12px_35px_-10px_rgba(245,158,11,0.12)] mb-6">
+    <div className="relative overflow-hidden bg-linear-to-br from-amber-50/50 via-white to-blue-50/40 rounded-3xl p-6 sm:p-7 border border-amber-300/60 shadow-[0_12px_35px_-10px_rgba(245,158,11,0.12)] mb-6">
       {/* ব্যাকগ্রাউন্ড ডেকোরেটিভ গ্লো */}
       <div className="absolute -right-12 -top-12 w-40 h-40 rounded-full bg-amber-400/15 blur-2xl pointer-events-none" />
       <div className="absolute -left-12 -bottom-12 w-40 h-40 rounded-full bg-[#16697a]/10 blur-2xl pointer-events-none" />
@@ -58,7 +58,7 @@ export default function AdminPdfSection({ activeSubject, pdfs }) {
       <div className="relative z-10 flex items-center gap-3.5 text-left pb-5 mb-5 border-b border-amber-200/60">
         <div className="relative shrink-0">
           <div className="absolute inset-0 rounded-2xl bg-[#000080]/20 rotate-6" />
-          <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-gray-950 font-black text-lg flex items-center justify-center shadow-md">
+          <div className="relative w-12 h-12 rounded-2xl bg-linear-to-br from-blue-400 to-orange-500 text-gray-950 font-black text-lg flex items-center justify-center shadow-md">
             📄
           </div>
         </div>
@@ -106,7 +106,7 @@ export default function AdminPdfSection({ activeSubject, pdfs }) {
         <button
           type="submit"
           disabled={isSaving}
-          className="md:col-span-2 bg-gradient-to-r from-[#000080] via-[#16697a] to-[#0f5260] hover:from-[#0a1960] hover:to-[#16697a] text-white font-bold text-sm px-4 py-3 rounded-xl shadow-md shadow-blue-950/20 hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+          className="md:col-span-2 bg-linear-to-r from-[#000080] via-[#16697a] to-[#0f5260] hover:from-[#0a1960] hover:to-[#16697a] text-white font-bold text-sm px-4 py-3 rounded-xl shadow-md shadow-blue-950/20 hover:-translate-y-0.5 active:scale-95 transition-all  flex items-center justify-center gap-1.5"
         >
           <span className="text-amber-300 font-black">+</span>
           <span>{isSaving ? "সেভ হচ্ছে..." : "PDF যুক্ত করুন"}</span>
@@ -149,7 +149,7 @@ export default function AdminPdfSection({ activeSubject, pdfs }) {
                   type="button"
                   onClick={() => handleDeletePdf(item.id, item.title)}
                   title="PDF মুছে ফেলুন"
-                  className="text-xs bg-red-50 hover:bg-red-100 text-red-600 font-bold px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0"
+                  className="text-xs bg-red-50 hover:bg-red-100 text-red-600 font-bold px-3 py-1.5 rounded-xl transition  shrink-0"
                 >
                   ডিলিট
                 </button>

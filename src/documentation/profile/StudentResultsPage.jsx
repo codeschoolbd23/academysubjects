@@ -55,7 +55,7 @@ export default function StudentResultsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans">
       {/* Fully Responsive & Luxury Top Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-lg shadow-blue-950/20 backdrop-blur-md">
+      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-lg shadow-blue-950/20 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
           {/* বামপাশে: ব্র্যান্ড লোগো ও সাবটাইটেল */}
           <div
@@ -63,9 +63,9 @@ export default function StudentResultsPage() {
               setMobileMenuOpen(false);
               navigate("/quiz");
             }}
-            className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group min-w-0"
+            className="flex items-center gap-2.5 sm:gap-3  group min-w-0"
           >
-            {/* <div className="w-1 sm:w-1.5 h-7 sm:h-9 rounded-full bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 shadow-sm shadow-amber-500/30 group-hover:scale-y-110 transition-transform shrink-0" /> */}
+            {/* <div className="w-1 sm:w-1.5 h-7 sm:h-9 rounded-full bg-linear-to-b from-amber-300 via-amber-400 to-orange-500 shadow-sm shadow-amber-500/30 group-hover:scale-y-110 transition-transform shrink-0" /> */}
             <div className="truncate">
               <span className="text-white font-extrabold text-sm sm:text-lg lg:text-xl tracking-wide block leading-tight group-hover:text-amber-300 transition-colors truncate">
                 একাডেমিক-সমাধান
@@ -81,7 +81,7 @@ export default function StudentResultsPage() {
             <button
               type="button"
               onClick={() => navigate("/quiz")}
-              className="inline-flex items-center gap-2 text-sm bg-white/10 hover:bg-white/20 text-slate-100 hover:text-white border border-white/15 font-semibold px-4 py-2 rounded-xl active:scale-95 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 text-sm bg-white/10 hover:bg-white/20 text-slate-100 hover:text-white border border-white/15 font-semibold px-4 py-2 rounded-xl active:scale-95 transition-all "
             >
               <span>📚</span>
               <span>কুইজ পাতা</span>
@@ -92,7 +92,7 @@ export default function StudentResultsPage() {
               onClick={() => navigate("/student/profile")}
               title="প্রোফাইল"
               aria-label="প্রোফাইল"
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-amber-400/20 border border-white/20 hover:border-amber-300/60 text-amber-300 flex items-center justify-center shadow-xs active:scale-95 transition-all cursor-pointer group"
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-amber-400/20 border border-white/20 hover:border-amber-300/60 text-amber-300 flex items-center justify-center shadow-xs active:scale-95 transition-all  group"
             >
               <svg
                 xmlns="http://w3.org"
@@ -114,7 +114,7 @@ export default function StudentResultsPage() {
               onClick={handleLogout}
               title="লগআউট"
               aria-label="লগআউট"
-              className="w-10 h-10 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 flex items-center justify-center shadow-md shadow-amber-500/20 active:scale-95 transition-all cursor-pointer group"
+              className="w-10 h-10 rounded-full bg-linear-to-r from-blue-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 flex items-center justify-center shadow-md shadow-amber-500/20 active:scale-95 transition-all  group"
             >
               <svg
                 xmlns="http://w3.org"
@@ -139,7 +139,7 @@ export default function StudentResultsPage() {
               type="button"
               onClick={() => navigate("/quiz")}
               title="কুইজ পাতা"
-              className="text-xs bg-white/10 hover:bg-white/20 text-amber-300 border border-white/15 font-bold px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+              className="text-xs bg-white/10 hover:bg-white/20 text-amber-300 border border-white/15 font-bold px-2.5 py-1.5 rounded-lg transition "
             >
               📚 কুইজ
             </button>
@@ -148,7 +148,7 @@ export default function StudentResultsPage() {
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="মেনু খুলুন"
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 border border-white/15 transition cursor-pointer"
+              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 border border-white/15 transition "
             >
               {mobileMenuOpen ? (
                 <svg
@@ -217,7 +217,7 @@ export default function StudentResultsPage() {
                 setMobileMenuOpen(false);
                 handleLogout();
               }}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-gray-950 font-bold text-sm mt-2"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-linear-to-r from-blue-400 to-orange-500 text-gray-950 font-bold text-sm mt-2"
             >
               <span>লগআউট</span>
               <svg

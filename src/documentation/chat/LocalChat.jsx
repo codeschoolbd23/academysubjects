@@ -79,7 +79,7 @@ export default function LocalChat({ userName = "শিক্ষার্থী" 
       {isOpen && (
         <div className="mb-3 w-80 sm:w-96 bg-white  shadow-2xl border border-gray-200 overflow-hidden flex flex-col">
           {/* হেডার */}
-          <div className="bg-gradient-to-r from-[#000080] to-[#16697a] text-white px-4 py-3.5 flex items-center justify-between">
+          <div className="bg-linear-to-r from-[#000080] to-[#16697a] text-white px-4 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
               <div>
@@ -97,14 +97,14 @@ export default function LocalChat({ userName = "শিক্ষার্থী" 
                 type="button"
                 onClick={handleClearChat}
                 title="চ্যাট মুছুন"
-                className="text-[11px] bg-white/15 hover:bg-red-500/80 text-white px-2 py-1 rounded-lg transition cursor-pointer"
+                className="text-[11px] bg-white/15 hover:bg-red-500/80 text-white px-2 py-1 rounded-lg transition "
               >
                 ক্লিয়ার
               </button>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="text-white/80 hover:text-white px-2 py-1 text-sm font-bold cursor-pointer"
+                className="text-white/80 hover:text-white px-2 py-1 text-sm font-bold "
               >
                 ✕
               </button>
@@ -160,7 +160,7 @@ export default function LocalChat({ userName = "শিক্ষার্থী" 
             />
             <button
               type="submit"
-              className="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer shrink-0"
+              className="bg-linear-to-r from-blue-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition  shrink-0"
             >
               পাঠান
             </button>
@@ -173,7 +173,7 @@ export default function LocalChat({ userName = "শিক্ষার্থী" 
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="চ্যাট খুলুন"
-        className="ml-auto w-13 h-13 rounded-full bg-gradient-to-r from-[#000080] to-[#16697a] hover:scale-105 text-white shadow-xl border-2 border-amber-400/70 flex items-center justify-center transition-all cursor-pointer"
+        className="ml-auto w-13 h-13 rounded-full bg-linear-to-r from-[#000080] to-[#16697a] hover:scale-105 text-white shadow-xl border-2 border-amber-400/70 flex items-center justify-center transition-all "
       >
         <svg
           xmlns="http://w3.org"

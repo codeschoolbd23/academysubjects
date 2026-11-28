@@ -57,14 +57,14 @@ export default function ChatMessageBubble({
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="text-xs text-gray-500 hover:bg-gray-100 px-2.5 py-1 rounded-lg cursor-pointer"
+              className="text-xs text-gray-500 hover:bg-gray-100 px-2.5 py-1 rounded-lg "
             >
               বাতিল
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="text-xs bg-[#16697a] text-white font-bold px-3 py-1 rounded-lg cursor-pointer"
+              className="text-xs bg-[#16697a] text-white font-bold px-3 py-1 rounded-lg "
             >
               সেভ
             </button>
@@ -98,7 +98,7 @@ export default function ChatMessageBubble({
                 onClick={() => setMenuOpen(!menuOpen)}
                 aria-label="মেসেজ অপশন"
                 title="অপশন"
-                className="w-6 h-6 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-200/70 transition cursor-pointer"
+                className="w-6 h-6 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-200/70 transition "
               >
                 <svg
                   xmlns="http://w3.org"
@@ -127,7 +127,7 @@ export default function ChatMessageBubble({
                         setEditText(msg.text);
                         setIsEditing(true);
                       }}
-                      className="w-full px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-slate-100 flex items-center gap-2 cursor-pointer"
+                      className="w-full px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-slate-100 flex items-center gap-2 "
                     >
                       <span>✏️</span>
                       <span>এডিট</span>
@@ -141,7 +141,7 @@ export default function ChatMessageBubble({
                         setMenuOpen(false);
                         onDelete(msg.id);
                       }}
-                      className="w-full px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center gap-2 cursor-pointer"
+                      className="w-full px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center gap-2 "
                     >
                       <span>🗑️</span>
                       <span>ডিলিট</span>

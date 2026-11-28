@@ -9,6 +9,8 @@ import AdminPage from './documentation/account/AdminPage';
 import AdminProfilePage from './documentation/profile/AdminProfilePage';
 import StudentProfilePage from './documentation/profile/StudentProfilePage';
 import StudentResultsPage from './documentation/profile/StudentResultsPage';
+import AdminStudentApproval from './documentation/account/AdminApprovalPage';
+import StudentVideosPage from './documentation/youtube/StudentVideosPage';
 
 
 export default function App() {
@@ -103,6 +105,8 @@ export default function App() {
           }
         />
         <Route path="/student/results" element={<StudentResultsPage />} />
+        <Route path="/admin/approval" element={<AdminStudentApproval />} />
+        <Route path="/student/videos" element={<StudentVideosPage />} />
       </Routes>
     </BrowserRouter>
   );
