@@ -75,60 +75,71 @@ export default function StudentResultsPage() {
               </span>
             </div>
           </div>
-
-          {/* ডানপাশে (ডেস্কটপ ও ট্যাবলেট ভিউ: md এবং বড় স্ক্রিনে) */}
-          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          {/* ডানপাশে (ডেস্কটপ ও ট্যাবলেট ভিউ: স্মার্ট হোভার ও আধুনিক আইকনসহ) */}
+          <div className="hidden md:flex items-center gap-3 shrink-0">
+            {/* ১. কুইজ পাতা বাটন */}
             <button
               type="button"
               onClick={() => navigate("/quiz")}
-              className="inline-flex items-center gap-2 text-sm bg-white/10 hover:bg-white/20 text-slate-100 hover:text-white border border-white/15 font-semibold px-4 py-2 rounded-xl active:scale-95 transition-all "
+              className="group inline-flex items-center gap-2 text-xs sm:text-sm bg-white/12 hover:bg-amber-400 text-white hover:text-[#000080] border border-white/25 hover:border-amber-300 font-extrabold px-4 py-2 !rounded-xl shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(251,191,36,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
             >
-              <span>📚</span>
+              <span className="w-5 h-5 !rounded-full bg-amber-400 group-hover:bg-[#000080] text-[#000080] group-hover:text-amber-300 flex items-center justify-center shrink-0 transition-colors">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-3.5 h-3.5"
+                >
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </span>
               <span>কুইজ পাতা</span>
             </button>
 
+            {/* ২. প্রোফাইল আইকন বাটন */}
             <button
               type="button"
               onClick={() => navigate("/student/profile")}
-              title="প্রোফাইল"
-              aria-label="প্রোফাইল"
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-amber-400/20 border border-white/20 hover:border-amber-300/60 text-amber-300 flex items-center justify-center shadow-xs active:scale-95 transition-all  group"
+              title="আমার প্রোফাইল"
+              aria-label="আমার প্রোফাইল"
+              className="group w-10 h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] !rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(251,191,36,0.5)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
             >
               <svg
-                xmlns="http://w3.org"
                 viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                fill="currentColor"
                 className="w-5 h-5 group-hover:scale-110 transition-transform"
               >
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
+                <path
+                  fillRule="evenodd"
+                  d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z"
+                  clipRule="evenodd"
+                />
               </svg>
             </button>
 
+            {/* ৩. লগআউট বাটন (তীর চিহ্নের বদলে আধুনিক Power Off আইকন) */}
             <button
               type="button"
               onClick={handleLogout}
               title="লগআউট"
               aria-label="লগআউট"
-              className="w-10 h-10 rounded-full bg-linear-to-r from-blue-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 flex items-center justify-center shadow-md shadow-amber-500/20 active:scale-95 transition-all  group"
+              className="group w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white !rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
             >
               <svg
-                xmlns="http://w3.org"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth="2.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="w-5 h-5 group-hover:translate-x-0.5 transition-transform"
+                className="w-5 h-5 group-hover:rotate-12 transition-transform"
               >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
+                <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                <line x1="12" y1="2" x2="12" y2="12" />
               </svg>
             </button>
           </div>

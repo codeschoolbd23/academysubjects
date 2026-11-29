@@ -29,6 +29,7 @@ import EditSubjectModal from '../quize/EditSubjectModal';
 import EditQuizBankModal from '../quize/EditQuizBankModal';
 import AdminStudentApproval from './AdminApprovalPage';
 import AdminVideoSection from '../quize/AdminVideoSection';
+import AdminBookSection from '../book/AdminBookSection';
 
 const DEFAULT_SUBJECTS = [
   { id: 'physics', title: 'পদার্থবিজ্ঞান', subtitle: 'Physics', badge: 'P' },
@@ -92,7 +93,19 @@ export default function AdminPage() {
   // ২. AdminPage কম্পোনেন্টের ভেতরে নিচের স্টেটগুলো যোগ করুন:
   const [editingSubject, setEditingSubject] = useState(null);
   const [editingQuizBank, setEditingQuizBank] = useState(null);
-  
+  const [books, setBooks] = useState([]);
+
+  useEffect(() => {
+    const unsubBooks = onSnapshot(
+      collection(db, "academicBooks"),
+      (snapshot) => {
+        const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setBooks(list);
+      },
+    );
+    return () => unsubBooks();
+  }, []);
+
   const navigate = useNavigate();
   const [videos, setVideos] = useState([]);
 
@@ -1073,6 +1086,8 @@ const adminContentClassCSS =
                   activeSubject={activeSubject}
                   videos={videos}
                 />
+                {/* পাঠ্যবই ও গাইড বই লাইব্রেরি ব্যবস্থাপনা সেকশন */}
+                <AdminBookSection books={books} />
               </>
             )}
 

@@ -11,6 +11,8 @@ import StudentProfilePage from './documentation/profile/StudentProfilePage';
 import StudentResultsPage from './documentation/profile/StudentResultsPage';
 import AdminStudentApproval from './documentation/account/AdminApprovalPage';
 import StudentVideosPage from './documentation/youtube/StudentVideosPage';
+import AcademicBooksPage from './documentation/book/AcademicBooksPage';
+import StudentLocalLockerPage from './documentation/LockerPage/StudentLocalLockerPage';
 
 
 export default function App() {
@@ -107,6 +109,8 @@ export default function App() {
         <Route path="/student/results" element={<StudentResultsPage />} />
         <Route path="/admin/approval" element={<AdminStudentApproval />} />
         <Route path="/student/videos" element={<StudentVideosPage />} />
+        <Route path="/student/books" element={<AcademicBooksPage />} />
+        <Route path="/student/locker" element={<StudentLocalLockerPage />} />
       </Routes>
     </BrowserRouter>
   );

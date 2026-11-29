@@ -20,7 +20,7 @@ import QuizNotificationBell from "./QuizNotificationBell";
 import StudentSupportChat from "../chat/StudentSupportChat";
 import { CLASS_OPTIONS } from "../constants/classes";
 import MathText from "../json/MathText";
-import StudentVideoGallery from "./StudentVideoGallery";
+import StudentVideoGallery from "../youtube/StudentVideoGallery";
 
 export default function QuizPage() {
   const [subjects, setSubjects] = useState([]);
@@ -374,169 +374,230 @@ export default function QuizPage() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans">
       {/* Responsive Navbar with Three-Line Hamburger Menu */}
-      <header className="fixed top-0 left-0 right-0 z-40 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
-          {/* ব্র্যান্ড নাম ও শিক্ষার্থীর শ্রেণি ব্যাজ */}
-          <div
-            onClick={() => {
-              resetAll();
-              setMobileMenuOpen(false);
-            }}
-            className="flex items-center gap-2.5  min-w-0"
-          >
-            {/* <div className="w-1.5 h-8 sm:h-9 rounded-full bg-linear-to-b from-amber-300 via-amber-400 to-orange-500 shrink-0" /> */}
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-white font-extrabold text-base sm:text-lg lg:text-xl tracking-wide leading-tight">
+      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2">
+          {/* বাম পাশ: ব্র্যান্ড নাম ও স্পষ্ট শ্রেণি ব্যাজ */}
+          <div className="flex items-center gap-2.5 min-w-0 shrink-0">
+            <div className="text-left">
+              <div className="flex items-center gap-2">
+                <span className="text-white font-extrabold text-base sm:text-lg lg:text-xl tracking-wide leading-tight whitespace-nowrap">
                   একাডেমিক-সমাধান
                 </span>
-
-                {/* শিক্ষার্থীর শ্রেণি ব্যাজ */}
                 {userClass && !isAdmin && (
-                  <span className="inline-flex items-center gap-1 bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full shadow-2xs">
-                    <span>🎓</span>
-                    <span>{userClass}</span>
+                  <span className="hidden sm:inline-block bg-amber-400 text-gray-950 text-[10px] lg:text-xs font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-2xs">
+                    {userClass}
                   </span>
                 )}
               </div>
-
-              <span className="hidden sm:block text-[10px] text-amber-300/80 font-semibold uppercase tracking-[0.18em] mt-0.5">
+              <span className="hidden lg:block text-[10px] text-amber-300/90 font-semibold tracking-wider">
                 স্মার্ট লার্নিং পোর্টাল
               </span>
             </div>
           </div>
 
-          {/* ডেস্কটপ ও ট্যাবলেট বাটনসমূহ (md স্ক্রিন থেকে বড় ডিভাইসে দেখাবে) */}
-          <div className="hidden md:flex items-center gap-2.5">
-            {isAdmin && (
-              <button
-                onClick={() => navigate("/admin")}
-                className="inline-flex items-center gap-1.5 text-sm bg-emerald-500/90 hover:bg-emerald-500 text-white font-semibold px-3.5 py-2 rounded-xl transition "
-              >
-                <span>⚙️</span>
-                <span>অ্যাডমিন প্যানেল</span>
-              </button>
-            )}
-
-            <button
-              onClick={() => navigate("/student/results")}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/30 font-bold px-3.5 py-2 rounded-xl transition "
-            >
-              <span>📊</span>
-              <span className="hidden sm:inline">ফলাফল ও উত্তরপত্র</span>
-            </button>
-            {/* স্মার্ট বিষয় তালিকা ড্রপডাউন মেনু */}
-            <div className="relative" ref={dropdownRef}>
-              <button
-                type="button"
-                onClick={() => setSubjectDropdownOpen(!subjectDropdownOpen)}
-                className="inline-flex items-center gap-1.5 text-sm bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 font-medium px-3.5 py-2 rounded-xl transition "
-              >
-                <span>📚</span>
-                <span>
-                  {selectedSubject ? selectedSubject.title : "বিষয় তালিকা"}
-                </span>
-                <svg
-                  xmlns="http://w3.org"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={`w-3.5 h-3.5 text-amber-300 transition-transform duration-200 ${
-                    subjectDropdownOpen ? "rotate-180" : ""
-                  }`}
-                >
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
-
-              {/* ড্রপডাউন তালিকা */}
-              {subjectDropdownOpen && (
-                <div className="absolute right-0 mt-2.5 w-64 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden z-50">
-                  <div className="bg-[#000080] text-white px-4 py-2.5 flex items-center justify-between">
-                    <span className="text-xs font-bold tracking-wide">
-                      বিষয় নির্বাচন করুন
-                    </span>
-                    <span className="text-[10px] bg-amber-400 text-gray-900 font-bold px-2 py-0.5 rounded-full">
-                      {validSubjects.length}টি
-                    </span>
-                  </div>
-
-                  <div className="max-h-72 overflow-y-auto divide-y divide-gray-100">
-                    {/* সব বিষয়ের মূল পাতায় ফেরার অপশন */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        resetAll();
-                        setSubjectDropdownOpen(false);
-                      }}
-                      className="w-full text-left px-4 py-2.5 text-xs font-bold text-[#16697a] hover:bg-slate-50 flex items-center justify-between "
-                    >
-                      <span>🏠 সকল বিষয়ের মূল পাতা</span>
-                    </button>
-
-                    {validSubjects.length === 0 ? (
-                      <p className="text-center text-xs text-gray-500 py-6">
-                        কোনো বিষয় পাওয়া যায়নি
-                      </p>
-                    ) : (
-                      validSubjects.map((sub) => {
-                        const isCurrent = selectedSubject?.id === sub.id;
-                        return (
-                          <button
-                            key={sub.id}
-                            type="button"
-                            onClick={() => {
-                              setSelectedQuizBank(null);
-                              setSelectedSubject(sub);
-                              setSubjectDropdownOpen(false);
-                            }}
-                            className={`w-full text-left px-4 py-3 text-sm flex items-center justify-between transition  ${
-                              isCurrent
-                                ? "bg-amber-50 text-[#000080] font-bold"
-                                : "text-gray-800 hover:bg-slate-50 font-medium"
-                            }`}
-                          >
-                            <div className="flex items-center gap-2.5 truncate">
-                              <span className="w-6 h-6 rounded-lg bg-linear-to-br from-blue-400 to-orange-500 text-gray-950 font-extrabold text-xs flex items-center justify-center shrink-0">
-                                {sub.badge}
-                              </span>
-                              <span className="truncate">{sub.title}</span>
-                            </div>
-                            <span className="text-xs text-gray-400">→</span>
-                          </button>
-                        );
-                      })
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-            {/* শুধু প্রোফাইল আইকন বাটন (ভেক্টর SVG আইকন) */}
+          {/* ডান পাশ: ডেস্কটপ ও ট্যাবলেট বাটনসমূহ (সব বাটন এক লাইনে থাকবে) */}
+          <div className="hidden md:flex items-center gap-2 lg:gap-2.5 shrink-0">
+            {/* ফলাফল ও উত্তরপত্র বাটন */}
             <button
               type="button"
-              onClick={() =>
-                navigate(isAdmin ? "/admin/profile" : "/student/profile")
-              }
-              title="প্রোফাইল"
-              aria-label="প্রোফাইল"
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-amber-400/20 border border-white/20 hover:border-amber-300/60 text-amber-300 flex items-center justify-center shadow-xs active:scale-95 transition-all  group"
+              onClick={() => navigate("/student/results")}
+              className="inline-flex items-center gap-1 text-xs lg:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
             >
               <svg
                 xmlns="http://w3.org"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.2"
+                strokeWidth="2.3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="w-5 h-5 group-hover:scale-110 transition-transform"
+                className="w-4 h-4 text-amber-300 shrink-0"
               >
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
               </svg>
+              <span>ফলাফল ও উত্তরপত্র</span>
+            </button>
+
+            {/* বিষয় তালিকা ড্রপডাউন বাটন */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setSubjectDropdownOpen(!subjectDropdownOpen)}
+                className="inline-flex items-center gap-1 text-xs lg:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
+              >
+                <svg
+                  xmlns="http://w3.org"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4 h-4 text-sky-300 shrink-0"
+                >
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                </svg>
+                <span>বিষয় তালিকা</span>
+                <span className="text-[10px] text-amber-300">▼</span>
+              </button>
+
+              {/* ড্রপডাউন তালিকা */}
+              {subjectDropdownOpen && (
+                <div className="absolute right-0 mt-2 w-76 sm:w-84 bg-white rounded-none border-2 border-[#000080] border-b-4 border-b-red-600 shadow-[0_22px_50px_-10px_rgba(0,0,128,0.45)] z-50 overflow-hidden text-left">
+                  {/* একদম ওপরে ৪ রঙের (Red-Yellow-Blue-Orange) স্মার্ট স্ট্রিপ */}
+                  <div className="w-full h-1.5 flex">
+                    <div className="flex-1 bg-red-600" />
+                    <div className="flex-1 bg-yellow-400" />
+                    <div className="flex-1 bg-[#000080]" />
+                    <div className="flex-1 bg-orange-500" />
+                  </div>
+
+                  {/* হেডার বার (Blue + Orange + Red-Yellow ব্যাজ) */}
+                  <div className="bg-gradient-to-r from-[#000080] via-blue-900 to-red-800 px-4 py-2.5 flex items-center justify-between border-b-2 border-yellow-400">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-5 bg-yellow-400 inline-block" />
+                      <span className="text-white font-black text-sm tracking-wide">
+                        বিষয় নির্বাচন করুন
+                      </span>
+                    </div>
+                    <span className="bg-orange-500 text-white text-xs font-black px-2.5 py-0.5 rounded-none border-b-2 border-yellow-300 shadow-xs">
+                      {subjects.length}টি
+                    </span>
+                  </div>
+
+                  {/* সকল বিষয়ের মূল পাতা বাটন (Yellow-Orange থিম) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedSubject(null);
+                      setSelectedQuizBank(null);
+                      setSubjectDropdownOpen(false);
+                    }}
+                    className="group w-full px-4 py-2.5 bg-gradient-to-r from-yellow-50 to-orange-50/80 hover:from-orange-500 hover:to-red-600 border-b-2 border-blue-100 flex items-center justify-between transition-all cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-8 h-8 rounded-none bg-[#000080] group-hover:bg-yellow-400 text-yellow-300 group-hover:text-gray-950 flex items-center justify-center text-sm font-bold shadow-2xs transition-colors">
+                        🏠
+                      </span>
+                      <span className="text-xs sm:text-sm font-black text-[#000080] group-hover:text-white transition-colors">
+                        সকল বিষয়ের মূল পাতা
+                      </span>
+                    </div>
+
+                    <span className="w-6 h-6 rounded-none bg-orange-500/15 group-hover:bg-white/20 text-orange-600 group-hover:text-white flex items-center justify-center transition-transform group-hover:rotate-90 duration-300">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-3.5 h-3.5"
+                      >
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                      </svg>
+                    </span>
+                  </button>
+
+                  {/* বিষয়সমূহের তালিকা (max-h-[65vh] এবং pb-4 দেওয়ায় শেষের বিষয়টি আর কাটবে না) */}
+                  <div className="max-h-[65vh] overflow-y-auto divide-y divide-blue-100 pb-4">
+                    {subjects.map((sub, idx) => {
+                      const isActive = selectedSubject?.id === sub.id;
+                      const badgeStyles = [
+                        "from-red-600 to-red-700 text-yellow-300 border-yellow-400",
+                        "from-[#000080] to-blue-700 text-yellow-300 border-orange-500",
+                        "from-orange-500 to-amber-500 text-white border-[#000080]",
+                        "from-yellow-400 to-amber-500 text-gray-950 border-red-600",
+                      ];
+                      const currentBadge =
+                        badgeStyles[idx % badgeStyles.length];
+
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSubject(sub);
+                            setSelectedQuizBank(null);
+                            setSubjectDropdownOpen(false);
+                          }}
+                          className={`group w-full px-4 py-3 flex items-center justify-between gap-3 transition-all duration-200 cursor-pointer text-left ${
+                            isActive
+                              ? "bg-yellow-50 border-l-4 border-l-red-600"
+                              : "bg-white hover:bg-gradient-to-r hover:from-blue-50/90 hover:via-yellow-50/70 hover:to-orange-50/70 hover:border-l-4 hover:border-l-orange-500"
+                          }`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            {/* Red-Yellow-Blue-Orange ব্যাজ আইকন */}
+                            <span
+                              className={`w-9 h-9 rounded-none bg-gradient-to-br ${currentBadge} font-black text-sm flex items-center justify-center border-b-2 shadow-sm shrink-0 group-hover:scale-105 transition-transform`}
+                            >
+                              {sub.badge ||
+                                (sub.title || "S").charAt(0).toUpperCase()}
+                            </span>
+
+                            <div className="min-w-0 flex-1">
+                              <span className="block text-sm font-extrabold text-[#000080] group-hover:text-red-600 transition-colors truncate">
+                                {sub.title}
+                              </span>
+                              {sub.subtitle && (
+                                <span className="block text-[10px] font-bold text-orange-600 uppercase tracking-wider truncate">
+                                  {sub.subtitle}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* ডানপাশের অ্যাকশন Chevron */}
+                          <span className="w-6 h-6 rounded-none bg-blue-50 group-hover:bg-red-600 text-[#000080] group-hover:text-yellow-300 flex items-center justify-center transition-all group-hover:scale-110 shrink-0">
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="w-3.5 h-3.5"
+                            >
+                              <polyline points="9 18 15 12 9 6" />
+                            </svg>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+            {/* ডেস্কটপ ও ট্যাবলেট ভিউতে বই ও গাইড বাটন */}
+            {/* বই ও গাইড বাটন */}
+            <button
+              type="button"
+              onClick={() => navigate("/student/books")}
+              className="inline-flex items-center gap-1 text-xs lg:text-sm bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
+            >
+              <svg
+                xmlns="http://w3.org"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-4 h-4 text-emerald-300 shrink-0"
+              >
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+              <span>বই ও গাইড</span>
             </button>
 
             <QuizNotificationBell
@@ -552,27 +613,50 @@ export default function QuizPage() {
                 setSelectedSubject(sub);
               }}
             />
-            {/* শুধু লগআউট আইকন বাটন (ভেক্টর SVG আইকন) */}
+            {/* শুধু প্রোফাইল আইকন বাটন (ভেক্টর SVG আইকন) */}
+           
+            {/* ২. প্রোফাইল আইকন বাটন */}
+            <button
+              type="button"
+              onClick={() =>
+                navigate(isAdmin ? "/admin/profile" : "/student/profile")
+              }
+              title="আমার প্রোফাইল"
+              aria-label="আমার প্রোফাইল"
+              className="group w-10 h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] !rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(251,191,36,0.5)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="w-5 h-5 group-hover:scale-110 transition-transform"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </button>
+
+            {/* ৩. লগআউট বাটন (তীর চিহ্নের বদলে আধুনিক Power Off আইকন) */}
             <button
               type="button"
               onClick={handleLogout}
               title="লগআউট"
               aria-label="লগআউট"
-              className="w-10 h-10 rounded-full bg-linear-to-r from-blue-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 flex items-center justify-center shadow-md shadow-amber-500/20 active:scale-95 transition-all  group"
+              className="group w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white !rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
             >
               <svg
-                xmlns="http://w3.org"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth="2.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="w-5 h-5 group-hover:translate-x-0.5 transition-transform"
+                className="w-5 h-5 group-hover:rotate-12 transition-transform"
               >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
+                <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                <line x1="12" y1="2" x2="12" y2="12" />
               </svg>
             </button>
           </div>
@@ -651,48 +735,75 @@ export default function QuizPage() {
               </button>
             )}
 
+            {/* ১. ফলাফল ও উত্তরপত্র (উজ্জ্বল গোল্ডেন-অরেঞ্জ চার্ট আইকন) */}
             <button
-              onClick={() => navigate("/student/results")}
-              className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-white font-medium text-sm"
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                navigate("/student/results");
+              }}
+              className="w-full text-left flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition cursor-pointer"
             >
-              <span>📊</span>
-              <span>ফলাফল ও উত্তরপত্র</span>
-            </button>
-            {/* মোবাইল রেসপন্সিভ "বিষয় তালিকা" ড্রপডাউন মেনু */}
-            <div className="bg-white/5 rounded-xl overflow-hidden border border-white/10">
-              <button
-                type="button"
-                onClick={() =>
-                  setMobileSubjectDropdownOpen(!mobileSubjectDropdownOpen)
-                }
-                className="w-full text-left flex items-center justify-between px-4 py-2.5 hover:bg-white/15 text-white font-medium text-sm  transition"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span>📚</span>
-                  <span>
-                    {selectedSubject ? selectedSubject.title : "বিষয় তালিকা"}
-                  </span>
-                </div>
-
+              <span className="w-6 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
                 <svg
                   xmlns="http://w3.org"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.5"
+                  strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className={`w-4 h-4 text-amber-300 transition-transform duration-200 ${
+                  className="w-4.5 h-4.5"
+                >
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+              </span>
+              <span>ফলাফল ও উত্তরপত্র</span>
+            </button>
+            {/* মোবাইল রেসপন্সিভ "বিষয় তালিকা" ড্রপডাউন মেনু */}
+            <div className="bg-white/5 rounded-2xl overflow-hidden border border-white/15">
+              {/* ২. বিষয় তালিকা বাটন (সঠিক স্টেট setMobileSubjectDropdownOpen যুক্ত) */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setMobileSubjectDropdownOpen((prev) => !prev);
+                }}
+                className="w-full text-left flex items-center justify-between px-4 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-sm transition cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-2xl bg-sky-400/20 text-sky-300 flex items-center justify-center shrink-0">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="w-4.5 h-4.5"
+                    >
+                      <rect x="3" y="3" width="7" height="7" />
+                      <rect x="14" y="3" width="7" height="7" />
+                      <rect x="14" y="14" width="7" height="7" />
+                      <rect x="3" y="14" width="7" height="7" />
+                    </svg>
+                  </span>
+                  <span>বিষয় তালিকা</span>
+                </div>
+                <span
+                  className={`text-amber-300 text-xs transition-transform duration-200 ${
                     mobileSubjectDropdownOpen ? "rotate-180" : ""
                   }`}
                 >
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
+                  ▼
+                </span>
               </button>
 
               {/* ড্রপডাউন ভেতরের বিষয়সমূহ */}
               {mobileSubjectDropdownOpen && (
-                <div className="bg-[#000055] border-t border-white/10 px-2 py-2 space-y-1 max-h-60 overflow-y-auto">
+                <div className="bg-[#000055] border-t border-white/15 px-2.5 py-2.5 space-y-1.5 max-h-64 overflow-y-auto">
                   {/* সকল বিষয়ের মূল পাতায় ফেরার বাটন */}
                   <button
                     type="button"
@@ -701,10 +812,12 @@ export default function QuizPage() {
                       setMobileSubjectDropdownOpen(false);
                       setMobileMenuOpen(false);
                     }}
-                    className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-amber-300 hover:bg-white/10 text-xs font-bold "
+                    className="w-full text-left flex items-center justify-between px-3 py-2.5 rounded-none bg-emerald-600/20 hover:bg-emerald-600 text-amber-300 hover:text-white border-l-4 border-emerald-400 text-xs font-extrabold transition cursor-pointer"
                   >
-                    <span>🏠</span>
-                    <span>সকল বিষয়ের মূল পাতা</span>
+                    <div className="flex items-center gap-2">
+                      <span>🏠</span>
+                      <span>সকল বিষয়ের মূল পাতা</span>
+                    </div>
                   </button>
 
                   {validSubjects.length === 0 ? (
@@ -724,25 +837,35 @@ export default function QuizPage() {
                             setMobileSubjectDropdownOpen(false);
                             setMobileMenuOpen(false);
                           }}
-                          className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm transition  ${
+                          className={`w-full text-left flex items-center justify-between px-3 py-2.5 rounded-none text-xs sm:text-sm transition cursor-pointer ${
                             isCurrent
-                              ? "bg-amber-400 text-gray-950 font-bold"
-                              : "text-slate-100 hover:bg-white/10 font-medium"
+                              ? "bg-amber-400 text-gray-950 font-black border-l-4 border-red-600"
+                              : "bg-white/5 hover:bg-white/15 text-slate-100 font-bold"
                           }`}
                         >
-                          <div className="flex items-center gap-2 truncate">
+                          <div className="flex items-center gap-2.5 truncate">
                             <span
-                              className={`w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-extrabold shrink-0 ${
+                              className={`w-6 h-6 rounded-none flex items-center justify-center text-xs font-black shrink-0 ${
                                 isCurrent
                                   ? "bg-[#000080] text-amber-300"
-                                  : "bg-amber-400/20 text-amber-300"
+                                  : "bg-orange-500 text-white"
                               }`}
                             >
                               {sub.badge}
                             </span>
                             <span className="truncate">{sub.title}</span>
                           </div>
-                          <span className="text-xs opacity-75">→</span>
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="w-3.5 h-3.5 opacity-80 shrink-0"
+                          >
+                            <polyline points="9 18 15 12 9 6" />
+                          </svg>
                         </button>
                       );
                     })
@@ -751,14 +874,56 @@ export default function QuizPage() {
               )}
             </div>
 
+            {/* ৩. পাঠ্যবই ও গাইড বই (উজ্জ্বল এমারেল্ড-গ্রিন খোলা বই আইকন) */}
             <button
+              type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                navigate(isAdmin ? "/admin/profile" : "/student/profile");
+                navigate("/student/books");
               }}
-              className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-white font-medium text-sm"
+              className="w-full text-left flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition cursor-pointer"
             >
-              <span>👤</span>
+              <span className="w-8 h-8 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center shrink-0">
+                <svg
+                  xmlns="http://w3.org"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4.5 h-4.5"
+                >
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+              </span>
+              <span>পাঠ্যবই ও গাইড বই</span>
+            </button>
+            {/* ৪. আমার প্রোফাইল (উজ্জ্বল গোল্ডেন ইউজার প্রোফাইল আইকন) */}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                navigate("/student/profile");
+              }}
+              className="w-full text-left flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition cursor-pointer"
+            >
+              <span className="w-8 h-8 rounded-xl bg-orange-400/25 text-amber-300 flex items-center justify-center shrink-0">
+                <svg
+                  xmlns="http://w3.org"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4.5 h-4.5"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </span>
               <span>আমার প্রোফাইল</span>
             </button>
 
@@ -767,7 +932,7 @@ export default function QuizPage() {
                 setMobileMenuOpen(false);
                 handleLogout();
               }}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-linear-to-r from-blue-400 to-orange-500 text-gray-950 font-bold text-sm mt-2"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-linear-to-r from-blue-400 to-orange-500 text-gray-950 font-semibold text-sm mt-2"
             >
               <span>লগআউট</span>
               <svg
@@ -790,7 +955,7 @@ export default function QuizPage() {
       </header>
 
       {/* Main Content */}
-      <main className="pt-20 sm:pt-24 flex-1 flex items-center justify-center p-4 sm:p-6">
+      <main className="flex-1 pt-15 sm:pt-20 max-w-6xl w-full mx-auto px-0 sm:px-2 pb-2 flex flex-col items-center">
         {/* অনুমোদন যাচাই ও লক স্ক্রিন */}
         {checkingApproval ? (
           <div className="bg-white rounded-3xl p-10 text-center border border-gray-200 max-w-md w-full">
@@ -812,43 +977,41 @@ export default function QuizPage() {
               ও লেকচার শিট PDF দেখতে পারবেন।
             </p>
             <div className="pt-2">
-              <span className="inline-flex items-center gap-2 text-xs font-bold bg-blue-50 text-[#000080] px-4 py-2 rounded-full">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold bg-blue-50 text-[#000080] px-4 py-2 rounded-full">
                 💬 প্রয়োজনে নিচের ডান কোণার চ্যাট বাটনে মেসেজ দিন
               </span>
             </div>
           </div>
         ) : (
           <>
-            {/* 👉 আপনার আগের ধাপ ১, ধাপ ২, ধাপ ৩ এবং ধাপ ৪-এর সব কোড এই ব্লকের ভেতরে থাকবে */}{" "}
             {/* ধাপ ১: সকল বিষয়ের মূল পাতা (Smart & Luxury Dashboard Look) */}
             {!selectedSubject && (
-              <div className="w-full max-w-5xl py-4 space-y-8">
+              <div className="w-full max-w-5xl space-y-5">
                 {/* ১. প্রিমিয়াম হিরো হেডার কার্ড */}
-                <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#000070] via-[#000080] to-[#16697a] p-6 sm:p-10 text-white shadow-xl border border-amber-400/20">
+                <div className="relative overflow-hidden SM:rounded-3xl bg-linear-to-br from-[#000070] via-[#000080] to-[#16697a] px-2 py-3 sm:p-8 text-white shadow-xl border border-amber-400/20">
                   {/* ডেকোরেটিভ ব্যাকগ্রাউন্ড গ্লো */}
                   <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-amber-400/15 blur-3xl pointer-events-none" />
                   <div className="absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-teal-400/15 blur-3xl pointer-events-none" />
 
-                  <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                    <div className="space-y-3 text-left max-w-xl">
-                      <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 backdrop-blur-xs px-3.5 py-1 rounded-full">
+                  <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+                    <div className="space-y-4 text-left max-w-xl">
+                      <div className="inline-flex items-center gap-1 bg-white/10 border border-white/15 backdrop-blur-xs px-2 py-1 rounded-full">
                         <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                        <span className="text-[11px] sm:text-xs font-bold text-amber-300 tracking-wide">
+                        <span className="text-[11px] sm:text-xs font-semibold text-amber-300 tracking-wide">
                           {userClass
                             ? `🎓 শ্রেণি: ${userClass}`
                             : "📚 একাডেমিক স্টাডি ও কুইজ পোর্টাল"}
                         </span>
                       </div>
 
-                      <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-snug">
-                        আপনার কাঙ্ক্ষিত{" "}
+                      <p className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-snug">
                         <span className="bg-linear-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent">
                           বিষয় নির্বাচন
                         </span>{" "}
                         করুন
-                      </h1>
+                      </p>
 
-                      <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
+                      <p className="text-xs  text-blue-100/90 leading-relaxed">
                         অধ্যায়ভিত্তিক লেকচার শিট PDF ডাউনলোড করুন এবং
                         সময়সীমাভিত্তিক অনলাইন মডেল টেস্ট দিয়ে নিজের প্রস্তুতি
                         যাচাই করুন।
@@ -856,7 +1019,7 @@ export default function QuizPage() {
                     </div>
 
                     {/* ডানপাশের কুইক স্ট্যাটাস বক্স */}
-                    <div className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+                    <div className="grid grid-cols-3 gap-2.5 sm:gap-2 shrink-0">
                       <div className="bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-3 sm:p-4 text-center">
                         <p className="text-lg sm:text-2xl font-black text-amber-300">
                           {validSubjects.length}
@@ -901,7 +1064,7 @@ export default function QuizPage() {
                     <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl mx-auto mb-3">
                       📭
                     </div>
-                    <h3 className="text-base font-bold text-gray-900">
+                    <h3 className="text-base font-semibold text-gray-900">
                       কোনো সক্রিয় বিষয় পাওয়া যায়নি
                     </h3>
                     <p className="text-xs sm:text-sm text-gray-500 mt-1">
@@ -933,36 +1096,40 @@ export default function QuizPage() {
                         <div
                           key={sub.id}
                           onClick={() => setSelectedSubject(sub)}
-                          className="group relative bg-white rounded-[28px] p-6 sm:p-8 border border-slate-200/90 shadow-[0_10px_35px_-10px_rgba(0,0,128,0.08)] hover:shadow-[0_25px_55px_-12px_rgba(0,0,128,0.22)] hover:border-amber-400/80 hover:-translate-y-2 transition-all duration-300  flex flex-col justify-between overflow-hidden"
+                          className="group relative bg-white rounded-none p-5 sm:p-7 border-2 border-[#000080]/20 shadow-[0_10px_30px_-10px_rgba(0,0,128,0.12)] hover:shadow-[0_20px_45px_-12px_rgba(0,0,128,0.25)] hover:border-[#000080] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden"
                         >
-                          {/* ১. কার্ডের একদম ওপরে প্রিমিয়াম গ্রেডিয়েন্ট বর্ডার লাইন */}
-                          <div className="absolute top-0 left-0 right-0 h-1.5 bg-linear-to-r from-[#000080] via-[#16697a] to-amber-400 opacity-80 group-hover:opacity-100 transition-opacity" />
+                          {/* ১. কার্ডের একদম ওপরে ৪ রঙের (Blue-Yellow-Red-Green) স্মার্ট বর্ডার বার */}
+                          <div className="absolute top-0 left-0 right-0 h-1.5 flex">
+                            <div className="flex-1 bg-[#000080]" />
+                            <div className="flex-1 bg-amber-400" />
+                            <div className="flex-1 bg-red-600" />
+                            <div className="flex-1 bg-emerald-600" />
+                          </div>
 
-                          {/* ২. ডেকোরেটিভ ব্যাকগ্রাউন্ড ওয়াটারমার্ক অক্ষর ও গ্লো */}
-                          <div className="absolute -right-6 -bottom-8 text-[130px] font-black text-slate-900/[0.03] group-hover:text-amber-500/[0.08] select-none pointer-events-none transition-colors duration-500 leading-none">
+                          {/* ২. ডেকোরেটিভ ব্যাকগ্রাউন্ড ওয়াটারমার্ক অক্ষর */}
+                          <div className="absolute -right-4 -bottom-6 text-[120px] font-black text-[#000080]/[0.04] group-hover:text-amber-500/[0.09] select-none pointer-events-none transition-colors duration-500 leading-none">
                             {sub.badge}
                           </div>
-                          <div className="absolute -right-12 -top-12 w-36 h-36 rounded-full bg-linear-to-br from-blue-400/15 to-[#000080]/10 blur-2xl group-hover:scale-150 transition-transform duration-500 pointer-events-none" />
 
                           <div className="relative z-10">
-                            {/* ৩. ওপরের রো: 3D ডুয়াল-লেয়ার আইকন এবং লাইভ ব্যাজ */}
-                            <div className="flex items-start justify-between gap-3 mb-6">
+                            {/* ৩. ওপরের রো: শার্প-এজ 3D ডুয়াল-লেয়ার আইকন এবং লাইভ ব্যাজ */}
+                            <div className="flex items-start justify-between gap-2 mb-5">
                               <div className="relative">
-                                {/* পেছনের টিল্টেড গোল্ডেন লেয়ার */}
-                                <div className="absolute inset-0 rounded-2xl bg-amber-400/40 rotate-6 group-hover:rotate-12 transition-transform duration-300" />
-                                {/* মূল আইকন বক্স */}
-                                <div className="relative w-14 h-14 rounded-2xl bg-linear-to-br from-[#000080] via-[#0a1960] to-[#16697a] flex items-center justify-center text-amber-300 font-black text-2xl shadow-lg shadow-blue-950/25 group-hover:scale-105 transition-transform">
+                                {/* পেছনের টিল্টেড ইয়েলো লেয়ার */}
+                                <div className="absolute inset-0 rounded-none bg-amber-400 rotate-6 group-hover:rotate-12 transition-transform duration-300" />
+                                {/* মূল ব্লু-ইয়েলো আইকন বক্স */}
+                                <div className="relative w-13 h-13 rounded-none bg-gradient-to-br from-[#000080] to-blue-700 flex items-center justify-center text-amber-300 font-black text-2xl shadow-md border-b-2 border-amber-400 group-hover:scale-105 transition-transform">
                                   {sub.badge}
                                 </div>
                               </div>
 
                               {hasNewUpdate ? (
-                                <span className="inline-flex items-center gap-1.5 bg-linear-to-r from-rose-500 via-red-500 to-orange-500 text-white text-[11px] font-extrabold px-3.5 py-1.5 rounded-full shadow-md shadow-red-500/25 animate-pulse">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                                <span className="inline-flex items-center gap-1 bg-red-600 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-none border-l-4 border-amber-300 shadow-sm animate-pulse">
+                                  <span className="w-1.5 h-1.5 bg-amber-300" />
                                   <span>নতুন আপডেট</span>
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-500 text-[11px] font-bold px-3 py-1 rounded-full">
+                                <span className="inline-flex items-center gap-1 bg-emerald-600 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-none border-l-4 border-amber-300">
                                   সক্রিয় কোর্স
                                 </span>
                               )}
@@ -970,51 +1137,54 @@ export default function QuizPage() {
 
                             {/* ৪. বিষয়ের নাম ও ইংরেজি সাবটাইটেল */}
                             <div className="text-left">
-                              <h2 className="text-2xl sm:text-[26px] font-black text-slate-900 group-hover:text-[#000080] tracking-tight transition-colors">
+                              <h2 className="text-2xl sm:text-[25px] font-black text-[#000080] group-hover:text-red-600 tracking-tight transition-colors">
                                 {sub.title}
                               </h2>
-                              <p className="text-xs font-extrabold text-amber-600/90 uppercase tracking-[0.22em] mt-1">
+                              <p className="text-xs font-extrabold text-emerald-700 uppercase tracking-[0.2em] mt-1">
                                 {sub.subtitle}
                               </p>
                             </div>
 
-                            {/* ৫. প্রিমিয়াম মিনি স্ট্যাটাস বক্স (কুইজ ও PDF) */}
-                            <div className="grid grid-cols-2 gap-3 mt-6">
-                              <div className="flex items-center gap-2.5 bg-slate-50/90 group-hover:bg-teal-50/60 border border-slate-200/70 group-hover:border-teal-200 rounded-2xl p-3 transition-colors">
-                                <div className="w-9 h-9 rounded-xl bg-teal-500/15 text-[#16697a] flex items-center justify-center text-base shrink-0">
+                            {/* ৫. শার্প-এজ স্ট্যাটাস বক্স (Blue & Green থিম) */}
+                            {/* ৫. পরিষ্কার গ্যাপসহ শার্প-এজ স্ট্যাটাস বক্স (Blue & Green থিম) */}
+                            <div className="grid grid-cols-2 gap-2.5 mt-5">
+                              {/* কুইজ সেট বক্স */}
+                              <div className="flex items-center gap-2.5 bg-blue-50/90 group-hover:bg-blue-100/70 border border-blue-200 border-t-3 border-t-[#000080] rounded-none px-3 py-2.5 transition-colors min-w-0">
+                                <div className="w-6 h-8 rounded-none bg-[#000080] text-amber-300 flex items-center justify-center text-sm shrink-0">
                                   📝
                                 </div>
-                                <div className="text-left">
-                                  <p className="text-[11px] text-slate-500 font-medium">
+                                <div className="flex flex-col justify-center gap-1 text-left min-w-0 flex-1">
+                                  <span className="block text-[11px] text-slate-600 font-semibold leading-snug whitespace-nowrap">
                                     কুইজ সেট
-                                  </p>
-                                  <p className="text-sm font-extrabold text-slate-900">
+                                  </span>
+                                  <span className="block text-xs sm:text-sm font-black text-[#000080] leading-snug whitespace-nowrap">
                                     {subBanksCount}টি সেট
-                                  </p>
+                                  </span>
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-2.5 bg-slate-50/90 group-hover:bg-amber-50/60 border border-slate-200/70 group-hover:border-amber-200 rounded-2xl p-3 transition-colors">
-                                <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-700 flex items-center justify-center text-base shrink-0">
+                              {/* লেকচার শিট বক্স */}
+                              <div className="flex items-center gap-2.5 bg-emerald-50/90 group-hover:bg-emerald-100/70 border border-emerald-200 border-t-3 border-t-emerald-600 rounded-none px-3 py-2.5 transition-colors min-w-0">
+                                <div className="w-6 h-8 rounded-none bg-emerald-600 text-white flex items-center justify-center text-sm shrink-0">
                                   📄
                                 </div>
-                                <div className="text-left">
-                                  <p className="text-[11px] text-slate-500 font-medium">
+                                <div className="flex flex-col justify-center gap-1 text-left min-w-0 flex-1">
+                                  <span className="block text-[11px] text-slate-600 font-semibold leading-snug whitespace-nowrap">
                                     লেকচার শিট
-                                  </p>
-                                  <p className="text-sm font-extrabold text-slate-900">
+                                  </span>
+                                  <span className="block text-xs sm:text-sm font-black text-emerald-800 leading-snug whitespace-nowrap">
                                     {subPdfCount}টি PDF
-                                  </p>
+                                  </span>
                                 </div>
                               </div>
                             </div>
                           </div>
 
-                          {/* ৬. নিচের লাক্সারি অ্যাকশন বাটন বার */}
-                          <div className="relative z-10 mt-7 pt-4 border-t border-slate-100">
-                            <div className="w-full py-3 px-4 rounded-2xl bg-slate-100/80 group-hover:bg-linear-to-r group-hover:from-[#000080] group-hover:to-[#16697a] text-slate-800 group-hover:text-white font-bold text-xs sm:text-sm flex items-center justify-between transition-all duration-300 shadow-2xs group-hover:shadow-md">
+                          {/* ৬. নিচের শার্প-এজ অ্যাকশন বাটন বার (Yellow-Blue-Red কম্বিনেশন) */}
+                          <div className="relative z-10 mt-6 pt-4 border-t border-slate-200">
+                            <div className="w-full py-2.5 px-4 rounded-none bg-amber-50 border-2 border-amber-400 group-hover:bg-[#000080] group-hover:border-[#000080] text-[#000080] group-hover:text-white font-extrabold text-xs sm:text-sm flex items-center justify-between transition-all duration-300 shadow-2xs">
                               <span>অধ্যায় ও কুইজ দেখুন</span>
-                              <span className="w-7 h-7 rounded-xl bg-white group-hover:bg-amber-400 text-[#000080] group-hover:text-gray-950 flex items-center justify-center text-xs font-black transition-all group-hover:translate-x-1">
+                              <span className="w-7 h-7 rounded-none bg-red-600 group-hover:bg-amber-400 text-white group-hover:text-gray-950 flex items-center justify-center text-xs font-black transition-all group-hover:translate-x-1">
                                 →
                               </span>
                             </div>
@@ -1028,40 +1198,47 @@ export default function QuizPage() {
             )}
             {/* ধাপ ২: নির্বাচিত বিষয়ের স্টাডি ম্যাটেরিয়াল ও কুইজ সেটসমূহ (প্রিমিয়াম ডিজাইন) */}
             {selectedSubject && !selectedQuizBank && (
-              <div className="w-full max-w-4xl py-2 space-y-8">
-                {/* প্রিমিয়াম সাবজেক্ট হেডার ব্যানার */}
-                    <StudentVideoGallery
-                      videos={videos.filter(
-                        (v) => v.subjectId === selectedSubject.id,
-                      )}
-                    />
-                <div className="bg-linear-to-r from-[#000080] via-[#000066] to-[#16697a] rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
-
-                    <div className="w-14 h-14 rounded-2xl bg-linear-to-br from-amber-300 to-orange-500 text-gray-950 font-extrabold text-2xl flex items-center justify-center shadow-md shrink-0">
-                      {selectedSubject.badge}
-                    </div>
-                    <div>
-                      <span className="text-xs font-bold uppercase tracking-widest text-amber-300">
-                        {selectedSubject.subtitle}
-                      </span>
-                      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">
-                        {selectedSubject.title}
-                      </h1>
-                      <p className="text-xs sm:text-sm text-blue-100 mt-1">
-                        নিচ থেকে লেকচার শিট PDF পড়ুন অথবা অনলাইন কুইজ সেট
-                        নির্বাচন করুন।
-                      </p>
-                    </div>
+              <div className="w-full max-w-4xl py-2 space-y-6">
+                {/* শার্প-এজ ও Blue-Violet-Green-Orange কালার ব্যানার */}
+                <div className="relative w-full rounded-none overflow-hidden bg-gradient-to-r from-[#000080] via-violet-800 to-emerald-800 border-2 border-[#000080] shadow-xl text-white">
+                  {/* একদম ওপরে ৪ রঙের (Blue-Violet-Green-Orange) স্মার্ট স্ট্রিপ */}
+                  <div className="w-full h-1.5 flex">
+                    <div className="flex-1 bg-blue-600" />
+                    <div className="flex-1 bg-violet-600" />
+                    <div className="flex-1 bg-emerald-500" />
+                    <div className="flex-1 bg-orange-500" />
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSubject(null)}
-                    className="bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl backdrop-blur-xs transition  shrink-0"
-                  >
-                    ← বিষয় তালিকায় ফিরুন
-                  </button>
+                  <div className="p-5 sm:p-7 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      {/* শার্প-এজ অরেঞ্জ-ভায়োলেট ব্যাজ আইকন */}
+                      <div className="w-14 h-14 rounded-none bg-gradient-to-br from-orange-500 to-violet-700 text-white font-black text-2xl flex items-center justify-center border-b-4 border-emerald-400 shadow-md shrink-0">
+                        {selectedSubject.badge}
+                      </div>
+
+                      <div className="text-left">
+                        <span className="text-xs font-extrabold uppercase tracking-widest text-orange-300">
+                          {selectedSubject.subtitle}
+                        </span>
+                        <h1 className="text-2xl sm:text-3xl font-black tracking-tight mt-0.5 text-white">
+                          {selectedSubject.title}
+                        </h1>
+                        <p className="text-xs sm:text-sm text-blue-100 mt-1">
+                          নিচ থেকে লেকচার শিট PDF পড়ুন অথবা অনলাইন কুইজ সেট
+                          নির্বাচন করুন।
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* শার্প-এজ গ্রিন-অরেঞ্জ-ব্লু ব্যাক বাটন */}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSubject(null)}
+                      className="w-full sm:w-auto rounded-none bg-emerald-600 hover:bg-orange-500 text-white border-l-4 border-orange-400 text-xs sm:text-sm font-extrabold px-4 py-2.5 shadow-md transition-colors duration-200 cursor-pointer shrink-0"
+                    >
+                      ← বিষয় তালিকায় ফিরুন
+                    </button>
+                  </div>
                 </div>
 
                 {/* লেকচার শিট ও PDF সেকশন */}
@@ -1074,11 +1251,11 @@ export default function QuizPage() {
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
-                      <span className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-sm font-bold">
+                      <span className="w-6 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-sm font-semibold">
                         📝
                       </span>
                       <div>
-                        <h2 className="text-lg font-bold text-gray-900">
+                        <h2 className="text-lg font-semibold text-gray-900">
                           অনলাইন কুইজ ব্যাংক
                         </h2>
                         <p className="text-xs text-gray-500">
@@ -1110,45 +1287,52 @@ export default function QuizPage() {
                             <div
                               key={qb.id}
                               onClick={() => handleStartQuizBank(qb)}
-                              className="group bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_6px_25px_rgb(0,0,0,0.04)] hover:shadow-[0_12px_35px_rgb(0,0,0,0.09)] hover:border-amber-400 hover:-translate-y-1 transition-all duration-300  flex flex-col justify-between"
+                              className="group relative bg-white hover:bg-gradient-to-br hover:from-blue-50 hover:via-yellow-50/80 hover:to-red-50/50 rounded-none border-2 border-[#000080]/20 hover:border-red-600 shadow-md hover:shadow-[0_18px_40px_-10px_rgba(0,0,128,0.28)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden text-left"
                             >
-                              <div>
+                              {/* কার্ডের একদম ওপরে ৩ রঙের (Blue-Yellow-Red) স্মার্ট বর্ডার লাইন */}
+                              <div className="w-full h-1.5 flex">
+                                <div className="flex-1 bg-[#000080]" />
+                                <div className="flex-1 bg-yellow-400" />
+                                <div className="flex-1 bg-red-600" />
+                              </div>
+
+                              <div className="p-5 sm:p-6">
                                 {/* ওপরের ব্যাজ সারি */}
-                                <div className="flex items-center justify-between gap-2 mb-3">
-                                  <span className="inline-block bg-slate-100 text-gray-800 text-xs font-bold px-3 py-1 rounded-lg">
+                                <div className="flex items-center justify-between gap-2 mb-3.5">
+                                  <span className="inline-block bg-[#000080] group-hover:bg-red-600 text-yellow-300 text-xs font-extrabold px-3 py-1 rounded-none border-b-2 border-yellow-400 transition-colors">
                                     কুইজ সেট #{idx + 1}
                                   </span>
 
                                   {isRecent && (
-                                    <span className="inline-flex items-center gap-1 bg-linear-to-r from-red-500 to-orange-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs animate-pulse">
+                                    <span className="inline-flex items-center gap-1 bg-red-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-none border-l-4 border-yellow-300 shadow-xs animate-pulse">
                                       ✨ NEW
                                     </span>
                                   )}
                                 </div>
 
                                 {/* কুইজ সেটের শিরোনাম */}
-                                <h3 className="text-lg sm:text-xl font-bold text-gray-900 group-hover:text-[#000080] transition-colors">
+                                <h3 className="text-lg sm:text-xl font-black text-[#000080] group-hover:text-red-600 transition-colors leading-snug">
                                   {qb.title}
                                 </h3>
 
                                 {/* প্রশ্ন সংখ্যা ও সময়সীমা ব্যাজ */}
-                                <div className="flex flex-wrap items-center gap-2 mt-4">
-                                  <span className="text-xs bg-teal-50 text-[#16697a] font-semibold px-2.5 py-1 rounded-lg">
+                                <div className="flex flex-wrap items-center gap-2.5 mt-4">
+                                  <span className="text-xs bg-blue-50 group-hover:bg-white text-[#000080] border border-blue-200 border-l-4 border-l-[#000080] font-extrabold px-3 py-1.5 rounded-none transition-colors">
                                     ❓ {qCount}টি প্রশ্ন
                                   </span>
-                                  <span className="text-xs bg-amber-50 text-amber-900 font-semibold px-2.5 py-1 rounded-lg">
+                                  <span className="text-xs bg-yellow-50 group-hover:bg-white text-red-700 border border-yellow-300 border-l-4 border-l-yellow-500 font-extrabold px-3 py-1.5 rounded-none transition-colors">
                                     ⏱ {qb.timeLimit || 30} সেকেন্ড/প্রশ্ন
                                   </span>
                                 </div>
                               </div>
 
-                              {/* নিচের অ্যাকশন বার */}
-                              <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between">
-                                <span className="text-xs font-bold text-[#16697a] group-hover:translate-x-1 transition-transform">
-                                  কুইজ শুরু করুন →
+                              {/* নিচের হোভার অ্যাকশন বার */}
+                              <div className="bg-yellow-50 group-hover:bg-[#000080] border-t-2 border-yellow-400 group-hover:border-red-600 px-5 sm:px-6 py-3 flex items-center justify-between transition-colors duration-300">
+                                <span className="text-xs sm:text-sm font-extrabold text-[#000080] group-hover:text-yellow-300 transition-colors">
+                                  কুইজ শুরু করুন
                                 </span>
-                                <span className="w-8 h-8 rounded-full bg-slate-100 group-hover:bg-[#16697a] text-gray-600 group-hover:text-white flex items-center justify-center text-xs font-bold transition-colors">
-                                  ▶
+                                <span className="w-7 h-7 rounded-none bg-red-600 group-hover:bg-yellow-400 text-white group-hover:text-gray-950 flex items-center justify-center text-xs font-black transition-all group-hover:translate-x-1">
+                                  →
                                 </span>
                               </div>
                             </div>
@@ -1167,13 +1351,13 @@ export default function QuizPage() {
                     <span className="text-xs font-semibold text-orange-600">
                       {selectedSubject.title} • {selectedQuizBank.title}
                     </span>
-                    <h2 className="text-sm font-bold text-gray-700 mt-0.5">
+                    <h2 className="text-sm font-semibold text-gray-700 mt-0.5">
                       প্রশ্ন {currentIndex + 1} / {activeQuestions.length}
                     </h2>
                   </div>
 
                   <div
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold ${
                       timeLeft <= 10
                         ? "bg-red-100 text-red-600 animate-pulse"
                         : "bg-slate-100 text-gray-800"
@@ -1206,14 +1390,14 @@ export default function QuizPage() {
                         key={idx}
                         type="button"
                         onClick={() => setSelectedOption(idx)}
-                        className={`w-full text-left px-4 py-3.5 rounded-xl border text-sm font-medium transition flex items-center gap-3  ${
+                        className={`w-full text-left px-4 py-3.5 rounded-xl border text-sm font-medium transition flex items-center gap-2  ${
                           isSelected
                             ? "bg-[#16697a]/10 border-[#16697a] text-[#16697a]"
                             : "bg-slate-50 border-gray-200 text-gray-800 hover:bg-slate-100"
                         }`}
                       >
                         <span
-                          className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                          className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${
                             isSelected
                               ? "bg-[#16697a] text-white"
                               : "bg-white border border-gray-300 text-gray-600"
@@ -1256,12 +1440,12 @@ export default function QuizPage() {
             {selectedQuizBank && isFinished && (
               <div className="w-full max-w-md bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-gray-100 p-8 text-center">
                 <div className="w-full h-14 rounded-xl bg-linear-to-r from-blue-400 to-orange-500 flex items-center justify-center mb-6">
-                  <span className="text-gray-900 font-bold text-lg">
+                  <span className="text-gray-900 font-semibold text-lg">
                     কুইজ সম্পন্ন হয়েছে!
                   </span>
                 </div>
 
-                <h2 className="text-xl font-bold text-gray-900">
+                <h2 className="text-xl font-semibold text-gray-900">
                   {selectedSubject.title} ({selectedQuizBank.title})
                 </h2>
                 <p className="text-sm text-gray-500 mt-1">আপনার অর্জিত স্কোর</p>
@@ -1276,7 +1460,7 @@ export default function QuizPage() {
                   </span>
                 </div>
 
-                <div className="flex flex-wrap justify-center gap-3">
+                <div className="flex flex-wrap justify-center gap-2">
                   <button
                     onClick={() => handleStartQuizBank(selectedQuizBank)}
                     className="bg-[#16697a] hover:bg-[#115361] text-white font-medium text-sm px-5 py-2.5 rounded-xl "
@@ -1307,10 +1491,10 @@ export default function QuizPage() {
       {showProfileModal && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 z-40">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200">
-            <div className="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1.5 rounded-lg inline-block mb-2">
+            <div className="bg-amber-100 text-amber-900 text-xs font-semibold px-3 py-1.5 rounded-lg inline-block mb-2">
               প্রোফাইল তথ্য আবশ্যক
             </div>
-            <h3 className="text-xl font-bold text-gray-900">
+            <h3 className="text-xl font-semibold text-gray-900">
               আপনার নাম ও পরিচয় দিন
             </h3>
             <p className="text-xs text-gray-500 mt-1 mb-4">
@@ -1332,7 +1516,7 @@ export default function QuizPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">
                     শ্রেণি / বিভাগ *
