@@ -202,8 +202,8 @@ export default function LoginPage() {
       </header>
 
       {/* Main Centered Card */}
-      <main className="pt-20 sm:pt-24 flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-gray-100 p-8">
+      <main className="flex-1 w-full pt-0 sm:pt-2 pb-0 sm:pb-4 px-0 sm:px-4 flex flex-col items-center justify-start sm:justify-center">
+        <div className="w-full max-w-md bg-white rounded-none sm:rounded-3xl border-y sm:border border-slate-200/90 shadow-none sm:shadow-xl px-4 py-6 sm:p-8">
           {/* Top Highlighted Banner (এ বাদ দিয়ে সরাসরি লগইন বা নতুন অ্যাকাউন্ট হাইলাইট) */}
           <div className="w-full p-2 rounded-xl bg-linear-to-r from-blue-400 to-orange-500 flex items-center justify-center mb-5 shadow-xs">
             <span className="text-gray-900 font-bold text-xl sm:text-lg tracking-wide">
