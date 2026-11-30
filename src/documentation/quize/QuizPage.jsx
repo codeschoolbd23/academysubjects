@@ -20,7 +20,7 @@ import QuizNotificationBell from "./QuizNotificationBell";
 import StudentSupportChat from "../chat/StudentSupportChat";
 import { CLASS_OPTIONS } from "../constants/classes";
 import MathText from "../json/MathText";
-import StudentVideoGallery from "../youtube/StudentVideoGallery";
+import TopicWiseQuizSelector from "./TopicWiseQuizSelector";
 
 export default function QuizPage() {
   const [subjects, setSubjects] = useState([]);
@@ -28,7 +28,7 @@ export default function QuizPage() {
   const [allQuestions, setAllQuestions] = useState([]);
   const [subjectPdfs, setSubjectPdfs] = useState([]);
   const [mobileSubjectDropdownOpen, setMobileSubjectDropdownOpen] =useState(false);
-
+  const [questionBank, setQuestionBank] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [selectedSubject, setSelectedSubject] = useState(null);
@@ -59,6 +59,44 @@ export default function QuizPage() {
   const [isApproved, setIsApproved] = useState(false);
   const [checkingApproval, setCheckingApproval] = useState(true);
   const [videos, setVideos] = useState([]);
+  
+  useEffect(() => {
+    let unsubSubjects = null;
+    let unsubQuizBanks = null;
+    let unsubQuestions = null; // ১. এখানে ভ্যারিয়েবল ডিক্লেয়ার করুন
+
+    const unsubAuth = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        navigate("/");
+        return;
+      }
+
+      // ... আপনার আগের ইউজার চেক করার কোড এখানে থাকবে ...
+
+      // আগে থেকে থাকা subjects লিসেনার
+      unsubSubjects = onSnapshot(collection(db, "subjects"), (snap) => {
+        setSubjects(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      });
+
+      // আগে থেকে থাকা quizBanks লিসেনার
+      unsubQuizBanks = onSnapshot(collection(db, "quizBanks"), (snap) => {
+        setQuizBanks(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      });
+
+      // ২. ঠিক এর নিচেই নতুন questionBank লিসেনারটি বসিয়ে দিন
+      unsubQuestions = onSnapshot(collection(db, "questionBank"), (snap) => {
+        setQuestionBank(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      });
+    });
+
+    // ৩. একদম নিচের return () => { ... } এর ভেতরে আনসাবস্ক্রাইব যুক্ত করুন
+    return () => {
+      unsubAuth();
+      if (unsubSubjects) unsubSubjects();
+      if (unsubQuizBanks) unsubQuizBanks();
+      if (unsubQuestions) unsubQuestions();
+    };
+  }, [navigate]);
 
   useEffect(() => {
     const unsubVideos = onSnapshot(
@@ -253,18 +291,29 @@ export default function QuizPage() {
   const allowedPdfsForNotif = subjectPdfs.filter((pdf) =>
     allowedSubjectIds.includes(pdf.subjectId),
   );
-
   const activeQuestions = selectedQuizBank
-    ? allQuestions.filter((q) => q.quizId === selectedQuizBank.id)
+    ? selectedQuizBank.activeQuestions ||
+      allQuestions.filter((q) => q.quizId === selectedQuizBank.id)
     : [];
+
 
   const currentQuestion = activeQuestions[currentIndex];
   const timeLimit = selectedQuizBank?.timeLimit || 30;
-
   const handleStartQuizBank = (quizBank) => {
-    const qList = allQuestions.filter((q) => q.quizId === quizBank.id);
+    // ১. যদি টপিকভিত্তিক র‍্যান্ডম কুইজ (Quiz-01, Quiz-02) হয়, তবে তার customQuestions নেবে
+    // ২. নতুবা আগের নিয়মে allQuestions থেকে quizId দিয়ে প্রশ্ন ফিল্টার করবে
+    const qList =
+      quizBank.customQuestions && quizBank.customQuestions.length > 0
+        ? quizBank.customQuestions
+        : allQuestions.filter((q) => q.quizId === quizBank.id);
+
     if (qList.length === 0) return;
-    setSelectedQuizBank(quizBank);
+
+    // কুইজ চলাকালীন প্রশ্নগুলো যেন সহজে পাওয়া যায় সেজন্য activeQuestions প্রপার্টিসহ সেট করা হলো
+    setSelectedQuizBank({
+      ...quizBank,
+      activeQuestions: qList,
+    });
     setCurrentIndex(0);
     setSelectedOption(null);
     setScore(0);
@@ -272,6 +321,7 @@ export default function QuizPage() {
     setTimeLeft(quizBank.timeLimit || 30);
     setIsFinished(false);
   };
+
 
   const handleNextQuestion = async (isTimeUp = false) => {
     const chosenOption = isTimeUp ? null : selectedOption;
@@ -614,7 +664,7 @@ export default function QuizPage() {
               }}
             />
             {/* শুধু প্রোফাইল আইকন বাটন (ভেক্টর SVG আইকন) */}
-           
+
             {/* ২. প্রোফাইল আইকন বাটন */}
             <button
               type="button"
@@ -1247,100 +1297,25 @@ export default function QuizPage() {
                   subjectPdfs={subjectPdfs}
                 />
 
-                {/* অনলাইন কুইজ ব্যাংক সেকশন */}
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2">
-                      <span className="w-6 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-sm font-semibold">
-                        📝
-                      </span>
-                      <div>
-                        <h2 className="text-lg font-semibold text-gray-900">
-                          অনলাইন কুইজ ব্যাংক
-                        </h2>
-                        <p className="text-xs text-gray-500">
-                          যেকোনো একটি কুইজ সেটে ক্লিক করে পরীক্ষা শুরু করুন।
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {validQuizBanks.filter(
-                    (qb) => qb.subjectId === selectedSubject.id,
-                  ).length === 0 ? (
-                    <div className="bg-white rounded-2xl p-10 text-center border border-gray-100 shadow-xs">
-                      <p className="text-sm text-gray-500 font-medium">
-                        এই বিষয়ে এখনো কোনো অনলাইন কুইজ সেট যুক্ত করা হয়নি।
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      {validQuizBanks
-                        .filter((qb) => qb.subjectId === selectedSubject.id)
-                        .map((qb, idx) => {
-                          const qCount = allQuestions.filter(
-                            (q) => q.quizId === qb.id,
-                          ).length;
-                          const isRecent = isNewQuiz(qb.createdAt);
-
-                          return (
-                            <div
-                              key={qb.id}
-                              onClick={() => handleStartQuizBank(qb)}
-                              className="group relative bg-white hover:bg-gradient-to-br hover:from-blue-50 hover:via-yellow-50/80 hover:to-red-50/50 rounded-none border-2 border-[#000080]/20 hover:border-red-600 shadow-md hover:shadow-[0_18px_40px_-10px_rgba(0,0,128,0.28)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden text-left"
-                            >
-                              {/* কার্ডের একদম ওপরে ৩ রঙের (Blue-Yellow-Red) স্মার্ট বর্ডার লাইন */}
-                              <div className="w-full h-1.5 flex">
-                                <div className="flex-1 bg-[#000080]" />
-                                <div className="flex-1 bg-yellow-400" />
-                                <div className="flex-1 bg-red-600" />
-                              </div>
-
-                              <div className="p-5 sm:p-6">
-                                {/* ওপরের ব্যাজ সারি */}
-                                <div className="flex items-center justify-between gap-2 mb-3.5">
-                                  <span className="inline-block bg-[#000080] group-hover:bg-red-600 text-yellow-300 text-xs font-extrabold px-3 py-1 rounded-none border-b-2 border-yellow-400 transition-colors">
-                                    কুইজ সেট #{idx + 1}
-                                  </span>
-
-                                  {isRecent && (
-                                    <span className="inline-flex items-center gap-1 bg-red-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-none border-l-4 border-yellow-300 shadow-xs animate-pulse">
-                                      ✨ NEW
-                                    </span>
-                                  )}
-                                </div>
-
-                                {/* কুইজ সেটের শিরোনাম */}
-                                <h3 className="text-lg sm:text-xl font-black text-[#000080] group-hover:text-red-600 transition-colors leading-snug">
-                                  {qb.title}
-                                </h3>
-
-                                {/* প্রশ্ন সংখ্যা ও সময়সীমা ব্যাজ */}
-                                <div className="flex flex-wrap items-center gap-2.5 mt-4">
-                                  <span className="text-xs bg-blue-50 group-hover:bg-white text-[#000080] border border-blue-200 border-l-4 border-l-[#000080] font-extrabold px-3 py-1.5 rounded-none transition-colors">
-                                    ❓ {qCount}টি প্রশ্ন
-                                  </span>
-                                  <span className="text-xs bg-yellow-50 group-hover:bg-white text-red-700 border border-yellow-300 border-l-4 border-l-yellow-500 font-extrabold px-3 py-1.5 rounded-none transition-colors">
-                                    ⏱ {qb.timeLimit || 30} সেকেন্ড/প্রশ্ন
-                                  </span>
-                                </div>
-                              </div>
-
-                              {/* নিচের হোভার অ্যাকশন বার */}
-                              <div className="bg-yellow-50 group-hover:bg-[#000080] border-t-2 border-yellow-400 group-hover:border-red-600 px-5 sm:px-6 py-3 flex items-center justify-between transition-colors duration-300">
-                                <span className="text-xs sm:text-sm font-extrabold text-[#000080] group-hover:text-yellow-300 transition-colors">
-                                  কুইজ শুরু করুন
-                                </span>
-                                <span className="w-7 h-7 rounded-none bg-red-600 group-hover:bg-yellow-400 text-white group-hover:text-gray-950 flex items-center justify-center text-xs font-black transition-all group-hover:translate-x-1">
-                                  →
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                    </div>
+                {/* অধ্যায়ভিত্তিক অনলাইন কুইজ ব্যাংক (১ম অধ্যায়, ৩য় অধ্যায় ও র‍্যান্ডম Quiz-01, Quiz-02) */}
+                <TopicWiseQuizSelector
+                  subjectTitle={selectedSubject.title}
+                  questionsPool={allQuestions.filter(
+                    (q) => q.subjectId === selectedSubject.id,
                   )}
-                </div>
+                  quizBanks={validQuizBanks.filter(
+                    (qb) => qb.subjectId === selectedSubject.id,
+                  )}
+                  onStartGeneratedQuiz={(generatedQuiz) => {
+                    handleStartQuizBank({
+                      id: `chap_${selectedSubject.id}_${Date.now()}`,
+                      subjectId: selectedSubject.id,
+                      title: `${generatedQuiz.topicName} (${generatedQuiz.quizSetTitle})`,
+                      customQuestions: generatedQuiz.questions,
+                      timeLimit: generatedQuiz.timeLimit || 30,
+                    });
+                  }}
+                />
               </div>
             )}
             {/* ধাপ ৩: সক্রিয় কুইজ প্রশ্নোত্তর (LaTeX সাপোর্টসহ) */}
