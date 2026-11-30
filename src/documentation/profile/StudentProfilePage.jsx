@@ -22,6 +22,7 @@ export default function StudentProfilePage() {
   const [rollNumber, setRollNumber] = useState("");
   const [institution, setInstitution] = useState("");
   const [phone, setPhone] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [isApproved, setIsApproved] = useState(false);
@@ -68,8 +69,24 @@ export default function StudentProfilePage() {
 
     return () => unsub();
   }, [navigate]);
+  const [isJobStudent, setIsJobStudent] = useState(false);
 
-
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (currentUser) => {
+      if (!currentUser) return;
+      try {
+        const snap = await getDoc(doc(db, "users", currentUser.uid));
+        const cls = String(snap.data()?.studentClass || "").toLowerCase();
+        setIsJobStudent(
+          cls.includes("job") || cls.includes("চাকরি") || cls.includes("bcs"),
+        );
+      } catch (err) {
+        console.error(err);
+      }
+    });
+    return () => unsub();
+  }, []);
+  
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (!user || !name.trim()) return;
@@ -136,94 +153,149 @@ export default function StudentProfilePage() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans overflow-x-hidden">
       {/* Fully Responsive Fixed Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+      {/* রেসপন্সিভ প্রোফাইল হেডার (ডেস্কটপ বাটন + মোবাইল থ্রি-লাইন মেনু) */}
+      <header className="sticky top-0 z-50 w-full bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+          {/* বামপাশে লোগো ও সাবটাইটেল */}
           <div
-            onClick={() => navigate("/quiz")}
-            className="flex items-center gap-2 sm:gap-2.5  min-w-0"
+            onClick={() => navigate(isJobStudent ? "/job" : "/quiz")}
+            className=" min-w-0"
           >
-            <div className="truncate">
-              <span className="text-white font-extrabold text-sm sm:text-lg lg:text-xl tracking-wide block leading-tight truncate">
-                একাডেমিক-সমাধান
-              </span>
-              <span className="hidden sm:block text-[10px] text-amber-300/90 font-semibold uppercase tracking-[0.18em]">
-                শিক্ষার্থী প্রোফাইল ড্যাশবোর্ড
-              </span>
-            </div>
+            <span className="block text-base sm:text-xl font-black tracking-tight text-white leading-tight truncate">
+              একাডেমিক-সমাধান
+            </span>
+            <span className="block text-[10px] sm:text-xs font-semibold text-amber-300 mt-0.5 truncate">
+              শিক্ষার্থী প্রোফাইল ড্যাশবোর্ড
+            </span>
           </div>
-          {/* ডানপাশে (ডেস্কটপ ও ট্যাবলেট ভিউ: স্মার্ট হোভার ও আধুনিক আইকনসহ) */}
-          <div className="hidden md:flex items-center gap-3 shrink-0">
-            {/* ১. কুইজ পাতা বাটন */}
+
+          {/* ডেস্কটপ বাটনসমূহ (sm এবং বড় স্ক্রিনে দেখাবে) */}
+          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => navigate("/quiz")}
-              className="group inline-flex items-center gap-2 text-xs sm:text-sm bg-white/12 hover:bg-amber-400 text-white hover:text-[#000080] border border-white/25 hover:border-amber-300 font-extrabold px-4 py-2 !rounded-xl shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(251,191,36,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+              onClick={() => navigate(isJobStudent ? "/job" : "/quiz")}
+              className="inline-flex items-center gap-2 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 px-4 py-2 rounded-full text-xs sm:text-sm font-black transition "
             >
-              <span className="w-5 h-5 !rounded-full bg-amber-400 group-hover:bg-[#000080] text-[#000080] group-hover:text-amber-300 flex items-center justify-center shrink-0 transition-colors">
+              <span>{isJobStudent ? "💼 জব পাতা" : "📚 কুইজ পাতা"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate("/student/profile")}
+              title="প্রোফাইল"
+              className="w-9 h-9 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border border-white/25 rounded-full flex items-center justify-center transition "
+            >
+              👤
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await signOut(auth);
+                } catch (err) {
+                  console.error("Logout error:", err);
+                }
+                navigate("/", { replace: true });
+              }}
+              title="লগআউট"
+              aria-label="লগআউট"
+              className="w-9 h-9 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-600 hover:to-rose-700 text-gray-950 hover:text-white border-2 border-white/40 rounded-full flex items-center justify-center font-black transition "
+            >
+              ⏻
+            </button>
+          </div>
+
+          {/* মোবাইল থ্রি-লাইন (Hamburger) বাটন (শুধুমাত্র মোবাইল ভিউতে দেখাবে) */}
+          <div className="flex sm:hidden items-center shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="মেনু খুলুন"
+              className="w-10 h-10 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-2 border-yellow-400/60 flex items-center justify-center transition-colors "
+            >
+              {mobileMenuOpen ? (
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.5"
+                  strokeWidth="2.8"
                   strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-3.5 h-3.5"
+                  className="w-5 h-5"
                 >
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
-              </span>
-              <span>কুইজ পাতা</span>
-            </button>
-
-            {/* ২. প্রোফাইল আইকন বাটন */}
-            <button
-              type="button"
-              onClick={() => navigate("/student/profile")}
-              title="আমার প্রোফাইল"
-              aria-label="আমার প্রোফাইল"
-              className="group w-10 h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] !rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(251,191,36,0.5)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="w-5 h-5 group-hover:scale-110 transition-transform"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </button>
-
-            {/* ৩. লগআউট বাটন (তীর চিহ্নের বদলে আধুনিক Power Off আইকন) */}
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="লগআউট"
-              aria-label="লগআউট"
-              className="group w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white !rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-5 h-5 group-hover:rotate-12 transition-transform"
-              >
-                <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
-                <line x1="12" y1="2" x2="12" y2="12" />
-              </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  className="w-5 h-5"
+                >
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+              )}
             </button>
           </div>
         </div>
+
+        {/* মোবাইল থ্রি-লাইন ড্রপডাউন মেনু */}
+        {mobileMenuOpen && (
+          <div className="sm:hidden bg-[#000055] border-t-2 border-yellow-400 px-4 py-3.5 space-y-2.5 shadow-2xl text-left">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                navigate(isJobStudent ? "/job" : "/quiz");
+              }}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 bg-yellow-400 text-[#000080] border-b-2 border-red-600 text-xs font-black "
+            >
+              <span>{isJobStudent ? "💼" : "📚"}</span>
+              <span>
+                {isJobStudent ? "জব পাতায় ফিরে যান" : "কুইজ পাতায় ফিরে যান"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                navigate("/books");
+              }}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white border-l-4 border-l-sky-400 text-xs font-black "
+            >
+              <span>📖</span>
+              <span>বই লাইব্রেরি</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                setMobileMenuOpen(false);
+                try {
+                  await signOut(auth);
+                } catch (err) {
+                  console.error("Logout error:", err);
+                }
+                navigate("/", { replace: true });
+              }}
+              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-gradient-to-r from-red-600 to-rose-700 text-white border-b-2 border-yellow-300 text-xs font-black shadow-md "
+            >
+              <span>⏻</span>
+              <span>লগআউট</span>
+            </button>
+          </div>
+        )}
       </header>
 
       {/* Responsive Main Content */}
-      <main className="flex-1  max-w-6xl w-full mx-auto pt-14 sm:pt-22 lg:pt-22 px-0 sm:px-4 pb-2 sm:pb-5">
+      {/* মূল প্রোফাইল কন্টেন্ট (ওপরের বাড়তি সাদা ফাঁকা জায়গা সরানো হয়েছে) */}
+      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 pb-10">
         {loading ? (
           <div className="bg-white rounded-3xl p-10 sm:p-12 text-center border border-gray-200">
             <p className="text-sm font-semibold text-gray-600">
@@ -236,7 +308,7 @@ export default function StudentProfilePage() {
             {/* বাম পাশ: মোবাইলে একদম ফুল উইডথ (কোনো মার্জিন, প্যাডিং বা রাউন্ডেড কর্নার ছাড়া) */}
             <div className="lg:col-span-5 w-full m-0 p-0 bg-white  shadow-2xs overflow-hidden text-left">
               {/* 3D Smart Glass & Gradient Profile Banner */}
-              <div className="relative w-full m-0 overflow-hidden bg-gradient-to-r from-orange-600 via-amber-500 to-[#000080] px-3 py-2.5 text-white flex items-center gap-3 border-t border-white/40 border-b  shadow-[0_8px_20px_-4px_rgba(0,0,128,0.45)]">
+              <div className="relative w-full m-0 overflow-hidden bg-gradient-to-r from-orange-600 via-amber-500 to-[#000080] px-3 py-2.5 text-white flex items-center gap-2 border-t border-white/40 border-b  shadow-[0_8px_20px_-4px_rgba(0,0,128,0.45)]">
                 {/* 3D আলোর আভা */}
                 <div className="pointer-events-none absolute -top-8 -left-8 w-24 h-24 rounded-full bg-white/25 blur-xl" />
                 <div className="pointer-events-none absolute -bottom-10 right-4 w-28 h-28 rounded-full bg-blue-400/20 blur-xl" />
@@ -278,63 +350,165 @@ export default function StudentProfilePage() {
 
               {/* বামপাশের মোটা বর্ডার ছাড়া পরিচ্ছন্ন ব্লু-গ্রিন গ্রিড */}
               {/* বাম পাশ: অ্যানিমেটেড 3D ব্যানার ও শার্প-এজ তথ্যের গ্রিড */}
-              <div className="lg:col-span-5 w-full m-0 p-0 bg-white border-y sm:border border-gray-200/80 shadow-2xs overflow-hidden text-left animate-slide-up">
-                {/* 3D Smart Glass & Gradient Profile Banner */}
+              <div className="lg:col-span-5 w-full m-0 p-0 bg-white border-y sm:border border-slate-200/90 sm:rounded-2xl shadow-sm overflow-hidden text-left select-none cursor-default">
+                {/* ওপরে প্রফেশনাল ৩ রঙের অ্যাকসেন্ট স্ট্রিপ */}
+                <div className="w-full h-1.5 flex">
+                  <div className="flex-1 bg-[#000080]" />
+                  <div className="flex-1 bg-amber-400" />
+                  <div className="flex-1 bg-emerald-600" />
+                </div>
 
-                {/* অ্যানিমেটেড হোভার ইফেক্টসহ ব্লু-গ্রিন গ্রিড */}
-                <div className="p-0 sm:p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-0 sm:gap-2">
-                  <div className="w-full bg-blue-50/80 hover:bg-blue-100/70 border-b border-blue-200/80 px-4 py-3 rounded-none transition-all duration-200 hover:pl-5">
-                    <p className="text-[11px] font-extrabold text-orange-600 uppercase tracking-wide">
-                      পূর্ণ নাম
-                    </p>
-                    <p className="text-sm font-extrabold text-[#000080] mt-0.5 break-words">
-                      {name || "দেওয়া হয়নি"}
-                    </p>
+                {/* স্থির ও হোভারমুক্ত (Disabled / Read-only Look) প্রোফাইল তথ্য তালিকা */}
+                <div className="p-0 sm:p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-0 sm:gap-2.5">
+                  {/* ১. পূর্ণ নাম */}
+                  <div className="w-full bg-slate-50/90 border-b sm:border border-slate-200/80 sm:rounded-xl px-4 py-3 flex items-center gap-2.5">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#000080] to-indigo-700 text-yellow-300 flex items-center justify-center shrink-0 shadow-2xs">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        className="w-4.5 h-4.5"
+                      >
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0 pointer-events-none">
+                      <p className="text-[11px] font-extrabold text-orange-600 uppercase tracking-wide">
+                        পূর্ণ নাম
+                      </p>
+                      <p className="text-sm font-black text-[#000080] mt-0.5 break-words">
+                        {name || "দেওয়া হয়নি"}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="w-full bg-emerald-50/80 hover:bg-emerald-100/70 border-b border-emerald-200/80 px-4 py-3 rounded-none transition-all duration-200 hover:pl-5">
-                    <p className="text-[11px] font-extrabold text-orange-600 uppercase tracking-wide">
-                      ইমেইল ঠিকানা
-                    </p>
-                    <p className="text-sm font-bold text-[#000080] mt-0.5 break-all">
-                      {user?.email || "দেওয়া হয়নি"}
-                    </p>
+                  {/* ২. ইমেইল ঠিকানা */}
+                  <div className="w-full bg-emerald-50/60 border-b sm:border border-emerald-200/80 sm:rounded-xl px-4 py-3 flex items-center gap-2.5">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        className="w-4.5 h-4.5"
+                      >
+                        <rect x="2" y="4" width="20" height="16" rx="2" />
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0 pointer-events-none">
+                      <p className="text-[11px] font-extrabold text-orange-600 uppercase tracking-wide">
+                        ইমেইল ঠিকানা
+                      </p>
+                      <p className="text-sm font-bold text-[#000080] mt-0.5 break-all">
+                        {user?.email || "দেওয়া হয়নি"}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="w-full bg-blue-50/80 hover:bg-blue-100/70 border-b border-blue-200/80 px-4 py-3 rounded-none transition-all duration-200 hover:pl-5">
-                    <p className="text-[11px] font-extrabold text-orange-600 uppercase tracking-wide">
-                      শ্রেণি / বিভাগ
-                    </p>
-                    <p className="text-sm font-extrabold text-[#000080] mt-0.5">
-                      {studentClass || "দেওয়া হয়নি"}
-                    </p>
+                  {/* ৩. শ্রেণি / বিভাগ */}
+                  <div className="w-full bg-amber-50/60 border-b sm:border border-amber-200/80 sm:rounded-xl px-4 py-3 flex items-center gap-2.5">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        className="w-4.5 h-4.5"
+                      >
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                        <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0 pointer-events-none">
+                      <p className="text-[11px] font-extrabold text-orange-600 uppercase tracking-wide">
+                        শ্রেণি / বিভাগ
+                      </p>
+                      <p className="text-sm font-black text-[#000080] mt-0.5">
+                        {studentClass || "দেওয়া হয়নি"}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="w-full bg-emerald-50/80 hover:bg-emerald-100/70 border-b border-emerald-200/80 px-4 py-3 rounded-none transition-all duration-200 hover:pl-5">
-                    <p className="text-[11px] font-extrabold text-orange-600 uppercase tracking-wide">
-                      রোল নম্বর
-                    </p>
-                    <p className="text-sm font-extrabold text-[#000080] mt-0.5">
-                      {rollNumber || "দেওয়া হয়নি"}
-                    </p>
+                  {/* ৪. রোল নম্বর */}
+                  <div className="w-full bg-purple-50/60 border-b sm:border border-purple-200/80 sm:rounded-xl px-4 py-3 flex items-center gap-2.5">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-700 text-yellow-200 flex items-center justify-center shrink-0 shadow-2xs">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        className="w-4.5 h-4.5"
+                      >
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <circle cx="9" cy="10" r="2" />
+                        <path d="M15 8h2" />
+                        <path d="M15 12h2" />
+                        <path d="M7 16h10" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0 pointer-events-none">
+                      <p className="text-[11px] font-extrabold text-orange-600 uppercase tracking-wide">
+                        রোল নম্বর
+                      </p>
+                      <p className="text-sm font-black text-[#000080] mt-0.5">
+                        {rollNumber || "দেওয়া হয়নি"}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="w-full bg-blue-50/80 hover:bg-blue-100/70 border-b border-blue-200/80 px-4 py-3 rounded-none transition-all duration-200 hover:pl-5">
-                    <p className="text-[11px] font-extrabold text-orange-600 uppercase tracking-wide">
-                      কলেজ / শিক্ষাপ্রতিষ্ঠান
-                    </p>
-                    <p className="text-sm font-extrabold text-[#000080] mt-0.5 break-words">
-                      {institution || "দেওয়া হয়নি"}
-                    </p>
+                  {/* ৫. কলেজ / শিক্ষাপ্রতিষ্ঠান */}
+                  <div className="w-full bg-sky-50/70 border-b sm:border border-sky-200/80 sm:rounded-xl px-4 py-3 flex items-center gap-2.5">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-600 to-blue-800 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        className="w-4.5 h-4.5"
+                      >
+                        <path d="M3 21h18" />
+                        <path d="M5 21V7l8-4v18" />
+                        <path d="M19 21V11l-6-4" />
+                        <path d="M9 9v.01" />
+                        <path d="M9 12v.01" />
+                        <path d="M9 15v.01" />
+                        <path d="M9 18v.01" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0 pointer-events-none">
+                      <p className="text-[11px] font-extrabold text-orange-600 uppercase tracking-wide">
+                        কলেজ / শিক্ষাপ্রতিষ্ঠান
+                      </p>
+                      <p className="text-sm font-black text-[#000080] mt-0.5 break-words">
+                        {institution || "দেওয়া হয়নি"}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="w-full bg-emerald-50/80 hover:bg-emerald-100/70 border-b border-emerald-200/80 px-4 py-3 rounded-none transition-all duration-200 hover:pl-5">
-                    <p className="text-[11px] font-extrabold text-orange-600 uppercase tracking-wide">
-                      মোবাইল নম্বর
-                    </p>
-                    <p className="text-sm font-extrabold text-[#000080] mt-0.5">
-                      {phone || "দেওয়া হয়নি"}
-                    </p>
+                  {/* ৬. মোবাইল নম্বর */}
+                  <div className="w-full bg-rose-50/60 border-b sm:border border-rose-200/80 sm:rounded-xl px-4 py-3 flex items-center gap-2.5">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 to-red-700 text-yellow-200 flex items-center justify-center shrink-0 shadow-2xs">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        className="w-4.5 h-4.5"
+                      >
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0 pointer-events-none">
+                      <p className="text-[11px] font-extrabold text-orange-600 uppercase tracking-wide">
+                        মোবাইল নম্বর
+                      </p>
+                      <p className="text-sm font-black text-[#000080] mt-0.5">
+                        {phone || "দেওয়া হয়নি"}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -345,7 +519,7 @@ export default function StudentProfilePage() {
             <div className="lg:col-span-7 w-full space-y-3 sm:space-y-5 text-left animate-slide-up-delay-1">
               {/* অ্যাকাউন্ট সেটিংস বক্স */}
               <div className="bg-white rounded-none sm:rounded-3xl p-4 sm:p-5 border-y sm:border border-slate-200 shadow-2xs space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h2 className="text-sm sm:text-base font-extrabold text-[#000080] flex items-center gap-1.5">
                       <span className="inline-block hover:rotate-90 transition-transform duration-500">
@@ -368,7 +542,7 @@ export default function StudentProfilePage() {
                             : "editProfile",
                         )
                       }
-                      className={`text-xs sm:text-sm font-bold px-3 sm:px-4 py-2.5 rounded-none sm:rounded-xl transition-all duration-200 active:scale-95 cursor-pointer text-center ${
+                      className={`text-xs sm:text-sm font-bold px-3 sm:px-4 py-2.5 rounded-none sm:rounded-xl transition-all duration-200 active:scale-95  text-center ${
                         activePanel === "editProfile"
                           ? "bg-orange-500 text-white shadow-xs"
                           : "bg-[#000080] hover:bg-[#0a1960] text-white"
@@ -386,7 +560,7 @@ export default function StudentProfilePage() {
                             : "changePassword",
                         )
                       }
-                      className={`text-xs sm:text-sm font-bold px-3 sm:px-4 py-2.5 rounded-none sm:rounded-xl transition-all duration-200 active:scale-95 cursor-pointer text-center ${
+                      className={`text-xs sm:text-sm font-bold px-3 sm:px-4 py-2.5 rounded-none sm:rounded-xl transition-all duration-200 active:scale-95  text-center ${
                         activePanel === "changePassword"
                           ? "bg-orange-500 text-white shadow-xs"
                           : "bg-emerald-50 hover:bg-emerald-100 text-[#000080] border border-emerald-300"
@@ -403,7 +577,7 @@ export default function StudentProfilePage() {
                     onSubmit={handleSaveProfile}
                     className="pt-4 border-t border-slate-200 space-y-3.5 animate-slide-up"
                   >
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
                         <label className="block text-xs font-bold text-orange-600 mb-1">
                           পূর্ণ নাম *
@@ -437,7 +611,7 @@ export default function StudentProfilePage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <div>
                         <label className="block text-xs font-bold text-orange-600 mb-1">
                           কলেজ / প্রতিষ্ঠান
@@ -482,14 +656,14 @@ export default function StudentProfilePage() {
                       <button
                         type="button"
                         onClick={() => setActivePanel("none")}
-                        className="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-none sm:rounded-xl cursor-pointer"
+                        className="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-none sm:rounded-xl "
                       >
                         বাতিল
                       </button>
                       <button
                         type="submit"
                         disabled={saving}
-                        className="bg-[#16697a] hover:bg-[#115361] text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-none sm:rounded-xl shadow-xs cursor-pointer"
+                        className="bg-[#16697a] hover:bg-[#115361] text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-none sm:rounded-xl shadow-xs "
                       >
                         {saving ? "সেভ হচ্ছে..." : "তথ্য সেভ করুন"}
                       </button>
@@ -502,7 +676,7 @@ export default function StudentProfilePage() {
                     onSubmit={handleUpdatePassword}
                     className="pt-4 border-t border-slate-200 space-y-3.5 animate-slide-up"
                   >
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
                         <label className="block text-xs font-bold text-orange-600 mb-1">
                           নতুন পাসওয়ার্ড *
@@ -536,14 +710,14 @@ export default function StudentProfilePage() {
                       <button
                         type="button"
                         onClick={() => setActivePanel("none")}
-                        className="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-none sm:rounded-xl cursor-pointer"
+                        className="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-none sm:rounded-xl "
                       >
                         বাতিল
                       </button>
                       <button
                         type="submit"
                         disabled={updatingPass}
-                        className="bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-none sm:rounded-xl shadow-xs cursor-pointer"
+                        className="bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-none sm:rounded-xl shadow-xs "
                       >
                         {updatingPass
                           ? "আপডেট হচ্ছে..."
@@ -555,10 +729,10 @@ export default function StudentProfilePage() {
               </div>
 
               <div
-                onClick={() => navigate("/student/locker")}
-                className="group bg-orange-50/40 sm:bg-white hover:bg-orange-50/80 border-b sm:border border-slate-200 hover:border-orange-500 rounded-none sm:rounded-3xl px-4 py-3.5 sm:p-5 transition-all duration-300 active:scale-[0.99] cursor-pointer flex flex-row sm:flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-3"
+                onClick={() => navigate("//locker")}
+                className="group bg-orange-50/40 sm:bg-white hover:bg-orange-50/80 border-b sm:border border-slate-200 hover:border-orange-500 rounded-none sm:rounded-3xl p-3.5 transition-all duration-300 active:scale-[0.99]  flex flex-row sm:flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-2"
               >
-                <div className="flex items-center sm:flex-col lg:flex-row sm:items-start lg:items-center gap-3 min-w-0">
+                <div className="flex items-center sm:flex-col lg:flex-row sm:items-start lg:items-center gap-2 min-w-0">
                   <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none sm:rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white text-base sm:text-xl flex items-center justify-center shadow-xs shrink-0 group-hover:scale-110 transition-transform duration-300">
                     💾
                   </div>
@@ -566,7 +740,6 @@ export default function StudentProfilePage() {
                     <h3 className="text-sm sm:text-base font-extrabold text-[#000080] group-hover:text-orange-600 transition-colors">
                       আমার স্টাডি লকার
                     </h3>
-                    
                   </div>
                 </div>
                 <span className="bg-orange-500 text-white text-xs font-bold px-3.5 py-2 rounded-none sm:rounded-xl shrink-0 sm:w-full lg:w-auto text-center group-hover:translate-x-1 transition-transform duration-200">
@@ -575,10 +748,10 @@ export default function StudentProfilePage() {
               </div>
               {/* ৪. পাঠ্যবই ও গাইড বই লাইব্রেরি */}
               <div
-                onClick={() => navigate("/student/books")}
-                className="group bg-orange-50/40 sm:bg-white hover:bg-orange-50/80 border-b sm:border border-slate-200 hover:border-orange-500 rounded-none sm:rounded-3xl px-4 py-3.5 sm:p-5 transition-all duration-300 active:scale-[0.99] cursor-pointer flex flex-row sm:flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-3"
+                onClick={() => navigate("/books")}
+                className="group bg-orange-50/40 sm:bg-white hover:bg-orange-50/80 border-b sm:border border-slate-200 hover:border-orange-500 rounded-none sm:rounded-3xl p-3.5 transition-all duration-300 active:scale-[0.99]  flex flex-row sm:flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-2"
               >
-                <div className="flex items-center sm:flex-col lg:flex-row sm:items-start lg:items-center gap-3 min-w-0">
+                <div className="flex items-center sm:flex-col lg:flex-row sm:items-start lg:items-center gap-2 min-w-0">
                   <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none sm:rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white text-base sm:text-xl flex items-center justify-center shadow-xs shrink-0 group-hover:scale-110 transition-transform duration-300">
                     📚
                   </div>
@@ -616,10 +789,10 @@ export default function StudentProfilePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-0 sm:gap-4 divide-y divide-slate-200 sm:divide-y-0 animate-slide-up-delay-2">
                   {/* ১. ভিডিও কন্টেন্ট */}
                   <div
-                    onClick={() => navigate("/student/videos")}
-                    className="group bg-white hover:bg-blue-50/50 border-y sm:border border-slate-200 hover:border-red-500 rounded-none sm:rounded-3xl px-4 py-3.5 sm:p-5 transition-all duration-300 active:scale-[0.99] cursor-pointer flex flex-row sm:flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-3"
+                    onClick={() => navigate("/videos")}
+                    className="group bg-white hover:bg-blue-50/50 border-y sm:border border-slate-200 hover:border-red-500 rounded-none sm:rounded-3xl p-3.5 transition-all duration-300 active:scale-[0.99]  flex flex-row sm:flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-2"
                   >
-                    <div className="flex items-center sm:flex-col lg:flex-row sm:items-start lg:items-center gap-3 min-w-0">
+                    <div className="flex items-center sm:flex-col lg:flex-row sm:items-start lg:items-center gap-2 min-w-0">
                       <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none sm:rounded-2xl bg-gradient-to-br from-red-600 to-orange-500 text-white text-base sm:text-xl flex items-center justify-center shadow-xs shrink-0 group-hover:scale-110 transition-transform duration-300">
                         ▶
                       </div>
@@ -639,10 +812,18 @@ export default function StudentProfilePage() {
 
                   {/* ২. PDF লেকচার শিট */}
                   <div
-                    onClick={() => navigate("/quiz")}
-                    className="group bg-emerald-50/40 sm:bg-white hover:bg-emerald-50/80 border-b sm:border border-slate-200 hover:border-emerald-600 rounded-none sm:rounded-3xl px-4 py-3.5 sm:p-5 transition-all duration-300 active:scale-[0.99] cursor-pointer flex flex-row sm:flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-3"
+                    onClick={() => {
+                      if (isJobStudent) {
+                        navigate("/job", {
+                          state: { defaultSection: "notes" },
+                        });
+                      } else {
+                        navigate("/quiz");
+                      }
+                    }}
+                    className="group bg-emerald-50/40 sm:bg-white hover:bg-emerald-50/80 border-b sm:border border-slate-200 hover:border-emerald-600 rounded-none sm:rounded-3xl p-3.5 transition-all duration-300 active:scale-[0.99]  flex flex-row sm:flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-2"
                   >
-                    <div className="flex items-center sm:flex-col lg:flex-row sm:items-start lg:items-center gap-3 min-w-0">
+                    <div className="flex items-center sm:flex-col lg:flex-row sm:items-start lg:items-center gap-2 min-w-0">
                       <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none sm:rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white text-base sm:text-xl flex items-center justify-center shadow-xs shrink-0 group-hover:scale-110 transition-transform duration-300">
                         📄
                       </div>
@@ -662,10 +843,10 @@ export default function StudentProfilePage() {
 
                   {/* ৩. কুইজ ও ফলাফল */}
                   <div
-                    onClick={() => navigate("/student/results")}
-                    className="group bg-blue-50/40 sm:bg-white hover:bg-blue-50/80 border-b sm:border border-slate-200 hover:border-[#000080] rounded-none sm:rounded-3xl px-4 py-3.5 sm:p-5 transition-all duration-300 active:scale-[0.99] cursor-pointer flex flex-row sm:flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-3"
+                    onClick={() => navigate("/results")}
+                    className="group bg-blue-50/40 sm:bg-white hover:bg-blue-50/80 border-b sm:border border-slate-200 hover:border-[#000080] rounded-none sm:rounded-3xl p-3.5 transition-all duration-300 active:scale-[0.99]  flex flex-row sm:flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-2"
                   >
-                    <div className="flex items-center sm:flex-col lg:flex-row sm:items-start lg:items-center gap-3 min-w-0">
+                    <div className="flex items-center sm:flex-col lg:flex-row sm:items-start lg:items-center gap-2 min-w-0">
                       <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-none sm:rounded-2xl bg-gradient-to-br from-[#000080] to-blue-700 text-amber-300 text-base sm:text-xl flex items-center justify-center shadow-xs shrink-0 group-hover:scale-110 transition-transform duration-300">
                         📊
                       </div>

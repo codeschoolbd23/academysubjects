@@ -14,6 +14,9 @@ import StudentVideosPage from './documentation/youtube/StudentVideosPage';
 import AcademicBooksPage from './documentation/book/AcademicBooksPage';
 import StudentLocalLockerPage from './documentation/LockerPage/StudentLocalLockerPage';
 import AdminReturnSwitch from './documentation/account/AdminReturnSwitch';
+import JobLayoutPage from './documentation/job/JobLayoutPage';
+import JobModelTestPage from './documentation/job/JobModelTestPage';
+import JobExamPage from './documentation/job/JobExamPage';
 
 
 export default function App() {
@@ -82,14 +85,14 @@ export default function App() {
             ) : isAdmin ? (
               <AdminProfilePage />
             ) : (
-              <Navigate to="/student/profile" replace />
+              <Navigate to="/profile" replace />
             )
           }
         />
 
         {/* স্টুডেন্ট প্রোফাইল */}
         <Route
-          path="/student/profile"
+          path="/profile"
           element={!user ? <Navigate to="/" replace /> : <StudentProfilePage />}
         />
 
@@ -101,17 +104,21 @@ export default function App() {
               <Navigate to="/" replace />
             ) : (
               <Navigate
-                to={isAdmin ? "/admin/profile" : "/student/profile"}
+                to={isAdmin ? "/admin/profile" : "/profile"}
                 replace
               />
             )
           }
         />
-        <Route path="/student/results" element={<StudentResultsPage />} />
+        <Route path="/results" element={<StudentResultsPage />} />
         <Route path="/admin/approval" element={<AdminStudentApproval />} />
-        <Route path="/student/videos" element={<StudentVideosPage />} />
-        <Route path="/student/books" element={<AcademicBooksPage />} />
-        <Route path="/student/locker" element={<StudentLocalLockerPage />} />
+        <Route path="/videos" element={<StudentVideosPage />} />
+        <Route path="/books" element={<AcademicBooksPage />} />
+        <Route path="//locker" element={<StudentLocalLockerPage />} />
+        {/* job side */}
+        <Route path="/job" element={<JobLayoutPage />} />
+        <Route path="/job/model-test" element={<JobModelTestPage />} />
+        <Route path="/job/exam" element={<JobExamPage />} />
       </Routes>
       <AdminReturnSwitch />
     </BrowserRouter>

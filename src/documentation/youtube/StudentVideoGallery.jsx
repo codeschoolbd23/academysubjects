@@ -110,7 +110,7 @@ export default function StudentVideosPage() {
 
             <button
               type="button"
-              onClick={() => navigate("/student/profile")}
+              onClick={() => navigate("/profile")}
               title="প্রোফাইল"
               className="w-10 h-10 bg-white/10 hover:bg-amber-400/20 border border-white/25 text-amber-300 flex items-center justify-center transition cursor-pointer"
             >

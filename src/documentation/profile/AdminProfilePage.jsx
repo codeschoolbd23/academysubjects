@@ -508,7 +508,7 @@ export default function AdminProfilePage() {
               <div className="grid grid-cols-1 gap-4">
                 {/* ১. ভিডিও কন্টেন্ট */}
                 <div
-                  onClick={() => navigate("/student/videos")}
+                  onClick={() => navigate("/videos")}
                   className="group bg-white hover:bg-rose-50/40 border border-gray-200/90 hover:border-red-500 rounded-3xl p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all  flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
                 >
                   <div className="flex items-start sm:items-center gap-3.5 min-w-0">

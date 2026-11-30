@@ -73,7 +73,7 @@ export default function AdminApprovalHeader() {
 
           <button
             type="button"
-            onClick={() => navigate("/student/profile")}
+            onClick={() => navigate("/profile")}
             title="প্রোফাইল"
             className="group w-9 h-9 sm:w-10 sm:h-10 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-2 border-white/25 hover:border-white !rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-all duration-200 cursor-pointer"
           >

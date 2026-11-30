@@ -1,4 +1,5 @@
-export const CLASS_OPTIONS = [
+// ১. শুধুমাত্র একাডেমিক শ্রেণিসমূহ
+export const ACADEMIC_CLASS_OPTIONS = [
   "ষষ্ঠ শ্রেণি",
   "সপ্তম শ্রেণি",
   "অষ্টম শ্রেণি",
@@ -9,6 +10,32 @@ export const CLASS_OPTIONS = [
   "একাদশ-দ্বাদশ (মানবিক)",
   "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)",
   "একাদশ-দ্বাদশ (সকল বিভাগ)",
+  "ডিপ্লোমা (আইসিটি)",
+];
+
+// ২. শুধুমাত্র ভর্তি পরীক্ষা (Admission)
+export const ADMISSION_OPTIONS = [
   "ভর্তি পরীক্ষা (Admission)",
-  "ডিপ্লোমা (আইসিটি)"
+  "Admission — মেডিকেল (Medical)",
+  "Admission — ইঞ্জিনিয়ারিং (BUET/CKRUET)",
+  "Admission — বিশ্ববিদ্যালয় (ক ইউনিট / বিজ্ঞান)",
+  "Admission — বিশ্ববিদ্যালয় (খ ইউনিট / মানবিক)",
+  "Admission — বিশ্ববিদ্যালয় (গ ইউনিট / ব্যবসায়)",
+];
+
+// ৩. শুধুমাত্র চাকরির প্রস্তুতি (Job)
+export const JOB_OPTIONS = [
+  "Job / চাকরির প্রস্তুতি",
+  "Job — বিসিএস (BCS)",
+  "Job — ব্যাংক জব (Bank)",
+  "Job — প্রাইমারি শিক্ষক (Primary)",
+  "Job — NTRCA নিবন্ধন",
+  "Job — সাম্প্রতিক ও সাধারণ জ্ঞান",
+];
+
+// ব্যাকওয়ার্ড কম্প্যাটিবিলিটির জন্য (যদি অন্য কোথাও CLASS_OPTIONS ইমপোর্ট করা থাকে)
+export const CLASS_OPTIONS = [
+  ...ACADEMIC_CLASS_OPTIONS,
+  ...ADMISSION_OPTIONS,
+  ...JOB_OPTIONS,
 ];

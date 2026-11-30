@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   signInWithEmailAndPassword,
@@ -8,12 +8,12 @@ import {
   sendPasswordResetEmail,
   GoogleAuthProvider,
   signInWithPopup,
+  onAuthStateChanged,
 } from "firebase/auth";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
 import { isTrustedEmail } from "../utils/emailValidator";
 import { auth, db } from "../../firebase";
 import { ADMIN_EMAIL } from "../../config";
-
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
   const [fullName, setFullName] = useState("");
@@ -27,6 +27,46 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+
+  // লগইন সফল হওয়ার পর ইউজারের প্রোফাইল চেক করে সঠিক রাউটে পাঠানো
+  const redirectUserByTrack = async (uid, userEmail) => {
+    if (userEmail?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+      navigate("/admin", { replace: true });
+      return;
+    }
+
+    try {
+      const userSnap = await getDoc(doc(db, "users", uid));
+      const userData = userSnap.exists() ? userSnap.data() : {};
+      const cls = String(
+        userData.studentClass || userData.track || "",
+      ).toLowerCase();
+
+      // প্রোফাইলে Job / চাকরি সিলেক্ট করা থাকলে সরাসরি /job পেজে যাবে, একাডেমিতে যাবে না
+      if (cls.includes("job") || cls.includes("চাকরি") || cls.includes("bcs")) {
+        navigate("/job", { replace: true });
+      } else {
+        navigate("/quiz", { replace: true });
+      }
+    } catch {
+      navigate("/quiz", { replace: true });
+    }
+  };
+  // ইউজার ইতিমধ্যে লগইন করা থাকলে স্বয়ংক্রিয়ভাবে তার ড্যাশবোর্ডে পাঠিয়ে দেওয়া
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (currentUser) {
+        const emailLower = (currentUser.email || "").toLowerCase();
+        if (
+          emailLower === ADMIN_EMAIL.toLowerCase() ||
+          currentUser.emailVerified
+        ) {
+          await redirectUserByTrack(currentUser.uid, currentUser.email);
+        }
+      }
+    });
+    return () => unsubscribe();
+  }, []);
 
   // ১. এক ক্লিকে Google Sign-In
   const handleGoogleLogin = async () => {
@@ -51,7 +91,8 @@ export default function LoginPage() {
         { merge: true },
       );
 
-      navigate(user.email === ADMIN_EMAIL ? "/admin" : "/quiz");
+      // প্রোফাইল চেক করে সরাসরি /job অথবা /quiz পেজে পাঠানো
+      await redirectUserByTrack(user.uid, user.email);
     } catch (err) {
       console.error(err);
       if (err.code !== "auth/popup-closed-by-user") {
@@ -61,6 +102,7 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
   // ২. নতুন অ্যাকাউন্ট তৈরি ও লগইন হ্যান্ডলার
   const handleFormSubmit = async (e) => {
     e.preventDefault();
@@ -74,7 +116,6 @@ export default function LoginPage() {
       return;
     }
 
-    // সাধারণ ইমেইল ফরম্যাট যাচাই
     const basicEmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!basicEmailRegex.test(cleanEmail)) {
       setEmailError(
@@ -108,7 +149,7 @@ export default function LoginPage() {
         await setDoc(
           doc(db, "users", userCred.user.uid),
           {
-            name: fullName.trim() || cleanEmail.split("@")[0],
+            name: fullName.trim() || cleanEmail.split("@"),
             email: cleanEmail,
             role:
               cleanEmail === ADMIN_EMAIL.toLowerCase() ? "admin" : "student",
@@ -133,7 +174,6 @@ export default function LoginPage() {
           password,
         );
 
-        // আনভেরিফাইড ইমেইল হলে সরাসরি ইমেইল বক্সের নিচে দেখাবে
         if (
           cleanEmail !== ADMIN_EMAIL.toLowerCase() &&
           !userCred.user.emailVerified
@@ -157,7 +197,8 @@ export default function LoginPage() {
           return;
         }
 
-        navigate(cleanEmail === ADMIN_EMAIL.toLowerCase() ? "/admin" : "/quiz");
+        // প্রোফাইল চেক করে সরাসরি /job অথবা /quiz পেজে পাঠানো
+        await redirectUserByTrack(userCred.user.uid, cleanEmail);
       }
     } catch (err) {
       if (err.code === "auth/email-already-in-use") {
@@ -181,7 +222,6 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
-
 
   // ৩. পাসওয়ার্ড রিসেট
   const handleForgotPassword = async () => {

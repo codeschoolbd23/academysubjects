@@ -73,7 +73,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  to="/student/books"
+                  to="/books"
                   className="inline-flex items-center gap-2 text-slate-200 hover:text-amber-300 transition"
                 >
                   <span className="text-amber-400 text-xs">◆</span>
@@ -82,7 +82,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  to="/student/results"
+                  to="/results"
                   className="inline-flex items-center gap-2 text-slate-200 hover:text-amber-300 transition"
                 >
                   <span className="text-amber-400 text-xs">◆</span>
@@ -91,7 +91,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  to="/student/profile"
+                  to="/profile"
                   className="inline-flex items-center gap-2 text-slate-200 hover:text-amber-300 transition"
                 >
                   <span className="text-amber-400 text-xs">◆</span>

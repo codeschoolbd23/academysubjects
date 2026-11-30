@@ -27,7 +27,8 @@ export default function QuizPage() {
   const [quizBanks, setQuizBanks] = useState([]);
   const [allQuestions, setAllQuestions] = useState([]);
   const [subjectPdfs, setSubjectPdfs] = useState([]);
-  const [mobileSubjectDropdownOpen, setMobileSubjectDropdownOpen] =useState(false);
+  const [mobileSubjectDropdownOpen, setMobileSubjectDropdownOpen] =
+    useState(false);
   const [questionBank, setQuestionBank] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -59,7 +60,7 @@ export default function QuizPage() {
   const [isApproved, setIsApproved] = useState(false);
   const [checkingApproval, setCheckingApproval] = useState(true);
   const [videos, setVideos] = useState([]);
-  
+
   useEffect(() => {
     let unsubSubjects = null;
     let unsubQuizBanks = null;
@@ -108,7 +109,7 @@ export default function QuizPage() {
     );
     return () => unsubVideos();
   }, []);
-  
+
   useEffect(() => {
     let unsubDoc = null;
 
@@ -161,7 +162,6 @@ export default function QuizPage() {
     };
   }, [navigate]);
 
-
   const dropdownRef = useRef(null);
   // ড্রপডাউনের বাইরে ক্লিক করলে মেনু বন্ধ করার জন্য:
   useEffect(() => {
@@ -196,6 +196,33 @@ export default function QuizPage() {
       if (unsubUserDoc) unsubUserDoc();
     };
   }, []);
+  // যদি শিক্ষার্থীর প্রোফাইলে Job / চাকরি সিলেক্ট করা থাকে তবে সরাসরি /job পেজে পাঠিয়ে দেবে
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (currentUser) => {
+      if (!currentUser) return;
+      if (currentUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase())
+        return;
+
+      try {
+        const snap = await getDoc(doc(db, "users", currentUser.uid));
+        const data = snap.exists() ? snap.data() : {};
+        const cls = String(data.studentClass || data.track || "").toLowerCase();
+
+        if (
+          cls.includes("job") ||
+          cls.includes("চাকরি") ||
+          cls.includes("bcs")
+        ) {
+          navigate("/job", { replace: true });
+        }
+      } catch (err) {
+        console.error("Track redirect check error:", err);
+      }
+    });
+
+    return () => unsub();
+  }, [navigate]);
 
   const handleSaveRequiredProfile = async (e) => {
     e.preventDefault();
@@ -296,7 +323,6 @@ export default function QuizPage() {
       allQuestions.filter((q) => q.quizId === selectedQuizBank.id)
     : [];
 
-
   const currentQuestion = activeQuestions[currentIndex];
   const timeLimit = selectedQuizBank?.timeLimit || 30;
   const handleStartQuizBank = (quizBank) => {
@@ -321,7 +347,6 @@ export default function QuizPage() {
     setTimeLeft(quizBank.timeLimit || 30);
     setIsFinished(false);
   };
-
 
   const handleNextQuestion = async (isTimeUp = false) => {
     const chosenOption = isTimeUp ? null : selectedOption;
@@ -450,7 +475,7 @@ export default function QuizPage() {
             {/* ফলাফল ও উত্তরপত্র বাটন */}
             <button
               type="button"
-              onClick={() => navigate("/student/results")}
+              onClick={() => navigate("/results")}
               className="inline-flex items-center gap-1 text-xs lg:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
             >
               <svg
@@ -631,7 +656,7 @@ export default function QuizPage() {
             {/* বই ও গাইড বাটন */}
             <button
               type="button"
-              onClick={() => navigate("/student/books")}
+              onClick={() => navigate("/books")}
               className="inline-flex items-center gap-1 text-xs lg:text-sm bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
             >
               <svg
@@ -669,7 +694,7 @@ export default function QuizPage() {
             <button
               type="button"
               onClick={() =>
-                navigate(isAdmin ? "/admin/profile" : "/student/profile")
+                navigate(isAdmin ? "/admin/profile" : "/profile")
               }
               title="আমার প্রোফাইল"
               aria-label="আমার প্রোফাইল"
@@ -790,7 +815,7 @@ export default function QuizPage() {
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                navigate("/student/results");
+                navigate("/results");
               }}
               className="w-full text-left flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition cursor-pointer"
             >
@@ -929,7 +954,7 @@ export default function QuizPage() {
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                navigate("/student/books");
+                navigate("/books");
               }}
               className="w-full text-left flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition cursor-pointer"
             >
@@ -955,7 +980,7 @@ export default function QuizPage() {
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                navigate("/student/profile");
+                navigate("/profile");
               }}
               className="w-full text-left flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition cursor-pointer"
             >
@@ -1444,7 +1469,7 @@ export default function QuizPage() {
                   </button>
                   <button
                     onClick={() =>
-                      navigate(isAdmin ? "/admin/profile" : "/student/profile")
+                      navigate(isAdmin ? "/admin/profile" : "/profile")
                     }
                     className="bg-amber-400 hover:bg-amber-500 text-gray-900 font-semibold text-sm px-5 py-2.5 rounded-xl "
                   >

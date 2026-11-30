@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
+
 import {
   query,
   orderBy,
@@ -22,7 +23,7 @@ import Footer from '../footer/Footer';
 import AdminPdfSection from '../Pdf/AdminPdfSection';
 import AnswerReviewModal from '../quize/AnswerReviewModal';
 import AdminChatInbox from '../chat/AdminChatInbox';
-import { CLASS_OPTIONS } from '../constants/classes';
+import { ACADEMIC_CLASS_OPTIONS, ADMISSION_OPTIONS, CLASS_OPTIONS, JOB_OPTIONS } from '../constants/classes';
 import AdminJsonQuizUpload from '../json/AdminJsonQuizUpload';
 import MathText from '../json/MathText';
 import EditSubjectModal from '../quize/EditSubjectModal';
@@ -34,6 +35,7 @@ import AdminSubjectSelector from '../adminQuiz/AdminSubjectSelector';
 import AdminQuizBankSection from '../adminQuiz/AdminQuizBankSection';
 import AdminQuestionManagerSection from '../adminQuiz/AdminQuestionManagerSection';
 import AdminNavbar from '../header/AdminNavbar';
+import AdminJobManagerSection from '../job/AdminJobManagerSection';
 
 const DEFAULT_SUBJECTS = [
   { id: 'physics', title: 'পদার্থবিজ্ঞান', subtitle: 'Physics', badge: 'P' },
@@ -42,10 +44,25 @@ const DEFAULT_SUBJECTS = [
   { id: 'ict', title: 'তথ্য ও যোগাযোগ প্রযুক্তি', subtitle: 'ICT', badge: 'I' },
 ];
 
+// ড্রপডাউনে দেখানোর জন্য একত্রিত লিস্ট (মূল CLASS_OPTIONS আলাদা থাকছে)
+const ALL_TARGET_OPTIONS = [...CLASS_OPTIONS];
+ // আপনার ফাইল পাথ অনুযায়ী ইমপোর্ট করুন
+
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState("quizzes"); // 'quizzes' | 'results' | 'students'
   const [subjects, setSubjects] = useState([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState("");
+
+  // AdminPage()-এর ভেতরে:
+  const [adminSector, setAdminSector] = useState("academic"); // "academic" | "admission" | "job"
+
+  // সেক্টর অনুযায়ী ড্রপডাউনের অপশন নির্ধারণ
+  const activeSectorOptions =
+    adminSector === "job"
+      ? JOB_OPTIONS
+      : adminSector === "admission"
+        ? ADMISSION_OPTIONS
+        : ACADEMIC_CLASS_OPTIONS;
 
   // AdminPage কম্পোনেন্টের ভেতরে নতুন স্টেট:
   const [newSubClass, setNewSubClass] = useState(CLASS_OPTIONS[6]); // ডিফল্ট: একাদশ-দ্বাদশ (বিজ্ঞান)
@@ -559,8 +576,18 @@ export default function AdminPage() {
     document.body.removeChild(link);
   };
 
-  // অ্যাডমিন হেডারের ড্রপডাউন অনুযায়ী বিষয় ফিল্টার করা
+  // অ্যাডমিন হেডারের সেক্টর (Academic / Admission / Job) ও শ্রেণি ড্রপডাউন অনুযায়ী বিষয় ফিল্টার করা
   const filteredAdminSubjects = subjects.filter((sub) => {
+    const t = String(sub.targetClass || "").toLowerCase();
+    const isJob = t.includes("job") || t.includes("চাকরি") || t.includes("bcs");
+    const isAdmission = t.includes("admission") || t.includes("ভর্তি");
+
+    // ১. প্রথমে নির্বাচিত সেক্টর অনুযায়ী আলাদা করা
+    if (adminSector === "job" && !isJob) return false;
+    if (adminSector === "admission" && !isAdmission) return false;
+    if (adminSector === "academic" && (isJob || isAdmission)) return false;
+
+    // ২. এরপর ওই সেক্টরের ভেতরে নির্দিষ্ট শ্রেণি বা ক্যাটাগরি ফিল্টার করা
     if (adminClassFilter === "all") return true;
     if (sub.targetClass === "all") return true;
     if (
@@ -571,6 +598,7 @@ export default function AdminPage() {
     }
     return sub.targetClass === adminClassFilter;
   });
+
   useEffect(() => {
     if (filteredAdminSubjects.length > 0) {
       const exists = filteredAdminSubjects.some(
@@ -658,20 +686,29 @@ export default function AdminPage() {
       </div>
     );
   }
-const adminContentClassCSS =
-  "text-orange-400 hover:bg-blue-700 focus:text-yellow-300 focus:bg-[#16697a] border border-gray-300 text-xs sm:text-sm font-semibold px-2 py-2 rounded-xl shadow-2xs transition";
+  const adminContentClassCSS =
+    "text-orange-400 hover:bg-blue-700 focus:text-yellow-300 focus:bg-[#16697a] border border-gray-300 text-xs sm:text-sm font-semibold px-2 py-2 rounded-xl shadow-2xs transition";
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans">
       {/* Top Navbar */}
       {/* Responsive Admin Navbar with Three-Line Hamburger Menu */}
       <AdminNavbar
+        adminSector={adminSector}
+        setAdminSector={setAdminSector}
         adminClassFilter={adminClassFilter}
         setAdminClassFilter={setAdminClassFilter}
-        CLASS_OPTIONS={CLASS_OPTIONS}
+        CLASS_OPTIONS={activeSectorOptions}
         pendingCount={students.filter((s) => !s.isApproved).length}
-        setActiveTab={setActiveTab}
-        onOpenProfile={() => navigate("/student/profile")}
-        onGoStudentView={() => navigate("/quiz")}
+        onOpenProfile={() => navigate("/profile")}
+        onGoStudentView={() =>
+          navigate(
+            adminSector === "job"
+              ? "/job"
+              : adminSector === "admission"
+                ? "/admission"
+                : "/quiz",
+          )
+        }
         onLogout={handleLogout}
       />
 
@@ -795,6 +832,7 @@ const adminContentClassCSS =
             })}
           </div>
         </div>
+        {/* চাকরির প্রস্তুতি (BCS, Bank, Primary, NTRCA, GK) বিষয় ও MCQ কুইজ ব্যবস্থাপনা */}
 
         {/* TAB 1: QUIZ BANKS & QUESTIONS */}
         {activeTab === "quizzes" && (
@@ -802,6 +840,7 @@ const adminContentClassCSS =
             {/* ধাপ ১: বিষয় নির্বাচন (আলাদা ফাইল থেকে লোড করা) */}
             <AdminSubjectSelector
               filteredAdminSubjects={filteredAdminSubjects}
+              questions={questions}
               allQuestions={questions}
               pdfs={pdfs}
               selectedSubjectId={selectedSubjectId}
@@ -810,7 +849,7 @@ const adminContentClassCSS =
               setEditingSubject={setEditingSubject}
               handleDeleteSubject={handleDeleteSubject}
               handleUpdateSubjectClass={handleUpdateSubjectClass}
-              CLASS_OPTIONS={CLASS_OPTIONS}
+              CLASS_OPTIONS={ALL_TARGET_OPTIONS}
             />
 
             {activeSubject && (
