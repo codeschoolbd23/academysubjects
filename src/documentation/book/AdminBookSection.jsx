@@ -7,178 +7,224 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { db } from "../../firebase";
-import { CLASS_OPTIONS } from "../constants/classes";
 
-export default function AdminBookSection({ books }) {
-  const [title, setTitle] = useState("");
-  const [author, setAuthor] = useState("");
-  const [category, setCategory] = useState("academic"); // 'academic' | 'guide'
+export default function AdminBookSection({ books = [] }) {
+  const [bookTitle, setBookTitle] = useState("");
+  const [bookCategory, setBookCategory] = useState("textbook"); // textbook | guide
   const [targetClass, setTargetClass] = useState("all");
-  const [driveUrl, setDriveUrl] = useState("");
+  const [bookUrl, setBookUrl] = useState("");
   const [saving, setSaving] = useState(false);
 
   const handleAddBook = async (e) => {
     e.preventDefault();
-    if (!title.trim() || !driveUrl.trim()) return;
+    if (!bookTitle.trim() || !bookUrl.trim()) {
+      alert("অনুগ্রহ করে বইয়ের নাম এবং PDF/Google Drive লিংক দিন।");
+      return;
+    }
 
     setSaving(true);
     try {
-      await addDoc(collection(db, "academicBooks"), {
-        title: title.trim(),
-        author:
-          author.trim() ||
-          (category === "academic" ? "NCTB পাঠ্যবই" : "সহায়ক গাইড"),
-        category,
+      await addDoc(collection(db, "books"), {
+        title: bookTitle.trim(),
+        category: bookCategory,
         targetClass,
-        driveUrl: driveUrl.trim(),
+        url: bookUrl.trim(),
         createdAt: serverTimestamp(),
       });
-      setTitle("");
-      setAuthor("");
-      setDriveUrl("");
-      alert("বইটি সফলভাবে লাইব্রেরিতে যুক্ত হয়েছে!");
+      setBookTitle("");
+      setBookUrl("");
     } catch (err) {
-      alert("বই যোগ করতে সমস্যা হয়েছে: " + err.message);
+      console.error("Book add error:", err);
+      alert("বই যুক্ত করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDeleteBook = async (id, bookTitle) => {
-    if (!window.confirm(`আপনি কি "${bookTitle}" বইটি মুছে ফেলতে চান?`)) return;
+  const handleDeleteBook = async (bookId, title) => {
+    if (
+      !window.confirm(`আপনি কি "${title}" বইটি লাইব্রেরি থেকে মুছে ফেলতে চান?`)
+    ) {
+      return;
+    }
     try {
-      await deleteDoc(doc(db, "academicBooks", id));
+      await deleteDoc(doc(db, "books", bookId));
     } catch (err) {
-      alert("মুছতে সমস্যা হয়েছে: " + err.message);
+      console.error("Book delete error:", err);
+      alert("ডিলিট করতে সমস্যা হয়েছে।");
     }
   };
-
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-5 text-left mb-6">
-      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#000080] to-orange-500 text-white text-xl flex items-center justify-center shadow-xs shrink-0">
-          📚
-        </div>
-        <div>
-          <h2 className="text-base sm:text-lg font-extrabold text-[#000080]">
-            পাঠ্যবই ও গাইড বই লাইব্রেরি ব্যবস্থাপনা
-          </h2>
-          <p className="text-xs text-slate-500">
-            Google Drive-এ আপলোড করা বইয়ের পাবলিক PDF লিংক দিয়ে পাঠ্যবই বা গাইড
-            বই যুক্ত করুন।
-          </p>
-        </div>
+    <div className="bg-white border-2 border-[#000080]/20 border-b-4 border-b-yellow-400 shadow-md overflow-hidden mb-6 text-left">
+      {/* ওপরে ৩ রঙের (Navy-Red-Yellow) 3D স্মার্ট স্ট্রিপ */}
+      <div className="w-full h-1.5 flex">
+        <div className="flex-1 bg-[#000080]" />
+        <div className="flex-1 bg-red-600" />
+        <div className="flex-1 bg-yellow-400" />
       </div>
 
-      {/* বই যোগ করার ফর্ম */}
-      <form
-        onSubmit={handleAddBook}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3"
-      >
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="বইয়ের নাম (যেমন: জীববিজ্ঞান ১ম পত্র) *"
-          required
-          className="lg:col-span-3 bg-blue-50/60 border border-blue-200 rounded-xl px-3.5 py-2.5 text-sm text-[#000080] font-semibold focus:outline-none focus:ring-2 focus:ring-[#000080]"
-        />
-
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="lg:col-span-2 bg-orange-50/70 border border-orange-200 rounded-xl px-3.5 py-2.5 text-sm text-[#000080] font-bold focus:outline-none focus:ring-2 focus:ring-orange-500"
-        >
-          <option value="academic">📘 পাঠ্যবই (Academic)</option>
-          <option value="guide">📙 গাইড বই (Guide)</option>
-        </select>
-
-        <select
-          value={targetClass}
-          onChange={(e) => setTargetClass(e.target.value)}
-          className="lg:col-span-2 bg-emerald-50/70 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-sm text-[#000080] font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600"
-        >
-          <option value="all">সকল শ্রেণি</option>
-          {CLASS_OPTIONS.map((cls) => (
-            <option key={cls} value={cls}>
-              {cls}
-            </option>
-          ))}
-        </select>
-
-        <input
-          type="text"
-          value={author}
-          onChange={(e) => setAuthor(e.target.value)}
-          placeholder="লেখক / প্রকাশনী (ঐচ্ছিক)"
-          className="lg:col-span-2 bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#000080]"
-        />
-
-        <input
-          type="url"
-          value={driveUrl}
-          onChange={(e) => setDriveUrl(e.target.value)}
-          placeholder="Google Drive PDF লিংক *"
-          required
-          className="lg:col-span-3 bg-blue-50/60 border border-blue-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#000080]"
-        />
-
-        <button
-          type="submit"
-          disabled={saving}
-          className="sm:col-span-2 lg:col-span-12 bg-gradient-to-r from-[#000080] via-[#16697a] to-orange-500 hover:opacity-95 text-white font-bold text-sm py-2.5 rounded-xl shadow-xs cursor-pointer"
-        >
-          {saving ? "যুক্ত হচ্ছে..." : "+ লাইব্রেরিতে বই যোগ করুন"}
-        </button>
-      </form>
-
-      {/* যুক্ত করা বইয়ের তালিকা */}
-      {books.length === 0 ? (
-        <p className="text-center text-xs text-slate-500 py-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
-          এখনো কোনো পাঠ্যবই বা গাইড বই যুক্ত করা হয়নি।
-        </p>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
-          {books.map((book) => (
-            <div
-              key={book.id}
-              className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/80 flex items-center justify-between gap-2.5"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 mb-1">
-                  <span
-                    className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                      book.category === "guide"
-                        ? "bg-orange-100 text-orange-700"
-                        : "bg-blue-100 text-[#000080]"
-                    }`}
-                  >
-                    {book.category === "guide" ? "📙 গাইড বই" : "📘 পাঠ্যবই"}
-                  </span>
-                  <span className="text-[10px] font-semibold text-slate-500">
-                    •{" "}
-                    {book.targetClass === "all"
-                      ? "সকল শ্রেণি"
-                      : book.targetClass}
-                  </span>
-                </div>
-                <p className="text-sm font-extrabold text-[#000080] truncate">
-                  {book.title}
-                </p>
-                <p className="text-xs text-slate-500 truncate">{book.author}</p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleDeleteBook(book.id, book.title)}
-                className="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-bold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0"
+      <div className="p-5 sm:p-6 space-y-5">
+        {/* ১. হেডার অংশ */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-blue-100 pb-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 bg-gradient-to-br from-[#000080] to-blue-900 text-yellow-300 border-b-3 border-red-600 flex items-center justify-center shrink-0 shadow-sm">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                className="w-5 h-5"
               >
-                ডিলিট
-              </button>
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
             </div>
-          ))}
+
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="bg-red-600 text-yellow-300 text-[11px] font-black px-2.5 py-0.5">
+                  DIGITAL LIBRARY
+                </span>
+                <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">
+                  TEXTBOOKS & GUIDES
+                </span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-black text-[#000080] leading-tight">
+                পাঠ্যবই ও গাইড বই লাইব্রেরি ব্যবস্থাপনা
+              </h3>
+              <p className="text-xs font-medium text-slate-500 mt-0.5">
+                NCTB মূল পাঠ্যবই ও সহায়ক গাইড বইয়ের PDF লিংক যুক্ত করলে
+                শিক্ষার্থীরা লাইব্রেরি থেকে পড়তে পারবে।
+              </p>
+            </div>
+          </div>
+
+          <span className="bg-yellow-50 text-[#000080] border border-yellow-300 border-l-4 border-l-red-600 text-xs font-black px-3 py-1.5 shrink-0 self-start sm:self-center">
+            মোট বই: {books.length}টি
+          </span>
         </div>
-      )}
+
+        {/* ২. নতুন বই যুক্ত করার ইনপুট ফর্ম */}
+        <form
+          onSubmit={handleAddBook}
+          className="bg-slate-50 border-2 border-slate-200 p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center"
+        >
+          <div className="md:col-span-4">
+            <input
+              type="text"
+              value={bookTitle}
+              onChange={(e) => setBookTitle(e.target.value)}
+              placeholder="বইয়ের নাম (যেমন: রসায়ন ১ম পত্র - হাজারী নাগ)"
+              className="w-full bg-white border-2 border-slate-200 focus:border-[#000080] px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none transition-colors"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <select
+              value={bookCategory}
+              onChange={(e) => setBookCategory(e.target.value)}
+              className="w-full bg-white border-2 border-slate-200 focus:border-[#000080] px-2.5 py-2.5 text-xs font-extrabold text-[#000080] focus:outline-none cursor-pointer"
+            >
+              <option value="textbook">📘 পাঠ্যবই</option>
+              <option value="guide">📙 গাইড বই</option>
+            </select>
+          </div>
+
+          <div className="md:col-span-4">
+            <input
+              type="url"
+              value={bookUrl}
+              onChange={(e) => setBookUrl(e.target.value)}
+              placeholder="Google Drive বা PDF লিংক পেস্ট করুন..."
+              className="w-full bg-white border-2 border-slate-200 focus:border-[#000080] px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none transition-colors"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-full inline-flex items-center justify-center gap-1.5 bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-4 py-2.5 border-b-2 border-yellow-400 shadow-sm transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+            >
+              <span className="text-base leading-none">+</span>
+              <span>{saving ? "যুক্ত হচ্ছে..." : "বই যুক্ত করুন"}</span>
+            </button>
+          </div>
+        </form>
+        {/* ৩. সংরক্ষিত বইয়ের কার্ড তালিকা */}
+        {books.length === 0 ? (
+          <div className="bg-slate-50 border-2 border-dashed border-slate-300 p-8 text-center text-xs sm:text-sm font-bold text-slate-500">
+            লাইব্রেরিতে এখনো কোনো পাঠ্যবই বা গাইড বই যুক্ত করা হয়নি।
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {books.map((book, index) => {
+              const isGuide = book.category === "guide";
+              return (
+                <div
+                  key={book.id}
+                  className={`group bg-white hover:bg-blue-50/40 border-2 border-slate-200 hover:border-[#000080] border-l-4 ${
+                    isGuide ? "border-l-red-600" : "border-l-[#000080]"
+                  } p-3.5 flex flex-col justify-between gap-3 transition-all shadow-2xs`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="w-7 h-7 bg-[#000080] text-yellow-300 text-xs font-black flex items-center justify-center shrink-0">
+                        {index + 1}
+                      </span>
+                      <span
+                        className={`text-[10px] font-black px-2 py-0.5 ${
+                          isGuide
+                            ? "bg-red-100 text-red-700"
+                            : "bg-blue-100 text-[#000080]"
+                        }`}
+                      >
+                        {isGuide ? "📙 গাইড বই" : "📘 পাঠ্যবই"}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteBook(book.id, book.title)}
+                      className="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 text-[11px] font-extrabold px-2.5 py-1 transition-colors cursor-pointer shrink-0"
+                    >
+                      ডিলিট
+                    </button>
+                  </div>
+
+                  <div>
+                    <h4 className="text-sm font-black text-[#000080] line-clamp-2 leading-snug">
+                      {book.title}
+                    </h4>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100">
+                    <a
+                      href={book.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-orange-600 hover:text-red-600 transition-colors"
+                    >
+                      <span>বইটি ওপেন করে পড়ুন</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        className="w-3.5 h-3.5"
+                      >
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                      </svg>
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

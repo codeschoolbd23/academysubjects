@@ -30,6 +30,10 @@ import EditQuizBankModal from '../quize/EditQuizBankModal';
 import AdminStudentApproval from './AdminApprovalPage';
 import AdminVideoSection from '../quize/AdminVideoSection';
 import AdminBookSection from '../book/AdminBookSection';
+import AdminSubjectSelector from '../adminQuiz/AdminSubjectSelector';
+import AdminQuizBankSection from '../adminQuiz/AdminQuizBankSection';
+import AdminQuestionManagerSection from '../adminQuiz/AdminQuestionManagerSection';
+import AdminNavbar from '../header/AdminNavbar';
 
 const DEFAULT_SUBJECTS = [
   { id: 'physics', title: 'পদার্থবিজ্ঞান', subtitle: 'Physics', badge: 'P' },
@@ -660,425 +664,155 @@ const adminContentClassCSS =
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans">
       {/* Top Navbar */}
       {/* Responsive Admin Navbar with Three-Line Hamburger Menu */}
-      <header className="fixed top-0 left-0 right-0 z-40 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
-          {/* ব্র্যান্ড নাম ও Admin ব্যাজ */}
-          <div className="flex items-center gap-2.5">
-            {/* <div className="w-1.5 h-8 rounded-full bg-linear-to-b from-amber-300 via-amber-400 to-orange-500 shrink-0" /> */}
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-white font-extrabold text-base sm:text-lg lg:text-xl tracking-wide leading-tight">
-                  একাডেমিক-সমাধান
-                </span>
-                <span className="bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-semibold px-1 py-0.5 rounded-full uppercase">
-                  Admin
-                </span>
-              </div>
-              <span className="hidden sm:block text-[10px] text-slate-300/80 font-medium tracking-wider">
-                অ্যাডমিন কন্ট্রোল ড্যাশবোর্ড
-              </span>
-            </div>
-          </div>
-
-          {/* ডেস্কটপ ও ট্যাবলেট বাটনসমূহ */}
-          <div className="hidden md:flex items-center gap-2.5">
-            {/* অ্যাডমিন শ্রেণি ফিল্টার ড্রপডাউন */}
-            <button
-              type="button"
-              onClick={() => navigate("/admin/approval")}
-              className="p-2 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-blue-400 shadow-sm transition  flex items-center gap-1"
-            >
-              <span>🛡️</span>
-              <span>অনুমোদন</span>
-            </button>
-
-            <div className="relative w-fit">
-              <select
-                value={adminClassFilter}
-                onChange={(e) => setAdminClassFilter(e.target.value)}
-                title="শ্রেণি অনুযায়ী বিষয় ফিল্টার করুন"
-                className="bg-white/10 hover:bg-white/20 text-amber-300  text-xs sm:text-sm font-semibold p-2 rounded-xl focus:outline-none  transition"
-              >
-                <option value="all" className="text-gray-900 bg-white border-0">
-                  🎓 সকল শ্রেণি
-                </option>
-                {CLASS_OPTIONS.map((cls) => (
-                  <option
-                    key={cls}
-                    value={cls}
-                    className="text-gray-900 bg-white"
-                  >
-                    {cls}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* শুধু প্রোফাইল আইকন বাটন (ভেক্টর SVG আইকন) */}
-            <button
-              type="button"
-              onClick={() => navigate("/admin/profile")}
-              title="প্রোফাইল"
-              aria-label="প্রোফাইল"
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-amber-400/20 border border-white/20 hover:border-amber-300/60 text-amber-300 flex items-center justify-center shadow-xs active:scale-95 transition-all  group"
-            >
-              <svg
-                xmlns="http://w3.org"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-5 h-5 group-hover:scale-110 transition-transform"
-              >
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg>
-            </button>
-
-            <button
-              onClick={() => navigate("/quiz")}
-              className="inline-flex items-center gap-1 text-sm bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 font-medium p-2 rounded-xl transition "
-            >
-              <span>👁️</span>
-              <span>স্টুডেন্ট ভিউ</span>
-            </button>
-            {/* শুধু লগআউট আইকন বাটন (ভেক্টর SVG আইকন) */}
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="লগআউট"
-              aria-label="লগআউট"
-              className="w-10 h-10 rounded-full bg-linear-to-r from-blue-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 flex items-center justify-center shadow-md shadow-amber-500/20 active:scale-95 transition-all  group"
-            >
-              <svg
-                xmlns="http://w3.org"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-5 h-5 group-hover:translate-x-0.5 transition-transform"
-              >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-            </button>
-          </div>
-
-          {/* মোবাইল থ্রি-লাইন (Hamburger) বাটন */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="মেনু খুলুন"
-            className="md:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition "
-          >
-            {mobileMenuOpen ? (
-              <svg
-                xmlns="http://w3.org"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-6 h-6 text-amber-300"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://w3.org"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-6 h-6 text-amber-300"
-              >
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
-            )}
-          </button>
-        </div>
-
-        {/* মোবাইল ড্রপডাউন মেনু */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-[#000066] border-t border-white/15 px-4 pt-3 pb-4 space-y-2 shadow-xl">
-            {/* অ্যাডমিন শ্রেণি ফিল্টার ড্রপডাউন */}
-            <button
-              type="button"
-              onClick={() => navigate("/admin/approval")}
-              className="p-2 rounded-xl text-xs sm:text-sm font-semibold hover:bg-blue-400 text-white shadow-sm transition  flex items-center gap-1"
-            >
-              <span>🛡️</span>
-              <span>অনুমোদন</span>
-            </button>
-
-            <div className="relative">
-              <select
-                value={adminClassFilter}
-                onChange={(e) => setAdminClassFilter(e.target.value)}
-                title="শ্রেণি অনুযায়ী বিষয় ফিল্টার করুন"
-                className="bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/30 text-xs sm:text-sm font-semibold p-2 rounded-xl focus:outline-none  transition"
-              >
-                <option value="all" className="text-gray-900 bg-white">
-                  🎓 সকল শ্রেণি
-                </option>
-                {CLASS_OPTIONS.map((cls) => (
-                  <option
-                    key={cls}
-                    value={cls}
-                    className="text-gray-900 bg-white"
-                  >
-                    {cls}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                navigate("/admin/profile");
-              }}
-              className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-white font-medium text-sm"
-            >
-              <span>👤</span>
-              <span>অ্যাডমিন প্রোফাইল</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                navigate("/quiz");
-              }}
-              className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-white font-medium text-sm"
-            >
-              <span>👁️</span>
-              <span>স্টুডেন্ট ভিউ দেখুন</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                handleLogout();
-              }}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-linear-to-r from-blue-400 to-orange-500 text-gray-950 font-semibold text-sm mt-2"
-            >
-              <span>লগআউট</span>
-              <svg
-                xmlns="http://w3.org"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-4 h-4"
-              >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-            </button>
-          </div>
-        )}
-      </header>
+      <AdminNavbar
+        adminClassFilter={adminClassFilter}
+        setAdminClassFilter={setAdminClassFilter}
+        CLASS_OPTIONS={CLASS_OPTIONS}
+        pendingCount={students.filter((s) => !s.isApproved).length}
+        setActiveTab={setActiveTab}
+        onOpenProfile={() => navigate("/student/profile")}
+        onGoStudentView={() => navigate("/quiz")}
+        onLogout={handleLogout}
+      />
 
       {/* Main Content */}
-      <main className="pt-20 sm:pt-24 flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6">
+      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 pt-5 pb-10">
         {/* Top Navigation Tabs */}
-        <div className="mb-5">
-          <div className="flex flex-wrap justify-center items-center gap-1 mb-5">
-            <button
-              onClick={() => setActiveTab("quizzes")}
-              className={`${adminContentClassCSS}  ${
-                activeTab === "quizzes"
-                  ? "bg-[#16697a] text-white"
-                  : "text-gray-600 hover:text-gray-900"
-              }`}
-            >
-              কুইজ ব্যাংক
-            </button>
-            <button
-              onClick={() => setActiveTab("results")}
-              className={`${adminContentClassCSS}  ${
-                activeTab === "results"
-                  ? "bg-[#16697a] text-white"
-                  : "text-gray-600 hover:text-gray-900"
-              }`}
-            >
-              ফলাফল ({results.length})
-            </button>
-            <button
-              onClick={() => setActiveTab("students")}
-              className={`${adminContentClassCSS}  ${
-                activeTab === "students"
-                  ? "bg-[#16697a] text-white"
-                  : "text-gray-600 hover:text-gray-900"
-              }`}
-            >
-              শিক্ষার্থী তালিকা ({students.length})
-            </button>{" "}
-            <button
-              onClick={() => setActiveTab("messages")}
-              className={`${adminContentClassCSS}  ${
-                activeTab === "messages"
-                  ? "bg-[#16697a] text-white"
-                  : "text-gray-600 hover:text-gray-900"
-              }`}
-            >
-              মেসেজ ইনবক্স
-            </button>
+        {/* নেভবারের ঠিক নিচে কোনো বাড়তি সাদা জায়গা ছাড়া কন্টেইনার */}
+        {/* স্মার্ট 3D সমান গ্রিড ট্যাব বার (মোবাইলে ২x২ এবং ডেস্কটপে ৪ কলাম) */}
+        <div className="bg-white border-2 border-[#000080]/20 border-t-4 border-t-red-600 border-b-4 border-b-[#000080] p-3 sm:p-4 mb-5 shadow-md">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
+            {[
+              {
+                id: "quizzes",
+                label: "কুইজ ব্যাংক",
+                count: null,
+                icon: (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    className="w-4 h-4 shrink-0"
+                  >
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  </svg>
+                ),
+              },
+              {
+                id: "results",
+                label: "ফলাফল",
+                count: results.length,
+                icon: (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    className="w-4 h-4 shrink-0"
+                  >
+                    <line x1="18" y1="20" x2="18" y2="10" />
+                    <line x1="12" y1="20" x2="12" y2="4" />
+                    <line x1="6" y1="20" x2="6" y2="14" />
+                  </svg>
+                ),
+              },
+              {
+                id: "students",
+                label: "শিক্ষার্থী",
+                count: students.length,
+                icon: (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    className="w-4 h-4 shrink-0"
+                  >
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                ),
+              },
+              {
+                id: "messages",
+                label: "মেসেজ ইনবক্স",
+                count: null,
+                icon: (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    className="w-4 h-4 shrink-0"
+                  >
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <polyline points="22,6 12,13 2,6" />
+                  </svg>
+                ),
+              },
+            ].map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`group w-full flex items-center justify-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-black border-2 border-b-4 transition-all duration-200 cursor-pointer ${
+                    isActive
+                      ? "bg-gradient-to-r from-[#000080] via-blue-900 to-indigo-900 text-yellow-300 border-[#000080] border-b-red-600 shadow-[0_10px_22px_-5px_rgba(0,0,128,0.45)] -translate-y-0.5"
+                      : "bg-slate-50 hover:bg-gradient-to-r hover:from-[#000080] hover:to-indigo-800 text-[#000080] hover:text-yellow-300 border-blue-200 hover:border-[#000080] border-b-orange-500 hover:border-b-red-600 hover:shadow-md hover:-translate-y-0.5"
+                  }`}
+                >
+                  <span
+                    className={`p-1.5 transition-colors ${
+                      isActive
+                        ? "bg-yellow-400 text-[#000080]"
+                        : "bg-blue-100 text-[#000080] group-hover:bg-yellow-400 group-hover:text-[#000080]"
+                    }`}
+                  >
+                    {tab.icon}
+                  </span>
+
+                  <span className="truncate">{tab.label}</span>
+
+                  {tab.count !== null && (
+                    <span
+                      className={`text-[10px] font-black px-1.5 py-0.5 leading-none shrink-0 ${
+                        isActive
+                          ? "bg-red-600 text-yellow-300"
+                          : "bg-[#000080] text-yellow-300 group-hover:bg-red-600"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* TAB 1: QUIZ BANKS & QUESTIONS */}
         {activeTab === "quizzes" && (
           <>
-            {/* ধাপ ১: বিষয় নির্বাচন (Subjects) */}
-            <div className="mb-6 text-center">
-              <div className="inline-flex flex-col bg-linear-to-r from-[#000080] via-[#16697a] to-orange-500 px-6 py-3 rounded-2xl border border-amber-300/40 shadow-lg shadow-blue-900/20 mb-4">
-                <span
-                  style={{ color: "#ffffff" }}
-                  className="text-lg sm:text-xl font-extrabold tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]"
-                >
-                  বিষয় নির্বাচন করুন
-                </span>
-              </div>
-              <div>
-                {" "}
-                <button
-                  onClick={() => setShowSubjectModal(true)}
-                  className={`${adminContentClassCSS} mb-4`}
-                >
-                  + বিষয় যোগ করুন
-                </button>
-              </div>
+            {/* ধাপ ১: বিষয় নির্বাচন (আলাদা ফাইল থেকে লোড করা) */}
+            <AdminSubjectSelector
+              filteredAdminSubjects={filteredAdminSubjects}
+              allQuestions={questions}
+              pdfs={pdfs}
+              selectedSubjectId={selectedSubjectId}
+              setSelectedSubjectId={setSelectedSubjectId}
+              setShowSubjectModal={setShowSubjectModal}
+              setEditingSubject={setEditingSubject}
+              handleDeleteSubject={handleDeleteSubject}
+              handleUpdateSubjectClass={handleUpdateSubjectClass}
+              CLASS_OPTIONS={CLASS_OPTIONS}
+            />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                {/* বিষয় কার্ডগুলো এখানে থাকবে */}
-
-                {filteredAdminSubjects.map((sub) => {
-                  const bankCount = quizBanks.filter(
-                    (qb) => qb.subjectId === sub.id,
-                  ).length;
-                  const pdfCount = pdfs.filter(
-                    (p) => p.subjectId === sub.id,
-                  ).length;
-                  const isSelected = sub.id === selectedSubjectId;
-
-                  return (
-                    <div
-                      key={sub.id}
-                      onClick={() => setSelectedSubjectId(sub.id)}
-                      className={`p-4 rounded-xl border transition  relative ${
-                        isSelected
-                          ? "bg-[#000080] text-white border-[#000080] shadow-md"
-                          : "bg-white text-gray-800 border-gray-200 hover:border-amber-400"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`w-8 h-8 rounded-lg flex items-center justify-center font-semibold text-sm shrink-0 ${
-                            isSelected
-                              ? "bg-amber-400 text-gray-900"
-                              : "bg-slate-100 text-gray-700"
-                          }`}
-                        >
-                          {sub.badge}
-                        </span>
-
-                        <div className="flex items-center gap-1">
-                          <span
-                            className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full whitespace-nowrap ${
-                              isSelected
-                                ? "bg-white/20 text-white"
-                                : "bg-slate-100 text-gray-600"
-                            }`}
-                          >
-                            {bankCount} কুইজ • {pdfCount} PDF
-                          </span>
-
-                          {/* বিষয় ডিলিট বাটন */}
-                          <button
-                            type="button"
-                            onClick={(e) =>
-                              handleDeleteSubject(e, sub.id, sub.title)
-                            }
-                            title="বিষয়টি ডিলিট করুন"
-                            className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-semibold transition  shrink-0 ${
-                              isSelected
-                                ? "bg-red-500/80 hover:bg-red-600 text-white"
-                                : "bg-red-50 hover:bg-red-100 text-red-600"
-                            }`}
-                          >
-                            ✕
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditingSubject({ ...sub });
-                            }}
-                            title="বিষয় এডিট করুন"
-                            className="w-7 h-7 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 flex items-center justify-center text-xs font-semibold transition "
-                          >
-                            ✏️
-                          </button>
-                        </div>
-                      </div>
-
-                      <h3 className="font-semibold text-base mt-3">
-                        {sub.title}
-                      </h3>
-                      <p
-                        className={`text-xs ${
-                          isSelected ? "text-blue-200" : "text-gray-500"
-                        }`}
-                      >
-                        {sub.subtitle}
-                      </p>
-                      <select
-                        value={sub.targetClass || ""}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) =>
-                          handleUpdateSubjectClass(e, sub.id, e.target.value)
-                        }
-                        className={`mt-2 w-full text-[11px] font-semibold rounded-lg px-2 py-1 border focus:outline-none  ${
-                          isSelected
-                            ? "bg-white/15 text-amber-300 border-white/25"
-                            : "bg-amber-50 text-amber-900 border-amber-200"
-                        }`}
-                      >
-                        <option value="" className="text-gray-900">
-                          শ্রেণি নির্বাচন করুন
-                        </option>
-                        <option value="all" className="text-gray-900">
-                          সকল শ্রেণি (All Classes)
-                        </option>
-                        {CLASS_OPTIONS.map((cls) => (
-                          <option
-                            key={cls}
-                            value={cls}
-                            className="text-gray-900"
-                          >
-                            {cls}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
             {activeSubject && (
               <>
                 <AdminPdfSection activeSubject={activeSubject} pdfs={pdfs} />
@@ -1091,327 +825,26 @@ const adminContentClassCSS =
               </>
             )}
 
-            {/* ধাপ ২: ওই বিষয়ের অধীনে থাকা একাধিক কুইজ সেট (Quiz Banks) */}
-            <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-2xs mb-6">
-              <div>
-                {/* কুইজ সেটসমূহ (Quiz Banks) — স্মার্ট ব্যাকগ্রাউন্ড ও 3D কার্ড লুক */}
-                {activeSubject && (
-                  <div className="relative overflow-hidden bg-linear-to-br from-slate-50 via-blue-50/40 to-amber-50/40 rounded-3xl p-6 sm:p-7 border border-blue-200/60 shadow-[0_12px_35px_-10px_rgba(0,0,128,0.08)] mb-6">
-                    {/* ব্যাকগ্রাউন্ড ডেকোরেটিভ গ্লো */}
-                    <div className="absolute -right-12 -top-12 w-40 h-40 rounded-full bg-amber-400/10 blur-2xl pointer-events-none" />
-                    <div className="absolute -left-12 -bottom-12 w-40 h-40 rounded-full bg-[#000080]/5 blur-2xl pointer-events-none" />
+            {/* ধাপ ২: ওই বিষয়ের অধীনে থাকা একাধিক কুইজ সেট (আলাদা ফাইল থেকে লোড করা) */}
+            <AdminQuizBankSection
+              activeSubject={activeSubject}
+              subjectQuizBanks={subjectQuizBanks}
+              questions={questions}
+              selectedQuizId={selectedQuizId}
+              setSelectedQuizId={setSelectedQuizId}
+              setShowQuizModal={setShowQuizModal}
+              setEditingQuizBank={setEditingQuizBank}
+              handleDeleteQuizBank={handleDeleteQuizBank}
+            />
 
-                    {/* সেকশন হেডার */}
-                    <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-200/80">
-                      <div className="flex items-center gap-3.5 text-left">
-                        {/* 3D আইকন বক্স */}
-                        <div className="relative shrink-0">
-                          <div className="absolute inset-0 rounded-2xl bg-amber-400/40 rotate-6" />
-                          <div className="relative w-12 h-12 rounded-2xl bg-linear-to-br from-[#000080] to-[#16697a] text-amber-300 font-black text-lg flex items-center justify-center shadow-md">
-                            📝
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="bg-[#000080] text-amber-300 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
-                              {activeSubject.title}
-                            </span>
-                            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                              Quiz Banks
-                            </span>
-                          </div>
-                          <h3 className="text-lg sm:text-xl font-black text-slate-900 mt-0.5">
-                            কুইজ সেটসমূহ ও অধ্যায় তালিকা
-                          </h3>
-                          <p className="text-xs text-slate-500">
-                            প্রশ্ন যোগ বা এডিট করতে নিচের যেকোনো একটি কুইজ সেট
-                            সিলেক্ট করুন।
-                          </p>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setShowQuizModal(true)}
-                        className="inline-flex items-center gap-2 bg-linear-to-r from-[#000080] via-[#16697a] to-[#0f5260] hover:from-[#0a1960] hover:to-[#16697a] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-blue-950/20 hover:-translate-y-0.5 active:scale-95 transition-all "
-                      >
-                        <span className="text-amber-300 font-black">+</span>
-                        <span>এই বিষয়ে নতুন কুইজ সেট</span>
-                      </button>
-                    </div>
-
-                    {/* কুইজ সেট কার্ড তালিকা অথবা এম্পটি বক্স */}
-                    <div className="relative z-10">
-                      {subjectQuizBanks.length === 0 ? (
-                        <div className="bg-white/80 backdrop-blur-xs rounded-2xl p-8 text-center border border-dashed border-amber-400/80 shadow-2xs">
-                          <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mx-auto mb-2.5">
-                            📂
-                          </div>
-                          <p className="text-sm font-semibold text-slate-700 mb-4">
-                            <span className="text-[#000080] font-extrabold">
-                              "{activeSubject.title}"
-                            </span>{" "}
-                            বিষয়ে এখনো কোনো কুইজ সেট তৈরি করা হয়নি।
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => setShowQuizModal(true)}
-                            className="inline-flex items-center gap-2 bg-linear-to-r from-blue-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-lg shadow-amber-500/25 hover:-translate-y-0.5 active:scale-95 transition-all "
-                          >
-                            <span>
-                              + প্রথম কুইজ সেট তৈরি করুন (যেমন: মডেল টেস্ট ১)
-                            </span>
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                          {subjectQuizBanks.map((qb, idx) => {
-                            const qCount = questions.filter(
-                              (q) => q.quizId === qb.id,
-                            ).length;
-                            const isSelectedQuiz = qb.id === selectedQuizId;
-
-                            return (
-                              <div
-                                key={qb.id}
-                                onClick={() => setSelectedQuizId(qb.id)}
-                                className={`group relative rounded-2xl p-4 sm:p-5 border transition-all duration-300  flex flex-col justify-between ${
-                                  isSelectedQuiz
-                                    ? "bg-linear-to-br from-[#000080] via-[#0a1960] to-[#16697a] text-white border-amber-400 shadow-lg shadow-blue-950/25 -translate-y-1"
-                                    : "bg-white text-slate-800 border-slate-200/90 hover:border-amber-400 hover:-translate-y-1 shadow-xs hover:shadow-md"
-                                }`}
-                              >
-                                <div>
-                                  <div className="flex items-center justify-between gap-2 mb-3">
-                                    <span
-                                      className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg ${
-                                        isSelectedQuiz
-                                          ? "bg-amber-400 text-gray-950"
-                                          : "bg-slate-100 text-slate-700"
-                                      }`}
-                                    >
-                                      সেট #{idx + 1}
-                                    </span>
-
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleDeleteQuizBank(qb.id, qb.title);
-                                      }}
-                                      title="কুইজ সেট ডিলিট করুন"
-                                      className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold transition  ${
-                                        isSelectedQuiz
-                                          ? "bg-red-500/80 hover:bg-red-600 text-white"
-                                          : "bg-red-50 hover:bg-red-100 text-red-600"
-                                      }`}
-                                    >
-                                      ✕
-                                    </button>
-                                  </div>
-
-                                  <h4 className="font-extrabold text-base leading-snug flex gap-1">
-                                    {qb.title}{" "}
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setEditingQuizBank({ ...qb });
-                                      }}
-                                      title="কুইজ সেটের নাম এডিট করুন"
-                                      className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-semibold transition  ${
-                                        isSelectedQuiz
-                                          ? "bg-white/20 hover:bg-white/30 text-amber-300"
-                                          : "bg-amber-100 hover:bg-amber-200 text-amber-900"
-                                      }`}
-                                    >
-                                      ✏️
-                                    </button>
-                                  </h4>
-                                </div>
-
-                                <div
-                                  className={`mt-4 pt-3 border-t flex items-center justify-between text-xs font-semibold ${
-                                    isSelectedQuiz
-                                      ? "border-white/15 text-amber-200"
-                                      : "border-slate-100 text-slate-500"
-                                  }`}
-                                >
-                                  <span>❓ {qCount}টি প্রশ্ন</span>
-                                  <span>⏱ {qb.timeLimit || 30} সেকেন্ড</span>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* ধাপ ৩: নির্বাচিত কুইজ সেটের প্রশ্ন যোগ ও তালিকা */}
-            {selectedQuizId && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-1">
-                {/* বাম পাশ: প্রশ্ন Add / Edit ফর্ম */}
-                <div className="lg:col-span-5 bg-white rounded-2xl p-2 border border-gray-200 shadow-2xs h-fit">
-                  <div className="mb-4 pb-3 border-b border-gray-100">
-                    <span className="text-xs font-semibold text-orange-600">
-                      {activeSubject?.title} → {activeQuizBank?.title}
-                    </span>
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      {editingId ? "প্রশ্ন এডিট করুন" : "নতুন প্রশ্ন যোগ করুন"}
-                    </h3>
-                  </div>
-
-                  {/* যদি আগে থেকে JSON ইমপোর্ট বক্স বসিয়ে থাকেন, তবে সেটিও এর নিচে থাকবে */}
-                  <AdminJsonQuizUpload
-                    selectedSubjectId={selectedSubjectId}
-                    selectedQuizId={selectedQuizId}
-                  />
-                  <form onSubmit={handleSaveQuestion} className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1">
-                        প্রশ্ন লিখুন
-                      </label>
-                      <textarea
-                        rows="2"
-                        value={questionText}
-                        onChange={(e) => setQuestionText(e.target.value)}
-                        placeholder="এখানে প্রশ্নটি লিখুন..."
-                        required
-                        className="w-full bg-slate-100 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
-                      />
-                    </div>
-
-                    <div className="space-y-2.5">
-                      <label className="block text-xs font-semibold text-gray-700">
-                        ৪টি অপশন ও সঠিক উত্তর নির্বাচন করুন
-                      </label>
-                      {options.map((opt, idx) => (
-                        <div key={idx} className="flex items-center gap-2">
-                          <input
-                            type="radio"
-                            name="correctAnswer"
-                            checked={Number(correctAnswer) === idx}
-                            onChange={() => setCorrectAnswer(idx)}
-                            className="w-4 h-4 accent-[#16697a] "
-                          />
-                          <span className="text-xs font-semibold text-gray-500 w-4">
-                            {["ক", "খ", "গ", "ঘ"][idx]}.
-                          </span>
-                          <input
-                            type="text"
-                            value={opt}
-                            onChange={(e) => {
-                              const updated = [...options];
-                              updated[idx] = e.target.value;
-                              setOptions(updated);
-                            }}
-                            placeholder={`অপশন ${["ক", "খ", "গ", "ঘ"][idx]}`}
-                            required
-                            className="flex-1 bg-slate-100 rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
-                          />
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex gap-2 pt-2">
-                      <button
-                        type="submit"
-                        disabled={isSaving}
-                        className="flex-1 bg-[#16697a] hover:bg-[#115361] text-white font-semibold text-sm py-2.5 rounded-xl transition "
-                      >
-                        {isSaving
-                          ? "সেভ হচ্ছে..."
-                          : editingId
-                            ? "আপডেট সেভ করুন"
-                            : "+ প্রশ্ন যুক্ত করুন"}
-                      </button>
-                      {editingId && (
-                        <button
-                          type="button"
-                          onClick={resetQuestionForm}
-                          className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium text-sm px-4 py-2.5 rounded-xl "
-                        >
-                          বাতিল
-                        </button>
-                      )}
-                    </div>
-                  </form>
-                </div>
-
-                {/* ডান পাশ: প্রশ্ন তালিকা */}
-                <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-gray-200 shadow-2xs">
-                  <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-100">
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      প্রশ্ন তালিকা ({filteredQuestions.length}টি)
-                    </h3>
-                    <input
-                      type="text"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      placeholder="প্রশ্ন খুঁজুন..."
-                      className="bg-slate-100 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
-                    />
-                  </div>
-
-                  {filteredQuestions.length === 0 ? (
-                    <p className="text-center text-sm text-gray-500 py-10">
-                      এই কুইজ সেটে এখনো কোনো প্রশ্ন যোগ করা হয়নি। বাম পাশের
-                      ফর্ম থেকে প্রশ্ন যোগ করুন।
-                    </p>
-                  ) : (
-                    <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
-                      {filteredQuestions.map((q, index) => (
-                        <div
-                          key={q.id}
-                          className="p-4 rounded-xl bg-slate-50 border border-gray-200"
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <p className="font-semibold text-gray-900 text-sm">
-                              {index + 1}. <MathText text={q.question} />
-                            </p>
-                            <div className="flex gap-1 shrink-0">
-                              <button
-                                onClick={() => handleEditClick(q)}
-                                className="text-xs bg-amber-100 hover:bg-amber-200 text-amber-800 font-semibold px-2.5 py-1 rounded-md "
-                              >
-                                এডিট
-                              </button>
-                              <button
-                                onClick={() => handleDeleteQuestion(q.id)}
-                                className="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-semibold px-2.5 py-1 rounded-md "
-                              >
-                                ডিলিট(✕)
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 mt-3">
-                            {q.options.map((opt, idx) => (
-                              <div
-                                key={idx}
-                                className={`text-xs px-2.5 py-1.5 rounded-lg ${
-                                  q.answer === idx
-                                    ? "bg-emerald-100 text-emerald-800 font-semibold border border-emerald-300"
-                                    : "bg-white text-gray-600 border border-gray-100"
-                                }`}
-                              >
-                                {["ক", "খ", "গ", "ঘ"][idx]}.{" "}
-                                <MathText text={opt} />
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
+            <AdminQuestionManagerSection
+              activeSubject={activeSubject}
+              selectedQuizBank={subjectQuizBanks.find(
+                (qb) => qb.id === selectedQuizId,
+              )}
+              questions={questions}
+              onEditQuestion={(q) => setEditingQuestion({ ...q })}
+            />
           </>
         )}
         {/* TAB 2: STUDENT RESULTS */}

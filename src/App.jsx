@@ -13,6 +13,7 @@ import AdminStudentApproval from './documentation/account/AdminApprovalPage';
 import StudentVideosPage from './documentation/youtube/StudentVideosPage';
 import AcademicBooksPage from './documentation/book/AcademicBooksPage';
 import StudentLocalLockerPage from './documentation/LockerPage/StudentLocalLockerPage';
+import AdminReturnSwitch from './documentation/account/AdminReturnSwitch';
 
 
 export default function App() {
@@ -112,6 +113,7 @@ export default function App() {
         <Route path="/student/books" element={<AcademicBooksPage />} />
         <Route path="/student/locker" element={<StudentLocalLockerPage />} />
       </Routes>
+      <AdminReturnSwitch />
     </BrowserRouter>
   );
 }
