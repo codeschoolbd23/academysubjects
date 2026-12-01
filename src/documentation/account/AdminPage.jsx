@@ -52,10 +52,40 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState("quizzes"); // 'quizzes' | 'results' | 'students'
   const [subjects, setSubjects] = useState([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState("");
+  const [selectedTargetClasses, setSelectedTargetClasses] = useState([]);
+  const [expandedResultStudent, setExpandedResultStudent] = useState(null);
+  const [expandedResultSubject, setExpandedResultSubject] = useState(null);
+  const [seenExamIds, setSeenExamIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem("admin_seen_exam_ids");
+      return saved ? new Set(JSON.parse(saved)) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
 
+  const markStudentExamsAsSeen = (examList) => {
+    setSeenExamIds((prev) => {
+      const next = new Set(prev);
+      examList.forEach((ex) => {
+        if (ex.id) next.add(ex.id);
+      });
+      try {
+        localStorage.setItem("admin_seen_exam_ids", JSON.stringify([...next]));
+      } catch {}
+      return next;
+    });
+  };
+  
   // AdminPage()-এর ভেতরে:
   const [adminSector, setAdminSector] = useState("academic"); // "academic" | "admission" | "job"
-
+  const toggleTargetClass = (clsOption) => {
+    setSelectedTargetClasses((prev) =>
+      prev.includes(clsOption)
+        ? prev.filter((item) => item !== clsOption)
+        : [...prev, clsOption],
+    );
+  };
   // সেক্টর অনুযায়ী ড্রপডাউনের অপশন নির্ধারণ
   const activeSectorOptions =
     adminSector === "job"
@@ -576,27 +606,32 @@ export default function AdminPage() {
     document.body.removeChild(link);
   };
 
-  // অ্যাডমিন হেডারের সেক্টর (Academic / Admission / Job) ও শ্রেণি ড্রপডাউন অনুযায়ী বিষয় ফিল্টার করা
   const filteredAdminSubjects = subjects.filter((sub) => {
-    const t = String(sub.targetClass || "").toLowerCase();
-    const isJob = t.includes("job") || t.includes("চাকরি") || t.includes("bcs");
-    const isAdmission = t.includes("admission") || t.includes("ভর্তি");
+    const classList = Array.isArray(sub.targetClasses)
+      ? sub.targetClasses
+      : [sub.targetClass || ""];
+    const joined = classList.join(" ").toLowerCase();
 
-    // ১. প্রথমে নির্বাচিত সেক্টর অনুযায়ী আলাদা করা
+    const isJob =
+      joined.includes("job") ||
+      joined.includes("চাকরি") ||
+      joined.includes("bcs");
+    const isAdmission =
+      joined.includes("admission") || joined.includes("ভর্তি");
+
     if (adminSector === "job" && !isJob) return false;
     if (adminSector === "admission" && !isAdmission) return false;
     if (adminSector === "academic" && (isJob || isAdmission)) return false;
 
-    // ২. এরপর ওই সেক্টরের ভেতরে নির্দিষ্ট শ্রেণি বা ক্যাটাগরি ফিল্টার করা
     if (adminClassFilter === "all") return true;
-    if (sub.targetClass === "all") return true;
+    if (classList.includes("all")) return true;
     if (
-      sub.targetClass === "একাদশ-দ্বাদশ (সকল বিভাগ)" &&
+      classList.includes("একাদশ-দ্বাদশ (সকল বিভাগ)") &&
       adminClassFilter.startsWith("একাদশ-দ্বাদশ")
     ) {
       return true;
     }
-    return sub.targetClass === adminClassFilter;
+    return classList.includes(adminClassFilter);
   });
 
   useEffect(() => {
@@ -887,242 +922,603 @@ export default function AdminPage() {
           </>
         )}
         {/* TAB 2: STUDENT RESULTS */}
-        {activeTab === "results" && (
-          <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-2xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-              <h2 className="text-lg font-semibold text-gray-900">
-                শিক্ষার্থীদের কুইজ ফলাফল
-              </h2>
-              <div className="flex flex-wrap items-center gap-2">
-                <select
-                  value={resultFilter}
-                  onChange={(e) => setResultFilter(e.target.value)}
-                  className="bg-slate-100 text-sm rounded-lg p-2 focus:outline-none"
-                >
-                  <option value="all">সব বিষয়</option>
-                  {filteredAdminSubjects.map((s) => (
-                    <option key={s.id} value={s.title}>
-                      {s.title}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  onClick={handleExportResultsCSV}
-                  className="bg-[#16697a] hover:bg-[#115361] text-white text-xs font-semibold px-4 py-2 rounded-lg "
-                >
-                  CSV ডাউনলোড
-                </button>
-              </div>
-            </div>
+        {activeTab === "results" &&
+          (() => {
+            const studentGroupsMap = {};
 
-            {filteredResults.length === 0 ? (
-              <p className="text-center text-sm text-gray-500 py-10">
-                এখনো কোনো শিক্ষার্থী কুইজ সম্পন্ন করেনি।
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b border-gray-200 text-gray-600 text-xs uppercase">
-                      <th className="py-3 px-3">শিক্ষার্থীর পরিচয়</th>
-                      <th className="py-3 px-3">বিষয়</th>
-                      <th className="py-3 px-3">কুইজ সেট</th>
-                      <th className="py-3 px-3">স্কোর</th>
-                      <th className="py-3 px-3">তারিখ ও সময়</th>
-                      <th className="py-3 px-3">উত্তরপত্র</th>
-                      <th className="py-3 px-3 text-right">অ্যাকশন</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {filteredResults.map((r) => {
-                      const matchedStudent = students.find(
-                        (s) => s.id === r.userId,
-                      );
-                      const displayName =
-                        r.studentName ||
-                        matchedStudent?.name ||
-                        matchedStudent?.fullName ||
-                        "নাম দেওয়া হয়নি";
-                      const displayRoll =
-                        r.studentRoll ||
-                        matchedStudent?.rollNumber ||
-                        matchedStudent?.roll ||
-                        "";
-                      const contact =
-                        (r.userEmail && r.userEmail !== "Unknown"
-                          ? r.userEmail
-                          : "") ||
-                        r.userPhone ||
-                        matchedStudent?.email ||
-                        matchedStudent?.phone ||
-                        "";
+            filteredResults.forEach((r) => {
+              const matchedStudent = students.find((s) => s.id === r.userId);
+              const displayName =
+                r.studentName ||
+                r.userName ||
+                matchedStudent?.name ||
+                matchedStudent?.fullName ||
+                "নাম দেওয়া হয়নি";
+              const displayRoll =
+                r.studentRoll ||
+                matchedStudent?.rollNumber ||
+                matchedStudent?.roll ||
+                "";
+              const contact =
+                (r.userEmail && r.userEmail !== "Unknown" ? r.userEmail : "") ||
+                r.userPhone ||
+                matchedStudent?.email ||
+                matchedStudent?.phone ||
+                "";
+
+              const groupKey = r.userId || contact || r.id;
+
+              if (!studentGroupsMap[groupKey]) {
+                studentGroupsMap[groupKey] = {
+                  groupKey,
+                  name: displayName,
+                  roll: displayRoll,
+                  contact,
+                  exams: [],
+                  subjectsSet: new Set(),
+                };
+              }
+
+              const subTitle = (r.subjectTitle || "").trim() || "সাধারণ বিষয়";
+              studentGroupsMap[groupKey].subjectsSet.add(subTitle);
+              studentGroupsMap[groupKey].exams.push({
+                ...r,
+                _cleanSub: subTitle,
+              });
+            });
+
+            const groupedStudentResults = Object.values(studentGroupsMap).map(
+              (g) => {
+                const unseenCount = g.exams.filter(
+                  (ex) => ex.id && !seenExamIds.has(ex.id),
+                ).length;
+                return {
+                  ...g,
+                  subjectsList: Array.from(g.subjectsSet),
+                  unseenCount,
+                };
+              },
+            );
+
+            return (
+              <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gray-200 shadow-2xs space-y-5 text-left">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-bold text-[#000080]">
+                      শিক্ষার্থীদের কুইজ ফলাফল ({groupedStudentResults.length}{" "}
+                      জন)
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      প্রোফাইলের "Subject এর Result দেখুন" বাটনে ক্লিক করে
+                      বিষয়ভিত্তিক কুইজ সংখ্যা, পাস/ফেল ও উত্তরপত্র দেখুন।
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={resultFilter}
+                      onChange={(e) => setResultFilter(e.target.value)}
+                      className="bg-slate-100 text-sm font-semibold text-[#000080] rounded-lg p-2 focus:outline-none cursor-pointer"
+                    >
+                      <option value="all">সব বিষয়</option>
+                      {filteredAdminSubjects.map((s) => (
+                        <option key={s.id} value={s.title}>
+                          {s.title}
+                        </option>
+                      ))}
+                    </select>
+
+                    <button
+                      type="button"
+                      onClick={handleExportResultsCSV}
+                      className="bg-[#16697a] hover:bg-[#115361] text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer transition"
+                    >
+                      CSV ডাউনলোড
+                    </button>
+                  </div>
+                </div>
+                {groupedStudentResults.length === 0 ? (
+                  <p className="text-center text-sm text-gray-500 py-10">
+                    এখনো কোনো শিক্ষার্থী কুইজ সম্পন্ন করেনি।
+                  </p>
+                ) : (
+                  <div className="divide-y divide-gray-200 border border-gray-200 rounded-xl overflow-hidden">
+                    {groupedStudentResults.map((stGroup) => {
+                      const isExpanded =
+                        expandedResultStudent === stGroup.groupKey;
+
+                      const examsBySubject = {};
+                      stGroup.exams.forEach((exam) => {
+                        if (!examsBySubject[exam._cleanSub]) {
+                          examsBySubject[exam._cleanSub] = [];
+                        }
+                        examsBySubject[exam._cleanSub].push(exam);
+                      });
 
                       return (
-                        <tr key={r.id} className="hover:bg-slate-50">
-                          <td className="py-3 px-3">
-                            <div className="font-semibold text-gray-900 text-sm">
-                              {displayName}{" "}
-                              {displayRoll && (
-                                <span className="text-xs font-semibold text-[#16697a]">
-                                  (রোল: {displayRoll})
-                                </span>
+                        <div key={stGroup.groupKey} className="bg-white">
+                          {/* প্রোফাইল রো: বামপাশে নাম ও অ্যানিমেটেড ব্যাজ, ডানপাশে "Subject এর Result দেখুন" বাটন */}
+                          <div
+                            className={`px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 transition ${
+                              isExpanded ? "bg-blue-50/80" : "hover:bg-slate-50"
+                            }`}
+                          >
+                            {/* ১. শিক্ষার্থীর নাম, রোল ও অ্যানিমেটেড নতুন পরীক্ষার আইকন */}
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="relative shrink-0">
+                                <div className="w-10 h-10 rounded-full bg-[#000080] text-yellow-300 font-black text-sm flex items-center justify-center shadow-xs">
+                                  {stGroup.name.charAt(0).toUpperCase()}
+                                </div>
+
+                                {stGroup.unseenCount > 0 && (
+                                  <span
+                                    title={`${stGroup.unseenCount}টি নতুন পরীক্ষা দেওয়া হয়েছে`}
+                                    className="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-black min-w-[20px] h-5 px-1 rounded-full border-2 border-white flex items-center justify-center animate-bounce shadow-md"
+                                  >
+                                    +{stGroup.unseenCount}
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="min-w-0">
+                                <div className="font-bold text-[#000080] text-sm sm:text-base flex items-center gap-2 flex-wrap">
+                                  <span>{stGroup.name}</span>
+                                  {stGroup.roll && (
+                                    <span className="text-xs font-semibold text-[#16697a] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                      রোল: {stGroup.roll}
+                                    </span>
+                                  )}
+                                  {stGroup.unseenCount > 0 && (
+                                    <span className="inline-flex items-center gap-1 bg-red-600 text-yellow-300 text-[10px] font-black px-2 py-0.5 rounded-full animate-pulse">
+                                      🔔 নতুন {stGroup.unseenCount}টি পরীক্ষা
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-xs text-gray-500 truncate mt-0.5">
+                                  {stGroup.contact || "তথ্য পাওয়া যায়নি"} •
+                                  মোট পরীক্ষা: {stGroup.exams.length}টি
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* ২. ডানপাশে "Subject এর Result দেখুন" বাটন */}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (isExpanded) {
+                                  setExpandedResultStudent(null);
+                                  setExpandedResultSubject(null);
+                                } else {
+                                  setExpandedResultStudent(stGroup.groupKey);
+                                  setExpandedResultSubject(null);
+                                  markStudentExamsAsSeen(stGroup.exams);
+                                }
+                              }}
+                              className={`inline-flex items-center gap-2 text-xs sm:text-sm font-black px-4 py-2 rounded-xl border-b-2 transition cursor-pointer shrink-0 ${
+                                isExpanded
+                                  ? "bg-red-600 text-yellow-300 border-yellow-400"
+                                  : "bg-[#000080] hover:bg-indigo-800 text-yellow-300 border-red-600 shadow-xs"
+                              }`}
+                            >
+                              <span>📚</span>
+                              <span>
+                                {isExpanded
+                                  ? "Subject তালিকা বন্ধ করুন"
+                                  : "Subject এর Result দেখুন"}
+                              </span>
+                              <span>{isExpanded ? "▲" : "▼"}</span>
+                            </button>
+                          </div>
+                          {/* বাটনে ক্লিক করলে ওই শিক্ষার্থীর Subject বারগুলো আসবে */}
+                          {isExpanded && (
+                            <div className="bg-slate-50/95 border-t border-gray-200 p-4 space-y-3">
+                              <p className="text-xs font-extrabold text-[#000080]">
+                                বিষয় নির্বাচন করুন (ক্লিক করলে ওই বিষয়ের কুইজ
+                                সংখ্যা, পাস/ফেল ও উত্তরপত্র দেখাবে):
+                              </p>
+
+                              {/* বিষয় বার (Subject Bar) */}
+                              <div className="flex flex-wrap items-center gap-2">
+                                {Object.entries(examsBySubject).map(
+                                  ([subTitle, subExams]) => {
+                                    const subKey = `${stGroup.groupKey}_${subTitle}`;
+                                    const isSubOpen =
+                                      expandedResultSubject === subKey;
+                                    return (
+                                      <button
+                                        key={subTitle}
+                                        type="button"
+                                        onClick={() =>
+                                          setExpandedResultSubject(
+                                            isSubOpen ? null : subKey,
+                                          )
+                                        }
+                                        className={`inline-flex items-center gap-2 text-xs font-black px-3.5 py-2 rounded-xl border-b-2 transition cursor-pointer ${
+                                          isSubOpen
+                                            ? "bg-[#000080] text-yellow-300 border-red-600 shadow-sm"
+                                            : "bg-white hover:bg-blue-50 text-[#000080] border-blue-300"
+                                        }`}
+                                      >
+                                        <span>📘 {subTitle}</span>
+                                        <span
+                                          className={`text-[10px] px-2 py-0.5 rounded-full ${
+                                            isSubOpen
+                                              ? "bg-yellow-400 text-[#000080]"
+                                              : "bg-blue-100 text-[#000080]"
+                                          }`}
+                                        >
+                                          {subExams.length}টি কুইজ
+                                        </span>
+                                      </button>
+                                    );
+                                  },
+                                )}
+                              </div>
+
+                              {/* নির্বাচিত বিষয়ের কুইজ সংখ্যা, পাস/ফেল ও উত্তরপত্র টেবিল */}
+                              {Object.entries(examsBySubject).map(
+                                ([subTitle, subExams]) => {
+                                  const subKey = `${stGroup.groupKey}_${subTitle}`;
+                                  if (expandedResultSubject !== subKey)
+                                    return null;
+
+                                  const passedCount = subExams.filter((ex) => {
+                                    const pct =
+                                      ex.total > 0
+                                        ? (Number(ex.score) /
+                                            Number(ex.total)) *
+                                          100
+                                        : 0;
+                                    return pct >= 40;
+                                  }).length;
+
+                                  return (
+                                    <div
+                                      key={subTitle}
+                                      className="bg-white border-2 border-[#000080]/20 rounded-xl overflow-hidden shadow-sm mt-2"
+                                    >
+                                      <div className="bg-blue-50 px-4 py-2.5 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2">
+                                        <span className="text-xs sm:text-sm font-black text-[#000080]">
+                                          📘 {subTitle} — মোট কুইজ:{" "}
+                                          {subExams.length}টি
+                                        </span>
+                                        <div className="flex items-center gap-2 text-xs font-black">
+                                          <span className="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+                                            ✅ পাস: {passedCount}টি
+                                          </span>
+                                          <span className="bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full">
+                                            ❌ ফেল:{" "}
+                                            {subExams.length - passedCount}টি
+                                          </span>
+                                        </div>
+                                      </div>
+                                      <div className="overflow-x-auto">
+                                        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                          <thead>
+                                            <tr className="bg-slate-50 border-b border-gray-200 text-gray-600 text-[11px] uppercase">
+                                              <th className="py-2.5 px-3">
+                                                কুইজ সেট / অধ্যায়
+                                              </th>
+                                              <th className="py-2.5 px-3">
+                                                স্কোর
+                                              </th>
+                                              <th className="py-2.5 px-3">
+                                                ফলাফল (পাস/ফেল)
+                                              </th>
+                                              <th className="py-2.5 px-3">
+                                                তারিখ ও সময়
+                                              </th>
+                                              <th className="py-2.5 px-3">
+                                                উত্তরপত্র
+                                              </th>
+                                              <th className="py-2.5 px-3 text-right">
+                                                অ্যাকশন
+                                              </th>
+                                            </tr>
+                                          </thead>
+                                          <tbody className="divide-y divide-gray-100">
+                                            {subExams.map((r) => {
+                                              const pct =
+                                                r.total > 0
+                                                  ? (Number(r.score) /
+                                                      Number(r.total)) *
+                                                    100
+                                                  : 0;
+                                              const isPass = pct >= 40;
+
+                                              return (
+                                                <tr
+                                                  key={r.id}
+                                                  className="hover:bg-slate-50"
+                                                >
+                                                  <td className="py-2.5 px-3 font-semibold text-gray-800">
+                                                    {r.quizTitle ||
+                                                      "সাধারণ কুইজ"}
+                                                  </td>
+                                                  <td className="py-2.5 px-3 font-black text-[#000080]">
+                                                    {r.score} / {r.total}
+                                                  </td>
+                                                  <td className="py-2.5 px-3">
+                                                    {isPass ? (
+                                                      <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-black px-2.5 py-0.5 rounded-full">
+                                                        ✅ পাস
+                                                      </span>
+                                                    ) : (
+                                                      <span className="inline-flex items-center gap-1 bg-red-100 text-red-700 border border-red-300 text-[11px] font-black px-2.5 py-0.5 rounded-full">
+                                                        ❌ ফেল
+                                                      </span>
+                                                    )}
+                                                  </td>
+                                                  <td className="py-2.5 px-3 text-xs text-gray-500">
+                                                    {r.submittedAt?.toDate
+                                                      ? r.submittedAt
+                                                          .toDate()
+                                                          .toLocaleString(
+                                                            "bn-BD",
+                                                          )
+                                                      : "এইমাত্র"}
+                                                  </td>
+                                                  <td className="py-2.5 px-3">
+                                                    <button
+                                                      type="button"
+                                                      onClick={() =>
+                                                        setSelectedResultForReview(
+                                                          r,
+                                                        )
+                                                      }
+                                                      className="text-xs bg-[#16697a] hover:bg-[#115361] text-white font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                    >
+                                                      উত্তর দেখুন
+                                                    </button>
+                                                  </td>
+                                                  <td className="py-2.5 px-3 text-right">
+                                                    <button
+                                                      type="button"
+                                                      onClick={() =>
+                                                        handleDeleteResult(r.id)
+                                                      }
+                                                      className="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                                    >
+                                                      ডিলিট
+                                                    </button>
+                                                  </td>
+                                                </tr>
+                                              );
+                                            })}
+                                          </tbody>
+                                        </table>
+                                      </div>
+                                    </div>
+                                  );
+                                },
                               )}
                             </div>
-                            <div className="text-xs text-gray-500">
-                              {contact || "তথ্য পাওয়া যায়নি"}
-                            </div>
-                          </td>
-                          <td className="py-3 px-3 text-gray-700">
-                            {r.subjectTitle}
-                          </td>
-                          <td className="py-3 px-3 text-gray-600">
-                            {r.quizTitle || "সাধারণ কুইজ"}
-                          </td>
-                          <td className="py-3 px-3 font-semibold text-[#16697a]">
-                            {r.score} / {r.total}
-                          </td>
-                          <td className="py-3 px-3 text-xs text-gray-500">
-                            {r.submittedAt?.toDate
-                              ? r.submittedAt.toDate().toLocaleString("bn-BD")
-                              : "এইমাত্র"}
-                          </td>
-                          <td className="py-3 px-3">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedResultForReview(r)}
-                              className="text-xs bg-[#16697a] hover:bg-[#115361] text-white font-semibold px-3 py-1.5 rounded-lg transition "
-                            >
-                              উত্তর দেখুন
-                            </button>
-                          </td>
-
-                          <td className="py-3 px-3 text-right">
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteResult(r.id)}
-                              className="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-semibold px-3 py-1.5 rounded-lg transition "
-                            >
-                              ডিলিট
-                            </button>
-                          </td>
-                        </tr>
+                          )}
+                        </div>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        )}
+            );
+          })()}
 
+        {/* ............ */}
         {/* TAB 3: REGISTERED STUDENTS */}
         {activeTab === "students" && (
-          <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-2xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-              <h2 className="text-lg font-semibold text-gray-900">
-                নিবন্ধিত শিক্ষার্থী তালিকা ({filteredStudents.length} জন)
-              </h2>
-              <input
-                type="text"
-                value={studentSearch}
-                onChange={(e) => setStudentSearch(e.target.value)}
-                placeholder="নাম, ইমেইল, রোল বা প্রতিষ্ঠান খুঁজুন..."
-                className="bg-slate-100 text-sm rounded-lg p-2 w-full sm:w-72 focus:outline-none focus:ring-2 focus:ring-[#16697a]"
-              />
+          <div className="bg-white rounded-2xl border-2 border-[#000080]/15 shadow-sm overflow-hidden text-left">
+            {/* ওপরে ৩ রঙের অ্যাকসেন্ট স্ট্রিপ */}
+            <div className="w-full h-1.5 flex">
+              <div className="flex-1 bg-[#000080]" />
+              <div className="flex-1 bg-yellow-400" />
+              <div className="flex-1 bg-emerald-600" />
             </div>
 
-            {filteredStudents.length === 0 ? (
-              <p className="text-center text-sm text-gray-500 py-10">
-                কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b border-gray-200 text-gray-600 text-xs uppercase">
-                      <th className="py-3 px-3">শিক্ষার্থীর নাম</th>
-                      <th className="py-3 px-3">ইমেইল / মোবাইল</th>
-                      <th className="py-3 px-3">শ্রেণি ও রোল</th>
-                      <th className="py-3 px-3">শিক্ষা প্রতিষ্ঠান</th>
-                      <th className="py-3 px-3">কুইজ দিয়েছে</th>
-                      <th className="py-3 px-3 text-right">অ্যাকশন</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {filteredStudents.map((st) => {
-                      const studentDisplayName =
-                        st.name ||
-                        st.fullName ||
-                        st.displayName ||
-                        results.find((r) => r.userId === st.id)?.studentName ||
-                        "নাম দেওয়া হয়নি";
+            <div className="p-4 sm:p-6 space-y-5">
+              {/* প্রফেশনাল হেডার ও স্মার্ট সার্চ বার */}
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 border-b border-slate-200 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#000080] to-indigo-800 text-yellow-300 flex items-center justify-center shrink-0 shadow-xs">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      className="w-5 h-5"
+                    >
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  </div>
 
-                      const studentRoll = st.rollNumber || st.roll || "";
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="text-lg sm:text-xl font-black text-[#000080]">
+                        নিবন্ধিত শিক্ষার্থী তালিকা
+                      </h2>
+                      <span className="bg-[#000080] text-yellow-300 text-xs font-black px-2.5 py-0.5 rounded-full">
+                        {filteredStudents.length} জন
+                      </span>
+                    </div>
+                    <p className="text-xs font-medium text-slate-500 mt-0.5">
+                      সকল শিক্ষার্থীর প্রোফাইল তথ্য, শ্রেণি, রোল ও অংশগ্রহণকৃত
+                      কুইজের সারসংক্ষেপ
+                    </p>
+                  </div>
+                </div>
 
-                      const attemptCount = results.filter(
-                        (r) =>
-                          (r.userId && r.userId === st.id) ||
-                          (st.email && r.userEmail === st.email) ||
-                          (st.phone &&
-                            (r.userPhone === st.phone ||
-                              r.userEmail === st.phone)),
-                      ).length;
-
-                      return (
-                        <tr key={st.id} className="hover:bg-slate-50">
-                          <td className="py-3 px-3 font-semibold text-gray-900">
-                            {studentDisplayName}
-                          </td>
-                          <td className="py-3 px-3 text-gray-700">
-                            <div>{st.email || "-"}</div>
-                            {st.phone && (
-                              <div className="text-xs text-gray-500">
-                                {st.phone}
-                              </div>
-                            )}
-                          </td>
-                          <td className="py-3 px-3 text-gray-700">
-                            {st.studentClass || "-"}{" "}
-                            {studentRoll ? `(রোল: ${studentRoll})` : ""}
-                          </td>
-                          <td className="py-3 px-3 text-gray-600">
-                            {st.institution || "-"}
-                          </td>
-                          <td className="py-3 px-3">
-                            <span className="inline-block bg-teal-50 text-[#16697a] font-semibold text-xs px-2.5 py-1 rounded-full">
-                              {attemptCount}টি
-                            </span>
-                          </td>
-
-                          <td className="py-3 px-3 text-right">
-                            <div className="flex items-center justify-end gap-1">
-                              <button
-                                type="button"
-                                onClick={() => handleOpenEditStudent(st)}
-                                className="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold px-3 py-1.5 rounded-lg transition "
-                              >
-                                এডিট
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleDeleteStudent(st.id, studentDisplayName)
-                                }
-                                className="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-semibold px-3 py-1.5 rounded-lg transition "
-                              >
-                                ডিলিট
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                <div className="relative w-full md:w-80">
+                  <input
+                    type="text"
+                    value={studentSearch}
+                    onChange={(e) => setStudentSearch(e.target.value)}
+                    placeholder="🔍 নাম, ইমেইল, রোল বা প্রতিষ্ঠান খুঁজুন..."
+                    className="w-full bg-slate-50 hover:bg-white focus:bg-white border-2 border-slate-200 focus:border-[#000080] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none transition"
+                  />
+                </div>
               </div>
-            )}
+
+              {filteredStudents.length === 0 ? (
+                <div className="bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl p-10 text-center">
+                  <p className="text-sm font-bold text-slate-500">
+                    কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                  <table className="w-full text-left border-collapse text-sm">
+                    <thead>
+                      <tr className="bg-gradient-to-r from-[#000080] to-indigo-900 text-white text-[11px] font-black uppercase tracking-wider">
+                        <th className="py-3.5 px-4">শিক্ষার্থীর পরিচয়</th>
+                        <th className="py-3.5 px-3">
+                          যোগাযোগ (ইমেইল / মোবাইল)
+                        </th>
+                        <th className="py-3.5 px-3">শ্রেণি ও রোল</th>
+                        <th className="py-3.5 px-3">শিক্ষা প্রতিষ্ঠান</th>
+                        <th className="py-3.5 px-3 text-center">
+                          কুইজ অংশগ্রহণ
+                        </th>
+                        <th className="py-3.5 px-4 text-right">অ্যাকশন</th>
+                      </tr>
+                    </thead>
+
+                    <tbody className="divide-y divide-slate-200 bg-white">
+                      {filteredStudents.map((st, idx) => {
+                        const studentDisplayName =
+                          st.name ||
+                          st.fullName ||
+                          st.displayName ||
+                          results.find((r) => r.userId === st.id)
+                            ?.studentName ||
+                          "নাম দেওয়া হয়নি";
+
+                        const studentRoll = st.rollNumber || st.roll || "";
+
+                        const attemptCount = results.filter(
+                          (r) =>
+                            (r.userId && r.userId === st.id) ||
+                            (st.email && r.userEmail === st.email) ||
+                            (st.phone &&
+                              (r.userPhone === st.phone ||
+                                r.userEmail === st.phone)),
+                        ).length;
+
+                        return (
+                          <tr
+                            key={st.id}
+                            className="hover:bg-blue-50/50 transition-colors"
+                          >
+                            {/* ১. শিক্ষার্থীর নাম ও অ্যাভাটার */}
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#000080] to-indigo-700 text-yellow-300 font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
+                                  {studentDisplayName.charAt(0).toUpperCase()}
+                                </div>
+                                <div className="min-w-0">
+                                  <span className="block font-black text-[#000080] text-sm truncate">
+                                    {studentDisplayName}
+                                  </span>
+                                  <span className="block text-[10px] font-bold text-slate-400">
+                                    ID #{idx + 1}
+                                  </span>
+                                </div>
+                              </div>
+                            </td>
+
+                            {/* ২. ইমেইল ও মোবাইল */}
+                            <td className="py-3.5 px-3 text-xs">
+                              {st.email ? (
+                                <div className="font-semibold text-slate-700 truncate max-w-[200px]">
+                                  ✉️ {st.email}
+                                </div>
+                              ) : (
+                                <div className="text-slate-400">—</div>
+                              )}
+                              {st.phone && (
+                                <div className="font-bold text-emerald-700 mt-0.5">
+                                  📞 {st.phone}
+                                </div>
+                              )}
+                            </td>
+
+                            {/* ৩. শ্রেণি ও রোল */}
+                            <td className="py-3.5 px-3">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="bg-amber-50 text-amber-900 border border-amber-200 text-xs font-extrabold px-2.5 py-0.5 rounded-lg">
+                                  {st.studentClass || "শ্রেণি নেই"}
+                                </span>
+                                {studentRoll && (
+                                  <span className="bg-blue-50 text-[#000080] border border-blue-200 text-xs font-black px-2 py-0.5 rounded-lg">
+                                    রোল: {studentRoll}
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+
+                            {/* ৪. শিক্ষা প্রতিষ্ঠান */}
+                            <td className="py-3.5 px-3 text-xs font-bold text-slate-600">
+                              {st.institution ? (
+                                <span>🏛️ {st.institution}</span>
+                              ) : (
+                                <span className="text-slate-400">
+                                  দেওয়া হয়নি
+                                </span>
+                              )}
+                            </td>
+
+                            {/* ৫. কুইজ অংশগ্রহণ সংখ্যা */}
+                            <td className="py-3.5 px-3 text-center">
+                              <span
+                                className={`inline-flex items-center gap-1 text-xs font-black px-3 py-1 rounded-full border ${
+                                  attemptCount > 0
+                                    ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                                    : "bg-slate-100 text-slate-500 border-slate-200"
+                                }`}
+                              >
+                                📝 {attemptCount}টি
+                              </span>
+                            </td>
+
+                            {/* ৬. এডিট ও ডিলিট অ্যাকশন বাটন */}
+                            <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditStudent(st)}
+                                  className="inline-flex items-center gap-1 text-xs bg-amber-100 hover:bg-[#000080] text-amber-950 hover:text-yellow-300 border border-amber-300 hover:border-[#000080] font-black px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                >
+                                  <span>✎</span>
+                                  <span>এডিট</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleDeleteStudent(
+                                      st.id,
+                                      studentDisplayName,
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 text-xs bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 hover:border-red-600 font-black px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                >
+                                  <span>✕</span>
+                                  <span>ডিলিট</span>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         )}
+
+        {/* .................. */}
         {activeTab === "messages" && <AdminChatInbox />}
       </main>
       {/* Answer Review Modal */}

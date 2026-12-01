@@ -261,19 +261,26 @@ function shuffleList(arr) {
     const getCategorySubjectsAndQuestions = (catId) => {
       const catObj = JOB_CATEGORIES.find((c) => c.id === catId);
       const kws = catObj ? catObj.keywords : [];
-  
+
       const matchedSubs = jobSubjects.filter((s) => {
-        const target = String(s.targetClass || "").toLowerCase();
+        const classList = Array.isArray(s.targetClasses)
+          ? s.targetClasses
+          : [s.targetClass || ""];
+        const target = classList.join(" ").toLowerCase();
+
+        if (classList.some((c) => c.trim() === "Job / চাকরির প্রস্তুতি")) {
+          return true;
+        }
         return kws.some((kw) => target.includes(kw));
       });
-  
+
       const matchedSubIds = new Set(matchedSubs.map((s) => s.id));
       const matchedQs = jobQuestions.filter((q) => {
         if (matchedSubIds.has(q.subjectId)) return true;
         const qCat = String(q.jobCategory || "").toLowerCase();
         return kws.some((kw) => qCat.includes(kw));
       });
-  
+
       return { matchedSubs, matchedQs };
     };
   

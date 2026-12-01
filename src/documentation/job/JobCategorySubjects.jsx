@@ -53,19 +53,29 @@ export default function JobCategorySubjects({
     };
   }, []);
 
-  // শুধুমাত্র জব ক্যাটাগরির বিষয়গুলো ফিল্টার করা
   const jobSubjects = adminSubjects.filter((sub) => {
-    const target = String(sub.targetClass || "").toLowerCase();
+    const classList = Array.isArray(sub.targetClasses)
+      ? sub.targetClasses
+      : [sub.targetClass || ""];
+    const joinedTarget = classList.join(" ").toLowerCase();
+
     const isJob =
-      target.includes("job") ||
-      target.includes("চাকরি") ||
-      target.includes("bcs");
+      joinedTarget.includes("job") ||
+      joinedTarget.includes("চাকরি") ||
+      joinedTarget.includes("bcs");
     if (!isJob) return false;
 
     if (selectedCategory === "all") return true;
+
+    const isUniversalJob = classList.some(
+      (c) => c.trim() === "Job / চাকরির প্রস্তুতি",
+    );
+    if (isUniversalJob) return true;
+
     const meta = CATEGORY_META[selectedCategory];
-    return meta ? meta.keywords.some((kw) => target.includes(kw)) : true;
+    return meta ? meta.keywords.some((kw) => joinedTarget.includes(kw)) : true;
   });
+
 
   const activeMeta = CATEGORY_META[selectedCategory] || {
     heading: "সকল চাকরির বিষয়সমূহ (Admin Added)",

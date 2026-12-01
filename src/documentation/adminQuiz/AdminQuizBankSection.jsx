@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   collection,
   doc,
@@ -35,12 +35,19 @@ export default function AdminQuizBankSection({
   setShowQuizModal,
   setEditingQuizBank,
   handleDeleteQuizBank,
-  
 }) {
   const [showBulkChapters, setShowBulkChapters] = useState(false);
   const [bulkChapterText, setBulkChapterText] = useState("");
   const [savingBulk, setSavingBulk] = useState(false);
-  
+  const [chapterSearch, setChapterSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const CHAPTERS_PER_PAGE = 6; // প্রতি পেজে ৬টি অধ্যায় দেখাবে
+
+  // বিষয় পরিবর্তন বা সার্চ করলে ১ নম্বর পেজে রিসেট হবে
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeSubject?.id, chapterSearch]);
+
   if (!activeSubject) return null;
   const handleBulkChapterSave = async () => {
     if (!bulkChapterText.trim()) {
@@ -102,7 +109,6 @@ export default function AdminQuizBankSection({
     }
   };
 
-
   const chapterGroupsMap = new Map();
 
   subjectQuizBanks.forEach((qb) => {
@@ -122,8 +128,58 @@ export default function AdminQuizBankSection({
     group.totalQuestions += qbQuestions.length;
     group.banks.push({ ...qb, qCount: qbQuestions.length });
   });
+  function extractChapterOrder(group) {
+    // ১. যদি ডাটাবেসে সেভ করা order নম্বর থাকে, তবে সেটি আগে নেবে
+    const minOrder = Math.min(
+      ...group.banks.map((b) =>
+        typeof b.order === "number" ? b.order : Infinity,
+      ),
+    );
+    if (minOrder !== Infinity) return minOrder;
 
-  const mergedChapters = Array.from(chapterGroupsMap.values());
+    // ২. নাহলে অধ্যায়ের নাম থেকে বাংলা বা ইংরেজি সংখ্যা বের করবে (যেমন: "অধ্যায় ৪৩" -> 43)
+    const bnToEn = {
+      "০": "0",
+      "১": "1",
+      "২": "2",
+      "৩": "3",
+      "৪": "4",
+      "৫": "5",
+      "৬": "6",
+      "৭": "7",
+      "৮": "8",
+      "৯": "9",
+    };
+    const normalized = group.chapterName.replace(
+      /[০-৯]/g,
+      (d) => bnToEn[d] || d,
+    );
+    const match = normalized.match(/(\d+)/);
+    return match ? parseInt(match, 10) : 999999;
+  }
+
+  const mergedChapters = Array.from(chapterGroupsMap.values()).sort((a, b) => {
+    const orderA = extractChapterOrder(a);
+    const orderB = extractChapterOrder(b);
+    if (orderA !== orderB) return orderA - orderB;
+    return a.chapterName.localeCompare(b.chapterName, "bn");
+  });
+  // সার্চ অনুযায়ী অধ্যায় ফিল্টার করা
+  const filteredChapters = mergedChapters.filter((g) =>
+    g.chapterName.toLowerCase().includes(chapterSearch.trim().toLowerCase()),
+  );
+
+  // প্যাজিনেশন হিসাব
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredChapters.length / CHAPTERS_PER_PAGE),
+  );
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * CHAPTERS_PER_PAGE;
+  const paginatedChapters = filteredChapters.slice(
+    startIndex,
+    startIndex + CHAPTERS_PER_PAGE,
+  );
 
   return (
     <div className="bg-white border-2 border-[#000080]/20 border-b-4 border-b-[#000080] shadow-md overflow-hidden mb-6 text-left">
@@ -175,7 +231,7 @@ export default function AdminQuizBankSection({
               className="inline-flex items-center justify-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black px-4 py-2.5 border-b-2 border-yellow-300 shadow-md cursor-pointer transition-all"
             >
               <span>📋</span>
-              <span>সব অধ্যায়  (JSON)</span>
+              <span>সব অধ্যায় (JSON)</span>
             </button>
 
             <button
@@ -237,7 +293,6 @@ export default function AdminQuizBankSection({
             </div>
           </div>
         )}
-
         {mergedChapters.length === 0 ? (
           <div className="bg-slate-50 border-2 border-dashed border-amber-400 p-8 text-center space-y-3">
             <p className="text-sm font-bold text-slate-700">
@@ -249,121 +304,188 @@ export default function AdminQuizBankSection({
             <button
               type="button"
               onClick={() => setShowQuizModal(true)}
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white font-black text-xs sm:text-sm px-2 py-2.5 border-b-2 border-yellow-300 shadow-md cursor-pointer transition-all"
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white font-black text-xs sm:text-sm px-5 py-2.5 border-b-2 border-yellow-300 shadow-md cursor-pointer transition-all"
             >
               <span>+ প্রথম অধ্যায় তৈরি করুন</span>
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {mergedChapters.map((group, idx) => {
-              const isGroupActive = group.banks.some(
-                (b) => b.id === selectedQuizId,
-              );
-              const primaryBank = group.banks.at(0);
+          <>
+            {/* অধ্যায় সার্চ বার ও পরিসংখ্যান */}
+            {mergedChapters.length > CHAPTERS_PER_PAGE && (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 border border-slate-200 p-2.5">
+                <input
+                  type="text"
+                  value={chapterSearch}
+                  onChange={(e) => setChapterSearch(e.target.value)}
+                  placeholder="🔍 অধ্যায়ের নাম বা নম্বর লিখে খুঁজুন (যেমন: অধ্যায় ১২)..."
+                  className="w-full sm:w-80 bg-white border border-blue-200 focus:border-[#000080] px-3 py-1.5 text-xs font-bold text-[#000080] focus:outline-none"
+                />
+                <span className="text-xs font-extrabold text-slate-600 px-1">
+                  দেখানো হচ্ছে {startIndex + 1}–
+                  {Math.min(
+                    startIndex + CHAPTERS_PER_PAGE,
+                    filteredChapters.length,
+                  )}{" "}
+                  (মোট {filteredChapters.length}টি অধ্যায়)
+                </span>
+              </div>
+            )}
 
-              return (
-                <div
-                  key={group.chapterName}
-                  onClick={() =>
-                    primaryBank && setSelectedQuizId(primaryBank.id)
-                  }
-                  className={`group relative overflow-hidden border-2 border-b-4 transition-all duration-300 cursor-pointer flex flex-col justify-between text-left ${
-                    isGroupActive
-                      ? "bg-gradient-to-br from-[#000080] via-blue-950 to-indigo-950 text-white border-[#000080] border-b-orange-500 shadow-[0_18px_38px_-10px_rgba(0,0,128,0.45)] -translate-y-1"
-                      : "bg-white hover:bg-blue-50/40 text-[#000080] border-blue-200 hover:border-[#000080] border-b-[#000080] shadow-sm hover:shadow-lg hover:-translate-y-1"
-                  }`}
-                >
-                  <div className="w-full h-1.5 flex">
-                    <div className="flex-1 bg-[#000080]" />
-                    <div className="flex-1 bg-yellow-400" />
-                    <div className="flex-1 bg-red-600" />
-                  </div>
+            {/* প্রতি পেজে ৪টি করে অধ্যায়ের কার্ড গ্রিড */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {paginatedChapters.map((group, idx) => {
+                const isGroupActive = group.banks.some(
+                  (b) => b.id === selectedQuizId,
+                );
+                const primaryBank = group.banks.at(0);
 
-                  <div className="p-5 space-y-4">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span
-                        className={`text-xs font-black px-3 py-1 border-b-2 ${
-                          isGroupActive
-                            ? "bg-yellow-400 text-[#000080] border-red-600"
-                            : "bg-[#000080] text-yellow-300 border-orange-500"
-                        }`}
-                      >
-                        📘 অধ্যায় #{idx + 1}
-                      </span>
+                return (
+                  <div
+                    key={group.chapterName}
+                    onClick={() =>
+                      primaryBank && setSelectedQuizId(primaryBank.id)
+                    }
+                    className={`group relative overflow-hidden border-2 border-b-4 transition-all duration-300 cursor-pointer flex flex-col justify-between text-left ${
+                      isGroupActive
+                        ? "bg-gradient-to-br from-[#000080] via-blue-950 to-indigo-950 text-white border-[#000080] border-b-orange-500 shadow-[0_18px_38px_-10px_rgba(0,0,128,0.45)] -translate-y-1"
+                        : "bg-white hover:bg-blue-50/40 text-[#000080] border-blue-200 hover:border-[#000080] border-b-[#000080] shadow-sm hover:shadow-lg hover:-translate-y-1"
+                    }`}
+                  >
+                    <div className="w-full h-1.5 flex">
+                      <div className="flex-1 bg-[#000080]" />
+                      <div className="flex-1 bg-yellow-400" />
+                      <div className="flex-1 bg-red-600" />
+                    </div>
 
-                      <div
-                        className="flex items-center gap-2 shrink-0"
-                        onClick={(e) => e.stopPropagation()}
-                      >
+                    <div className="p-5 space-y-4">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
                         <span
-                          className={`text-xs font-black px-3 py-1 border ${
+                          className={`text-xs font-black px-3 py-1 border-b-2 ${
                             isGroupActive
-                              ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/40"
-                              : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                              ? "bg-yellow-400 text-[#000080] border-red-600"
+                              : "bg-[#000080] text-yellow-300 border-orange-500"
                           }`}
                         >
-                          ✅ মোট: {group.totalQuestions}টি MCQ
+                          📘 অধ্যায় #{startIndex + idx + 1}
                         </span>
 
-                        {primaryBank && setEditingQuizBank && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditingQuizBank({ ...primaryBank });
-                            }}
-                            title="অধ্যায় এডিট করুন"
-                            className="w-7 h-7 bg-amber-400 hover:bg-amber-300 text-gray-950 flex items-center justify-center text-xs font-bold cursor-pointer transition"
+                        <div
+                          className="flex items-center gap-2 shrink-0"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span
+                            className={`text-xs font-black px-3 py-1 border ${
+                              isGroupActive
+                                ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/40"
+                                : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                            }`}
                           >
-                            ✏️
-                          </button>
-                        )}
+                            ✅ মোট: {group.totalQuestions}টি MCQ
+                          </span>
 
-                        {primaryBank && handleDeleteQuizBank && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteQuizBank(
-                                primaryBank.id,
-                                group.chapterName,
-                              );
-                            }}
-                            title="অধ্যায় ডিলিট করুন"
-                            className="w-7 h-7 bg-red-600 hover:bg-red-500 text-white flex items-center justify-center text-xs font-black cursor-pointer transition"
-                          >
-                            ✕
-                          </button>
-                        )}
+                          {primaryBank && setEditingQuizBank && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingQuizBank(primaryBank);
+                              }}
+                              title="অধ্যায় এডিট করুন"
+                              className="w-7 h-7 bg-amber-400 hover:bg-amber-300 text-[#000080] flex items-center justify-center text-xs font-black cursor-pointer transition"
+                            >
+                              ✎
+                            </button>
+                          )}
+
+                          {primaryBank && handleDeleteQuizBank && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteQuizBank(primaryBank.id);
+                              }}
+                              title="অধ্যায় মুছুন"
+                              className="w-7 h-7 bg-red-600 hover:bg-red-500 text-white flex items-center justify-center text-xs font-black cursor-pointer transition"
+                            >
+                              ✕
+                            </button>
+                          )}
+                        </div>
                       </div>
-                    </div>
 
-                    <div>
-                      <h4
-                        className={`text-lg sm:text-xl font-black leading-snug ${
-                          isGroupActive ? "text-white" : "text-[#000080]"
+                      <div>
+                        <h4
+                          className={`text-base sm:text-lg font-black leading-snug ${
+                            isGroupActive ? "text-white" : "text-[#000080]"
+                          }`}
+                        >
+                          {group.chapterName}
+                        </h4>
+                      </div>
+
+                      <div
+                        className={`flex items-center justify-between pt-3 border-t text-xs font-bold ${
+                          isGroupActive
+                            ? "border-white/15 text-blue-200"
+                            : "border-slate-100 text-slate-600"
                         }`}
                       >
-                        {group.chapterName}
-                      </h4>
-                    </div>
-
-                    <div
-                      className={`pt-3 border-t flex items-center justify-between text-xs font-extrabold ${
-                        isGroupActive
-                          ? "border-white/15 text-amber-200"
-                          : "border-slate-100 text-slate-700"
-                      }`}
-                    >
-                      <span>❓ {group.totalQuestions}টি প্রশ্ন সংরক্ষিত</span>
-                      <span>⏱ {group.timeLimit} সেকেন্ড/প্রশ্ন</span>
+                        <span>❓ {group.totalQuestions}টি প্রশ্ন সংরক্ষিত</span>
+                        <span>⏱ {group.timeLimit} সেকেন্ড/প্রশ্ন</span>
+                      </div>
                     </div>
                   </div>
+                );
+              })}
+            </div>
+            {/* প্যাজিনেশন কন্ট্রোল বার */}
+            {totalPages > 1 && (
+              <div className="pt-4 border-t border-blue-100 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs font-extrabold text-slate-500">
+                  পেজ {safePage} / {totalPages}
+                </span>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={safePage === 1}
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    className="px-3 py-1.5 text-xs font-black bg-slate-100 hover:bg-blue-100 disabled:opacity-40 text-[#000080] border border-slate-300 cursor-pointer transition"
+                  >
+                    ← পূর্ববর্তী
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (pageNum) => (
+                      <button
+                        key={pageNum}
+                        type="button"
+                        onClick={() => setCurrentPage(pageNum)}
+                        className={`w-8 h-8 text-xs font-black border-b-2 cursor-pointer transition ${
+                          safePage === pageNum
+                            ? "bg-[#000080] text-yellow-300 border-red-600 shadow-xs"
+                            : "bg-white hover:bg-blue-50 text-[#000080] border-slate-300"
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    ),
+                  )}
+                  <button
+                    type="button"
+                    disabled={safePage === totalPages}
+                    onClick={() =>
+                      setCurrentPage((p) => Math.min(totalPages, p + 1))
+                    }
+                    className="px-3 py-1.5 text-xs font-black bg-[#000080] hover:bg-red-600 disabled:opacity-40 text-yellow-300 hover:text-white border-b-2 border-yellow-400 cursor-pointer transition"
+                  >
+                    পরবর্তী →
+                  </button>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

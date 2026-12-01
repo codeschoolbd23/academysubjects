@@ -154,16 +154,33 @@ export default function JobExamPage() {
 
     return () => clearInterval(timer);
   }, [loading, isSubmitted, questions.length]);
-
   const handleSubmitExam = async () => {
     if (isSubmitted) return;
     setIsSubmitted(true);
+
+    // বিস্তারিত উত্তরপত্র তৈরি (ফলাফল পেজে প্রশ্ন ও উত্তর দেখানোর জন্য)
+    const detailedAnswerSheet = questions.map((q, idx) => {
+      const correctIdx = q.answer !== undefined ? q.answer : q.correctAnswer;
+      const pickedIdx =
+        selectedAnswers[idx] !== undefined ? selectedAnswers[idx] : -1;
+
+      return {
+        question: q.question || "",
+        options: Array.isArray(q.options) ? q.options : [],
+        correctAnswer: correctIdx,
+        answer: correctIdx,
+        userAnswer: pickedIdx,
+        selectedOption: pickedIdx,
+        isCorrect: pickedIdx === correctIdx,
+      };
+    });
 
     try {
       if (auth.currentUser) {
         await addDoc(collection(db, "results"), {
           userId: auth.currentUser.uid,
           userEmail: auth.currentUser.email,
+          subjectTitle: jobTrack?.title || "Job Model Test",
           quizTitle: jobTrack?.title || "Job Model Test",
           isJobExam: true,
           score: finalNetScore,
@@ -171,6 +188,9 @@ export default function JobExamPage() {
           wrongCount,
           deductedMarks,
           total: questions.length,
+          answers: detailedAnswerSheet,
+          answerSheet: detailedAnswerSheet,
+          details: detailedAnswerSheet,
           submittedAt: serverTimestamp(),
         });
       }
