@@ -142,7 +142,7 @@ export default function AdminBulkSubjectModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="bg-white/15 hover:bg-red-600 text-white text-xs font-black px-3 py-1.5 rounded-lg cursor-pointer transition"
+            className="bg-white/15 hover:bg-red-600 text-white text-xs font-black px-3 py-1.5 rounded-lg  transition"
           >
             ✕ বন্ধ
           </button>
@@ -163,7 +163,7 @@ export default function AdminBulkSubjectModal({ isOpen, onClose }) {
                     key={opt}
                     type="button"
                     onClick={() => toggleTarget(opt)}
-                    className={`px-2.5 py-1 text-xs font-extrabold rounded-lg border transition cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-extrabold rounded-lg border transition  ${
                       active
                         ? "bg-[#000080] text-yellow-300 border-red-600 shadow-2xs"
                         : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
@@ -186,7 +186,7 @@ export default function AdminBulkSubjectModal({ isOpen, onClose }) {
               <button
                 type="button"
                 onClick={() => setRawInput(SAMPLE_BULK_SUBJECTS)}
-                className="text-xs bg-amber-100 hover:bg-amber-200 text-[#000080] border border-amber-400 font-black px-3 py-1 rounded-lg cursor-pointer transition"
+                className="text-xs bg-amber-100 hover:bg-amber-200 text-[#000080] border border-amber-400 font-black px-3 py-1 rounded-lg  transition"
               >
                 ✨ স্যাম্পল ১০টি BCS বিষয় বসান
               </button>
@@ -207,7 +207,7 @@ export default function AdminBulkSubjectModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-bold bg-white border border-slate-300 text-slate-700 rounded-xl cursor-pointer"
+            className="px-4 py-2 text-xs font-bold bg-white border border-slate-300 text-slate-700 rounded-xl "
           >
             বাতিল
           </button>
@@ -215,7 +215,7 @@ export default function AdminBulkSubjectModal({ isOpen, onClose }) {
             type="button"
             disabled={saving}
             onClick={handleSaveMultiSubjects}
-            className="px-5 py-2 text-xs sm:text-sm font-black bg-[#000080] hover:bg-emerald-600 text-yellow-300 hover:text-white rounded-xl shadow-sm cursor-pointer transition"
+            className="px-5 py-2 text-xs sm:text-sm font-black bg-[#000080] hover:bg-emerald-600 text-yellow-300 hover:text-white rounded-xl shadow-sm  transition"
           >
             {saving ? "সেভ হচ্ছে..." : "💾 সব বিষয় একসাথে সেভ করুন"}
           </button>

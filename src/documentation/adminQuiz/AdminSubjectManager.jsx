@@ -132,7 +132,7 @@ export default function AdminSubjectManager({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-black border-2 border-b-4 transition-all duration-200 cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-black border-2 border-b-4 transition-all duration-200  ${
                 isActive
                   ? "bg-[#000080] text-yellow-300 border-[#000080] border-b-red-600 shadow-[0_10px_25px_-5px_rgba(0,0,128,0.4)] -translate-y-0.5"
                   : "bg-white hover:bg-blue-50 text-[#000080] border-blue-200 border-b-orange-400 hover:-translate-y-0.5 shadow-2xs"
@@ -166,7 +166,7 @@ export default function AdminSubjectManager({
             <button
               type="button"
               onClick={openAddModal}
-              className="inline-flex items-center justify-center gap-2 bg-linear-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white text-xs sm:text-sm font-black px-5 py-2.5 border-b-2 border-yellow-300 shadow-md hover:-translate-y-0.5 transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-2 bg-linear-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white text-xs sm:text-sm font-black px-5 py-2.5 border-b-2 border-yellow-300 shadow-md hover:-translate-y-0.5 transition-all  shrink-0"
             >
               <span className="text-base leading-none">+</span>
               <span>বিষয় যোগ করুন</span>
@@ -188,7 +188,7 @@ export default function AdminSubjectManager({
                 <div
                   key={sub.id}
                   onClick={() => setSelectedSubject(sub)}
-                  className={`group relative overflow-hidden border-2 border-b-4 transition-all duration-300 cursor-pointer flex flex-col justify-between text-left ${
+                  className={`group relative overflow-hidden border-2 border-b-4 transition-all duration-300  flex flex-col justify-between text-left ${
                     isSelected
                       ? "bg-gradient-to-br from-[#000080] via-blue-950 to-indigo-950 text-white border-[#000080] border-b-orange-500 shadow-[0_18px_38px_-10px_rgba(0,0,128,0.45)] -translate-y-1"
                       : "bg-white hover:bg-blue-50/40 text-[#000080] border-blue-200 hover:border-[#000080] border-b-[#000080] shadow-sm hover:shadow-lg hover:-translate-y-1"
@@ -230,7 +230,7 @@ export default function AdminSubjectManager({
                           type="button"
                           onClick={() => openEditModal(sub)}
                           title="সম্পাদনা করুন"
-                          className="w-7 h-7 bg-amber-400 hover:bg-amber-300 text-gray-950 flex items-center justify-center text-xs font-bold cursor-pointer transition"
+                          className="w-7 h-7 bg-amber-400 hover:bg-amber-300 text-gray-950 flex items-center justify-center text-xs font-bold  transition"
                         >
                           ✏️
                         </button>
@@ -238,7 +238,7 @@ export default function AdminSubjectManager({
                           type="button"
                           onClick={() => handleDeleteSubject(sub)}
                           title="মুছে ফেলুন"
-                          className="w-7 h-7 bg-red-600 hover:bg-red-500 text-white flex items-center justify-center text-xs font-black cursor-pointer transition"
+                          className="w-7 h-7 bg-red-600 hover:bg-red-500 text-white flex items-center justify-center text-xs font-black  transition"
                         >
                           ✕
                         </button>
@@ -268,7 +268,7 @@ export default function AdminSubjectManager({
                         onChange={(e) =>
                           handleUpdateClass(sub.id, e.target.value)
                         }
-                        className={`w-full text-xs font-extrabold px-3 py-2 border-2 border-l-4 focus:outline-none cursor-pointer transition ${
+                        className={`w-full text-xs font-extrabold px-3 py-2 border-2 border-l-4 focus:outline-none  transition ${
                           isSelected
                             ? "bg-[#000055] text-yellow-300 border-white/25 border-l-yellow-400"
                             : "bg-slate-50 text-[#000080] border-blue-200 border-l-orange-500 hover:bg-blue-50"
@@ -302,7 +302,7 @@ export default function AdminSubjectManager({
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="text-yellow-300 font-black text-sm cursor-pointer"
+                className="text-yellow-300 font-black text-sm "
               >
                 ✕
               </button>
@@ -372,14 +372,14 @@ export default function AdminSubjectManager({
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer"
+                  className="px-4 py-2 bg-slate-200 text-slate-800 text-xs font-extrabold "
                 >
                   বাতিল
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 bg-[#000080] hover:bg-red-600 text-yellow-300 text-xs font-black border-b-2 border-yellow-400 cursor-pointer transition"
+                  className="px-5 py-2 bg-[#000080] hover:bg-red-600 text-yellow-300 text-xs font-black border-b-2 border-yellow-400  transition"
                 >
                   {saving ? "সেভ হচ্ছে..." : "সংরক্ষণ করুন"}
                 </button>

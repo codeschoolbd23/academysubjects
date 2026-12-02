@@ -60,7 +60,7 @@ export default function GlobalBrandWrapper({ children }) {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="px-3.5 py-1.5 bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-white border-b-2 border-red-600 text-xs font-black transition cursor-pointer shrink-0"
+              className="px-3.5 py-1.5 bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-white border-b-2 border-red-600 text-xs font-black transition  shrink-0"
             >
               ← ফিরে যান
             </button>

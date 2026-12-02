@@ -181,7 +181,7 @@ export default function TopicWiseQuizSelector({
                 key={num}
                 type="button"
                 onClick={() => setQuestionLimit(num)}
-                className={`px-2.5 py-1 text-xs font-black cursor-pointer transition ${
+                className={`px-2.5 py-1 text-xs font-black  transition ${
                   questionLimit === num
                     ? "bg-[#000080] text-yellow-300 border-b-2 border-red-600"
                     : "bg-slate-100 text-[#000080] hover:bg-blue-50"
@@ -199,7 +199,7 @@ export default function TopicWiseQuizSelector({
             <button
               type="button"
               onClick={() => setActiveChapterFilter("all")}
-              className={`px-3 py-1.5 text-xs font-extrabold border-b-2 cursor-pointer transition ${
+              className={`px-3 py-1.5 text-xs font-extrabold border-b-2  transition ${
                 activeChapterFilter === "all"
                   ? "bg-[#000080] text-yellow-300 border-red-600"
                   : "bg-slate-100 text-[#000080] border-slate-300 hover:bg-blue-50"
@@ -213,7 +213,7 @@ export default function TopicWiseQuizSelector({
                 key={chap.key}
                 type="button"
                 onClick={() => setActiveChapterFilter(chap.key)}
-                className={`px-3 py-1.5 text-xs font-extrabold border-b-2 cursor-pointer transition ${
+                className={`px-3 py-1.5 text-xs font-extrabold border-b-2  transition ${
                   activeChapterFilter === chap.key
                     ? "bg-red-600 text-white border-yellow-400"
                     : "bg-blue-50/70 text-[#000080] border-blue-200 hover:bg-yellow-50"
@@ -264,7 +264,7 @@ export default function TopicWiseQuizSelector({
               <div
                 key={chap.key}
                 onClick={() => handleStartChapterQuiz(chap)}
-                className="group relative bg-white hover:bg-gradient-to-br hover:from-blue-50 hover:via-yellow-50/80 hover:to-red-50/50 rounded-none border-2 border-[#000080]/20 hover:border-red-600 shadow-md hover:shadow-[0_18px_40px_-10px_rgba(0,0,128,0.28)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden text-left"
+                className="group relative bg-white hover:bg-gradient-to-br hover:from-blue-50 hover:via-yellow-50/80 hover:to-red-50/50 rounded-none border-2 border-[#000080]/20 hover:border-red-600 shadow-md hover:shadow-[0_18px_40px_-10px_rgba(0,0,128,0.28)] hover:-translate-y-1.5 transition-all duration-300  flex flex-col justify-between overflow-hidden text-left"
               >
                 <div className="w-full h-1.5 flex">
                   <div className="flex-1 bg-[#000080]" />

@@ -1,20 +1,35 @@
 {
-    "name": "মেধাপালস",
-    "short_name": "মেধাপালস",
-    "start_url": "/",
+    "short_name": "MedhaPulse",
+    "name": "মেধাপালস (MedhaPulse) — স্মার্ট লার্নিং ও অনলাইন এক্সাম পোর্টাল",
+    "description": "বাংলাদেশের শিক্ষার্থীদের জন্য একাডেমিক পড়াশোনা, বিসিএস (BCS), ব্যাংক জব, প্রাইমারি শিক্ষক নিয়োগ, NTRCA ও বিশ্ববিদ্যালয় ভর্তি প্রস্তুতির স্মার্ট অনলাইন মডেল টেস্ট ও কুইজ প্ল্যাটফর্ম।",
     "icons": [
         {
-            "src": "/android-chrome-192x192.png",
-            "sizes": "192x192",
-            "type": "image/png"
+            "src": "/icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
         },
         {
-            "src": "/android-chrome-512x512.png",
+            "src": "/icon.svg",
+            "sizes": "192x192",
+            "type": "image/svg+xml"
+        },
+        {
+            "src": "/icon.svg",
             "sizes": "512x512",
-            "type": "image/png"
+            "type": "image/svg+xml"
         }
     ],
+    "start_url": "/",
+    "scope": "/",
     "display": "standalone",
+    "orientation": "portrait",
+    "theme_color": "#000080",
     "background_color": "#000080",
-    "theme_color": "#000080"
+    "lang": "bn-BD",
+    "categories": [
+        "education",
+        "books",
+        "productivity"
+    ]
 }

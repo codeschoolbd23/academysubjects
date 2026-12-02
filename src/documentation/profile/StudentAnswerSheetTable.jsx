@@ -41,7 +41,7 @@ export default function StudentAnswerSheetTable({ results, onReviewResult }) {
           <select
             value={selectedSubjectFilter}
             onChange={(e) => setSelectedSubjectFilter(e.target.value)}
-            className="w-full sm:w-auto bg-indigo-50/80 hover:bg-indigo-100/70 text-xs sm:text-sm font-extrabold text-[#000080] border-2 border-indigo-200 border-l-4 border-l-orange-500 rounded-none px-3.5 py-2.5 focus:outline-none focus:border-[#000080] cursor-pointer transition-colors"
+            className="w-full sm:w-auto bg-indigo-50/80 hover:bg-indigo-100/70 text-xs sm:text-sm font-extrabold text-[#000080] border-2 border-indigo-200 border-l-4 border-l-orange-500 rounded-none px-3.5 py-2.5 focus:outline-none focus:border-[#000080]  transition-colors"
           >
             <option value="all">সব বিষয় ({results.length})</option>
             {uniqueSubjects.map((sub) => (
@@ -118,7 +118,7 @@ export default function StudentAnswerSheetTable({ results, onReviewResult }) {
                     <button
                       type="button"
                       onClick={() => onReviewResult(r)}
-                      className="w-full py-2.5 px-4 rounded-none bg-linear-to-r from-[#000080] to-indigo-700 hover:from-orange-500 hover:to-orange-600 text-white text-xs font-extrabold border-b-2 border-orange-400 shadow-xs active:scale-98 transition-all cursor-pointer text-center"
+                      className="w-full py-2.5 px-4 rounded-none bg-linear-to-r from-[#000080] to-indigo-700 hover:from-orange-500 hover:to-orange-600 text-white text-xs font-extrabold border-b-2 border-orange-400 shadow-xs active:scale-98 transition-all  text-center"
                     >
                       📄 উত্তরপত্র ও সঠিক উত্তর দেখুন →
                     </button>
@@ -180,7 +180,7 @@ export default function StudentAnswerSheetTable({ results, onReviewResult }) {
                           <button
                             type="button"
                             onClick={() => onReviewResult(r)}
-                            className="text-xs bg-linear-to-r from-[#000080] to-indigo-700 hover:from-orange-500 hover:to-orange-600 text-white font-extrabold px-3.5 py-2 rounded-none border-b-2 border-orange-400 shadow-2xs transition-all cursor-pointer"
+                            className="text-xs bg-linear-to-r from-[#000080] to-indigo-700 hover:from-orange-500 hover:to-orange-600 text-white font-extrabold px-3.5 py-2 rounded-none border-b-2 border-orange-400 shadow-2xs transition-all "
                           >
                             উত্তরপত্র দেখুন →
                           </button>

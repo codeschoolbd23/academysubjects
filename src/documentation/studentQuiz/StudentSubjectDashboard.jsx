@@ -50,7 +50,7 @@ export default function StudentSubjectDashboard({
             <button
               type="button"
               onClick={() => onSelectSubject(null)}
-              className="w-full sm:w-auto rounded-none bg-emerald-600 hover:bg-orange-500 text-white border-l-4 border-orange-400 text-xs sm:text-sm font-extrabold px-4 py-2.5 shadow-md transition-colors duration-200 cursor-pointer shrink-0"
+              className="w-full sm:w-auto rounded-none bg-emerald-600 hover:bg-orange-500 text-white border-l-4 border-orange-400 text-xs sm:text-sm font-extrabold px-4 py-2.5 shadow-md transition-colors duration-200  shrink-0"
             >
               ← বিষয় তালিকায় ফিরুন
             </button>
@@ -184,7 +184,7 @@ export default function StudentSubjectDashboard({
               <div
                 key={sub.id}
                 onClick={() => onSelectSubject(sub)}
-                className="group relative bg-white rounded-none p-5 sm:p-7 border-2 border-[#000080]/20 shadow-sm hover:shadow-xl hover:border-[#000080] hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden"
+                className="group relative bg-white rounded-none p-5 sm:p-7 border-2 border-[#000080]/20 shadow-sm hover:shadow-xl hover:border-[#000080] hover:-translate-y-1 transition-all duration-300  flex flex-col justify-between overflow-hidden"
               >
                 <div className="absolute top-0 left-0 right-0 h-1.5 flex">
                   <div className="flex-1 bg-[#000080]" />

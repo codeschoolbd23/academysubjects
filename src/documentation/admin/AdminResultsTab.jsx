@@ -138,7 +138,7 @@ export default function AdminResultsTab({
           <select
             value={resultFilter}
             onChange={(e) => setResultFilter(e.target.value)}
-            className="bg-slate-100 text-sm font-semibold text-[#000080] rounded-lg p-2 focus:outline-none cursor-pointer"
+            className="bg-slate-100 text-sm font-semibold text-[#000080] rounded-lg p-2 focus:outline-none "
           >
             <option value="all">সব বিষয়</option>
             {filteredAdminSubjects.map((s) => (
@@ -151,7 +151,7 @@ export default function AdminResultsTab({
           <button
             type="button"
             onClick={handleExportResultsCSV}
-            className="bg-[#16697a] hover:bg-[#115361] text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer transition"
+            className="bg-[#16697a] hover:bg-[#115361] text-white text-xs font-semibold px-4 py-2 rounded-lg  transition"
           >
             CSV ডাউনলোড
           </button>
@@ -226,7 +226,7 @@ export default function AdminResultsTab({
                         markStudentExamsAsSeen(stGroup.exams);
                       }
                     }}
-                    className={`inline-flex items-center gap-2 text-xs sm:text-sm font-black px-4 py-2 rounded-xl border-b-2 transition cursor-pointer shrink-0 ${
+                    className={`inline-flex items-center gap-2 text-xs sm:text-sm font-black px-4 py-2 rounded-xl border-b-2 transition  shrink-0 ${
                       isExpanded
                         ? "bg-red-600 text-yellow-300 border-yellow-400"
                         : "bg-[#000080] hover:bg-indigo-800 text-yellow-300 border-red-600 shadow-xs"
@@ -257,7 +257,7 @@ export default function AdminResultsTab({
                                   isSubOpen ? null : subKey,
                                 )
                               }
-                              className={`inline-flex items-center gap-2 text-xs font-black px-3.5 py-2 rounded-xl border-b-2 transition cursor-pointer ${
+                              className={`inline-flex items-center gap-2 text-xs font-black px-3.5 py-2 rounded-xl border-b-2 transition  ${
                                 isSubOpen
                                   ? "bg-[#000080] text-yellow-300 border-red-600 shadow-sm"
                                   : "bg-white hover:bg-blue-50 text-[#000080] border-blue-300"
@@ -373,7 +373,7 @@ export default function AdminResultsTab({
                                           <button
                                             type="button"
                                             onClick={() => onReviewResult(r)}
-                                            className="text-xs bg-[#16697a] hover:bg-[#115361] text-white font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                            className="text-xs bg-[#16697a] hover:bg-[#115361] text-white font-semibold px-3 py-1.5 rounded-lg transition "
                                           >
                                             উত্তর দেখুন
                                           </button>
@@ -384,7 +384,7 @@ export default function AdminResultsTab({
                                             onClick={() =>
                                               handleDeleteResult(r.id)
                                             }
-                                            className="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                                            className="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-semibold px-3 py-1.5 rounded-lg transition "
                                           >
                                             ডিলিট
                                           </button>

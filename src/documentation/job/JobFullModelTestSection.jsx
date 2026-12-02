@@ -294,7 +294,7 @@ export default function JobFullModelTestSection({
           <button
             type="button"
             onClick={() => setSelectedMarks(100)}
-            className={`px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-black border-b-2 transition-all cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-black border-b-2 transition-all  ${
               selectedMarks === 100
                 ? "bg-[#000080] text-yellow-300 border-red-600 shadow-sm"
                 : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
@@ -306,7 +306,7 @@ export default function JobFullModelTestSection({
           <button
             type="button"
             onClick={() => setSelectedMarks(200)}
-            className={`px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-black border-b-2 transition-all cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-black border-b-2 transition-all  ${
               selectedMarks === 200
                 ? "bg-red-600 text-yellow-300 border-yellow-400 shadow-sm"
                 : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
@@ -333,7 +333,7 @@ export default function JobFullModelTestSection({
             <div
               key={pattern.id}
               onClick={() => handleLaunchFullTest(pattern)}
-              className="group relative bg-white hover:bg-gradient-to-br hover:from-[#000080] hover:via-blue-950 hover:to-indigo-950 border-2 border-blue-200 hover:border-red-600 border-b-4 border-b-[#000080] hover:border-b-yellow-400 shadow-sm hover:shadow-[0_18px_38px_-10px_rgba(0,0,128,0.45)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden"
+              className="group relative bg-white hover:bg-gradient-to-br hover:from-[#000080] hover:via-blue-950 hover:to-indigo-950 border-2 border-blue-200 hover:border-red-600 border-b-4 border-b-[#000080] hover:border-b-yellow-400 shadow-sm hover:shadow-[0_18px_38px_-10px_rgba(0,0,128,0.45)] hover:-translate-y-1.5 transition-all duration-300  flex flex-col justify-between overflow-hidden"
             >
               <div className="w-full h-1.5 flex">
                 <div className="flex-1 bg-[#000080]" />

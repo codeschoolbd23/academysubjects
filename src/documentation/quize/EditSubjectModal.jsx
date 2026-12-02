@@ -87,7 +87,7 @@ export default function EditSubjectModal({ subject, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-500 hover:text-red-600 font-black text-sm px-2 cursor-pointer"
+            className="text-slate-500 hover:text-red-600 font-black text-sm px-2 "
           >
             ✕
           </button>
@@ -150,7 +150,7 @@ export default function EditSubjectModal({ subject, onClose }) {
                     key={cls}
                     type="button"
                     onClick={() => toggleClassOption(cls)}
-                    className={`px-2.5 py-1 text-xs font-extrabold rounded-lg border transition cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-extrabold rounded-lg border transition  ${
                       isPicked
                         ? "bg-[#000080] text-yellow-300 border-red-600 shadow-2xs"
                         : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
@@ -175,14 +175,14 @@ export default function EditSubjectModal({ subject, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs sm:text-sm font-bold text-gray-600 hover:bg-gray-100 rounded-xl cursor-pointer"
+              className="px-4 py-2 text-xs sm:text-sm font-bold text-gray-600 hover:bg-gray-100 rounded-xl "
             >
               বাতিল
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="bg-[#000080] hover:bg-emerald-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-5 py-2 rounded-xl shadow-xs cursor-pointer transition"
+              className="bg-[#000080] hover:bg-emerald-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-5 py-2 rounded-xl shadow-xs  transition"
             >
               {saving ? "আপডেট হচ্ছে..." : "💾 আপডেট সেভ করুন"}
             </button>

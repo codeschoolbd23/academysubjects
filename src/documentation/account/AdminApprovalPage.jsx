@@ -123,7 +123,7 @@ export default function AdminApprovalPage() {
               <button
                 type="button"
                 onClick={() => setStatusFilter("all")}
-                className={`px-3.5 py-2 text-xs font-black border-b-2 cursor-pointer transition ${
+                className={`px-3.5 py-2 text-xs font-black border-b-2  transition ${
                   statusFilter === "all"
                     ? "bg-[#000080] text-yellow-300 border-red-600"
                     : "bg-slate-100 text-[#000080] border-slate-300 hover:bg-blue-50"
@@ -135,7 +135,7 @@ export default function AdminApprovalPage() {
               <button
                 type="button"
                 onClick={() => setStatusFilter("approved")}
-                className={`px-3.5 py-2 text-xs font-black border-b-2 cursor-pointer transition ${
+                className={`px-3.5 py-2 text-xs font-black border-b-2  transition ${
                   statusFilter === "approved"
                     ? "bg-emerald-600 text-white border-yellow-400"
                     : "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
@@ -147,7 +147,7 @@ export default function AdminApprovalPage() {
               <button
                 type="button"
                 onClick={() => setStatusFilter("pending")}
-                className={`px-3.5 py-2 text-xs font-black border-b-2 cursor-pointer transition ${
+                className={`px-3.5 py-2 text-xs font-black border-b-2  transition ${
                   statusFilter === "pending"
                     ? "bg-red-600 text-yellow-300 border-yellow-400"
                     : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
@@ -219,7 +219,7 @@ export default function AdminApprovalPage() {
                       type="button"
                       disabled={updatingId === st.id}
                       onClick={() => handleToggleApproval(st.id, isApproved)}
-                      className={`text-xs font-black px-3.5 py-2 border-b-2 shadow-2xs transition-all cursor-pointer shrink-0 ${
+                      className={`text-xs font-black px-3.5 py-2 border-b-2 shadow-2xs transition-all  shrink-0 ${
                         isApproved
                           ? "bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 border-b-red-600"
                           : "bg-linear-to-r from-[#000080] to-indigo-800 hover:from-emerald-600 hover:to-emerald-700 text-yellow-300 hover:text-white border-b-yellow-400"

@@ -200,7 +200,7 @@ export default function StudentLocalLockerPage() {
             <button
               type="button"
               onClick={() => navigate(isJobTrack ? "/job" : "/home")}
-              className="inline-flex items-center gap-2 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 px-4 py-2 rounded-full text-xs sm:text-sm font-black transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 px-4 py-2 rounded-full text-xs sm:text-sm font-black transition "
             >
               <span className="w-5 h-5 rounded-full bg-yellow-400 text-[#000080] flex items-center justify-center text-xs shrink-0">
                 {isJobTrack ? "💼" : "📋"}
@@ -212,7 +212,7 @@ export default function StudentLocalLockerPage() {
               type="button"
               onClick={() => navigate("/profile")}
               title="আমার প্রোফাইল"
-              className="group w-9 h-9 sm:w-10 sm:h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-all duration-200 cursor-pointer"
+              className="group w-9 h-9 sm:w-10 sm:h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-all duration-200 "
             >
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
                 <path
@@ -227,7 +227,7 @@ export default function StudentLocalLockerPage() {
               type="button"
               onClick={handleLogout}
               title="লগআউট"
-              className="group w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all duration-200 cursor-pointer"
+              className="group w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all duration-200 "
             >
               <svg
                 viewBox="0 0 24 24"
@@ -278,7 +278,7 @@ export default function StudentLocalLockerPage() {
                     setFileData("");
                     setFileName("");
                   }}
-                  className={`px-3.5 py-2 text-xs font-extrabold border-b-2 cursor-pointer transition ${
+                  className={`px-3.5 py-2 text-xs font-extrabold border-b-2  transition ${
                     itemType === t.id
                       ? "bg-[#000080] text-amber-300 border-red-600 shadow-2xs"
                       : "bg-slate-100 text-slate-700 border-slate-300 hover:bg-blue-50"
@@ -303,14 +303,14 @@ export default function StudentLocalLockerPage() {
                   type="file"
                   accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   onChange={handleDeviceFileChange}
-                  className="w-full bg-blue-50/70 border-2 border-blue-200 px-3 py-2 text-xs font-bold text-[#000080] cursor-pointer"
+                  className="w-full bg-blue-50/70 border-2 border-blue-200 px-3 py-2 text-xs font-bold text-[#000080] "
                 />
               ) : itemType === "image" ? (
                 <input
                   type="file"
                   accept="image/*"
                   onChange={handleDeviceFileChange}
-                  className="w-full bg-slate-50 border-2 border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer"
+                  className="w-full bg-slate-50 border-2 border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 "
                 />
               ) : itemType !== "text" ? (
                 <input
@@ -339,7 +339,7 @@ export default function StudentLocalLockerPage() {
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 bg-linear-to-r from-[#000080] to-indigo-700 hover:from-red-600 hover:to-orange-600 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 border-b-2 border-amber-400 cursor-pointer transition shadow-sm"
+              className="inline-flex items-center gap-2 bg-linear-to-r from-[#000080] to-indigo-700 hover:from-red-600 hover:to-orange-600 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 border-b-2 border-amber-400  transition shadow-sm"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -371,7 +371,7 @@ export default function StudentLocalLockerPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 text-xs font-extrabold cursor-pointer transition ${
+                className={`px-3 py-1.5 text-xs font-extrabold  transition ${
                   activeTab === tab.id
                     ? "bg-red-600 text-white"
                     : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -402,14 +402,14 @@ export default function StudentLocalLockerPage() {
                 <button
                   type="button"
                   onClick={() => handleDownloadItem(previewItem)}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1 cursor-pointer"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1 "
                 >
                   ⬇ ডাউনলোড
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewItem(null)}
-                  className="bg-red-600 text-white text-xs font-bold px-3 py-1 cursor-pointer"
+                  className="bg-red-600 text-white text-xs font-bold px-3 py-1 "
                 >
                   ✕ বন্ধ করুন
                 </button>
@@ -430,7 +430,7 @@ export default function StudentLocalLockerPage() {
                 <button
                   type="button"
                   onClick={() => handleDownloadItem(previewItem)}
-                  className="bg-[#000080] hover:bg-emerald-600 text-white text-xs font-extrabold px-5 py-2.5 cursor-pointer transition"
+                  className="bg-[#000080] hover:bg-emerald-600 text-white text-xs font-extrabold px-5 py-2.5  transition"
                 >
                   ⬇ এখনই Word ফাইল ডাউনলোড করুন
                 </button>
@@ -506,7 +506,7 @@ export default function StudentLocalLockerPage() {
                   <button
                     type="button"
                     onClick={() => setPreviewItem(item)}
-                    className="flex-1 bg-[#000080] hover:bg-indigo-700 text-white text-xs font-extrabold py-2 px-2 cursor-pointer transition"
+                    className="flex-1 bg-[#000080] hover:bg-indigo-700 text-white text-xs font-extrabold py-2 px-2  transition"
                   >
                     দেখুন / পড়ুন
                   </button>
@@ -515,7 +515,7 @@ export default function StudentLocalLockerPage() {
                     type="button"
                     onClick={() => handleDownloadItem(item)}
                     title="ডিভাইসে ডাউনলোড করুন"
-                    className="inline-flex items-center justify-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 cursor-pointer transition shrink-0"
+                    className="inline-flex items-center justify-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2  transition shrink-0"
                   >
                     <span>⬇</span>
                     <span>ডাউনলোড</span>
@@ -525,7 +525,7 @@ export default function StudentLocalLockerPage() {
                     type="button"
                     onClick={() => handleDelete(item.id)}
                     title="মুছে ফেলুন"
-                    className="bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-extrabold px-2.5 py-2 cursor-pointer transition shrink-0"
+                    className="bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-extrabold px-2.5 py-2  transition shrink-0"
                   >
                     ✕
                   </button>

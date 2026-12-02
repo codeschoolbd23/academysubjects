@@ -108,7 +108,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                   {/* বাম পাশ: PDF ব্যাজ ও পূর্ণ নাম */}
                   <div
                     onClick={() => setActivePdf(pdf)}
-                    className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
+                    className="flex items-center gap-2 min-w-0 flex-1 "
                   >
                     <span
                       className={`w-6 h-6 sm:w-7 sm:h-7 rounded-none text-white text-[8px] sm:text-[9px] font-black flex items-center justify-center shrink-0 ${
@@ -137,7 +137,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                       onClick={() => setActivePdf(pdf)}
                       title="ওয়েবসাইটের ভেতরে পড়ুন"
                       aria-label="ওয়েবসাইটের ভেতরে পড়ুন"
-                      className={`inline-flex items-center gap-1 p-2 sm:px-2.5 sm:py-1.5 rounded-none border-b-2 transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1 p-2 sm:px-2.5 sm:py-1.5 rounded-none border-b-2 transition-colors  ${
                         isReading
                           ? "bg-orange-500 text-white border-[#000080]"
                           : "bg-[#000080] hover:bg-violet-700 text-white border-orange-400"
@@ -168,7 +168,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                       download
                       title="PDF ডাউনলোড করুন"
                       aria-label="PDF ডাউনলোড করুন"
-                      className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-orange-500 text-white p-2 sm:px-2.5 sm:py-1.5 rounded-none border-b-2 border-[#000080] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-orange-500 text-white p-2 sm:px-2.5 sm:py-1.5 rounded-none border-b-2 border-[#000080] transition-colors "
                     >
                       <svg
                         xmlns="http://w3.org"
@@ -229,7 +229,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                     rel="noopener noreferrer"
                     download
                     title="PDF ডাউনলোড করুন"
-                    className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-extrabold px-2.5 py-1.5 sm:px-3.5 rounded-none border-b-2 border-amber-300 shadow-xs transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-extrabold px-2.5 py-1.5 sm:px-3.5 rounded-none border-b-2 border-amber-300 shadow-xs transition-all "
                   >
                     <svg
                       xmlns="http://w3.org"
@@ -252,7 +252,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                     type="button"
                     onClick={() => setActivePdf(null)}
                     title="বন্ধ করুন"
-                    className="inline-flex items-center gap-1 bg-red-600 hover:bg-red-500 active:scale-95 text-white text-xs font-extrabold px-2.5 py-1.5 sm:px-3.5 rounded-none border-b-2 border-amber-300 shadow-xs transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1 bg-red-600 hover:bg-red-500 active:scale-95 text-white text-xs font-extrabold px-2.5 py-1.5 sm:px-3.5 rounded-none border-b-2 border-amber-300 shadow-xs transition-all "
                   >
                     <svg
                       xmlns="http://w3.org"

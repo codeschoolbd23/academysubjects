@@ -111,7 +111,7 @@ export default function StudentVideosPage() {
               setMobileMenuOpen(false);
               navigate("/home");
             }}
-            className="flex items-center gap-2.5 cursor-pointer min-w-0"
+            className="flex items-center gap-2.5  min-w-0"
           >
             <div className="truncate">
               <MedhaPulseLogo
@@ -127,7 +127,7 @@ export default function StudentVideosPage() {
             <button
               type="button"
               onClick={() => navigate(isJobTrack ? "/job" : "/home")}
-              className="inline-flex items-center gap-2 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 px-4 py-2 rounded-full text-xs sm:text-sm font-black transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 px-4 py-2 rounded-full text-xs sm:text-sm font-black transition "
             >
               <span className="w-5 h-5 rounded-full bg-yellow-400 text-[#000080] flex items-center justify-center text-xs shrink-0">
                 {isJobTrack ? "💼" : "📋"}
@@ -141,7 +141,7 @@ export default function StudentVideosPage() {
               onClick={() => navigate("/profile")}
               title="আমার প্রোফাইল"
               aria-label="আমার প্রোফাইল"
-              className="group w-10 h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(251,191,36,0.5)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="group w-10 h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(251,191,36,0.5)] hover:scale-105 active:scale-95 transition-all duration-200 "
             >
               <svg
                 viewBox="0 0 24 24"
@@ -162,7 +162,7 @@ export default function StudentVideosPage() {
               onClick={handleLogout}
               title="লগআউট"
               aria-label="লগআউট"
-              className="group w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="group w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 "
             >
               <svg
                 viewBox="0 0 24 24"
@@ -184,7 +184,7 @@ export default function StudentVideosPage() {
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="মেনু খুলুন"
-            className="sm:hidden p-2 bg-white/10 hover:bg-white/20 text-amber-300 border border-white/25 cursor-pointer shrink-0"
+            className="sm:hidden p-2 bg-white/10 hover:bg-white/20 text-amber-300 border border-white/25  shrink-0"
           >
             {mobileMenuOpen ? (
               <svg
@@ -222,7 +222,7 @@ export default function StudentVideosPage() {
                 setMobileMenuOpen(false);
                 navigate("/home");
               }}
-              className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 bg-white/10 text-white font-bold text-xs cursor-pointer"
+              className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 bg-white/10 text-white font-bold text-xs "
             >
               <span>📚</span>
               <span>হোম পেইজ</span>
@@ -233,7 +233,7 @@ export default function StudentVideosPage() {
                 setMobileMenuOpen(false);
                 navigate("/profile");
               }}
-              className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 bg-white/10 text-white font-bold text-xs cursor-pointer"
+              className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 bg-white/10 text-white font-bold text-xs "
             >
               <span>👤</span>
               <span>শিক্ষার্থী প্রোফাইল</span>
@@ -241,7 +241,7 @@ export default function StudentVideosPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 bg-red-600 text-white font-bold text-xs cursor-pointer"
+              className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 bg-red-600 text-white font-bold text-xs "
             >
               <span>🚪</span>
               <span>লগআউট</span>
@@ -269,7 +269,7 @@ export default function StudentVideosPage() {
             <button
               type="button"
               onClick={() => setSelectedSubjectFilter("all")}
-              className={`px-3.5 py-2 rounded-none border-b-2 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+              className={`px-3.5 py-2 rounded-none border-b-2 text-xs sm:text-sm font-extrabold transition  ${
                 selectedSubjectFilter === "all"
                   ? "bg-[#000080] text-yellow-300 border-red-600 shadow-xs"
                   : "bg-blue-50/70 text-[#000080] border-blue-200 hover:bg-blue-100"
@@ -283,7 +283,7 @@ export default function StudentVideosPage() {
                 key={sub.id}
                 type="button"
                 onClick={() => setSelectedSubjectFilter(sub.id)}
-                className={`px-3.5 py-2 rounded-none border-b-2 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                className={`px-3.5 py-2 rounded-none border-b-2 text-xs sm:text-sm font-extrabold transition  ${
                   selectedSubjectFilter === sub.id
                     ? "bg-red-600 text-white border-yellow-400 shadow-xs"
                     : "bg-slate-50 text-[#000080] border-slate-200 hover:bg-orange-50 hover:border-orange-300"

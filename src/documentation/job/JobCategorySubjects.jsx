@@ -173,7 +173,7 @@ export default function JobCategorySubjects({
               {/* বিষয় কার্ড হেডার */}
               <div
                 onClick={() => setExpandedSubjectId(isOpen ? null : sub.id)}
-                className="p-4 sm:p-5 flex items-center justify-between gap-3 cursor-pointer hover:bg-blue-50/50 transition"
+                className="p-4 sm:p-5 flex items-center justify-between gap-3  hover:bg-blue-50/50 transition"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="w-11 h-11 bg-gradient-to-br from-[#000080] to-indigo-800 text-yellow-300 border-b-2 border-red-600 font-black text-base flex items-center justify-center shrink-0">
@@ -196,7 +196,7 @@ export default function JobCategorySubjects({
 
                 <button
                   type="button"
-                  className={`px-3.5 py-2 text-xs font-black border-b-2 shrink-0 transition cursor-pointer ${
+                  className={`px-3.5 py-2 text-xs font-black border-b-2 shrink-0 transition  ${
                     isOpen
                       ? "bg-red-600 text-yellow-300 border-yellow-400"
                       : "bg-[#000080] text-yellow-300 border-red-600"
@@ -234,7 +234,7 @@ export default function JobCategorySubjects({
                           timePerQ: 30,
                         })
                       }
-                      className="bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-white text-xs font-black px-4 py-2 border-b-2 border-red-600 cursor-pointer transition"
+                      className="bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-white text-xs font-black px-4 py-2 border-b-2 border-red-600  transition"
                     >
                       ▶ পূর্ণ বিষয় পরীক্ষা দিন
                     </button>
@@ -291,7 +291,7 @@ export default function JobCategorySubjects({
                                   timePerQ: chap.timeLimit || 30,
                                 })
                               }
-                              className="w-full py-2 px-3 bg-[#000080] hover:bg-red-600 disabled:bg-slate-200 text-yellow-300 hover:text-white disabled:text-slate-400 text-xs font-black border-b-2 border-yellow-400 disabled:border-slate-300 cursor-pointer transition"
+                              className="w-full py-2 px-3 bg-[#000080] hover:bg-red-600 disabled:bg-slate-200 text-yellow-300 hover:text-white disabled:text-slate-400 text-xs font-black border-b-2 border-yellow-400 disabled:border-slate-300  transition"
                             >
                               {chapQuestions.length > 0
                                 ? "▶ অধ্যায়ের পরীক্ষা শুরু করুন"

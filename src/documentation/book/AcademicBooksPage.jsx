@@ -104,7 +104,7 @@ export default function AcademicBooksPage() {
               onClick={() => navigate("/profile")}
               title="আমার প্রোফাইল"
               aria-label="আমার প্রোফাইল"
-              className="group w-10 h-10 rounded-full bg-amber-400 hover:bg-amber-300 text-[#000080] border-2 border-white/80 flex items-center justify-center shadow-md transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer shrink-0"
+              className="group w-10 h-10 rounded-full bg-amber-400 hover:bg-amber-300 text-[#000080] border-2 border-white/80 flex items-center justify-center shadow-md transition-all duration-200 hover:scale-105 active:scale-95  shrink-0"
             >
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
                 <path
@@ -118,7 +118,7 @@ export default function AcademicBooksPage() {
             <button
               type="button"
               onClick={() => navigate(isJobTrack ? "/job" : "/home")}
-              className="group inline-flex items-center gap-2 text-sm bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold px-4 py-2 rounded-full shadow-xs transition-all duration-200 active:scale-95 cursor-pointer"
+              className="group inline-flex items-center gap-2 text-sm bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold px-4 py-2 rounded-full shadow-xs transition-all duration-200 active:scale-95 "
             >
               <span className="w-5 h-5 rounded-full bg-[#000080] text-amber-300 flex items-center justify-center shrink-0 group-hover:rotate-12 transition-transform">
                 {isJobTrack ? (
@@ -145,7 +145,7 @@ export default function AcademicBooksPage() {
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="মেনু খুলুন"
-            className="sm:hidden p-2 rounded-none bg-white/10 hover:bg-white/20 text-amber-300 border border-white/20 transition cursor-pointer shrink-0"
+            className="sm:hidden p-2 rounded-none bg-white/10 hover:bg-white/20 text-amber-300 border border-white/20 transition  shrink-0"
           >
             {mobileMenuOpen ? (
               <svg
@@ -186,7 +186,7 @@ export default function AcademicBooksPage() {
                 setMobileMenuOpen(false);
                 navigate("/profile");
               }}
-              className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 rounded-none bg-white/10 hover:bg-white/20 text-white font-bold text-xs cursor-pointer"
+              className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 rounded-none bg-white/10 hover:bg-white/20 text-white font-bold text-xs "
             >
               <span>👤</span>
               <span>শিক্ষার্থী প্রোফাইল</span>
@@ -198,7 +198,7 @@ export default function AcademicBooksPage() {
                 setMobileMenuOpen(false);
                 navigate(isJobTrack ? "/job" : "/home");
               }}
-              className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 rounded-none bg-amber-400 text-gray-950 font-extrabold text-xs cursor-pointer"
+              className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 rounded-none bg-amber-400 text-gray-950 font-extrabold text-xs "
             >
               <span>{isJobTrack ? "💼" : "✔"}</span>
               <span>{isJobTrack ? "জব পাতা" : "হোম পেইজ"}</span>
@@ -220,7 +220,7 @@ export default function AcademicBooksPage() {
             <button
               type="button"
               onClick={() => setCategoryTab("all")}
-              className={`px-4 py-2 text-xs sm:text-sm font-black border-b-2 cursor-pointer transition ${
+              className={`px-4 py-2 text-xs sm:text-sm font-black border-b-2  transition ${
                 categoryTab === "all"
                   ? "bg-[#000080] text-yellow-300 border-red-600"
                   : "bg-slate-100 text-[#000080] border-slate-300 hover:bg-blue-50"
@@ -232,7 +232,7 @@ export default function AcademicBooksPage() {
             <button
               type="button"
               onClick={() => setCategoryTab("textbook")}
-              className={`px-4 py-2 text-xs sm:text-sm font-black border-b-2 cursor-pointer transition ${
+              className={`px-4 py-2 text-xs sm:text-sm font-black border-b-2  transition ${
                 categoryTab === "textbook"
                   ? "bg-emerald-600 text-white border-yellow-400"
                   : "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
@@ -244,7 +244,7 @@ export default function AcademicBooksPage() {
             <button
               type="button"
               onClick={() => setCategoryTab("guide")}
-              className={`px-4 py-2 text-xs sm:text-sm font-black border-b-2 cursor-pointer transition ${
+              className={`px-4 py-2 text-xs sm:text-sm font-black border-b-2  transition ${
                 categoryTab === "guide"
                   ? "bg-red-600 text-yellow-300 border-yellow-400"
                   : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
@@ -310,7 +310,7 @@ export default function AcademicBooksPage() {
                   <button
                     type="button"
                     onClick={() => setReadingBook(book)}
-                    className="flex-1 bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs font-black py-2 px-3 border-b-2 border-yellow-400 cursor-pointer transition text-center"
+                    className="flex-1 bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs font-black py-2 px-3 border-b-2 border-yellow-400  transition text-center"
                   >
                     📖 বই পড়ুন
                   </button>
@@ -343,7 +343,7 @@ export default function AcademicBooksPage() {
               <button
                 type="button"
                 onClick={() => setReadingBook(null)}
-                className="bg-red-600 hover:bg-red-500 text-white text-xs font-black px-3 py-1.5 cursor-pointer"
+                className="bg-red-600 hover:bg-red-500 text-white text-xs font-black px-3 py-1.5 "
               >
                 ✕ বন্ধ করুন
               </button>

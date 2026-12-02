@@ -474,7 +474,7 @@
 //             <button
 //               type="button"
 //               onClick={() => navigate("/results")}
-//               className="inline-flex items-center gap-1 text-xs lg:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
+//               className="inline-flex items-center gap-1 text-xs lg:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition  whitespace-nowrap"
 //             >
 //               <svg
 //                 xmlns="http://w3.org"
@@ -495,7 +495,7 @@
 //             <button
 //               type="button"
 //               onClick={() => navigate("/leaderboard")}
-//               className="inline-flex items-center gap-1 text-xs lg:text-sm bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
+//               className="inline-flex items-center gap-1 text-xs lg:text-sm bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition  whitespace-nowrap"
 //             >
 //               🏆 লিডারবোর্ড
 //             </button>
@@ -520,7 +520,7 @@
 //                   <button
 //                     type="button"
 //                     onClick={() => setSubjectDropdownOpen(!subjectDropdownOpen)}
-//                     className="inline-flex items-center gap-1 text-xs lg:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
+//                     className="inline-flex items-center gap-1 text-xs lg:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition  whitespace-nowrap"
 //                   >
 //                     <svg
 //                       xmlns="http://w3.org"
@@ -573,7 +573,7 @@
 //                           setSelectedQuizBank(null);
 //                           setSubjectDropdownOpen(false);
 //                         }}
-//                         className="group w-full px-4 py-2.5 bg-linear-to-r from-yellow-50 to-orange-50/80 hover:from-orange-500 hover:to-red-600 border-b-2 border-blue-100 flex items-center justify-between transition-all cursor-pointer"
+//                         className="group w-full px-4 py-2.5 bg-linear-to-r from-yellow-50 to-orange-50/80 hover:from-orange-500 hover:to-red-600 border-b-2 border-blue-100 flex items-center justify-between transition-all "
 //                       >
 //                         <div className="flex items-center gap-2.5">
 //                           <span className="w-8 h-8 rounded-none bg-[#000080] group-hover:bg-yellow-400 text-yellow-300 group-hover:text-gray-950 flex items-center justify-center text-sm font-bold shadow-2xs transition-colors">
@@ -628,7 +628,7 @@
 //                                   setSelectedQuizBank(null);
 //                                   setSubjectDropdownOpen(false);
 //                                 }}
-//                                 className={`group w-full px-4 py-3 flex items-center justify-between gap-3 transition-all duration-200 cursor-pointer text-left ${
+//                                 className={`group w-full px-4 py-3 flex items-center justify-between gap-3 transition-all duration-200  text-left ${
 //                                   isActive
 //                                     ? "bg-yellow-50 border-l-4 border-l-red-600"
 //                                     : "bg-white hover:bg-linear-to-r hover:from-blue-50/90 hover:via-yellow-50/70 hover:to-orange-50/70 hover:border-l-4 hover:border-l-orange-500"
@@ -685,7 +685,7 @@
 //             <button
 //               type="button"
 //               onClick={() => navigate("/books")}
-//               className="inline-flex items-center gap-1 text-xs lg:text-sm bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap"
+//               className="inline-flex items-center gap-1 text-xs lg:text-sm bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition  whitespace-nowrap"
 //             >
 //               <svg
 //                 xmlns="http://w3.org"
@@ -724,7 +724,7 @@
 //               onClick={() => navigate(isAdmin ? "/admin/profile" : "/profile")}
 //               title="আমার প্রোফাইল"
 //               aria-label="আমার প্রোফাইল"
-//               className="group w-10 h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(251,191,36,0.5)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+//               className="group w-10 h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(251,191,36,0.5)] hover:scale-105 active:scale-95 transition-all duration-200 "
 //             >
 //               <svg
 //                 viewBox="0 0 24 24"
@@ -745,7 +745,7 @@
 //               onClick={handleLogout}
 //               title="লগআউট"
 //               aria-label="লগআউট"
-//               className="group w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+//               className="group w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 "
 //             >
 //               <svg
 //                 viewBox="0 0 24 24"
@@ -843,7 +843,7 @@
 //                 setMobileMenuOpen(false);
 //                 navigate("/results");
 //               }}
-//               className="w-full text-left flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition cursor-pointer"
+//               className="w-full text-left flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition "
 //             >
 //               <span className="w-6 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
 //                 <svg
@@ -866,7 +866,7 @@
 //             <button
 //               type="button"
 //               onClick={() => navigate("/leaderboard")}
-//               className="px-3.5 py-2 text-xs font-black text-yellow-300 hover:bg-white/10 cursor-pointer"
+//               className="px-3.5 py-2 text-xs font-black text-yellow-300 hover:bg-white/10 "
 //             >
 //               🏆 লিডারবোর্ড
 //             </button>
@@ -880,7 +880,7 @@
 //                   e.stopPropagation();
 //                   setMobileSubjectDropdownOpen((prev) => !prev);
 //                 }}
-//                 className="w-full text-left flex items-center justify-between px-4 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-sm transition cursor-pointer"
+//                 className="w-full text-left flex items-center justify-between px-4 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-sm transition "
 //               >
 //                 <div className="flex items-center gap-3">
 //                   <span className="w-8 h-8 rounded-2xl bg-sky-400/20 text-sky-300 flex items-center justify-center shrink-0">
@@ -921,7 +921,7 @@
 //                       setMobileSubjectDropdownOpen(false);
 //                       setMobileMenuOpen(false);
 //                     }}
-//                     className="w-full text-left flex items-center justify-between px-3 py-2.5 rounded-none bg-emerald-600/20 hover:bg-emerald-600 text-amber-300 hover:text-white border-l-4 border-emerald-400 text-xs font-extrabold transition cursor-pointer"
+//                     className="w-full text-left flex items-center justify-between px-3 py-2.5 rounded-none bg-emerald-600/20 hover:bg-emerald-600 text-amber-300 hover:text-white border-l-4 border-emerald-400 text-xs font-extrabold transition "
 //                   >
 //                     <div className="flex items-center gap-2">
 //                       <span>🏠</span>
@@ -946,7 +946,7 @@
 //                             setMobileSubjectDropdownOpen(false);
 //                             setMobileMenuOpen(false);
 //                           }}
-//                           className={`w-full text-left flex items-center justify-between px-3 py-2.5 rounded-none text-xs sm:text-sm transition cursor-pointer ${
+//                           className={`w-full text-left flex items-center justify-between px-3 py-2.5 rounded-none text-xs sm:text-sm transition  ${
 //                             isCurrent
 //                               ? "bg-amber-400 text-gray-950 font-black border-l-4 border-red-600"
 //                               : "bg-white/5 hover:bg-white/15 text-slate-100 font-bold"
@@ -990,7 +990,7 @@
 //                 setMobileMenuOpen(false);
 //                 navigate("/books");
 //               }}
-//               className="w-full text-left flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition cursor-pointer"
+//               className="w-full text-left flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition "
 //             >
 //               <span className="w-8 h-8 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center shrink-0">
 //                 <svg
@@ -1016,7 +1016,7 @@
 //                 setMobileMenuOpen(false);
 //                 navigate("/profile");
 //               }}
-//               className="w-full text-left flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition cursor-pointer"
+//               className="w-full text-left flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition "
 //             >
 //               <span className="w-8 h-8 rounded-xl bg-orange-400/25 text-amber-300 flex items-center justify-center shrink-0">
 //                 <svg
@@ -1205,7 +1205,7 @@
 //                         <div
 //                           key={sub.id}
 //                           onClick={() => setSelectedSubject(sub)}
-//                           className="group relative bg-white rounded-none p-5 sm:p-7 border-2 border-[#000080]/20 shadow-[0_10px_30px_-10px_rgba(0,0,128,0.12)] hover:shadow-[0_20px_45px_-12px_rgba(0,0,128,0.25)] hover:border-[#000080] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden"
+//                           className="group relative bg-white rounded-none p-5 sm:p-7 border-2 border-[#000080]/20 shadow-[0_10px_30px_-10px_rgba(0,0,128,0.12)] hover:shadow-[0_20px_45px_-12px_rgba(0,0,128,0.25)] hover:border-[#000080] hover:-translate-y-1.5 transition-all duration-300  flex flex-col justify-between overflow-hidden"
 //                         >
 //                           {/* ১. কার্ডের একদম ওপরে ৪ রঙের (Blue-Yellow-Red-Green) স্মার্ট বর্ডার বার */}
 //                           <div className="absolute top-0 left-0 right-0 h-1.5 flex">
@@ -1343,7 +1343,7 @@
 //                     <button
 //                       type="button"
 //                       onClick={() => setSelectedSubject(null)}
-//                       className="w-full sm:w-auto rounded-none bg-emerald-600 hover:bg-orange-500 text-white border-l-4 border-orange-400 text-xs sm:text-sm font-extrabold px-4 py-2.5 shadow-md transition-colors duration-200 cursor-pointer shrink-0"
+//                       className="w-full sm:w-auto rounded-none bg-emerald-600 hover:bg-orange-500 text-white border-l-4 border-orange-400 text-xs sm:text-sm font-extrabold px-4 py-2.5 shadow-md transition-colors duration-200  shrink-0"
 //                     >
 //                       ← বিষয় তালিকায় ফিরুন
 //                     </button>

@@ -360,7 +360,7 @@ export default function QuizPage() {
               <button
                 type="button"
                 onClick={() => setShowPaymentModal(true)}
-                className="px-4 py-2.5 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-[#000080] hover:to-indigo-900 text-[#000080] hover:text-yellow-300 font-black text-xs sm:text-sm border-b-2 border-red-600 cursor-pointer transition shadow-sm"
+                className="px-4 py-2.5 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-[#000080] hover:to-indigo-900 text-[#000080] hover:text-yellow-300 font-black text-xs sm:text-sm border-b-2 border-red-600  transition shadow-sm"
               >
                 💎 প্রিমিয়াম কোর্স কিনুন (৳২৯৯)
               </button>
@@ -368,7 +368,7 @@ export default function QuizPage() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-black border-b-2 border-yellow-400 cursor-pointer transition"
+                className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-black border-b-2 border-yellow-400  transition"
               >
                 লগআউট করুন
               </button>
@@ -453,7 +453,7 @@ export default function QuizPage() {
               />
               <button
                 type="submit"
-                className="w-full bg-[#16697a] text-white font-semibold text-sm py-3 rounded-xl cursor-pointer"
+                className="w-full bg-[#16697a] text-white font-semibold text-sm py-3 rounded-xl "
               >
                 তথ্য সংরক্ষণ করুন ও কুইজ দেখুন
               </button>

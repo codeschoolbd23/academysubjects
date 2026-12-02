@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="104" fill="#000080"/>
+  <rect x="14" y="14" width="484" height="484" rx="92" fill="none" stroke="#facc15" stroke-width="10"/>
+  <!-- ১. ওপরের উজ্জ্বল পালস ওয়েভ -->
+  <path d="M44 148H150L184 72L228 206L268 92L296 148H468" fill="none" stroke="#dc2626" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 148H150L184 72L228 206L268 92L296 148H468" fill="none" stroke="#facc15" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- ২. নিচের বড় ও চওড়া খোলা বই -->
+  <path d="M256 254C206 218 126 210 44 224V448C126 434 206 442 256 478C306 442 386 434 468 448V224C386 210 306 218 256 254Z" fill="#ffffff" stroke="#facc15" stroke-width="16" stroke-linejoin="round" />
+  <line x1="256" y1="254" x2="256" y2="478" stroke="#dc2626" stroke-width="18"/>
+  <!-- বইয়ের পাতার লেখার দাগ -->
+  <line x1="86" y1="298" x2="206" y2="314" stroke="#000080" stroke-width="14" stroke-linecap="round"/>
+  <line x1="86" y1="360" x2="206" y2="376" stroke="#000080" stroke-width="14" stroke-linecap="round"/>
+  <line x1="306" y1="314" x2="426" y2="298" stroke="#000080" stroke-width="14" stroke-linecap="round"/>
+  <line x1="306" y1="376" x2="426" y2="360" stroke="#000080" stroke-width="14" stroke-linecap="round"/>
+  <!-- ৩. তির্যকভাবে (Diagonal) বইয়ের পাতার ওপর বিঁধে থাকা কলম -->
+  <g transform="translate(418, 64) rotate(38)">
+    <rect x="-26" y="0" width="52" height="58" rx="12" fill="#dc2626" stroke="#000080" stroke-width="8"/>
+    <rect x="-26" y="54" width="52" height="205" rx="8" fill="#facc15" stroke="#000080" stroke-width="10"/>
+    <polygon points="-26,259 26,259 0,330" fill="#dc2626" stroke="#000080" stroke-width="8"/>
+  </g>
+</svg>

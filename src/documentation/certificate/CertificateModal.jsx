@@ -175,7 +175,7 @@ export default function CertificateModal({ result, studentName, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="text-white hover:text-yellow-300 font-black text-sm px-2 cursor-pointer"
+            className="text-white hover:text-yellow-300 font-black text-sm px-2 "
           >
             ✕
           </button>
@@ -250,7 +250,7 @@ export default function CertificateModal({ result, studentName, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+            className="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 "
           >
             বন্ধ করুন
           </button>
@@ -258,7 +258,7 @@ export default function CertificateModal({ result, studentName, onClose }) {
           <button
             type="button"
             onClick={handleDownloadPNG}
-            className="px-5 py-2.5 bg-linear-to-r from-[#000080] to-indigo-900 hover:from-red-600 hover:to-red-700 text-yellow-300 hover:text-white border-b-2 border-yellow-400 text-xs sm:text-sm font-black shadow-md cursor-pointer transition flex items-center gap-2"
+            className="px-5 py-2.5 bg-linear-to-r from-[#000080] to-indigo-900 hover:from-red-600 hover:to-red-700 text-yellow-300 hover:text-white border-b-2 border-yellow-400 text-xs sm:text-sm font-black shadow-md  transition flex items-center gap-2"
           >
             <span>⬇️</span>
             <span>সার্টিফিকেট ডাউনলোড করুন (PNG)</span>

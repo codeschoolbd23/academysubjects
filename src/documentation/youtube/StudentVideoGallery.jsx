@@ -85,7 +85,7 @@ export default function StudentVideosPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
           <div
             onClick={() => navigate("/home")}
-            className="flex items-center gap-2.5 cursor-pointer"
+            className="flex items-center gap-2.5 "
           >
             <div className="w-1.5 h-8 bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 shrink-0" />
             <div>
@@ -102,7 +102,7 @@ export default function StudentVideosPage() {
             <button
               type="button"
               onClick={() => navigate("/home")}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-slate-100 border border-white/20 font-bold px-3.5 py-2 rounded-none transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-slate-100 border border-white/20 font-bold px-3.5 py-2 rounded-none transition "
             >
               <span>📚</span>
               <span>হোম পেইজ</span>
@@ -112,7 +112,7 @@ export default function StudentVideosPage() {
               type="button"
               onClick={() => navigate("/profile")}
               title="প্রোফাইল"
-              className="w-10 h-10 bg-white/10 hover:bg-amber-400/20 border border-white/25 text-amber-300 flex items-center justify-center transition cursor-pointer"
+              className="w-10 h-10 bg-white/10 hover:bg-amber-400/20 border border-white/25 text-amber-300 flex items-center justify-center transition "
             >
               <svg
                 viewBox="0 0 24 24"
@@ -130,7 +130,7 @@ export default function StudentVideosPage() {
               type="button"
               onClick={handleLogout}
               title="লগআউট"
-              className="w-10 h-10 bg-linear-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 flex items-center justify-center shadow-md transition cursor-pointer"
+              className="w-10 h-10 bg-linear-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 flex items-center justify-center shadow-md transition "
             >
               <svg
                 viewBox="0 0 24 24"
@@ -153,7 +153,7 @@ export default function StudentVideosPage() {
           <button
             type="button"
             onClick={() => setSelectedSubjectFilter("all")}
-            className={`px-4 py-2 rounded-none border-b-2 text-xs sm:text-sm font-extrabold shrink-0 transition cursor-pointer ${
+            className={`px-4 py-2 rounded-none border-b-2 text-xs sm:text-sm font-extrabold shrink-0 transition  ${
               selectedSubjectFilter === "all"
                 ? "bg-[#000080] text-yellow-300 border-red-600 shadow-sm"
                 : "bg-white text-[#000080] border-blue-200 hover:bg-blue-50"
@@ -167,7 +167,7 @@ export default function StudentVideosPage() {
               key={sub.id}
               type="button"
               onClick={() => setSelectedSubjectFilter(sub.id)}
-              className={`px-4 py-2 rounded-none border-b-2 text-xs sm:text-sm font-extrabold shrink-0 transition cursor-pointer ${
+              className={`px-4 py-2 rounded-none border-b-2 text-xs sm:text-sm font-extrabold shrink-0 transition  ${
                 selectedSubjectFilter === sub.id
                   ? "bg-red-600 text-white border-yellow-400 shadow-sm"
                   : "bg-white text-[#000080] border-blue-200 hover:bg-orange-50"

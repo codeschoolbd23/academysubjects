@@ -228,7 +228,7 @@ export default function AdminQuizBankSection({
             <button
               type="button"
               onClick={() => setShowBulkChapters((prev) => !prev)}
-              className="inline-flex items-center justify-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black px-4 py-2.5 border-b-2 border-yellow-300 shadow-md cursor-pointer transition-all"
+              className="inline-flex items-center justify-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black px-4 py-2.5 border-b-2 border-yellow-300 shadow-md  transition-all"
             >
               <span>📋</span>
               <span>সব অধ্যায় (JSON)</span>
@@ -237,7 +237,7 @@ export default function AdminQuizBankSection({
             <button
               type="button"
               onClick={() => setShowQuizModal(true)}
-              className="inline-flex items-center justify-center gap-1 bg-linear-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-2 py-2.5 border-b-2 border-yellow-400 shadow-md hover:-translate-y-0.5 transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-1 bg-linear-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-2 py-2.5 border-b-2 border-yellow-400 shadow-md hover:-translate-y-0.5 transition-all  shrink-0"
             >
               <span className="text-base leading-none">+</span>
               <span>নতুন অধ্যায় / প্রশ্ন ব্যাংক</span>
@@ -260,7 +260,7 @@ export default function AdminQuizBankSection({
                     `[\n  "অধ্যায় ১: প্রথম অধ্যায়ের নাম",\n  "অধ্যায় ২: দ্বিতীয় অধ্যায়ের নাম",\n  "অধ্যায় ৩: তৃতীয় অধ্যায়ের নাম"\n]`,
                   )
                 }
-                className="bg-white border border-emerald-400 text-[#000080] text-xs font-extrabold px-2.5 py-1 cursor-pointer"
+                className="bg-white border border-emerald-400 text-[#000080] text-xs font-extrabold px-2.5 py-1 "
               >
                 ✨ উদাহরণ JSON বসান
               </button>
@@ -278,7 +278,7 @@ export default function AdminQuizBankSection({
               <button
                 type="button"
                 onClick={() => setShowBulkChapters(false)}
-                className="bg-slate-200 text-slate-700 text-xs font-black px-4 py-2 cursor-pointer"
+                className="bg-slate-200 text-slate-700 text-xs font-black px-4 py-2 "
               >
                 বন্ধ করুন
               </button>
@@ -286,7 +286,7 @@ export default function AdminQuizBankSection({
                 type="button"
                 disabled={savingBulk}
                 onClick={handleBulkChapterSave}
-                className="bg-[#000080] hover:bg-emerald-700 text-yellow-300 hover:text-white text-xs font-black px-2 py-2 border-b-2 border-yellow-400 cursor-pointer transition"
+                className="bg-[#000080] hover:bg-emerald-700 text-yellow-300 hover:text-white text-xs font-black px-2 py-2 border-b-2 border-yellow-400  transition"
               >
                 {savingBulk ? "সংরক্ষণ হচ্ছে..." : "💾 সব অধ্যায় সেভ করুন"}
               </button>
@@ -304,7 +304,7 @@ export default function AdminQuizBankSection({
             <button
               type="button"
               onClick={() => setShowQuizModal(true)}
-              className="inline-flex items-center gap-2 bg-linear-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white font-black text-xs sm:text-sm px-5 py-2.5 border-b-2 border-yellow-300 shadow-md cursor-pointer transition-all"
+              className="inline-flex items-center gap-2 bg-linear-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white font-black text-xs sm:text-sm px-5 py-2.5 border-b-2 border-yellow-300 shadow-md  transition-all"
             >
               <span>+ প্রথম অধ্যায় তৈরি করুন</span>
             </button>
@@ -346,7 +346,7 @@ export default function AdminQuizBankSection({
                     onClick={() =>
                       primaryBank && setSelectedQuizId(primaryBank.id)
                     }
-                    className={`group relative overflow-hidden border-2 border-b-4 transition-all duration-300 cursor-pointer flex flex-col justify-between text-left ${
+                    className={`group relative overflow-hidden border-2 border-b-4 transition-all duration-300  flex flex-col justify-between text-left ${
                       isGroupActive
                         ? "bg-gradient-to-br from-[#000080] via-blue-950 to-indigo-950 text-white border-[#000080] border-b-orange-500 shadow-[0_18px_38px_-10px_rgba(0,0,128,0.45)] -translate-y-1"
                         : "bg-white hover:bg-blue-50/40 text-[#000080] border-blue-200 hover:border-[#000080] border-b-[#000080] shadow-sm hover:shadow-lg hover:-translate-y-1"
@@ -392,7 +392,7 @@ export default function AdminQuizBankSection({
                                 setEditingQuizBank(primaryBank);
                               }}
                               title="অধ্যায় এডিট করুন"
-                              className="w-7 h-7 bg-amber-400 hover:bg-amber-300 text-[#000080] flex items-center justify-center text-xs font-black cursor-pointer transition"
+                              className="w-7 h-7 bg-amber-400 hover:bg-amber-300 text-[#000080] flex items-center justify-center text-xs font-black  transition"
                             >
                               ✎
                             </button>
@@ -406,7 +406,7 @@ export default function AdminQuizBankSection({
                                 handleDeleteQuizBank(primaryBank.id);
                               }}
                               title="অধ্যায় মুছুন"
-                              className="w-7 h-7 bg-red-600 hover:bg-red-500 text-white flex items-center justify-center text-xs font-black cursor-pointer transition"
+                              className="w-7 h-7 bg-red-600 hover:bg-red-500 text-white flex items-center justify-center text-xs font-black  transition"
                             >
                               ✕
                             </button>
@@ -451,7 +451,7 @@ export default function AdminQuizBankSection({
                     type="button"
                     disabled={safePage === 1}
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="px-3 py-1.5 text-xs font-black bg-slate-100 hover:bg-blue-100 disabled:opacity-40 text-[#000080] border border-slate-300 cursor-pointer transition"
+                    className="px-3 py-1.5 text-xs font-black bg-slate-100 hover:bg-blue-100 disabled:opacity-40 text-[#000080] border border-slate-300  transition"
                   >
                     ← পূর্ববর্তী
                   </button>
@@ -462,7 +462,7 @@ export default function AdminQuizBankSection({
                         key={pageNum}
                         type="button"
                         onClick={() => setCurrentPage(pageNum)}
-                        className={`w-8 h-8 text-xs font-black border-b-2 cursor-pointer transition ${
+                        className={`w-8 h-8 text-xs font-black border-b-2  transition ${
                           safePage === pageNum
                             ? "bg-[#000080] text-yellow-300 border-red-600 shadow-xs"
                             : "bg-white hover:bg-blue-50 text-[#000080] border-slate-300"
@@ -478,7 +478,7 @@ export default function AdminQuizBankSection({
                     onClick={() =>
                       setCurrentPage((p) => Math.min(totalPages, p + 1))
                     }
-                    className="px-3 py-1.5 text-xs font-black bg-[#000080] hover:bg-red-600 disabled:opacity-40 text-yellow-300 hover:text-white border-b-2 border-yellow-400 cursor-pointer transition"
+                    className="px-3 py-1.5 text-xs font-black bg-[#000080] hover:bg-red-600 disabled:opacity-40 text-yellow-300 hover:text-white border-b-2 border-yellow-400  transition"
                   >
                     পরবর্তী →
                   </button>

@@ -133,7 +133,7 @@ export default function AdminPaymentsTab() {
               key={f.id}
               type="button"
               onClick={() => setFilterStatus(f.id)}
-              className={`px-3 py-1.5 text-xs font-black rounded-lg cursor-pointer transition ${
+              className={`px-3 py-1.5 text-xs font-black rounded-lg  transition ${
                 filterStatus === f.id
                   ? "bg-[#000080] text-yellow-300"
                   : "text-slate-600 hover:bg-white"
@@ -221,7 +221,7 @@ export default function AdminPaymentsTab() {
                           type="button"
                           disabled={processingId === pay.id}
                           onClick={() => handleApprovePayment(pay)}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-3 py-1.5 rounded-lg cursor-pointer transition"
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-3 py-1.5 rounded-lg  transition"
                         >
                           ✓ Approve & Unlock
                         </button>
@@ -229,7 +229,7 @@ export default function AdminPaymentsTab() {
                           type="button"
                           disabled={processingId === pay.id}
                           onClick={() => handleRejectPayment(pay.id)}
-                          className="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-black px-2.5 py-1.5 rounded-lg cursor-pointer"
+                          className="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-black px-2.5 py-1.5 rounded-lg "
                         >
                           Reject
                         </button>
@@ -238,7 +238,7 @@ export default function AdminPaymentsTab() {
                     <button
                       type="button"
                       onClick={() => handleDeletePayment(pay.id)}
-                      className="bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-black px-2.5 py-1.5 rounded-lg cursor-pointer transition"
+                      className="bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-black px-2.5 py-1.5 rounded-lg  transition"
                     >
                       ✕
                     </button>

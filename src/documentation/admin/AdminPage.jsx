@@ -292,10 +292,10 @@ export default function AdminPage() {
         onLogout={handleLogout}
       />
 
-      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 pt-5 pb-10">
-        {/* স্মার্ট ট্যাব বার */}
-        <div className="bg-white border-2 border-[#000080]/20 border-t-4 border-t-red-600 border-b-4 border-b-[#000080] p-3 sm:p-4 mb-5 shadow-md">
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3.5">
+      <main className="w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-10 overflow-x-hidden">
+        {/* স্মার্ট ট্যাব বার (মোবাইলে ২ কলাম ও ডেস্কটপে ৫ কলাম — সব বাটন স্পষ্ট দেখাবে) */}
+        <div className="bg-white border-2 border-[#000080]/20 border-t-4 border-t-red-600 border-b-4 border-b-[#000080] p-2.5 sm:p-4 mb-5 shadow-md">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
             {[
               { id: "quizzes", label: "কুইজ ব্যাংক", count: null, icon: "📚" },
               {
@@ -324,19 +324,18 @@ export default function AdminPage() {
               },
             ].map((tab) => {
               const isActive = activeTab === tab.id;
-
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`group w-full flex items-center justify-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-black border-2 border-b-4 transition-all duration-200 cursor-pointer ${
+                  className={`group w-full flex items-center justify-center gap-1.5 px-2.5 py-2.5 sm:py-3 text-xs sm:text-sm font-black border-2 border-b-4 transition-all duration-200  ${
                     isActive
-                      ? "bg-linear-to-r from-[#000080] via-blue-900 to-indigo-900 text-yellow-300 border-[#000080] border-b-red-600 shadow-md -translate-y-0.5"
+                      ? "bg-linear-to-r from-[#000080] via-blue-900 to-indigo-900 text-yellow-300 border-[#000080] border-b-red-600 shadow-md"
                       : "bg-slate-50 hover:bg-linear-to-r hover:from-[#000080] hover:to-indigo-800 text-[#000080] hover:text-yellow-300 border-blue-200 hover:border-[#000080] border-b-orange-500 hover:border-b-red-600"
                   }`}
                 >
-                  <span>{tab.icon}</span>
+                  <span className="shrink-0">{tab.icon}</span>
                   <span className="truncate">{tab.label}</span>
                   {tab.count !== null && (
                     <span

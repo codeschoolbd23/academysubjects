@@ -32,7 +32,7 @@ export default function AdminSubjectSelector({
         <button
           type="button"
           onClick={() => setShowSubjectModal(true)}
-          className="inline-flex items-center justify-center gap-2 bg-linear-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white text-xs sm:text-sm font-black px-5 py-2.5 border-b-2 border-yellow-300 shadow-md hover:-translate-y-0.5 transition-all cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 bg-linear-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white text-xs sm:text-sm font-black px-5 py-2.5 border-b-2 border-yellow-300 shadow-md hover:-translate-y-0.5 transition-all  shrink-0"
         >
           <span className="text-base leading-none">+</span>
           <span>বিষয় যোগ করুন</span>
@@ -52,7 +52,7 @@ export default function AdminSubjectSelector({
             <div
               key={sub.id}
               onClick={() => setSelectedSubjectId(sub.id)}
-              className={`group relative overflow-hidden border-2 border-b-4 transition-all duration-300 cursor-pointer flex flex-col justify-between text-left ${
+              className={`group relative overflow-hidden border-2 border-b-4 transition-all duration-300  flex flex-col justify-between text-left ${
                 isSelected
                   ? "bg-gradient-to-br from-[#000080] via-blue-950 to-indigo-950 text-white border-[#000080] border-b-orange-500 shadow-[0_18px_38px_-10px_rgba(0,0,128,0.45)] -translate-y-1"
                   : "bg-white hover:bg-blue-50/40 text-[#000080] border-blue-200 hover:border-[#000080] border-b-[#000080] shadow-sm hover:shadow-lg hover:-translate-y-1"
@@ -99,7 +99,7 @@ export default function AdminSubjectSelector({
                         setEditingSubject({ ...sub });
                       }}
                       title="বিষয় এডিট করুন"
-                      className="w-7 h-7 bg-amber-400 hover:bg-amber-300 text-gray-950 flex items-center justify-center text-xs font-bold cursor-pointer transition"
+                      className="w-7 h-7 bg-amber-400 hover:bg-amber-300 text-gray-950 flex items-center justify-center text-xs font-bold  transition"
                     >
                       ✏️
                     </button>
@@ -108,7 +108,7 @@ export default function AdminSubjectSelector({
                       type="button"
                       onClick={(e) => handleDeleteSubject(e, sub.id, sub.title)}
                       title="বিষয়টি ডিলিট করুন"
-                      className="w-7 h-7 bg-red-600 hover:bg-red-500 text-white flex items-center justify-center text-xs font-black cursor-pointer transition"
+                      className="w-7 h-7 bg-red-600 hover:bg-red-500 text-white flex items-center justify-center text-xs font-black  transition"
                     >
                       ✕
                     </button>
@@ -140,7 +140,7 @@ export default function AdminSubjectSelector({
                   onChange={(e) =>
                     handleUpdateSubjectClass(e, sub.id, e.target.value)
                   }
-                  className={`w-full text-xs font-extrabold px-3 py-2 border-2 border-l-4 focus:outline-none cursor-pointer transition ${
+                  className={`w-full text-xs font-extrabold px-3 py-2 border-2 border-l-4 focus:outline-none  transition ${
                     isSelected
                       ? "bg-[#000055] text-yellow-300 border-white/25 border-l-yellow-400"
                       : "bg-slate-50 text-[#000080] border-blue-200 border-l-orange-500 hover:bg-blue-50"

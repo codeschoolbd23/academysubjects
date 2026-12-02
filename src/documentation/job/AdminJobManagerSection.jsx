@@ -193,7 +193,7 @@ export default function AdminJobManagerSection({ allQuestions = [] }) {
             <select
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
-              className="w-full bg-white border-2 border-slate-200 focus:border-[#000080] px-3 py-2.5 text-xs font-extrabold text-[#000080] focus:outline-none cursor-pointer"
+              className="w-full bg-white border-2 border-slate-200 focus:border-[#000080] px-3 py-2.5 text-xs font-extrabold text-[#000080] focus:outline-none "
             >
               {JOB_SECTOR_OPTIONS.map((opt) => (
                 <option key={opt.id} value={opt.id}>
@@ -227,7 +227,7 @@ export default function AdminJobManagerSection({ allQuestions = [] }) {
             <button
               type="submit"
               disabled={savingSub}
-              className="w-full bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black py-2.5 px-3 border-b-2 border-yellow-400 cursor-pointer transition whitespace-nowrap"
+              className="w-full bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black py-2.5 px-3 border-b-2 border-yellow-400  transition whitespace-nowrap"
             >
               {savingSub ? "যুক্ত হচ্ছে..." : "+ বিষয় যোগ করুন"}
             </button>
@@ -247,7 +247,7 @@ export default function AdminJobManagerSection({ allQuestions = [] }) {
                 <div
                   key={sub.id}
                   onClick={() => setSelectedJobSub(sub)}
-                  className={`p-4 border-2 border-b-4 cursor-pointer transition-all flex flex-col justify-between ${
+                  className={`p-4 border-2 border-b-4  transition-all flex flex-col justify-between ${
                     isSelected
                       ? "bg-[#000080] text-white border-[#000080] border-b-yellow-400 shadow-md -translate-y-0.5"
                       : "bg-white hover:bg-blue-50 text-[#000080] border-blue-200 border-b-[#000080]"
@@ -270,7 +270,7 @@ export default function AdminJobManagerSection({ allQuestions = [] }) {
                         e.stopPropagation();
                         handleDeleteJobSubject(sub);
                       }}
-                      className="w-6 h-6 bg-red-600 text-white text-xs font-black flex items-center justify-center cursor-pointer"
+                      className="w-6 h-6 bg-red-600 text-white text-xs font-black flex items-center justify-center "
                     >
                       ✕
                     </button>
@@ -319,7 +319,7 @@ export default function AdminJobManagerSection({ allQuestions = [] }) {
               type="button"
               disabled={uploadingQ}
               onClick={handleUploadJobQuestions}
-              className="bg-linear-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-6 py-2.5 border-b-2 border-yellow-400 shadow-md cursor-pointer transition-all"
+              className="bg-linear-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-6 py-2.5 border-b-2 border-yellow-400 shadow-md  transition-all"
             >
               {uploadingQ
                 ? "আপলোড হচ্ছে..."

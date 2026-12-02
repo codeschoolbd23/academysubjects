@@ -6,21 +6,21 @@ const PAYMENT_METHODS = [
   {
     id: "bkash",
     name: "বিকাশ (bKash)",
-    number: "01700-000000", // আপনার আসল বিকাশ পার্সোনাল/মার্চেন্ট নম্বর দিন
+    number: "01302265408", // আপনার আসল বিকাশ পার্সোনাল/মার্চেন্ট নম্বর দিন
     type: "Personal (Send Money)",
     badgeBg: "bg-pink-600 text-white",
   },
   {
     id: "nagad",
     name: "নগদ (Nagad)",
-    number: "01800-000000", // আপনার আসল নগদ নম্বর দিন
+    number: "01302265408", // আপনার আসল নগদ নম্বর দিন
     type: "Personal (Send Money)",
     badgeBg: "bg-orange-600 text-white",
   },
   {
     id: "rocket",
     name: "রকেট (Rocket)",
-    number: "01900-000000", // আপনার আসল রকেট নম্বর দিন
+    number: "013022654089", // আপনার আসল রকেট নম্বর দিন
     type: "Personal (Send Money)",
     badgeBg: "bg-purple-700 text-white",
   },
@@ -116,7 +116,7 @@ export default function PremiumPaymentModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-white hover:text-yellow-300 font-black text-sm px-2 cursor-pointer"
+            className="text-white hover:text-yellow-300 font-black text-sm px-2 "
           >
             ✕
           </button>
@@ -156,7 +156,7 @@ export default function PremiumPaymentModal({
                     key={m.id}
                     type="button"
                     onClick={() => setSelectedMethod(m.id)}
-                    className={`py-2 px-2 text-xs font-black border-2 transition cursor-pointer ${
+                    className={`py-2 px-2 text-xs font-black border-2 transition  ${
                       isSelected
                         ? `${m.badgeBg} border-[#000080] shadow-sm`
                         : "bg-slate-50 hover:bg-slate-100 text-[#000080] border-slate-200"
@@ -178,7 +178,7 @@ export default function PremiumPaymentModal({
               <button
                 type="button"
                 onClick={handleCopyNumber}
-                className="bg-[#000080] text-yellow-300 text-[10px] font-black px-2.5 py-1 cursor-pointer"
+                className="bg-[#000080] text-yellow-300 text-[10px] font-black px-2.5 py-1 "
               >
                 📋 নম্বর কপি করুন
               </button>
@@ -226,14 +226,14 @@ export default function PremiumPaymentModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+                className="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 "
               >
                 বাতিল
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-5 py-2.5 bg-gradient-to-r from-[#000080] to-indigo-900 hover:from-emerald-600 hover:to-emerald-700 text-yellow-300 hover:text-white border-b-2 border-red-600 text-xs sm:text-sm font-black cursor-pointer transition"
+                className="px-5 py-2.5 bg-gradient-to-r from-[#000080] to-indigo-900 hover:from-emerald-600 hover:to-emerald-700 text-yellow-300 hover:text-white border-b-2 border-red-600 text-xs sm:text-sm font-black  transition"
               >
                 {submitting ? "জমা হচ্ছে..." : "✅ পেমেন্ট নিশ্চিত করুন"}
               </button>

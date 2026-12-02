@@ -48,21 +48,21 @@ export default function ActiveQuizRunner({
           <button
             type="button"
             onClick={() => onRestartQuiz(selectedQuizBank)}
-            className="bg-[#16697a] hover:bg-[#115361] text-white font-medium text-sm px-5 py-2.5 rounded-xl cursor-pointer"
+            className="bg-[#16697a] hover:bg-[#115361] text-white font-medium text-sm px-5 py-2.5 rounded-xl "
           >
             আবার দিন
           </button>
           <button
             type="button"
             onClick={() => navigate(isAdmin ? "/admin/profile" : "/profile")}
-            className="bg-amber-400 hover:bg-amber-500 text-gray-900 font-semibold text-sm px-5 py-2.5 rounded-xl cursor-pointer"
+            className="bg-amber-400 hover:bg-amber-500 text-gray-900 font-semibold text-sm px-5 py-2.5 rounded-xl "
           >
             প্রোফাইলে ফলাফল দেখুন
           </button>
           <button
             type="button"
             onClick={onExitQuiz}
-            className="bg-white hover:bg-gray-50 text-gray-800 font-medium text-sm px-5 py-2.5 rounded-xl border border-gray-200 cursor-pointer"
+            className="bg-white hover:bg-gray-50 text-gray-800 font-medium text-sm px-5 py-2.5 rounded-xl border border-gray-200 "
           >
             অন্য কুইজ সেট বেছে নিন
           </button>
@@ -117,7 +117,7 @@ export default function ActiveQuizRunner({
               key={idx}
               type="button"
               onClick={() => setSelectedOption(idx)}
-              className={`w-full text-left px-4 py-3.5 rounded-xl border text-sm font-medium transition flex items-center gap-2 cursor-pointer ${
+              className={`w-full text-left px-4 py-3.5 rounded-xl border text-sm font-medium transition flex items-center gap-2  ${
                 isSelected
                   ? "bg-[#16697a]/10 border-[#16697a] text-[#16697a]"
                   : "bg-slate-50 border-gray-200 text-gray-800 hover:bg-slate-100"
@@ -144,7 +144,7 @@ export default function ActiveQuizRunner({
         <button
           type="button"
           onClick={onExitQuiz}
-          className="text-sm text-gray-500 hover:text-gray-800 cursor-pointer"
+          className="text-sm text-gray-500 hover:text-gray-800 "
         >
           ← কুইজ সেটে ফিরুন
         </button>
@@ -153,7 +153,7 @@ export default function ActiveQuizRunner({
           type="button"
           disabled={selectedOption === null}
           onClick={() => onNextQuestion(false)}
-          className="bg-[#16697a] hover:bg-[#115361] disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium text-sm px-6 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+          className="bg-[#16697a] hover:bg-[#115361] disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium text-sm px-6 py-2.5 rounded-xl shadow-sm transition "
         >
           {currentIndex + 1 === activeQuestions.length
             ? "ফলাফল দেখুন"

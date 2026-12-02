@@ -177,7 +177,7 @@ export default function LeaderboardPage() {
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
-              className="bg-slate-100 border-2 border-[#000080]/20 text-xs sm:text-sm font-black text-[#000080] px-3.5 py-2 focus:outline-none cursor-pointer"
+              className="bg-slate-100 border-2 border-[#000080]/20 text-xs sm:text-sm font-black text-[#000080] px-3.5 py-2 focus:outline-none "
             >
               <option value="all">🌐 সকল বিষয় মিলিয়ে (Overall)</option>
               {subjects.map((sub) => (

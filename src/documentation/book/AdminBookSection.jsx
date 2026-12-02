@@ -123,7 +123,7 @@ export default function AdminBookSection({ books = [] }) {
             <select
               value={bookCategory}
               onChange={(e) => setBookCategory(e.target.value)}
-              className="w-full bg-white border-2 border-slate-200 focus:border-[#000080] px-2.5 py-2.5 text-xs font-extrabold text-[#000080] focus:outline-none cursor-pointer"
+              className="w-full bg-white border-2 border-slate-200 focus:border-[#000080] px-2.5 py-2.5 text-xs font-extrabold text-[#000080] focus:outline-none "
             >
               <option value="textbook">📘 পাঠ্যবই</option>
               <option value="guide">📙 গাইড বই</option>
@@ -144,7 +144,7 @@ export default function AdminBookSection({ books = [] }) {
             <button
               type="submit"
               disabled={saving}
-              className="w-full inline-flex items-center justify-center gap-1.5 bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-4 py-2.5 border-b-2 border-yellow-400 shadow-sm transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              className="w-full inline-flex items-center justify-center gap-1.5 bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-4 py-2.5 border-b-2 border-yellow-400 shadow-sm transition-all  disabled:opacity-50 whitespace-nowrap"
             >
               <span className="text-base leading-none">+</span>
               <span>{saving ? "যুক্ত হচ্ছে..." : "বই যুক্ত করুন"}</span>
@@ -186,7 +186,7 @@ export default function AdminBookSection({ books = [] }) {
                     <button
                       type="button"
                       onClick={() => handleDeleteBook(book.id, book.title)}
-                      className="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 text-[11px] font-extrabold px-2.5 py-1 transition-colors cursor-pointer shrink-0"
+                      className="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 text-[11px] font-extrabold px-2.5 py-1 transition-colors  shrink-0"
                     >
                       ডিলিট
                     </button>

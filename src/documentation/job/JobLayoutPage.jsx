@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import {
@@ -16,6 +16,8 @@ import {
   calculateRatioCounts,
   pickBalancedFromTopics,
 } from "./JobFullModelTestSection";
+import MedhaPulseLogo from "../brand/MedhaPulseLogo";
+import PremiumPaymentModal from "../payment/PremiumPaymentModal";
 
 const JOB_CATEGORIES = [
   {
@@ -176,6 +178,7 @@ function buildBalancedCombinedQuestions(poolQuestions, neededCount) {
     };
   });
 }
+
 export default function JobLayoutPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -192,22 +195,10 @@ export default function JobLayoutPage() {
   const [isAdminUser, setIsAdminUser] = useState(false);
   const [isApproved, setIsApproved] = useState(null);
 
+  const [modelMenuOpen, setModelMenuOpen] = useState(false);
+  const [threeDotOpen, setThreeDotOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [modelDropdownOpen, setModelDropdownOpen] = useState(false);
-  const modelDropdownRef = useRef(null);
-
-  useEffect(() => {
-    const handleOutsideClick = (e) => {
-      if (
-        modelDropdownRef.current &&
-        !modelDropdownRef.current.contains(e.target)
-      ) {
-        setModelDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
 
   useEffect(() => {
     let allSubs = [];
@@ -257,7 +248,6 @@ export default function JobLayoutPage() {
       if (isAdm) setIsApproved(true);
       rebuildJobState();
 
-      // ১. UID ডকুমেন্ট আইডি দিয়ে অনুমোদন ও বিষয় অ্যাক্সেস লোড
       unsubUserDoc = onSnapshot(doc(db, "users", currentUser.uid), (snap) => {
         if (snap.exists()) {
           const d = snap.data();
@@ -273,7 +263,6 @@ export default function JobLayoutPage() {
         }
       });
 
-      // ২. Email দিয়েও অনুমোদন ও বিষয় অ্যাক্সেস লোড
       if (currentUser.email) {
         const qUser = query(
           collection(db, "users"),
@@ -296,12 +285,8 @@ export default function JobLayoutPage() {
       }
     });
 
-    const qCirc = query(
-      collection(db, "jobCirculars"),
-      orderBy("createdAt", "desc"),
-    );
     const unsubCirc = onSnapshot(
-      qCirc,
+      query(collection(db, "jobCirculars"), orderBy("createdAt", "desc")),
       (snap) =>
         setJobCirculars(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
       () => setJobCirculars([]),
@@ -334,7 +319,6 @@ export default function JobLayoutPage() {
       unsubQ();
     };
   }, [navigate]);
-
   const getCategorySubjectsAndQuestions = (catId) => {
     const catObj = JOB_CATEGORIES.find((c) => c.id === catId);
     const kws = catObj ? catObj.keywords : [];
@@ -365,7 +349,6 @@ export default function JobLayoutPage() {
       : DEFAULT_JOB_TRACKS.filter((t) => t.category === selectedCategory);
 
   const handleStartJobExam = (track) => {
-    // অধ্যায়ভিত্তিক অথবা বিষয়ভিত্তিক পরীক্ষা হলে সরাসরি ওই অধ্যায়/বিষয়ের পরীক্ষায় যাবে
     if (track.isSubjectOnly || track.isChapterOnly) {
       navigate("/job/exam", {
         state: {
@@ -431,7 +414,12 @@ export default function JobLayoutPage() {
       },
     });
   };
-  // অ্যাডমিন অনুমোদন না দিলে অপেক্ষমাণ স্ক্রিন দেখাবে
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    navigate("/", { replace: true });
+  };
+
   if (!isAdminUser && isApproved === false) {
     return (
       <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4 text-center">
@@ -443,96 +431,95 @@ export default function JobLayoutPage() {
             অ্যাডমিন অনুমোদনের অপেক্ষায় রয়েছে
           </h2>
           <p className="text-xs sm:text-sm font-medium text-slate-600 leading-relaxed">
-            আপনার অ্যাকাউন্টটি সফলভাবে নিবন্ধিত হয়েছে। অ্যাডমিন প্যানেল থেকে
-            অনুমতি (Approve) দেওয়ার সাথে সাথেই জব মডেল টেস্ট ও পরীক্ষাসমূহ চালু
-            হয়ে যাবে।
+            আপনার অ্যাকাউন্টটি সফলভাবে নিবন্ধিত হয়েছে। প্রিমিয়াম কোর্স আনলক করতে
+            নিচের বাটনে ক্লিক করে পেমেন্ট সম্পন্ন করুন অথবা অ্যাডমিন অনুমোদনের
+            জন্য অপেক্ষা করুন।
           </p>
-          <button
-            type="button"
-            onClick={() => signOut(auth)}
-            className="bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs font-black px-5 py-2.5 border-b-2 border-yellow-400 cursor-pointer transition"
-          >
-            লগআউট করুন
-          </button>
+
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowPaymentModal(true)}
+              className="px-4 py-2.5 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-[#000080] hover:to-indigo-900 text-[#000080] hover:text-yellow-300 font-black text-xs border-b-2 border-red-600  transition"
+            >
+              💎 প্রিমিয়াম কোর্স কিনুন (৳২৯৯)
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="bg-red-600 hover:bg-red-700 text-white text-xs font-black px-4 py-2.5 border-b-2 border-yellow-400  transition"
+            >
+              লগআউট করুন
+            </button>
+          </div>
         </div>
+
+        <PremiumPaymentModal
+          isOpen={showPaymentModal}
+          onClose={() => setShowPaymentModal(false)}
+          courseTitle="প্রিমিয়াম জব প্রস্তুতি অল-অ্যাক্সেস"
+          courseAmount={299}
+        />
       </div>
     );
   }
-
   return (
     <div className="min-h-screen bg-[#f4f7fb] text-slate-900 font-sans">
-      <div className="w-full h-1.5 flex">
-        <div className="flex-1 bg-[#000080]" />
-        <div className="flex-1 bg-yellow-400" />
-        <div className="flex-1 bg-red-600" />
-      </div>
+      <header className="sticky top-0 z-50 w-full bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b-4 border-yellow-400 shadow-lg text-white">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+          <MedhaPulseLogo
+            subtitle="BCS • BANK • PRIMARY • NTRCA"
+            badgeText="JOB"
+            onClick={() => setActiveSection("exams")}
+          />
 
-      {/* নেভবার */}
-      <nav className="sticky top-0 z-40 bg-linear-to-r from-[#000080] via-blue-950 to-indigo-950 text-white border-b-4 border-yellow-400 shadow-lg">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => navigate("/job")}
-            className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
-          >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-yellow-400 text-[#000080] border-b-2 border-red-600 flex items-center justify-center font-black text-base sm:text-lg shadow-sm">
-              💼
-            </div>
-            <div>
-              <span className="block text-sm sm:text-base font-black text-yellow-300 leading-none">
-                জব প্রিপারেশন পোর্টাল
-              </span>
-              <span className="block text-[10px] font-bold text-blue-200 tracking-wider mt-0.5">
-                BCS • BANK • PRIMARY • NTRCA
-              </span>
-            </div>
-          </button>
-
-          {/* ডেস্কটপ মেনু */}
-          <div className="hidden lg:flex items-center gap-1.5">
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setActiveSection("exams")}
-              className={`px-3.5 py-2 text-xs font-black border-b-2 transition cursor-pointer ${
+              className={`px-3.5 py-2 text-xs font-black border-b-2 transition  whitespace-nowrap ${
                 activeSection === "exams"
-                  ? "bg-yellow-400 text-[#000080] border-red-600"
-                  : "text-white hover:bg-white/10 border-transparent"
+                  ? "bg-yellow-400 text-[#000080] border-red-600 shadow-sm"
+                  : "bg-white/10 hover:bg-white/20 text-white border-transparent"
               }`}
             >
               📝 মডেল টেস্ট ও কুইজ
             </button>
 
-            <div className="relative" ref={modelDropdownRef}>
+            <div className="relative">
               <button
                 type="button"
-                onClick={() => setModelDropdownOpen((p) => !p)}
-                className="px-3.5 py-2 text-xs font-black text-yellow-300 hover:bg-white/10 border-b-2 border-transparent flex items-center gap-1.5 cursor-pointer"
+                onClick={() => {
+                  setModelMenuOpen((prev) => !prev);
+                  setThreeDotOpen(false);
+                }}
+                className="px-3.5 py-2 text-xs font-black bg-white/10 hover:bg-white/20 text-yellow-300 transition  whitespace-nowrap inline-flex items-center gap-1.5"
               >
                 <span>🏆 পূর্ণাঙ্গ মডেল (১০০/২০০)</span>
                 <span className="text-[10px]">▼</span>
               </button>
 
-              {modelDropdownOpen && (
-                <div className="absolute left-0 mt-2 w-72 bg-white text-[#000080] border-2 border-[#000080] border-b-4 border-b-red-600 shadow-2xl z-50 divide-y divide-blue-100">
-                  {MODEL_TEST_MENU.map((m) => (
+              {modelMenuOpen && (
+                <div className="absolute right-0 mt-2 w-72 bg-white border-2 border-[#000080] border-b-4 border-b-red-600 shadow-2xl z-50 text-left divide-y divide-slate-100">
+                  {MODEL_TEST_MENU.map((cat) => (
                     <button
-                      key={m.id}
+                      key={cat.id}
                       type="button"
                       onClick={() => {
-                        setModelDropdownOpen(false);
-                        navigate(`/job/model-test/${m.id}`);
+                        setModelMenuOpen(false);
+                        navigate(`/job/model-test/${cat.id}`, {
+                          state: { category: cat.id },
+                        });
                       }}
-                      className="w-full p-3 text-left hover:bg-blue-50 flex items-start gap-2.5 cursor-pointer transition"
+                      className="w-full px-4 py-2.5 hover:bg-amber-50 text-[#000080] text-left transition cursor-pointer"
                     >
-                      <span className="text-lg">{m.icon}</span>
-                      <div>
-                        <span className="block text-xs font-black">
-                          {m.title}
-                        </span>
-                        <span className="block text-[10px] font-bold text-slate-500">
-                          {m.sub}
-                        </span>
-                      </div>
+                      <span className="block text-xs font-black">
+                        {cat.icon} {cat.title}
+                      </span>
+                      <span className="block text-[10px] font-bold text-slate-500 mt-0.5">
+                        {cat.sub}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -542,95 +529,131 @@ export default function JobLayoutPage() {
             <button
               type="button"
               onClick={() => setActiveSection("circulars")}
-              className={`px-3.5 py-2 text-xs font-black border-b-2 transition cursor-pointer ${
+              className={`px-3.5 py-2 text-xs font-black border-b-2 transition  whitespace-nowrap ${
                 activeSection === "circulars"
                   ? "bg-yellow-400 text-[#000080] border-red-600"
-                  : "text-white hover:bg-white/10 border-transparent"
+                  : "bg-white/10 hover:bg-white/20 text-white border-transparent"
               }`}
             >
-              📢 নিয়োগ বিজ্ঞপ্তি ({jobCirculars.length})
+              📢 নিয়োগ বিজ্ঞপ্তি ({jobCirculars.length})
             </button>
 
             <button
               type="button"
               onClick={() => navigate("/results")}
-              className="px-3.5 py-2 text-xs font-black text-emerald-300 hover:bg-white/10 cursor-pointer"
+              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-black transition  whitespace-nowrap"
             >
               📊 আমার ফলাফল
             </button>
-            <button
-              type="button"
-              onClick={() => navigate("/leaderboard")}
-              className="px-3.5 py-2 text-xs font-black text-yellow-300 hover:bg-white/10 cursor-pointer"
-            >
-              🏆 লিডারবোর্ড
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setThreeDotOpen((prev) => !prev);
+                  setModelMenuOpen(false);
+                }}
+                title="আরও অপশন"
+                aria-label="আরও অপশন"
+                className="w-9 h-9 bg-white/15 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border border-white/25 rounded-none flex items-center justify-center font-black text-lg transition  shrink-0"
+              >
+                ⋮
+              </button>
+
+              {threeDotOpen && (
+                <div className="absolute right-0 mt-2 w-56 bg-white border-2 border-[#000080] border-b-4 border-b-red-600 shadow-2xl z-50 overflow-hidden text-left divide-y divide-slate-100">
+                  <div className="w-full h-1 flex">
+                    <div className="flex-1 bg-[#000080]" />
+                    <div className="flex-1 bg-red-600" />
+                    <div className="flex-1 bg-orange-500" />
+                  </div>
+
+                  {isAdminUser && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setThreeDotOpen(false);
+                        navigate("/admin");
+                      }}
+                      className="w-full px-4 py-2.5 hover:bg-emerald-50 text-emerald-800 text-xs font-black flex items-center gap-2.5 transition-all hover:translate-x-1 "
+                    >
+                      <span>⚙️</span>
+                      <span>অ্যাডমিন প্যানেল</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setThreeDotOpen(false);
+                      setShowPaymentModal(true);
+                    }}
+                    className="w-full px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-[#000080] text-xs font-black flex items-center gap-2.5 transition-all hover:translate-x-1 "
+                  >
+                    <span>💎</span>
+                    <span>প্রিমিয়াম কোর্স কিনুন</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setThreeDotOpen(false);
+                      navigate("/leaderboard");
+                    }}
+                    className="w-full px-4 py-3 hover:bg-blue-50 text-[#000080] text-xs font-black flex items-center gap-2.5 transition-all hover:translate-x-1 "
+                  >
+                    <span>🏆</span>
+                    <span>লিডারবোর্ড র‍্যাঙ্কিং</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setThreeDotOpen(false);
+                      navigate(isAdminUser ? "/admin/profile" : "/profile");
+                    }}
+                    className="w-full px-4 py-3 hover:bg-blue-50 text-[#000080] text-xs font-black flex items-center gap-2.5 transition-all hover:translate-x-1 "
+                  >
+                    <span>👤</span>
+                    <span>আমার প্রোফাইল</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setThreeDotOpen(false);
+                      handleLogout();
+                    }}
+                    className="w-full px-4 py-3 bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-black flex items-center gap-2.5 transition "
+                  >
+                    <span>⏻</span>
+                    <span>লগআউট করুন</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => signOut(auth)}
-              className="hidden sm:inline-flex bg-red-600 hover:bg-red-700 text-white text-xs font-black px-3.5 py-2 border-b-2 border-yellow-300 cursor-pointer transition"
-            >
-              লগআউট
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((p) => !p)}
-              className="lg:hidden bg-white/15 px-3 py-1.5 text-sm font-black cursor-pointer"
-            >
-              {mobileMenuOpen ? "✕" : "☰"}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="lg:hidden w-9 h-9 bg-white/15 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border border-white/25 rounded-none flex items-center justify-center font-black  shrink-0"
+          >
+            {mobileMenuOpen ? "✕" : "☰"}
+          </button>
         </div>
 
-        {/* মোবাইল ড্রয়ার মেনু (স্মার্ট হোভার ইফেক্টসহ) */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-gradient-to-b from-blue-950 to-[#00004d] border-t-2 border-yellow-400/80 px-3.5 py-3.5 space-y-1.5 text-left shadow-2xl">
+          <div className="lg:hidden bg-[#000060] border-t border-white/15 px-4 py-3 space-y-2 text-left shadow-xl">
             <button
               type="button"
               onClick={() => {
                 setActiveSection("exams");
                 setMobileMenuOpen(false);
               }}
-              className="group w-full px-3 py-2.5 bg-white/5 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-l-4 border-yellow-400 hover:border-red-600 flex items-center justify-between text-xs font-black transition-all duration-200 hover:translate-x-1 cursor-pointer"
+              className="w-full px-3.5 py-2.5 bg-yellow-400 text-[#000080] text-xs font-black text-left "
             >
-              <span className="flex items-center gap-2">
-                <span className="group-hover:scale-110 transition-transform">
-                  📝
-                </span>
-                <span>মডেল টেস্ট ও কুইজ</span>
-              </span>
-              <span className="opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
-                →
-              </span>
+              📝 মডেল টেস্ট ও কুইজ
             </button>
-
-            <div className="pl-2 space-y-1 border-l border-white/15 ml-2 py-0.5">
-              {MODEL_TEST_MENU.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    navigate(`/job/model-test/${m.id}`);
-                  }}
-                  className="group w-full px-3 py-2 hover:bg-white/15 text-blue-100 hover:text-yellow-300 border-l-2 border-transparent hover:border-yellow-400 flex items-center justify-between text-xs font-bold transition-all duration-200 hover:translate-x-1 cursor-pointer"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="group-hover:scale-110 transition-transform">
-                      {m.icon}
-                    </span>
-                    <span>{m.title}</span>
-                  </span>
-                  <span className="text-[10px] opacity-0 group-hover:opacity-100 text-yellow-300 transition-opacity">
-                    ▶
-                  </span>
-                </button>
-              ))}
-            </div>
 
             <button
               type="button"
@@ -638,17 +661,9 @@ export default function JobLayoutPage() {
                 setActiveSection("circulars");
                 setMobileMenuOpen(false);
               }}
-              className="group w-full px-3 py-2.5 bg-white/5 hover:bg-white/15 text-white hover:text-yellow-300 border-l-4 border-transparent hover:border-yellow-400 flex items-center justify-between text-xs font-black transition-all duration-200 hover:translate-x-1 cursor-pointer"
+              className="w-full px-3.5 py-2.5 bg-white/10 text-white text-xs font-black text-left "
             >
-              <span className="flex items-center gap-2">
-                <span className="group-hover:scale-110 transition-transform">
-                  📢
-                </span>
-                <span>নিয়োগ বিজ্ঞপ্তি ({jobCirculars.length})</span>
-              </span>
-              <span className="opacity-50 group-hover:opacity-100 transition-opacity">
-                →
-              </span>
+              📢 নিয়োগ বিজ্ঞপ্তি ({jobCirculars.length})
             </button>
 
             <button
@@ -657,87 +672,48 @@ export default function JobLayoutPage() {
                 setMobileMenuOpen(false);
                 navigate("/results");
               }}
-              className="group w-full px-3 py-2.5 bg-white/5 hover:bg-emerald-500/20 text-emerald-300 hover:text-emerald-200 border-l-4 border-transparent hover:border-emerald-400 flex items-center justify-between text-xs font-black transition-all duration-200 hover:translate-x-1 cursor-pointer"
+              className="w-full px-3.5 py-2.5 bg-white/10 text-white text-xs font-black text-left "
             >
-              <span className="flex items-center gap-2">
-                <span className="group-hover:scale-110 transition-transform">
-                  📊
-                </span>
-                <span>আমার ফলাফল</span>
-              </span>
-              <span className="opacity-50 group-hover:opacity-100 transition-opacity">
-                →
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/leaderboard")}
-              className="px-3.5 py-2 text-xs font-black text-yellow-300 hover:bg-white/10 cursor-pointer"
-            >
-              🏆 লিডারবোর্ড
+              📊 আমার ফলাফল
             </button>
 
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                navigate("/books");
+                navigate("/leaderboard");
               }}
-              className="group w-full px-3 py-2.5 bg-white/5 hover:bg-sky-500/20 text-sky-300 hover:text-sky-200 border-l-4 border-transparent hover:border-sky-400 flex items-center justify-between text-xs font-black transition-all duration-200 hover:translate-x-1 cursor-pointer"
+              className="w-full px-3.5 py-2.5 bg-white/10 text-yellow-300 text-xs font-black text-left "
             >
-              <span className="flex items-center gap-2">
-                <span className="group-hover:scale-110 transition-transform">
-                  📖
-                </span>
-                <span>বই ও গাইড</span>
-              </span>
-              <span className="opacity-50 group-hover:opacity-100 transition-opacity">
-                →
-              </span>
+              🏆 লিডারবোর্ড র‍্যাঙ্কিং
             </button>
 
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                navigate("/profile");
+                navigate(isAdminUser ? "/admin/profile" : "/profile");
               }}
-              className="group w-full px-3 py-2.5 bg-white/5 hover:bg-amber-500/20 text-amber-300 hover:text-amber-200 border-l-4 border-transparent hover:border-amber-400 flex items-center justify-between text-xs font-black transition-all duration-200 hover:translate-x-1 cursor-pointer"
+              className="w-full px-3.5 py-2.5 bg-white/10 text-white text-xs font-black text-left "
             >
-              <span className="flex items-center gap-2">
-                <span className="group-hover:scale-110 transition-transform">
-                  👤
-                </span>
-                <span>আমার প্রোফাইল</span>
-              </span>
-              <span className="opacity-50 group-hover:opacity-100 transition-opacity">
-                →
-              </span>
+              👤 আমার প্রোফাইল
             </button>
 
             <button
               type="button"
-              onClick={async () => {
+              onClick={() => {
                 setMobileMenuOpen(false);
-                try {
-                  await signOut(auth);
-                } catch (err) {
-                  console.error("Logout error:", err);
-                }
-                navigate("/", { replace: true });
+                handleLogout();
               }}
-              className="w-full py-2.5 px-3.5 bg-linear-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-red-600 text-white text-xs font-black border-b-2 border-yellow-400 mt-2 shadow-md hover:shadow-red-600/30 active:scale-[0.99] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-2.5 bg-red-600 text-white text-xs font-black text-center "
             >
-              <span>⏻</span>
-              <span>লগআউট করুন</span>
+              ⏻ লগআউট করুন
             </button>
           </div>
         )}
-      </nav>
-
+      </header>
       {/* মূল কন্টেন্ট */}
       <main className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
-        {/* হিরো ও পরিসংখ্যান ব্যানার */}
         <div className="bg-linear-to-r from-[#000080] via-blue-900 to-indigo-900 text-white p-5 sm:p-6 border-b-4 border-red-600 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4 text-left">
           <div>
             <span className="inline-block bg-yellow-400 text-[#000080] text-[11px] font-black px-2.5 py-0.5 mb-2">
@@ -769,7 +745,7 @@ export default function JobLayoutPage() {
               <select
                 value={questionCount}
                 onChange={(e) => setQuestionCount(Number(e.target.value))}
-                className="bg-[#000080] text-white text-xs font-black border border-yellow-400 px-2.5 py-1 focus:outline-none cursor-pointer"
+                className="bg-[#000080] text-white text-xs font-black border border-yellow-400 px-2.5 py-1 focus:outline-none "
               >
                 {[10, 20, 30, 50, 100].map((num) => (
                   <option key={num} value={num}>
@@ -783,7 +759,6 @@ export default function JobLayoutPage() {
 
         {activeSection === "exams" ? (
           <>
-            {/* ক্যাটাগরি ফিল্টার বার */}
             <div className="bg-white p-2.5 border border-slate-200 shadow-xs flex flex-wrap items-center gap-2">
               {JOB_CATEGORIES.map((cat) => {
                 const isSelected = selectedCategory === cat.id;
@@ -792,7 +767,7 @@ export default function JobLayoutPage() {
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`px-3.5 py-2 text-xs font-black border-b-2 transition cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3.5 py-2 text-xs font-black border-b-2 transition  flex items-center gap-1.5 ${
                       isSelected
                         ? "bg-red-600 text-white border-yellow-400 shadow-xs"
                         : "bg-slate-50 hover:bg-blue-50 text-[#000080] border-transparent"
@@ -805,7 +780,6 @@ export default function JobLayoutPage() {
               })}
             </div>
 
-            {/* কম্বাইন্ড প্রস্তুতি কার্ডসমূহ */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 text-left">
               {filteredTracks.map((track) => {
                 const { matchedSubs, matchedQs } =
@@ -829,7 +803,7 @@ export default function JobLayoutPage() {
                             {track.badge}
                           </span>
                           <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black px-2.5 py-0.5">
-                            ? {matchedQs.length}টি প্রশ্ন ব্যাংক
+                            {matchedQs.length}টি প্রশ্ন ব্যাংক
                           </span>
                         </div>
 
@@ -866,7 +840,7 @@ export default function JobLayoutPage() {
                     <button
                       type="button"
                       onClick={() => handleStartJobExam(track)}
-                      className="w-full px-5 py-3 bg-slate-50 hover:bg-[#000080] text-[#000080] hover:text-yellow-300 border-t border-slate-200 flex items-center justify-between text-xs font-black cursor-pointer transition"
+                      className="w-full px-5 py-3 bg-slate-50 hover:bg-[#000080] text-[#000080] hover:text-yellow-300 border-t border-slate-200 flex items-center justify-between text-xs font-black  transition"
                     >
                       <span>সব টপিক থেকে কম্বাইন্ড পরীক্ষা শুরু করুন</span>
                       <span className="w-6 h-6 bg-red-600 text-white flex items-center justify-center">
@@ -877,8 +851,6 @@ export default function JobLayoutPage() {
                 );
               })}
             </div>
-
-            {/* বিষয় ও অধ্যায়ভিত্তিক পরীক্ষা সেকশন */}
             <JobCategorySubjects
               selectedCategory={selectedCategory}
               questionCount={questionCount}
@@ -888,7 +860,6 @@ export default function JobLayoutPage() {
             />
           </>
         ) : (
-          /* নিয়োগ বিজ্ঞপ্তি সেকশন */
           <div className="bg-white border-2 border-[#000080]/20 p-5 space-y-4 text-left">
             <h2 className="text-lg font-black text-[#000080] border-b pb-2.5">
               📢 সাম্প্রতিক চাকরির নিয়োগ বিজ্ঞপ্তি ({jobCirculars.length}টি)
@@ -920,6 +891,13 @@ export default function JobLayoutPage() {
           </div>
         )}
       </main>
+
+      <PremiumPaymentModal
+        isOpen={showPaymentModal}
+        onClose={() => setShowPaymentModal(false)}
+        courseTitle="প্রিমিয়াম জব প্রস্তুতি অল-অ্যাক্সেস"
+        courseAmount={299}
+      />
     </div>
   );
 }

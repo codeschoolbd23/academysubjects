@@ -295,7 +295,7 @@ export default function AdminJsonQuizUpload({
               setMode("paste");
               setParsedQuestions([]);
             }}
-            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer ${
+            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition  ${
               mode === "paste"
                 ? "bg-[#000080] text-white"
                 : "text-slate-600 hover:bg-slate-100"
@@ -310,7 +310,7 @@ export default function AdminJsonQuizUpload({
               setMode("file");
               setParsedQuestions([]);
             }}
-            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer ${
+            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition  ${
               mode === "file"
                 ? "bg-[#000080] text-white"
                 : "text-slate-600 hover:bg-slate-100"
@@ -325,7 +325,7 @@ export default function AdminJsonQuizUpload({
               setMode("chapters");
               setParsedChapters([]);
             }}
-            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer ${
+            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition  ${
               mode === "chapters"
                 ? "bg-emerald-600 text-white"
                 : "text-emerald-700 hover:bg-emerald-50"
@@ -354,7 +354,7 @@ export default function AdminJsonQuizUpload({
             <button
               type="button"
               onClick={handleInsertSample}
-              className="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold px-3 py-2 rounded-xl transition cursor-pointer"
+              className="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold px-3 py-2 rounded-xl transition "
             >
               ✨ উদাহরণ JSON বসান
             </button>
@@ -362,7 +362,7 @@ export default function AdminJsonQuizUpload({
             <button
               type="button"
               onClick={handleParseText}
-              className="text-xs bg-[#16697a] hover:bg-[#115361] text-white font-bold px-4 py-2 rounded-xl shadow-xs transition cursor-pointer"
+              className="text-xs bg-[#16697a] hover:bg-[#115361] text-white font-bold px-4 py-2 rounded-xl shadow-xs transition "
             >
               🔍 প্রশ্ন যাচাই করুন
             </button>
@@ -373,7 +373,7 @@ export default function AdminJsonQuizUpload({
       {/* মোড ২: প্রশ্ন JSON ফাইল আপলোড */}
       {mode === "file" && (
         <div className="bg-white border border-dashed border-slate-300 rounded-xl p-5 text-center">
-          <label className="inline-flex items-center gap-2 text-xs bg-[#16697a] hover:bg-[#115361] text-white font-bold px-5 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs bg-[#16697a] hover:bg-[#115361] text-white font-bold px-5 py-2.5 rounded-xl shadow-xs transition ">
             <span>📤 কম্পিউটার থেকে .json ফাইল নির্বাচন করুন</span>
             <input
               ref={fileInputRef}
@@ -408,12 +408,12 @@ export default function AdminJsonQuizUpload({
                   setChapterJsonText(SAMPLE_CHAPTERS_JSON);
                   setParsedChapters([]);
                 }}
-                className="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold px-3 py-2 rounded-xl transition cursor-pointer"
+                className="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold px-3 py-2 rounded-xl transition "
               >
                 ✨ উদাহরণ অধ্যায় JSON
               </button>
 
-              <label className="inline-flex items-center gap-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-[#000080] font-bold px-3 py-2 rounded-xl cursor-pointer transition">
+              <label className="inline-flex items-center gap-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-[#000080] font-bold px-3 py-2 rounded-xl  transition">
                 <span>📁 .json ফাইল</span>
                 <input
                   ref={chapterFileInputRef}
@@ -434,7 +434,7 @@ export default function AdminJsonQuizUpload({
                 }
                 parseAndValidateChapters(chapterJsonText);
               }}
-              className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl shadow-xs transition cursor-pointer"
+              className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl shadow-xs transition "
             >
               🔍 অধ্যায় তালিকা যাচাই করুন
             </button>
@@ -451,7 +451,7 @@ export default function AdminJsonQuizUpload({
                   type="button"
                   disabled={savingChapters}
                   onClick={handleSaveChaptersToDb}
-                  className="bg-[#000080] hover:bg-emerald-700 text-yellow-300 hover:text-white text-xs font-black px-4 py-2 rounded-xl shadow-xs cursor-pointer transition"
+                  className="bg-[#000080] hover:bg-emerald-700 text-yellow-300 hover:text-white text-xs font-black px-4 py-2 rounded-xl shadow-xs  transition"
                 >
                   {savingChapters
                     ? "সংরক্ষণ হচ্ছে..."
@@ -485,7 +485,7 @@ export default function AdminJsonQuizUpload({
             type="button"
             disabled={uploading}
             onClick={handleBulkImport}
-            className="bg-[#000080] hover:bg-emerald-600 text-yellow-300 hover:text-white text-xs font-black px-5 py-2.5 rounded-xl shadow-xs cursor-pointer transition"
+            className="bg-[#000080] hover:bg-emerald-600 text-yellow-300 hover:text-white text-xs font-black px-5 py-2.5 rounded-xl shadow-xs  transition"
           >
             {uploading
               ? "আপলোড হচ্ছে..."

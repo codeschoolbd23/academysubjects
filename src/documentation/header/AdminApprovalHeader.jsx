@@ -24,7 +24,7 @@ export default function AdminApprovalHeader() {
         {/* বামপাশে লোগো ও শিরোনাম */}
         <div
           onClick={() => navigate("/admin")}
-          className="flex items-center gap-2.5 text-left min-w-0 shrink cursor-pointer"
+          className="flex items-center gap-2.5 text-left min-w-0 shrink "
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-yellow-300 to-amber-500 text-[#000080] border-2 border-white rounded-full flex items-center justify-center shrink-0 shadow-md">
             <svg
@@ -61,7 +61,7 @@ export default function AdminApprovalHeader() {
           <button
             type="button"
             onClick={() => navigate("/admin")}
-            className="group inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-yellow-300 border-b-2 border-red-600 hover:border-yellow-300 text-xs sm:text-sm font-black px-3 sm:px-4 py-1.5 sm:py-2 shadow-sm hover:-translate-y-0.5 transition-all duration-200 cursor-pointer whitespace-nowrap"
+            className="group inline-flex items-center gap-1.5 bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-yellow-300 border-b-2 border-red-600 hover:border-yellow-300 text-xs sm:text-sm font-black px-3 sm:px-4 py-1.5 sm:py-2 shadow-sm hover:-translate-y-0.5 transition-all duration-200  whitespace-nowrap"
           >
             <svg
               viewBox="0 0 24 24"
@@ -84,7 +84,7 @@ export default function AdminApprovalHeader() {
               type="button"
               onClick={() => navigate("/profile")}
               title="প্রোফাইল"
-              className="w-10 h-10 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-2 border-white/25 hover:border-white rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-all duration-200 cursor-pointer"
+              className="w-10 h-10 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-2 border-white/25 hover:border-white rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-all duration-200 "
             >
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
                 <path
@@ -98,7 +98,7 @@ export default function AdminApprovalHeader() {
             <button
               type="button"
               onClick={() => navigate("/home")}
-              className="group inline-flex items-center gap-1.5 bg-white/10 hover:bg-emerald-500 text-white border border-white/25 hover:border-emerald-300 !rounded-xl text-sm font-extrabold px-3.5 py-2 shadow-sm hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+              className="group inline-flex items-center gap-1.5 bg-white/10 hover:bg-emerald-500 text-white border border-white/25 hover:border-emerald-300 !rounded-xl text-sm font-extrabold px-3.5 py-2 shadow-sm hover:-translate-y-0.5 transition-all duration-200 "
             >
               <svg
                 viewBox="0 0 24 24"
@@ -117,7 +117,7 @@ export default function AdminApprovalHeader() {
               type="button"
               onClick={handleLogout}
               title="লগআউট"
-              className="group w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-600 hover:to-rose-700 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all duration-200 cursor-pointer"
+              className="group w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-600 hover:to-rose-700 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all duration-200 "
             >
               <svg
                 viewBox="0 0 24 24"
@@ -139,7 +139,7 @@ export default function AdminApprovalHeader() {
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label="মেনু"
-            className="md:hidden w-9 h-9 bg-white/15 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 flex items-center justify-center text-base font-black transition cursor-pointer"
+            className="md:hidden w-9 h-9 bg-white/15 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 flex items-center justify-center text-base font-black transition "
           >
             {mobileMenuOpen ? "✕" : "☰"}
           </button>
@@ -155,7 +155,7 @@ export default function AdminApprovalHeader() {
               setMobileMenuOpen(false);
               navigate("/profile");
             }}
-            className="w-full px-3.5 py-2.5 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-l-4 border-yellow-400 flex items-center gap-2.5 text-xs font-black transition-all hover:translate-x-1 cursor-pointer"
+            className="w-full px-3.5 py-2.5 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-l-4 border-yellow-400 flex items-center gap-2.5 text-xs font-black transition-all hover:translate-x-1 "
           >
             <span>👤</span>
             <span>আমার প্রোফাইল</span>
@@ -167,7 +167,7 @@ export default function AdminApprovalHeader() {
               setMobileMenuOpen(false);
               navigate("/home");
             }}
-            className="w-full px-3.5 py-2.5 bg-white/10 hover:bg-emerald-500 text-white border-l-4 border-emerald-400 flex items-center gap-2.5 text-xs font-black transition-all hover:translate-x-1 cursor-pointer"
+            className="w-full px-3.5 py-2.5 bg-white/10 hover:bg-emerald-500 text-white border-l-4 border-emerald-400 flex items-center gap-2.5 text-xs font-black transition-all hover:translate-x-1 "
           >
             <span>👁</span>
             <span>স্টুডেন্ট ভিউ দেখুন</span>
@@ -179,7 +179,7 @@ export default function AdminApprovalHeader() {
               setMobileMenuOpen(false);
               handleLogout();
             }}
-            className="w-full py-2.5 px-3.5 bg-red-600 hover:bg-red-700 text-white text-xs font-black border-b-2 border-yellow-400 flex items-center justify-center gap-2 transition cursor-pointer"
+            className="w-full py-2.5 px-3.5 bg-red-600 hover:bg-red-700 text-white text-xs font-black border-b-2 border-yellow-400 flex items-center justify-center gap-2 transition "
           >
             <span>⏻</span>
             <span>লগআউট করুন</span>

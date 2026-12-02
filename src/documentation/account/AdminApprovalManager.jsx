@@ -86,7 +86,7 @@ export default function AdminApprovalManager({
             <button
               type="button"
               onClick={() => navigate("/admin")}
-              className="group inline-flex items-center gap-2 bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-yellow-300 border-b-2 border-red-600 hover:border-yellow-300 text-xs sm:text-sm font-black px-4 py-2 shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(250,204,21,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+              className="group inline-flex items-center gap-2 bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-yellow-300 border-b-2 border-red-600 hover:border-yellow-300 text-xs sm:text-sm font-black px-4 py-2 shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(250,204,21,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 "
             >
               <svg
                 viewBox="0 0 24 24"
@@ -109,7 +109,7 @@ export default function AdminApprovalManager({
                 type="button"
                 onClick={onOpenProfile}
                 title="অ্যাডমিন প্রোফাইল"
-                className="group w-9 h-9 sm:w-10 sm:h-10 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-2 border-white/25 hover:border-white rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(250,204,21,0.45)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+                className="group w-9 h-9 sm:w-10 sm:h-10 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-2 border-white/25 hover:border-white rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(250,204,21,0.45)] hover:scale-105 active:scale-95 transition-all duration-200 "
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -129,7 +129,7 @@ export default function AdminApprovalManager({
             <button
               type="button"
               onClick={() => navigate("/home")}
-              className="group inline-flex items-center gap-1.5 bg-white/10 hover:bg-emerald-500 text-white border border-white/25 hover:border-emerald-300 rounded-xl text-xs sm:text-sm font-extrabold px-3.5 py-2 shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(16,185,129,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+              className="group inline-flex items-center gap-1.5 bg-white/10 hover:bg-emerald-500 text-white border border-white/25 hover:border-emerald-300 rounded-xl text-xs sm:text-sm font-extrabold px-3.5 py-2 shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(16,185,129,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 "
             >
               <svg
                 viewBox="0 0 24 24"
@@ -151,7 +151,7 @@ export default function AdminApprovalManager({
                 onClick={onLogout}
                 title="লগআউট"
                 aria-label="লগআউট"
-                className="group w-9 h-9 sm:w-10 sm:h-10 bg-linear-to-br from-amber-400 to-orange-500 hover:from-red-600 hover:to-rose-700 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+                className="group w-9 h-9 sm:w-10 sm:h-10 bg-linear-to-br from-amber-400 to-orange-500 hover:from-red-600 hover:to-rose-700 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 "
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -179,7 +179,7 @@ export default function AdminApprovalManager({
             <button
               type="button"
               onClick={() => setStatusFilter("all")}
-              className={`px-3.5 py-2 text-xs font-black border-b-2 cursor-pointer transition ${
+              className={`px-3.5 py-2 text-xs font-black border-b-2  transition ${
                 statusFilter === "all"
                   ? "bg-[#000080] text-yellow-300 border-red-600"
                   : "bg-slate-100 text-[#000080] border-slate-300 hover:bg-blue-50"
@@ -191,7 +191,7 @@ export default function AdminApprovalManager({
             <button
               type="button"
               onClick={() => setStatusFilter("approved")}
-              className={`px-3.5 py-2 text-xs font-black border-b-2 cursor-pointer transition ${
+              className={`px-3.5 py-2 text-xs font-black border-b-2  transition ${
                 statusFilter === "approved"
                   ? "bg-emerald-600 text-white border-yellow-400"
                   : "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
@@ -203,7 +203,7 @@ export default function AdminApprovalManager({
             <button
               type="button"
               onClick={() => setStatusFilter("pending")}
-              className={`px-3.5 py-2 text-xs font-black border-b-2 cursor-pointer transition ${
+              className={`px-3.5 py-2 text-xs font-black border-b-2  transition ${
                 statusFilter === "pending"
                   ? "bg-red-600 text-yellow-300 border-yellow-400"
                   : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
@@ -293,7 +293,7 @@ export default function AdminApprovalManager({
                     <button
                       type="button"
                       onClick={() => onToggleApproval(st)}
-                      className={`px-3.5 sm:px-4 py-2 text-xs font-black border-b-2 shadow-xs cursor-pointer transition-all shrink-0 ${
+                      className={`px-3.5 sm:px-4 py-2 text-xs font-black border-b-2 shadow-xs  transition-all shrink-0 ${
                         isApproved
                           ? "bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 border-b-red-600"
                           : "bg-emerald-600 hover:bg-emerald-700 text-white border-b-yellow-300"

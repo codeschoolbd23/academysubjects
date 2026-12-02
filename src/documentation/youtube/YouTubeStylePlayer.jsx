@@ -259,7 +259,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
               onClick={handleTogglePlay}
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
-              className="w-full h-full object-contain bg-black cursor-pointer"
+              className="w-full h-full object-contain bg-black "
             />
           )}
 
@@ -282,7 +282,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       type="button"
                       onClick={handleTogglePlay}
                       title={isPlaying ? "Pause" : "Play"}
-                      className="text-white hover:text-red-500 transition cursor-pointer p-1"
+                      className="text-white hover:text-red-500 transition  p-1"
                     >
                       {isPlaying ? (
                         <svg
@@ -308,7 +308,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       type="button"
                       onClick={handleStop}
                       title="Stop"
-                      className="text-white/85 hover:text-red-500 transition cursor-pointer p-1"
+                      className="text-white/85 hover:text-red-500 transition  p-1"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -324,7 +324,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                         type="button"
                         onClick={handleToggleMute}
                         title="Mute / Unmute"
-                        className="text-white hover:text-amber-400 transition cursor-pointer p-1"
+                        className="text-white hover:text-amber-400 transition  p-1"
                       >
                         {isMuted || volume === 0 ? (
                           <svg
@@ -354,7 +354,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       <button
                         type="button"
                         onClick={() => handleVolumeChange(volume - 15)}
-                        className="px-1 text-white/80 hover:text-white font-bold cursor-pointer"
+                        className="px-1 text-white/80 hover:text-white font-bold "
                       >
                         -
                       </button>
@@ -364,7 +364,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       <button
                         type="button"
                         onClick={() => handleVolumeChange(volume + 15)}
-                        className="px-1 text-white/80 hover:text-white font-bold cursor-pointer"
+                        className="px-1 text-white/80 hover:text-white font-bold "
                       >
                         +
                       </button>
@@ -379,7 +379,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       type="button"
                       onClick={() => setCcEnabled(!ccEnabled)}
                       title="Subtitles / CC"
-                      className={`px-1.5 py-0.5 text-[10px] font-bold border-b-2 transition cursor-pointer ${
+                      className={`px-1.5 py-0.5 text-[10px] font-bold border-b-2 transition  ${
                         ccEnabled
                           ? "text-white border-red-600"
                           : "text-white/70 border-transparent hover:text-white"
@@ -391,7 +391,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       type="button"
                       onClick={() => setCcLang(ccLang === "bn" ? "en" : "bn")}
                       title="Subtitle Language"
-                      className="px-1.5 py-0.5 text-[10px] font-bold text-white/85 hover:text-white bg-white/10 hover:bg-white/20 transition cursor-pointer"
+                      className="px-1.5 py-0.5 text-[10px] font-bold text-white/85 hover:text-white bg-white/10 hover:bg-white/20 transition "
                     >
                       {ccLang.toUpperCase()}
                     </button>
@@ -404,7 +404,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       type="button"
                       onClick={() => setShowSpeedMenu(!showSpeedMenu)}
                       title="Playback Speed"
-                      className="px-1.5 py-0.5 text-[11px] font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 transition cursor-pointer"
+                      className="px-1.5 py-0.5 text-[11px] font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 transition "
                     >
                       {playbackRate}x
                     </button>
@@ -416,7 +416,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                             key={rate}
                             type="button"
                             onClick={() => handleSpeedChange(rate)}
-                            className={`w-full px-3 py-1 text-left text-[11px] font-semibold hover:bg-white/15 cursor-pointer flex items-center justify-between ${
+                            className={`w-full px-3 py-1 text-left text-[11px] font-semibold hover:bg-white/15  flex items-center justify-between ${
                               playbackRate === rate
                                 ? "text-red-500 font-bold"
                                 : "text-white/85"
@@ -437,7 +437,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                   title={
                     isCurrentSaved ? "সেভ করা আছে" : "Local Storage-এ সেভ করুন"
                   }
-                  className={`p-1 transition cursor-pointer ${isCurrentSaved ? "text-amber-400" : "text-white/80 hover:text-white"}`}
+                  className={`p-1 transition  ${isCurrentSaved ? "text-amber-400" : "text-white/80 hover:text-white"}`}
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -475,7 +475,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                   type="button"
                   onClick={() => setIsTheaterMode(!isTheaterMode)}
                   title={isTheaterMode ? "Default View" : "Theater View"}
-                  className="p-1 text-white/85 hover:text-white transition cursor-pointer"
+                  className="p-1 text-white/85 hover:text-white transition "
                 >
                   {isTheaterMode ? (
                     <svg
@@ -570,7 +570,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                   key={vid.id}
                   type="button"
                   onClick={() => setSelectedVideo(vid)}
-                  className={`w-full flex items-start gap-3 p-2.5 rounded-none border text-left transition cursor-pointer ${
+                  className={`w-full flex items-start gap-3 p-2.5 rounded-none border text-left transition  ${
                     isPlayingNow
                       ? "bg-slate-100 border-slate-400"
                       : "bg-white hover:bg-slate-50 border-slate-200"

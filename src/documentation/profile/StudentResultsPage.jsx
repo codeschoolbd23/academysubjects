@@ -89,7 +89,7 @@ export default function StudentResultsPage() {
               setMobileMenuOpen(false);
               navigate(isJobTrack ? "/job" : "/home");
             }}
-            className="flex items-center gap-2.5 cursor-pointer group min-w-0"
+            className="flex items-center gap-2.5  group min-w-0"
           >
             <MedhaPulseLogo
               subtitle="স্মার্ট লার্নিং পোর্টাল"
@@ -101,7 +101,7 @@ export default function StudentResultsPage() {
             <button
               type="button"
               onClick={() => navigate(isJobTrack ? "/job" : "/home")}
-              className="inline-flex items-center gap-2 bg-orange-500 hover:bg-red-600 text-white border-b-2 border-yellow-300 px-4 py-2 rounded-none text-xs font-black transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-orange-500 hover:bg-red-600 text-white border-b-2 border-yellow-300 px-4 py-2 rounded-none text-xs font-black transition "
             >
               <span>{isJobTrack ? "জব পাতা" : "হোম পেইজ"}</span>
             </button>
@@ -110,7 +110,7 @@ export default function StudentResultsPage() {
               type="button"
               onClick={() => navigate("/profile")}
               title="আমার প্রোফাইল"
-              className="w-9 h-9 bg-white/10 hover:bg-orange-500 border border-white/25 text-yellow-300 hover:text-white rounded-none flex items-center justify-center transition cursor-pointer"
+              className="w-9 h-9 bg-white/10 hover:bg-orange-500 border border-white/25 text-yellow-300 hover:text-white rounded-none flex items-center justify-center transition "
             >
               <svg
                 viewBox="0 0 24 24"
@@ -128,7 +128,7 @@ export default function StudentResultsPage() {
               type="button"
               onClick={handleLogout}
               title="লগআউট"
-              className="w-9 h-9 bg-red-600 hover:bg-red-700 text-white border border-yellow-300/60 rounded-none flex items-center justify-center font-black transition cursor-pointer"
+              className="w-9 h-9 bg-red-600 hover:bg-red-700 text-white border border-yellow-300/60 rounded-none flex items-center justify-center font-black transition "
             >
               <svg
                 viewBox="0 0 24 24"
@@ -147,7 +147,7 @@ export default function StudentResultsPage() {
             <button
               type="button"
               onClick={() => navigate(isJobTrack ? "/job" : "/home")}
-              className="inline-flex items-center gap-1 text-xs bg-orange-500 hover:bg-red-600 text-white border-b-2 border-yellow-300 font-black px-3 py-1.5 rounded-none transition cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs bg-orange-500 hover:bg-red-600 text-white border-b-2 border-yellow-300 font-black px-3 py-1.5 rounded-none transition "
             >
               <span>{isJobTrack ? "জব" : "কুইজ"}</span>
             </button>
@@ -156,7 +156,7 @@ export default function StudentResultsPage() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="মেনু"
-              className="w-9 h-9 bg-white/15 hover:bg-orange-500 text-yellow-300 hover:text-white border border-white/25 rounded-none flex items-center justify-center font-black cursor-pointer"
+              className="w-9 h-9 bg-white/15 hover:bg-orange-500 text-yellow-300 hover:text-white border border-white/25 rounded-none flex items-center justify-center font-black "
             >
               {mobileMenuOpen ? "✕" : "☰"}
             </button>
@@ -171,7 +171,7 @@ export default function StudentResultsPage() {
                 setMobileMenuOpen(false);
                 navigate("/profile");
               }}
-              className="w-full px-3.5 py-2.5 bg-white/10 hover:bg-orange-500 text-yellow-300 hover:text-white border-l-4 border-orange-500 rounded-none flex items-center gap-2 text-xs font-black cursor-pointer"
+              className="w-full px-3.5 py-2.5 bg-white/10 hover:bg-orange-500 text-yellow-300 hover:text-white border-l-4 border-orange-500 rounded-none flex items-center gap-2 text-xs font-black "
             >
               <span>আমার প্রোফাইল</span>
             </button>
@@ -182,7 +182,7 @@ export default function StudentResultsPage() {
                 setMobileMenuOpen(false);
                 handleLogout();
               }}
-              className="w-full py-2.5 px-3.5 bg-red-600 hover:bg-red-700 text-white rounded-none text-xs font-black border-b-2 border-yellow-300 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 px-3.5 bg-red-600 hover:bg-red-700 text-white rounded-none text-xs font-black border-b-2 border-yellow-300 flex items-center justify-center gap-2 "
             >
               <span>লগআউট করুন</span>
             </button>
@@ -263,7 +263,7 @@ export default function StudentResultsPage() {
             <button
               type="button"
               onClick={() => navigate(isJobTrack ? "/job" : "/home")}
-              className="px-5 py-2.5 bg-gradient-to-r from-[#000080] to-red-600 text-yellow-300 text-xs font-black border-b-2 border-orange-500 rounded-none cursor-pointer"
+              className="px-5 py-2.5 bg-gradient-to-r from-[#000080] to-red-600 text-yellow-300 text-xs font-black border-b-2 border-orange-500 rounded-none "
             >
               এখনই পরীক্ষা দিন →
             </button>
@@ -322,7 +322,7 @@ export default function StudentResultsPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedResultForReview(r)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#000080] hover:bg-blue-900 text-white border-b-2 border-orange-500 rounded-none text-xs font-black cursor-pointer transition"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#000080] hover:bg-blue-900 text-white border-b-2 border-orange-500 rounded-none text-xs font-black  transition"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -343,7 +343,7 @@ export default function StudentResultsPage() {
                       <button
                         type="button"
                         onClick={() => setCertResult(r)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-red-600 to-orange-500 hover:from-orange-500 hover:to-red-600 text-white border-b-2 border-[#000080] rounded-none text-xs font-black cursor-pointer transition shadow-xs"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-red-600 to-orange-500 hover:from-orange-500 hover:to-red-600 text-white border-b-2 border-[#000080] rounded-none text-xs font-black  transition shadow-xs"
                       >
                         <svg
                           viewBox="0 0 24 24"

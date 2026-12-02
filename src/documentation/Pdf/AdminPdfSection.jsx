@@ -133,7 +133,7 @@ export default function AdminPdfSection({ activeSubject, pdfs = [] }) {
             <button
               type="submit"
               disabled={saving}
-              className="w-full inline-flex items-center justify-center gap-1.5 bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-4 py-2.5 border-b-2 border-yellow-400 shadow-sm transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              className="w-full inline-flex items-center justify-center gap-1.5 bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-4 py-2.5 border-b-2 border-yellow-400 shadow-sm transition-all  disabled:opacity-50 whitespace-nowrap"
             >
               <span className="text-base leading-none">+</span>
               <span>{saving ? "যুক্ত হচ্ছে..." : "PDF যুক্ত করুন"}</span>
@@ -188,7 +188,7 @@ export default function AdminPdfSection({ activeSubject, pdfs = [] }) {
                 <button
                   type="button"
                   onClick={() => handleDeletePdf(pdf.id, pdf.title)}
-                  className="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold px-3 py-1.5 transition-colors cursor-pointer shrink-0"
+                  className="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold px-3 py-1.5 transition-colors  shrink-0"
                 >
                   ডিলিট
                 </button>

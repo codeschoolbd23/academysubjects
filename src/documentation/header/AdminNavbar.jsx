@@ -47,7 +47,7 @@ export default function AdminNavbar({
         {/* ১. বামপাশে লোগো ও টাইটেল */}
         <div
           onClick={() => navigate("/admin")}
-          className="flex items-center gap-2.5 text-left shrink-0 cursor-pointer"
+          className="flex items-center gap-2.5 text-left shrink-0 "
         >
           <div>
             <div className="flex items-center gap-1.5">
@@ -65,7 +65,7 @@ export default function AdminNavbar({
           <button
             type="button"
             onClick={() => navigate("/admin/approval")}
-            className="group relative inline-flex items-center gap-1.5 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 hover:border-yellow-300 border-b-2 border-b-sky-400 text-xs font-extrabold px-3 py-2 hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap cursor-pointer"
+            className="group relative inline-flex items-center gap-1.5 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 hover:border-yellow-300 border-b-2 border-b-sky-400 text-xs font-extrabold px-3 py-2 hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap "
           >
             <svg
               viewBox="0 0 24 24"
@@ -99,7 +99,7 @@ export default function AdminNavbar({
                     setAdminSector(sec.id);
                     if (setAdminClassFilter) setAdminClassFilter("all");
                   }}
-                  className={`px-2.5 py-1.5 text-xs font-black transition whitespace-nowrap cursor-pointer ${
+                  className={`px-2.5 py-1.5 text-xs font-black transition whitespace-nowrap  ${
                     adminSector === sec.id
                       ? "bg-yellow-400 text-[#000080] border-b-2 border-red-600 shadow-xs"
                       : "text-white/80 hover:text-yellow-300"
@@ -116,7 +116,7 @@ export default function AdminNavbar({
             <select
               value={adminClassFilter || "all"}
               onChange={(e) => setAdminClassFilter(e.target.value)}
-              className="max-w-[160px] bg-[#000050] hover:bg-[#000040] text-yellow-300 border border-white/25 border-b-2 border-b-yellow-400 text-xs font-extrabold px-2.5 py-2 focus:outline-none cursor-pointer transition truncate"
+              className="max-w-[160px] bg-[#000050] hover:bg-[#000040] text-yellow-300 border border-white/25 border-b-2 border-b-yellow-400 text-xs font-extrabold px-2.5 py-2 focus:outline-none  transition truncate"
             >
               <option value="all" className="text-gray-900 bg-white">
                 {adminSector === "job"
@@ -144,7 +144,7 @@ export default function AdminNavbar({
               onClick={() => setDesktopMoreOpen((prev) => !prev)}
               title="আরও অপশন (প্রোফাইল, স্টুডেন্ট ভিউ, লগআউট)"
               aria-label="আরও অপশন"
-              className="w-9 h-9 bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-yellow-300 border-2 border-white/80 rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all duration-200 cursor-pointer"
+              className="w-9 h-9 bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-yellow-300 border-2 border-white/80 rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all duration-200 "
             >
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
                 <circle cx="12" cy="5" r="2.2" />
@@ -169,7 +169,7 @@ export default function AdminNavbar({
                         setDesktopMoreOpen(false);
                         onOpenProfile();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-black text-[#000080] hover:bg-[#000080] hover:text-yellow-300 transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-black text-[#000080] hover:bg-[#000080] hover:text-yellow-300 transition-colors "
                     >
                       <span>👤</span>
                       <span>অ্যাডমিন প্রোফাইল</span>
@@ -183,7 +183,7 @@ export default function AdminNavbar({
                         setDesktopMoreOpen(false);
                         onGoStudentView();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-black text-emerald-800 hover:bg-emerald-600 hover:text-white transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-black text-emerald-800 hover:bg-emerald-600 hover:text-white transition-colors "
                     >
                       <span>👁️</span>
                       <span>স্টুডেন্ট ভিউ</span>
@@ -197,7 +197,7 @@ export default function AdminNavbar({
                         setDesktopMoreOpen(false);
                         onLogout();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-black text-red-600 hover:bg-red-600 hover:text-yellow-300 border-t border-slate-100 transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-black text-red-600 hover:bg-red-600 hover:text-yellow-300 border-t border-slate-100 transition-colors "
                     >
                       <span>⏻</span>
                       <span>লগআউট</span>
@@ -215,7 +215,7 @@ export default function AdminNavbar({
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label="মেনু খুলুন"
-            className="relative w-10 h-10 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-2 border-yellow-400/60 flex items-center justify-center transition-colors cursor-pointer"
+            className="relative w-10 h-10 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-2 border-yellow-400/60 flex items-center justify-center transition-colors "
           >
             {pendingCount > 0 && !mobileMenuOpen && (
               <span className="absolute -top-1.5 -right-1.5 bg-red-600 text-white rounded-full text-[9px] font-black px-1.5 py-0.2 border border-white animate-pulse">
@@ -271,7 +271,7 @@ export default function AdminNavbar({
                     setAdminSector(sec.id);
                     if (setAdminClassFilter) setAdminClassFilter("all");
                   }}
-                  className={`py-2 text-xs font-black transition cursor-pointer ${
+                  className={`py-2 text-xs font-black transition  ${
                     adminSector === sec.id
                       ? "bg-yellow-400 text-[#000080] border-b-2 border-red-600"
                       : "text-white/80 hover:text-yellow-300"
@@ -317,7 +317,7 @@ export default function AdminNavbar({
             onClick={() =>
               handleMobileAction(() => navigate("/admin/approval"))
             }
-            className="w-full flex items-center justify-between px-3.5 py-2.5 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border-l-4 border-l-sky-400 text-xs font-black transition-colors cursor-pointer"
+            className="w-full flex items-center justify-between px-3.5 py-2.5 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border-l-4 border-l-sky-400 text-xs font-black transition-colors "
           >
             <span className="flex items-center gap-2">
               <span>🛡️</span>
@@ -334,7 +334,7 @@ export default function AdminNavbar({
             <button
               type="button"
               onClick={() => handleMobileAction(onOpenProfile)}
-              className="w-full flex items-center gap-2 px-3.5 py-2.5 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border-l-4 border-l-yellow-400 text-xs font-black transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2 px-3.5 py-2.5 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border-l-4 border-l-yellow-400 text-xs font-black transition-colors "
             >
               <span>👤</span>
               <span>অ্যাডমিন প্রোফাইল</span>
@@ -345,7 +345,7 @@ export default function AdminNavbar({
             <button
               type="button"
               onClick={() => handleMobileAction(onGoStudentView)}
-              className="w-full flex items-center gap-2 px-3.5 py-2.5 bg-white/10 hover:bg-emerald-500 text-white border-l-4 border-l-emerald-400 text-xs font-black transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2 px-3.5 py-2.5 bg-white/10 hover:bg-emerald-500 text-white border-l-4 border-l-emerald-400 text-xs font-black transition-colors "
             >
               <span>👁️</span>
               <span>স্টুডেন্ট ভিউ</span>
@@ -356,7 +356,7 @@ export default function AdminNavbar({
             <button
               type="button"
               onClick={() => handleMobileAction(onLogout)}
-              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-linear-to-r from-red-600 to-rose-700 text-white border-b-2 border-yellow-300 text-xs font-black shadow-md cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-linear-to-r from-red-600 to-rose-700 text-white border-b-2 border-yellow-300 text-xs font-black shadow-md "
             >
               <span>⏻</span>
               <span>লগআউট</span>

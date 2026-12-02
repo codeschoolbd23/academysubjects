@@ -1,74 +1,89 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  sendEmailVerification,
-  signOut,
-  sendPasswordResetEmail,
-  GoogleAuthProvider,
   signInWithPopup,
+  GoogleAuthProvider,
+  sendEmailVerification,
+  sendPasswordResetEmail,
   onAuthStateChanged,
+  signOut,
 } from "firebase/auth";
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
-import { isTrustedEmail } from "../utils/emailValidator";
+import {
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp,
+} from "firebase/firestore";
 import { auth, db } from "../../firebase";
 import { ADMIN_EMAIL } from "../../config";
+import { CLASS_OPTIONS } from "../constants/classes";
+import MedhaPulseLogo from "../brand/MedhaPulseLogo";
+
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
-  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
-  const [emailError, setEmailError] = useState(""); // সরাসরি ইমেইল বক্সের নিচে দেখানোর জন্য
-  const [message, setMessage] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [studentClass, setStudentClass] = useState("");
+  const [rollNumber, setRollNumber] = useState("");
+  const [phone, setPhone] = useState("");
 
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [unverifiedUser, setUnverifiedUser] = useState(null);
 
   const navigate = useNavigate();
 
-  // লগইন সফল হওয়ার পর ইউজারের প্রোফাইল চেক করে সঠিক রাউটে পাঠানো
   const redirectUserByTrack = async (uid, userEmail) => {
-    if (userEmail?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+    if (userEmail && userEmail.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
       navigate("/admin", { replace: true });
       return;
     }
 
     try {
-      const userSnap = await getDoc(doc(db, "users", uid));
-      const userData = userSnap.exists() ? userSnap.data() : {};
-      const cls = String(
-        userData.studentClass || userData.track || "",
-      ).toLowerCase();
-
-      // প্রোফাইলে Job / চাকরি সিলেক্ট করা থাকলে সরাসরি /job পেজে যাবে, একাডেমিতে যাবে না
-      if (cls.includes("job") || cls.includes("চাকরি") || cls.includes("bcs")) {
-        navigate("/job", { replace: true });
-      } else {
-        navigate("/home", { replace: true });
-      }
-    } catch {
-      navigate("/home", { replace: true });
-    }
-  };
-  // ইউজার ইতিমধ্যে লগইন করা থাকলে স্বয়ংক্রিয়ভাবে তার ড্যাশবোর্ডে পাঠিয়ে দেওয়া
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
-        const emailLower = (currentUser.email || "").toLowerCase();
+      const snap = await getDoc(doc(db, "users", uid));
+      if (snap.exists()) {
+        const data = snap.data();
+        const clsLower = String(
+          data.studentClass || data.track || "",
+        ).toLowerCase();
         if (
-          emailLower === ADMIN_EMAIL.toLowerCase() ||
-          currentUser.emailVerified
+          clsLower.includes("job") ||
+          clsLower.includes("চাকরি") ||
+          clsLower.includes("bcs")
         ) {
-          await redirectUserByTrack(currentUser.uid, currentUser.email);
+          navigate("/job", { replace: true });
+          return;
         }
       }
-    });
-    return () => unsubscribe();
-  }, []);
+    } catch (err) {
+      console.error("Redirect check error:", err);
+    }
 
-  // ১. এক ক্লিকে Google Sign-In
+    navigate("/home", { replace: true });
+  };
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (currentUser) => {
+      if (!currentUser) return;
+
+      if (
+        currentUser.email &&
+        currentUser.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() &&
+        !currentUser.emailVerified
+      ) {
+        return;
+      }
+
+      await redirectUserByTrack(currentUser.uid, currentUser.email);
+    });
+    return () => unsub();
+  }, [navigate]);
+
+  // ১. সুরক্ষিত Google Sign-In (আগে সেভ করা নাম কখনোই পরিবর্তন হবে না)
   const handleGoogleLogin = async () => {
     setError("");
     setMessage("");
@@ -79,19 +94,30 @@ export default function LoginPage() {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
+      const userRef = doc(db, "users", user.uid);
+      const existingSnap = await getDoc(userRef);
+      const existingData = existingSnap.exists() ? existingSnap.data() : {};
+
+      // আগে থেকে প্রোফাইলে নাম সেভ করা থাকলে সেটিই স্থায়ী থাকবে
+      const preservedName =
+        existingData.name || existingData.fullName || user.displayName || "";
+
       await setDoc(
-        doc(db, "users", user.uid),
+        userRef,
         {
-          name: user.displayName || "",
-          email: user.email,
-          photoURL: user.photoURL || "",
-          role: user.email === ADMIN_EMAIL ? "admin" : "student",
+          name: preservedName,
+          fullName: preservedName,
+          email: user.email || existingData.email || "",
+          photoURL: existingData.photoURL || user.photoURL || "",
+          role:
+            user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+              ? "admin"
+              : existingData.role || "student",
           lastLogin: serverTimestamp(),
         },
         { merge: true },
       );
 
-      // প্রোফাইল চেক করে সরাসরি /job অথবা /home পেজে পাঠানো
       await redirectUserByTrack(user.uid, user.email);
     } catch (err) {
       console.error(err);
@@ -102,373 +128,318 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
-
-  // ২. নতুন অ্যাকাউন্ট তৈরি ও লগইন হ্যান্ডলার
-  const handleFormSubmit = async (e) => {
+  // ২. ইমেইল ও পাসওয়ার্ড দিয়ে লগইন অথবা নতুন অ্যাকাউন্ট তৈরি
+  const handleEmailAuth = async (e) => {
     e.preventDefault();
     setError("");
-    setEmailError("");
     setMessage("");
-    const cleanEmail = email.trim().toLowerCase();
-
-    if (!cleanEmail) {
-      setEmailError("অনুগ্রহ করে আপনার সঠিক Gmail বা ইমেইল ঠিকানা লিখুন।");
-      return;
-    }
-
-    const basicEmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!basicEmailRegex.test(cleanEmail)) {
-      setEmailError(
-        "সঠিক Gmail বা ইমেইল ঠিকানা দিন (যেমন: example@gmail.com)।",
-      );
-      return;
-    }
-
-    if (!password) {
-      setError("অনুগ্রহ করে পাসওয়ার্ড দিন।");
-      return;
-    }
-
+    setUnverifiedUser(null);
     setLoading(true);
+
     try {
       if (isRegister) {
-        if (!isTrustedEmail(cleanEmail)) {
-          setEmailError(
-            "ভুল বা অস্থায়ী ইমেইল গ্রহণযোগ্য নয়! সঠিক Gmail, Yahoo বা প্রাতিষ্ঠানিক ইমেইল দিন।",
+        if (!fullName.trim() || !studentClass.trim()) {
+          setError(
+            "অনুগ্রহ করে আপনার পূর্ণ নাম এবং শ্রেণি/ট্র্যাক নির্বাচন করুন।",
           );
           setLoading(false);
           return;
         }
 
-        const userCred = await createUserWithEmailAndPassword(
+        const cred = await createUserWithEmailAndPassword(
           auth,
-          cleanEmail,
+          email.trim(),
           password,
         );
 
-        await setDoc(
-          doc(db, "users", userCred.user.uid),
-          {
-            name: fullName.trim() || cleanEmail.split("@"),
-            email: cleanEmail,
-            role:
-              cleanEmail === ADMIN_EMAIL.toLowerCase() ? "admin" : "student",
-            isApproved: false,
-            createdAt: serverTimestamp(),
-          },
-          { merge: true },
-        );
+        await setDoc(doc(db, "users", cred.user.uid), {
+          uid: cred.user.uid,
+          name: fullName.trim(),
+          fullName: fullName.trim(),
+          isNameLocked: true,
+          studentClass: studentClass.trim(),
+          isClassLocked: true,
+          rollNumber: rollNumber.trim(),
+          roll: rollNumber.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          role:
+            email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase()
+              ? "admin"
+              : "student",
+          isApproved: email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase(),
+          createdAt: serverTimestamp(),
+        });
 
-        await sendEmailVerification(userCred.user);
+        await sendEmailVerification(cred.user);
         await signOut(auth);
 
         setMessage(
-          `আপনার "${cleanEmail}" ঠিকানায় ভেরিফিকেশন লিংক পাঠানো হয়েছে! ইনবক্স বা Spam চেক করে ভেরিফাই করে লগইন করুন।`,
+          "অ্যাকাউন্ট তৈরি হয়েছে! আপনার ইমেইলে পাঠানো ভেরিফিকেশন লিংকে ক্লিক করে লগইন করুন।",
         );
         setIsRegister(false);
-        setPassword("");
       } else {
-        const userCred = await signInWithEmailAndPassword(
+        const cred = await signInWithEmailAndPassword(
           auth,
-          cleanEmail,
+          email.trim(),
           password,
         );
 
         if (
-          cleanEmail !== ADMIN_EMAIL.toLowerCase() &&
-          !userCred.user.emailVerified
+          cred.user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase() &&
+          !cred.user.emailVerified
         ) {
-          setEmailError(
-            "এই Gmail/ইমেইলটি এখনো Verified নয় (Unverified)! ইনবক্স বা Spam থেকে ভেরিফিকেশন লিংকে ক্লিক করুন।",
+          setUnverifiedUser(cred.user);
+          setError(
+            "আপনার ইমেইলটি এখনো ভেরিফাই করা হয়নি। ইনবক্স বা স্প্যাম ফোল্ডার চেক করুন।",
           );
-
-          const resend = window.confirm(
-            "আপনার ইমেইলটি Unverified! নতুন করে ভেরিফিকেশন লিংক পাঠাবো?",
-          );
-          if (resend) {
-            await sendEmailVerification(userCred.user);
-            setMessage(
-              `নতুন ভেরিফিকেশন লিংক "${cleanEmail}" ঠিকানায় পাঠানো হয়েছে!`,
-            );
-          }
-
           await signOut(auth);
           setLoading(false);
           return;
         }
 
-        // প্রোফাইল চেক করে সরাসরি /job অথবা /home পেজে পাঠানো
-        await redirectUserByTrack(userCred.user.uid, cleanEmail);
+        await redirectUserByTrack(cred.user.uid, cred.user.email);
       }
     } catch (err) {
-      if (err.code === "auth/email-already-in-use") {
-        setEmailError("এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।");
-      } else if (err.code === "auth/invalid-email") {
-        setEmailError("সঠিক Gmail বা ইমেইল ঠিকানা দিন (Invalid Email)!");
+      console.error(err);
+      if (err.code === "auth/invalid-credential") {
+        setError("ইমেইল অথবা পাসওয়ার্ড ভুল হয়েছে।");
+      } else if (err.code === "auth/email-already-in-use") {
+        setError("এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে।");
       } else if (err.code === "auth/weak-password") {
         setError("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
-      } else if (
-        err.code === "auth/invalid-credential" ||
-        err.code === "auth/wrong-password" ||
-        err.code === "auth/user-not-found"
-      ) {
-        setEmailError(
-          "সঠিক Gmail/ইমেইল অথবা পাসওয়ার্ড দিন (Incorrect Email or Password)!",
-        );
       } else {
-        setError("লগইন করতে সমস্যা হচ্ছে। আবার চেষ্টা করুন।");
+        setError("লগইন করতে সমস্যা হয়েছে: " + err.message);
       }
     } finally {
       setLoading(false);
     }
   };
 
-  // ৩. পাসওয়ার্ড রিসেট
+  const handleResendVerification = async () => {
+    if (!unverifiedUser) return;
+    try {
+      await sendEmailVerification(unverifiedUser);
+      setMessage("নতুন ভেরিফিকেশন ইমেইল পাঠানো হয়েছে!");
+      setError("");
+    } catch (err) {
+      setError("ইমেইল পাঠাতে সমস্যা হয়েছে: " + err.message);
+    }
+  };
+
   const handleForgotPassword = async () => {
-    setError("");
-    setMessage("");
     if (!email.trim()) {
-      setError("পাসওয়ার্ড রিসেট করতে প্রথমে আপনার ইমেইল লিখুন।");
+      setError("পাসওয়ার্ড রিসেট করতে ওপরের বক্সে আপনার ইমেইল লিখুন।");
       return;
     }
     try {
       await sendPasswordResetEmail(auth, email.trim());
-      setMessage("আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।");
-    } catch {
-      setError("পাসওয়ার্ড রিসেট লিংক পাঠানো যায়নি। সঠিক ইমেইল দিন।");
+      setMessage(
+        `পাসওয়ার্ড রিসেট লিংক "${email.trim()}" ঠিকানায় পাঠানো হয়েছে!`,
+      );
+      setError("");
+    } catch (err) {
+      setError("রিসেট ইমেইল পাঠাতে সমস্যা হয়েছে: " + err.message);
     }
   };
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 font-sans text-left">
-      <header className="sticky top-0 z-50 w-full bg-linear-to-r from-[#000066] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-lg text-white">
-        <div className="w-full h-1 flex">
+    <div className="min-h-screen bg-gradient-to-br from-[#000070] via-[#000080] to-slate-900 flex items-center justify-center p-4 font-sans">
+      <div className="bg-white max-w-md w-full border-2 border-[#000080] border-b-4 border-b-red-600 shadow-2xl overflow-hidden text-left">
+        {/* উপরের ত্রি-রঙা অ্যাকসেন্ট বার */}
+        <div className="w-full h-1.5 flex">
           <div className="flex-1 bg-[#000080]" />
-          <div className="flex-1 bg-yellow-400" />
           <div className="flex-1 bg-red-600" />
+          <div className="flex-1 bg-orange-500" />
         </div>
 
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-yellow-300 to-amber-500 text-[#000080] border-2 border-white rounded-full flex items-center justify-center shrink-0 shadow-md">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-5 h-5"
-              >
-                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                <path d="M6 12v5c3 3 9 3 12 0v-5" />
-              </svg>
-            </div>
-            <div>
-              <span className="block text-base sm:text-xl font-black tracking-tight text-white leading-none">
-                মেধাপালস
-              </span>
-              <span className="block text-[10px] sm:text-xs font-semibold text-amber-200/90 mt-1">
-                অনলাইন কুইজ ও ডিজিটাল স্টাডি প্ল্যাটফর্ম
-              </span>
-            </div>
-          </div>
+        {/* ব্র্যান্ড হেডার */}
+        <div className="bg-linear-to-r from-[#000080] via-blue-950 to-red-900 px-6 py-4 text-center text-white border-b-2 border-yellow-400">
+
+            <MedhaPulseLogo />
         </div>
-      </header>
 
-      <main className="flex-1 w-full py-6 sm:py-10 px-3.5 sm:px-4 flex flex-col items-center justify-center">
-        <div className="w-full max-w-md bg-white border-2 border-[#000080]/20 border-b-4 border-b-[#000080] shadow-xl overflow-hidden">
-          <div className="w-full h-1.5 flex">
-            <div className="flex-1 bg-[#000080]" />
-            <div className="flex-1 bg-yellow-400" />
-            <div className="flex-1 bg-red-600" />
+        <div className="p-5 sm:p-6 space-y-4">
+          {error && (
+            <div className="bg-red-50 border-l-4 border-red-600 text-red-700 p-3 text-xs font-bold space-y-1.5">
+              <p>{error}</p>
+              {unverifiedUser && (
+                <button
+                  type="button"
+                  onClick={handleResendVerification}
+                  className="underline font-black text-[#000080] "
+                >
+                  পুনরায় ভেরিফিকেশন ইমেইল পাঠান →
+                </button>
+              )}
+            </div>
+          )}
+
+          {message && (
+            <div className="bg-emerald-50 border-l-4 border-emerald-600 text-emerald-800 p-3 text-xs font-bold">
+              {message}
+            </div>
+          )}
+
+          {/* এক ক্লিকে Google লগইন বাটন */}
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            disabled={loading}
+            className="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border-2 border-[#000080]/25 hover:border-[#000080] text-[#000080] font-black text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-xs transition "
+          >
+            <svg viewBox="0 0 24 24" className="w-5 h-5">
+              <path
+                fill="#EA4335"
+                d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
+              />
+              <path
+                fill="#4285F4"
+                d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21 7.4 24 12 24z"
+              />
+            </svg>
+            <span>Google দিয়ে প্রবেশ করুন</span>
+          </button>
+
+          <div className="relative flex items-center justify-center">
+            <div className="border-t border-slate-200 w-1/3" />
+            <span className="bg-white px-2 text-[11px] font-bold text-slate-400 uppercase">
+              অথবা ইমেইল দিয়ে
+            </span>
+            <div className="border-t border-slate-200 w-1/3" />
           </div>
 
-          <div className="p-5 sm:p-7 space-y-5">
-            <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 border border-slate-200">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsRegister(false);
-                  setError("");
-                  setMessage("");
-                }}
-                className={`py-2.5 text-xs sm:text-sm font-black border-b-2 transition-all cursor-pointer ${
-                  !isRegister
-                    ? "bg-[#000080] text-yellow-300 border-red-600 shadow-sm"
-                    : "bg-transparent text-slate-600 border-transparent hover:text-[#000080]"
-                }`}
-              >
-                🔐 লগইন করুন
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setIsRegister(true);
-                  setError("");
-                  setMessage("");
-                }}
-                className={`py-2.5 text-xs sm:text-sm font-black border-b-2 transition-all cursor-pointer ${
-                  isRegister
-                    ? "bg-[#000080] text-yellow-300 border-red-600 shadow-sm"
-                    : "bg-transparent text-slate-600 border-transparent hover:text-[#000080]"
-                }`}
-              >
-                ✨ নতুন অ্যাকাউন্ট
-              </button>
-            </div>
-
-            <div className="text-center">
-              <h2 className="text-lg sm:text-xl font-black text-[#000080]">
-                {isRegister
-                  ? "শিক্ষার্থী নিবন্ধন ফর্ম"
-                  : "আপনার অ্যাকাউন্টে প্রবেশ করুন"}
-              </h2>
-              <p className="text-xs font-medium text-slate-500 mt-1">
-                {isRegister
-                  ? "সঠিক ইমেইল দিয়ে অ্যাকাউন্ট তৈরি করে কুইজ ও নোটস শুরু করুন।"
-                  : "কুইজ, ভিডিও লেকচার ও ফলাফল দেখতে লগইন করুন।"}
-              </p>
-            </div>
-
-            {error && (
-              <div className="p-3 bg-red-50 border-l-4 border-red-600 text-red-700 text-xs font-bold">
-                ⚠️ {error}
-              </div>
-            )}
-            {message && (
-              <div className="p-3 bg-emerald-50 border-l-4 border-emerald-600 text-emerald-800 text-xs font-bold">
-                ✅ {message}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={loading}
-              className="w-full bg-white hover:bg-blue-50/70 text-[#000080] font-black text-xs sm:text-sm py-3 px-4 border-2 border-slate-200 hover:border-[#000080] border-b-4 border-b-orange-500 shadow-2xs hover:-translate-y-0.5 transition-all flex items-center justify-center gap-3 cursor-pointer"
-            >
-              <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
-                />
-              </svg>
-              <span>Google অ্যাকাউন্ট দিয়ে সরাসরি প্রবেশ করুন</span>
-            </button>
-            <div className="flex items-center gap-3 my-1">
-              <div className="h-[1.5px] bg-slate-200 flex-1" />
-              <span className="text-[11px] font-extrabold text-slate-500 whitespace-nowrap shrink-0">
-                অথবা ইমেইল দিয়ে
-              </span>
-              <div className="h-[1.5px] bg-slate-200 flex-1" />
-            </div>
-
-            <form onSubmit={handleFormSubmit} className="space-y-3.5">
-              {isRegister && (
+          <form onSubmit={handleEmailAuth} className="space-y-3">
+            {isRegister && (
+              <>
                 <div>
-                  <label className="block text-xs font-extrabold text-[#000080] mb-1">
+                  <label className="block text-xs font-black text-[#000080] mb-1">
                     পূর্ণ নাম *
                   </label>
                   <input
                     type="text"
-                    required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="আপনার পূর্ণ নাম লিখুন..."
-                    className="w-full bg-slate-50 border-2 border-slate-200 focus:border-[#000080] focus:bg-white px-3.5 py-2.5 text-sm font-bold text-[#000080] focus:outline-none transition-colors"
-                  />
-                </div>
-              )}
-              <div>
-                <label className="block text-xs font-extrabold text-[#000080] mb-1">
-                  Gmail / ইমেইল ঠিকানা *
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (emailError) setEmailError("");
-                  }}
-                  placeholder="example@gmail.com"
-                  className={`w-full px-3.5 py-2.5 text-sm font-bold text-[#000080] focus:outline-none transition-colors border-2 ${
-                    emailError
-                      ? "bg-red-50/70 border-red-600 focus:border-red-600"
-                      : "bg-slate-50 border-slate-200 focus:border-[#000080] focus:bg-white"
-                  }`}
-                />
-                {emailError && (
-                  <p className="mt-1.5 text-[11px] font-extrabold text-red-600 flex items-center gap-1">
-                    <span>⚠️</span>
-                    <span>{emailError}</span>
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-extrabold text-[#000080]">
-                    পাসওয়ার্ড *
-                  </label>
-                  {!isRegister && (
-                    <button
-                      type="button"
-                      onClick={handleForgotPassword}
-                      className="text-[11px] font-extrabold text-orange-600 hover:text-red-600 cursor-pointer"
-                    >
-                      পাসওয়ার্ড ভুলে গেছেন?
-                    </button>
-                  )}
-                </div>
-
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
+                    placeholder="আপনার পূর্ণ নাম লিখুন"
                     required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড..."
-                    className="w-full bg-slate-50 border-2 border-slate-200 focus:border-[#000080] focus:bg-white px-3.5 py-2.5 pr-11 text-sm font-bold text-[#000080] focus:outline-none transition-colors"
+                    className="w-full bg-slate-50 border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none focus:border-[#000080]"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-black text-[#000080] mb-1">
+                    শ্রেণি / প্রস্তুতি ট্র্যাক *
+                  </label>
+                  <select
+                    value={studentClass}
+                    onChange={(e) => setStudentClass(e.target.value)}
+                    required
+                    className="w-full bg-slate-50 border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none focus:border-[#000080]"
+                  >
+                    <option value="">নির্বাচন করুন</option>
+                    {CLASS_OPTIONS.map((cls) => (
+                      <option key={cls} value={cls}>
+                        {cls}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={rollNumber}
+                    onChange={(e) => setRollNumber(e.target.value)}
+                    placeholder="রোল নম্বর"
+                    className="w-full bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-bold text-[#000080]"
+                  />
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="মোবাইল নম্বর"
+                    className="w-full bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-bold text-[#000080]"
+                  />
+                </div>
+              </>
+            )}
+
+            <div>
+              <label className="block text-xs font-black text-[#000080] mb-1">
+                ইমেইল ঠিকানা *
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="example@gmail.com"
+                required
+                className="w-full bg-slate-50 border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none focus:border-[#000080]"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-black text-[#000080]">
+                  পাসওয়ার্ড *
+                </label>
+                {!isRegister && (
                   <button
                     type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-black text-slate-500 hover:text-[#000080] cursor-pointer"
+                    onClick={handleForgotPassword}
+                    className="text-[11px] font-bold text-red-600 hover:underline "
                   >
-                    {showPassword ? "🙈" : "👁️"}
+                    পাসওয়ার্ড ভুলে গেছেন?
                   </button>
-                </div>
+                )}
               </div>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+                className="w-full bg-slate-50 border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none focus:border-[#000080]"
+              />
+            </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-linear-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white font-black text-xs sm:text-sm py-3 px-4 border-b-2 border-yellow-400 shadow-md hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-50"
-              >
-                {loading
-                  ? "অপেক্ষা করুন..."
-                  : isRegister
-                    ? "✨ অ্যাকাউন্ট তৈরি করুন"
-                    : "🚀 লগইন করুন"}
-              </button>
-            </form>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-2.5 bg-gradient-to-r from-[#000080] to-red-600 hover:from-red-600 hover:to-[#000080] text-yellow-300 hover:text-white border-b-2 border-orange-500 text-xs sm:text-sm font-black  transition shadow-md"
+            >
+              {loading
+                ? "অপেক্ষা করুন..."
+                : isRegister
+                  ? "নতুন অ্যাকাউন্ট তৈরি করুন"
+                  : "লগইন করুন →"}
+            </button>
+          </form>
+
+          <div className="pt-2 border-t border-slate-200 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                setIsRegister((prev) => !prev);
+                setError("");
+                setMessage("");
+              }}
+              className="text-xs font-extrabold text-[#000080] hover:text-red-600 "
+            >
+              {isRegister
+                ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন"
+                : "নতুন শিক্ষার্থী? নতুন অ্যাকাউন্ট খুলুন"}
+            </button>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

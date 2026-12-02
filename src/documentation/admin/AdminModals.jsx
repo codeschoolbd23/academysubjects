@@ -174,7 +174,7 @@ export default function AdminModals({
                 <button
                   type="button"
                   onClick={() => setSubjectAddMode("single")}
-                  className={`px-3 py-1.5 text-xs font-extrabold rounded-lg transition cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-extrabold rounded-lg transition  ${
                     subjectAddMode === "single"
                       ? "bg-[#000080] text-yellow-300 shadow-2xs"
                       : "text-slate-600 hover:bg-white"
@@ -185,7 +185,7 @@ export default function AdminModals({
                 <button
                   type="button"
                   onClick={() => setSubjectAddMode("multi")}
-                  className={`px-3 py-1.5 text-xs font-extrabold rounded-lg transition cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-extrabold rounded-lg transition  ${
                     subjectAddMode === "multi"
                       ? "bg-emerald-600 text-white shadow-2xs"
                       : "text-slate-600 hover:bg-white"
@@ -255,7 +255,7 @@ export default function AdminModals({
                           `[\n  { "title": "বাংলা ভাষা ও সাহিত্য", "subtitle": "Bangla", "badge": "বা" },\n  { "title": "English Language", "subtitle": "English", "badge": "EN" },\n  { "title": "সাধারণ বিজ্ঞান", "subtitle": "General Science", "badge": "SC" },\n  { "title": "কম্পিউটার ও তথ্যপ্রযুক্তি (ICT)", "subtitle": "ICT", "badge": "IC" }\n]`,
                         )
                       }
-                      className="text-[11px] bg-amber-100 hover:bg-amber-200 text-[#000080] border border-amber-300 font-black px-2.5 py-1 rounded-lg cursor-pointer"
+                      className="text-[11px] bg-amber-100 hover:bg-amber-200 text-[#000080] border border-amber-300 font-black px-2.5 py-1 rounded-lg "
                     >
                       ✨ স্যাম্পল JSON বসান
                     </button>
@@ -286,7 +286,7 @@ export default function AdminModals({
                         key={cls}
                         type="button"
                         onClick={() => toggleSubClassOption(cls)}
-                        className={`px-2.5 py-1 text-xs font-extrabold rounded-lg border transition cursor-pointer ${
+                        className={`px-2.5 py-1 text-xs font-extrabold rounded-lg border transition  ${
                           isSelected
                             ? "bg-[#000080] text-yellow-300 border-red-600 shadow-2xs"
                             : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
@@ -311,14 +311,14 @@ export default function AdminModals({
                 <button
                   type="button"
                   onClick={onCloseSubjectModal}
-                  className="px-4 py-2 text-xs sm:text-sm font-bold text-gray-600 hover:bg-gray-100 rounded-xl cursor-pointer"
+                  className="px-4 py-2 text-xs sm:text-sm font-bold text-gray-600 hover:bg-gray-100 rounded-xl "
                 >
                   বাতিল
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="bg-[#16697a] hover:bg-[#000080] text-white text-xs sm:text-sm font-black px-5 py-2 rounded-xl shadow-xs cursor-pointer transition"
+                  className="bg-[#16697a] hover:bg-[#000080] text-white text-xs sm:text-sm font-black px-5 py-2 rounded-xl shadow-xs  transition"
                 >
                   {isSaving
                     ? "সেভ হচ্ছে..."
@@ -375,14 +375,14 @@ export default function AdminModals({
                 <button
                   type="button"
                   onClick={onCloseQuizModal}
-                  className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl cursor-pointer"
+                  className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl "
                 >
                   বাতিল
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="bg-amber-500 hover:bg-amber-600 text-gray-950 text-sm font-semibold px-5 py-2 rounded-xl cursor-pointer"
+                  className="bg-amber-500 hover:bg-amber-600 text-gray-950 text-sm font-semibold px-5 py-2 rounded-xl "
                 >
                   {isSaving ? "তৈরি হচ্ছে..." : "কুইজ সেট তৈরি করুন"}
                 </button>

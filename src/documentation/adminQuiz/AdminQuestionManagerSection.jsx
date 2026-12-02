@@ -184,7 +184,7 @@ export default function AdminQuestionManagerSection({
                     setImportMode("paste");
                     setJsonText(SAMPLE_LATEX_JSON);
                   }}
-                  className="bg-amber-400 hover:bg-amber-300 text-[#000080] text-[10px] font-black px-2.5 py-1 border-b-2 border-red-600 cursor-pointer transition"
+                  className="bg-amber-400 hover:bg-amber-300 text-[#000080] text-[10px] font-black px-2.5 py-1 border-b-2 border-red-600  transition"
                 >
                   📋 LaTeX উদাহরণ বসান
                 </button>
@@ -194,7 +194,7 @@ export default function AdminQuestionManagerSection({
                 <button
                   type="button"
                   onClick={() => setImportMode("paste")}
-                  className={`flex-1 py-2 text-xs font-black border-b-2 cursor-pointer transition ${
+                  className={`flex-1 py-2 text-xs font-black border-b-2  transition ${
                     importMode === "paste"
                       ? "bg-[#000080] text-yellow-300 border-red-600"
                       : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
@@ -206,7 +206,7 @@ export default function AdminQuestionManagerSection({
                 <button
                   type="button"
                   onClick={() => setImportMode("file")}
-                  className={`flex-1 py-2 text-xs font-black border-b-2 cursor-pointer transition ${
+                  className={`flex-1 py-2 text-xs font-black border-b-2  transition ${
                     importMode === "file"
                       ? "bg-[#000080] text-yellow-300 border-red-600"
                       : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
@@ -221,7 +221,7 @@ export default function AdminQuestionManagerSection({
                   type="file"
                   accept=".json,application/json"
                   onChange={handleJsonFileUpload}
-                  className="w-full bg-white border-2 border-blue-200 p-2 text-xs font-bold text-[#000080] cursor-pointer"
+                  className="w-full bg-white border-2 border-blue-200 p-2 text-xs font-bold text-[#000080] "
                 />
               )}
 
@@ -237,7 +237,7 @@ export default function AdminQuestionManagerSection({
                 type="button"
                 disabled={uploading}
                 onClick={handleSaveJsonQuestions}
-                className="w-full bg-linear-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black py-3 border-b-2 border-yellow-400 shadow-md cursor-pointer transition-all disabled:opacity-50"
+                className="w-full bg-linear-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black py-3 border-b-2 border-yellow-400 shadow-md  transition-all disabled:opacity-50"
               >
                 {uploading
                   ? "প্রশ্ন সেভ হচ্ছে..."
@@ -301,7 +301,7 @@ export default function AdminQuestionManagerSection({
                             <button
                               type="button"
                               onClick={() => onEditQuestion(q)}
-                              className="bg-amber-400 hover:bg-amber-300 text-gray-950 text-xs font-extrabold px-2.5 py-1 cursor-pointer transition"
+                              className="bg-amber-400 hover:bg-amber-300 text-gray-950 text-xs font-extrabold px-2.5 py-1  transition"
                             >
                               এডিট
                             </button>
@@ -309,7 +309,7 @@ export default function AdminQuestionManagerSection({
                           <button
                             type="button"
                             onClick={() => handleDeleteQuestion(q.id)}
-                            className="bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-extrabold px-2.5 py-1 cursor-pointer transition"
+                            className="bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-extrabold px-2.5 py-1  transition"
                           >
                             ডিলিট (✕)
                           </button>

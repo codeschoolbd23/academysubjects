@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { collection, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../../firebase";
 import MathText from "../json/MathText";
+import MedhaPulseLogo from "../brand/MedhaPulseLogo";
 
 function shuffleArray(arr) {
   const copy = [...arr];
@@ -229,11 +230,11 @@ export default function JobExamPage() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-left pb-12">
       <header className="sticky top-0 z-50 w-full bg-linear-to-r from-[#000066] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-md text-white">
-        <div className="w-full h-1 flex">
-          <div className="flex-1 bg-[#000080]" />
-          <div className="flex-1 bg-yellow-400" />
-          <div className="flex-1 bg-red-600" />
-        </div>
+        <MedhaPulseLogo
+          subtitle="BCS • NTRCA • Primary • Bank"
+          badgeText="JOB"
+          onClick={() => navigate("/job")}
+        />
 
         <div className="max-w-5xl mx-auto px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 min-w-0">
@@ -254,7 +255,7 @@ export default function JobExamPage() {
             <button
               type="button"
               onClick={() => navigate("/job")}
-              className="bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-yellow-300 text-[11px] sm:text-xs font-black px-3 py-1.5 border-b-2 border-red-600 cursor-pointer transition"
+              className="bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-yellow-300 text-[11px] sm:text-xs font-black px-3 py-1.5 border-b-2 border-red-600  transition"
             >
               💼 জব হোম
             </button>
@@ -274,7 +275,7 @@ export default function JobExamPage() {
             <button
               type="button"
               onClick={() => navigate("/job")}
-              className="bg-[#000080] text-yellow-300 text-xs font-black px-5 py-2.5 cursor-pointer"
+              className="bg-[#000080] text-yellow-300 text-xs font-black px-5 py-2.5 "
             >
               জব পোর্টালে ফিরে যান
             </button>
@@ -322,7 +323,7 @@ export default function JobExamPage() {
               <button
                 type="button"
                 onClick={() => navigate("/job")}
-                className="bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-6 py-3 border-b-2 border-yellow-400 cursor-pointer transition"
+                className="bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-6 py-3 border-b-2 border-yellow-400  transition"
               >
                 💼 জব পোর্টালে ফিরে যান
               </button>
@@ -365,7 +366,7 @@ export default function JobExamPage() {
                         [currentIndex]: optIdx,
                       }))
                     }
-                    className={`w-full text-left p-3.5 border-2 flex items-center gap-3 font-bold text-xs sm:text-sm transition cursor-pointer ${
+                    className={`w-full text-left p-3.5 border-2 flex items-center gap-3 font-bold text-xs sm:text-sm transition  ${
                       isPicked
                         ? "bg-[#000080] text-yellow-300 border-[#000080] border-b-4 border-b-red-600"
                         : "bg-slate-50 hover:bg-blue-50 text-[#000080] border-slate-200 hover:border-[#000080]"
@@ -393,7 +394,7 @@ export default function JobExamPage() {
                 type="button"
                 disabled={currentIndex === 0}
                 onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                className="bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-[#000080] text-xs sm:text-sm font-black px-4 py-2.5 cursor-pointer"
+                className="bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-[#000080] text-xs sm:text-sm font-black px-4 py-2.5 "
               >
                 পূর্ববর্তী
               </button>
@@ -402,7 +403,7 @@ export default function JobExamPage() {
                 <button
                   type="button"
                   onClick={() => setCurrentIndex((i) => i + 1)}
-                  className="bg-[#000080] hover:bg-indigo-800 text-yellow-300 text-xs sm:text-sm font-black px-5 py-2.5 border-b-2 border-red-600 cursor-pointer"
+                  className="bg-[#000080] hover:bg-indigo-800 text-yellow-300 text-xs sm:text-sm font-black px-5 py-2.5 border-b-2 border-red-600 "
                 >
                   পরবর্তী প্রশ্ন
                 </button>
@@ -410,7 +411,7 @@ export default function JobExamPage() {
                 <button
                   type="button"
                   onClick={handleSubmitExam}
-                  className="bg-red-600 hover:bg-emerald-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-6 py-2.5 border-b-2 border-yellow-400 cursor-pointer"
+                  className="bg-red-600 hover:bg-emerald-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-6 py-2.5 border-b-2 border-yellow-400 "
                 >
                   ✓ পরীক্ষা জমা দিন
                 </button>
