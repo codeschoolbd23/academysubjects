@@ -59,14 +59,14 @@ export default function QuizNotificationBell({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         title="নতুন কুইজ ও PDF নোটিফিকেশন"
-        className="group relative w-10 h-10 bg-white/15 hover:bg-white/25 text-white !rounded-full border border-white/25 transition flex items-center justify-center cursor-pointer shrink-0"
+        className="group relative w-10 h-10 bg-white/15 hover:bg-white/25 text-white rounded-full border border-white/25 transition flex items-center justify-center cursor-pointer shrink-0"
       >
         <span className="text-base leading-none group-hover:rotate-12 transition-transform">
           🔔
         </span>
 
         {allNotifications.length > 0 && (
-          <span className="absolute -top-1 -right-1 w-5 h-5 !rounded-full bg-red-600 text-yellow-300 text-[10px] font-black border border-yellow-300 flex items-center justify-center leading-none animate-bounce shadow-md">
+          <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-600 text-yellow-300 text-[10px] font-black border border-yellow-300 flex items-center justify-center leading-none animate-bounce shadow-md">
             {allNotifications.length}
           </span>
         )}
@@ -84,7 +84,7 @@ export default function QuizNotificationBell({
           </div>
 
           {/* হেডার বার */}
-          <div className="bg-gradient-to-r from-[#000080] via-blue-900 to-red-800 text-white px-4 py-3 flex items-center justify-between border-b-2 border-yellow-400">
+          <div className="bg-linear-to-r from-[#000080] via-blue-900 to-red-800 text-white px-4 py-3 flex items-center justify-between border-b-2 border-yellow-400">
             <div className="flex items-center gap-2">
               <span className="w-2 h-5 bg-yellow-400 inline-block" />
               <span className="text-xs sm:text-sm font-black tracking-wide">
@@ -118,7 +118,7 @@ export default function QuizNotificationBell({
                         onSelectQuiz(sub, item);
                       }
                     }}
-                    className="group p-3.5 sm:p-4 bg-white hover:bg-gradient-to-r hover:from-blue-50/90 hover:via-yellow-50/70 hover:to-orange-50/70 border-l-4 border-l-transparent hover:border-l-red-600 transition-all duration-200 cursor-pointer flex items-center justify-between gap-3 text-left"
+                    className="group p-3.5 sm:p-4 bg-white hover:bg-linear-to-r hover:from-blue-50/90 hover:via-yellow-50/70 hover:to-orange-50/70 border-l-4 border-l-transparent hover:border-l-red-600 transition-all duration-200 cursor-pointer flex items-center justify-between gap-3 text-left"
                   >
                     <div className="min-w-0 flex-1 space-y-1.5">
                       {/* ওপরের সারি: বিষয়ের নাম ও নতুন কুইজ/PDF ব্যাজ */}

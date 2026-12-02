@@ -53,7 +53,7 @@ export default function StudentAnswerSheetTable({ results, onReviewResult }) {
         </div>
 
         {filteredResults.length === 0 ? (
-          <div className="bg-gradient-to-r from-indigo-50/80 via-blue-50/60 to-orange-50/80 border-2 border-indigo-200/80 border-l-4 border-l-orange-500 rounded-none py-8 px-4 text-center space-y-1.5">
+          <div className="bg-linear-to-r from-indigo-50/80 via-blue-50/60 to-orange-50/80 border-2 border-indigo-200/80 border-l-4 border-l-orange-500 rounded-none py-8 px-4 text-center space-y-1.5">
             <span className="inline-block text-2xl mb-1">📊</span>
             <p className="text-xs sm:text-sm font-extrabold text-[#000080]">
               এখনো কোনো কুইজের ফলাফল পাওয়া যায়নি।
@@ -118,7 +118,7 @@ export default function StudentAnswerSheetTable({ results, onReviewResult }) {
                     <button
                       type="button"
                       onClick={() => onReviewResult(r)}
-                      className="w-full py-2.5 px-4 rounded-none bg-gradient-to-r from-[#000080] to-indigo-700 hover:from-orange-500 hover:to-orange-600 text-white text-xs font-extrabold border-b-2 border-orange-400 shadow-xs active:scale-98 transition-all cursor-pointer text-center"
+                      className="w-full py-2.5 px-4 rounded-none bg-linear-to-r from-[#000080] to-indigo-700 hover:from-orange-500 hover:to-orange-600 text-white text-xs font-extrabold border-b-2 border-orange-400 shadow-xs active:scale-98 transition-all cursor-pointer text-center"
                     >
                       📄 উত্তরপত্র ও সঠিক উত্তর দেখুন →
                     </button>
@@ -180,7 +180,7 @@ export default function StudentAnswerSheetTable({ results, onReviewResult }) {
                           <button
                             type="button"
                             onClick={() => onReviewResult(r)}
-                            className="text-xs bg-gradient-to-r from-[#000080] to-indigo-700 hover:from-orange-500 hover:to-orange-600 text-white font-extrabold px-3.5 py-2 rounded-none border-b-2 border-orange-400 shadow-2xs transition-all cursor-pointer"
+                            className="text-xs bg-linear-to-r from-[#000080] to-indigo-700 hover:from-orange-500 hover:to-orange-600 text-white font-extrabold px-3.5 py-2 rounded-none border-b-2 border-orange-400 shadow-2xs transition-all cursor-pointer"
                           >
                             উত্তরপত্র দেখুন →
                           </button>

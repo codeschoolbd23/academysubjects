@@ -166,7 +166,7 @@ export default function AdminSubjectManager({
             <button
               type="button"
               onClick={openAddModal}
-              className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white text-xs sm:text-sm font-black px-5 py-2.5 border-b-2 border-yellow-300 shadow-md hover:-translate-y-0.5 transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-2 bg-linear-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white text-xs sm:text-sm font-black px-5 py-2.5 border-b-2 border-yellow-300 shadow-md hover:-translate-y-0.5 transition-all cursor-pointer shrink-0"
             >
               <span className="text-base leading-none">+</span>
               <span>বিষয় যোগ করুন</span>

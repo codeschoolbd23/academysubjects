@@ -10,6 +10,7 @@ export default function AdminApprovalPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [updatingId, setUpdatingId] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, "users"), (snapshot) => {
@@ -78,7 +79,7 @@ export default function AdminApprovalPage() {
           <div className="p-4 sm:p-6 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b-2 border-blue-100 pb-4">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 bg-gradient-to-br from-[#000080] to-indigo-900 text-yellow-300 border-b-3 border-red-600 flex items-center justify-center shrink-0 shadow-sm">
+                <div className="w-11 h-11 bg-linear-to-br from-[#000080] to-indigo-900 text-yellow-300 border-b-3 border-red-600 flex items-center justify-center shrink-0 shadow-sm">
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
@@ -221,7 +222,7 @@ export default function AdminApprovalPage() {
                       className={`text-xs font-black px-3.5 py-2 border-b-2 shadow-2xs transition-all cursor-pointer shrink-0 ${
                         isApproved
                           ? "bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 border-b-red-600"
-                          : "bg-gradient-to-r from-[#000080] to-indigo-800 hover:from-emerald-600 hover:to-emerald-700 text-yellow-300 hover:text-white border-b-yellow-400"
+                          : "bg-linear-to-r from-[#000080] to-indigo-800 hover:from-emerald-600 hover:to-emerald-700 text-yellow-300 hover:text-white border-b-yellow-400"
                       }`}
                     >
                       {updatingId === st.id

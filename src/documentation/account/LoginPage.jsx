@@ -46,10 +46,10 @@ export default function LoginPage() {
       if (cls.includes("job") || cls.includes("চাকরি") || cls.includes("bcs")) {
         navigate("/job", { replace: true });
       } else {
-        navigate("/quiz", { replace: true });
+        navigate("/home", { replace: true });
       }
     } catch {
-      navigate("/quiz", { replace: true });
+      navigate("/home", { replace: true });
     }
   };
   // ইউজার ইতিমধ্যে লগইন করা থাকলে স্বয়ংক্রিয়ভাবে তার ড্যাশবোর্ডে পাঠিয়ে দেওয়া
@@ -91,7 +91,7 @@ export default function LoginPage() {
         { merge: true },
       );
 
-      // প্রোফাইল চেক করে সরাসরি /job অথবা /quiz পেজে পাঠানো
+      // প্রোফাইল চেক করে সরাসরি /job অথবা /home পেজে পাঠানো
       await redirectUserByTrack(user.uid, user.email);
     } catch (err) {
       console.error(err);
@@ -197,7 +197,7 @@ export default function LoginPage() {
           return;
         }
 
-        // প্রোফাইল চেক করে সরাসরি /job অথবা /quiz পেজে পাঠানো
+        // প্রোফাইল চেক করে সরাসরি /job অথবা /home পেজে পাঠানো
         await redirectUserByTrack(userCred.user.uid, cleanEmail);
       }
     } catch (err) {
@@ -240,7 +240,7 @@ export default function LoginPage() {
   };
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans text-left">
-      <header className="sticky top-0 z-50 w-full bg-gradient-to-r from-[#000066] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-lg text-white">
+      <header className="sticky top-0 z-50 w-full bg-linear-to-r from-[#000066] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-lg text-white">
         <div className="w-full h-1 flex">
           <div className="flex-1 bg-[#000080]" />
           <div className="flex-1 bg-yellow-400" />
@@ -249,7 +249,7 @@ export default function LoginPage() {
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-yellow-300 to-amber-500 text-[#000080] border-2 border-white !rounded-full flex items-center justify-center shrink-0 shadow-md">
+            <div className="w-10 h-10 bg-gradient-to-br from-yellow-300 to-amber-500 text-[#000080] border-2 border-white rounded-full flex items-center justify-center shrink-0 shadow-md">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -265,7 +265,7 @@ export default function LoginPage() {
             </div>
             <div>
               <span className="block text-base sm:text-xl font-black tracking-tight text-white leading-none">
-                একাডেমিক-সমাধান
+                মেধাপালস
               </span>
               <span className="block text-[10px] sm:text-xs font-semibold text-amber-200/90 mt-1">
                 অনলাইন কুইজ ও ডিজিটাল স্টাডি প্ল্যাটফর্ম
@@ -457,7 +457,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white font-black text-xs sm:text-sm py-3 px-4 border-b-2 border-yellow-400 shadow-md hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-50"
+                className="w-full bg-linear-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white font-black text-xs sm:text-sm py-3 px-4 border-b-2 border-yellow-400 shadow-md hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-50"
               >
                 {loading
                   ? "অপেক্ষা করুন..."

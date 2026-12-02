@@ -186,11 +186,22 @@ export function pickBalancedFromTopics(matchingQuestions, exactCount) {
 
 export default function JobFullModelTestSection({
   allQuestions = [],
+  selectedCategory = "all",
   onStartFullModelTest,
 }) {
   const [selectedMarks, setSelectedMarks] = useState(100);
   // ১০০ নম্বরের জন্য ৫০ মিনিট, ২০০ নম্বরের জন্য ১০০ মিনিট
   const durationMinutes = selectedMarks === 200 ? 100 : 50;
+
+  // ড্রপডাউন থেকে সিলেক্ট করা নির্দিষ্ট ক্যাটাগরি ফিল্টার
+  const visiblePatterns =
+    selectedCategory && selectedCategory !== "all"
+      ? FULL_MODEL_PATTERNS.filter(
+          (p) => p.id === selectedCategory.toLowerCase(),
+        )
+      : FULL_MODEL_PATTERNS;
+
+  const activePattern = visiblePatterns[0] || FULL_MODEL_PATTERNS[0];
 
   const handleLaunchFullTest = (patternObj) => {
     const ratioList = calculateRatioCounts(
@@ -253,6 +264,7 @@ export default function JobFullModelTestSection({
       questions: finalQuestions,
     });
   };
+
   return (
     <div className="bg-white border-2 border-[#000080]/25 border-t-4 border-t-[#000080] border-b-4 border-b-red-600 p-4 sm:p-6 shadow-md space-y-5 text-left">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-blue-100 pb-4">
@@ -263,18 +275,17 @@ export default function JobFullModelTestSection({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="bg-red-600 text-yellow-300 text-[10px] font-black px-2 py-0.5 uppercase tracking-wider">
-                BCS RATIO & FIXED QUOTA
+                {activePattern.badge}
               </span>
               <span className="text-[11px] font-extrabold text-red-600">
-                ভুল উত্তরে নেগেটিভ মার্কিং (-০.৫০)
+                ভুল উত্তরে নেগেটিভ মার্কিং (-{activePattern.negativeMark})
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-black text-[#000080] mt-0.5">
               পূর্ণাঙ্গ মডেল টেস্ট (১০০ নম্বর: ৫০ মিনিট | ২০০ নম্বর: ১০০ মিনিট)
             </h2>
             <p className="text-xs font-medium text-slate-500">
-              বাংলা, English, বিজ্ঞান, ICT, Civics সহ প্রতিটি বিষয়ের নির্দিষ্ট
-              রেশিও অনুযায়ী প্রশ্ন তৈরি হবে।
+              {activePattern.subtitle}
             </p>
           </div>
         </div>
@@ -306,8 +317,14 @@ export default function JobFullModelTestSection({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {FULL_MODEL_PATTERNS.map((pattern) => {
+      <div
+        className={`grid gap-5 ${
+          visiblePatterns.length === 1
+            ? "grid-cols-1 max-w-3xl mx-auto"
+            : "grid-cols-1 md:grid-cols-2"
+        }`}
+      >
+        {visiblePatterns.map((pattern) => {
           const ratioItems = calculateRatioCounts(
             pattern.distribution,
             selectedMarks,
@@ -388,3 +405,4 @@ export default function JobFullModelTestSection({
     </div>
   );
 }
+

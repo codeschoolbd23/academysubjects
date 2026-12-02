@@ -3,7 +3,13 @@ import MathText from "../json/MathText";
 export default function AnswerReviewModal({ result, onClose }) {
   if (!result) return null;
 
-  const answersList = result.answers || [];
+  const answersList =
+    result.answers ||
+    result.answerSheet ||
+    result.reviewAnswers ||
+    result.questions ||
+    result.details ||
+    [];
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 z-50 font-sans">
@@ -15,13 +21,14 @@ export default function AnswerReviewModal({ result, onClose }) {
               শিক্ষার্থীর উত্তরপত্র
             </h3>
             <p className="text-xs text-amber-300 mt-0.5">
-              বিষয়: {result.subjectTitle}
+              বিষয়:{" "}
+              {result.subjectTitle || result.quizTitle || "জব মডেল টেস্ট"}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg transition  shrink-0"
+            className="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0"
           >
             ✕ বন্ধ করুন
           </button>
@@ -47,75 +54,90 @@ export default function AnswerReviewModal({ result, onClose }) {
               </p>
             </div>
           ) : (
-            answersList.map((item, index) => (
-              <div
-                key={index}
-                className={`p-3.5 sm:p-4 rounded-xl border ${
-                  item.isCorrect
-                    ? "bg-emerald-50/50 border-emerald-200"
-                    : "bg-red-50/50 border-red-200"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  {/* 👉 ২. প্রশ্নে LaTeX রেন্ডার */}
-                  <p className="font-bold text-gray-900 text-sm leading-relaxed">
-                    {index + 1}. <MathText text={item.question} />
-                  </p>
-                  <span
-                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
-                      item.isCorrect
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-red-100 text-red-700"
-                    }`}
-                  >
-                    {item.isCorrect
-                      ? "✓ সঠিক"
-                      : item.selectedOption === null
-                        ? "⏱ সময় শেষ"
-                        : "✕ ভুল"}
-                  </span>
-                </div>
+            answersList.map((item, index) => {
+              const pickedOpt =
+                item.selectedOption !== undefined
+                  ? item.selectedOption
+                  : item.userAnswer;
+              const rightOpt =
+                item.correctAnswer !== undefined
+                  ? item.correctAnswer
+                  : item.answer;
+              const isSkipped =
+                pickedOpt === null || pickedOpt === undefined || pickedOpt < 0;
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {item.options.map((opt, optIdx) => {
-                    const isStudentChoice = item.selectedOption === optIdx;
-                    const isRightAnswer = item.correctAnswer === optIdx;
+              return (
+                <div
+                  key={index}
+                  className={`p-3.5 sm:p-4 rounded-xl border ${
+                    item.isCorrect
+                      ? "bg-emerald-50/50 border-emerald-200"
+                      : isSkipped
+                        ? "bg-slate-50 border-slate-200"
+                        : "bg-red-50/50 border-red-200"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <p className="font-bold text-gray-900 text-sm leading-relaxed">
+                      {index + 1}. <MathText text={item.question} />
+                    </p>
+                    <span
+                      className={`text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
+                        item.isCorrect
+                          ? "bg-emerald-100 text-emerald-800"
+                          : isSkipped
+                            ? "bg-slate-200 text-slate-700"
+                            : "bg-red-100 text-red-700"
+                      }`}
+                    >
+                      {item.isCorrect
+                        ? "✓ সঠিক"
+                        : isSkipped
+                          ? "— উত্তর দেননি"
+                          : "✕ ভুল"}
+                    </span>
+                  </div>
 
-                    let badgeStyle = "bg-white border-gray-200 text-gray-700";
-                    if (isRightAnswer) {
-                      badgeStyle =
-                        "bg-emerald-100 border-emerald-400 text-emerald-900 font-bold";
-                    } else if (isStudentChoice && !isRightAnswer) {
-                      badgeStyle =
-                        "bg-red-100 border-red-400 text-red-900 font-semibold";
-                    }
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {(item.options || []).map((opt, optIdx) => {
+                      const isStudentChoice = pickedOpt === optIdx;
+                      const isRightAnswer = rightOpt === optIdx;
 
-                    return (
-                      <div
-                        key={optIdx}
-                        className={`text-xs px-3 py-2.5 rounded-lg border flex items-center justify-between gap-1 ${badgeStyle}`}
-                      >
-                        {/* 👉 ৩. অপশনে LaTeX রেন্ডার */}
-                        <span>
-                          {["ক", "খ", "গ", "ঘ"][optIdx]}.{" "}
-                          <MathText text={opt} />
-                        </span>
-                        {isRightAnswer && (
-                          <span className="text-[10px] text-emerald-700 font-bold shrink-0">
-                            (সঠিক)
+                      let badgeStyle = "bg-white border-gray-200 text-gray-700";
+                      if (isRightAnswer) {
+                        badgeStyle =
+                          "bg-emerald-100 border-emerald-400 text-emerald-900 font-bold";
+                      } else if (isStudentChoice && !isRightAnswer) {
+                        badgeStyle =
+                          "bg-red-100 border-red-400 text-red-900 font-semibold";
+                      }
+
+                      return (
+                        <div
+                          key={optIdx}
+                          className={`text-xs px-3 py-2.5 rounded-lg border flex items-center justify-between gap-1 ${badgeStyle}`}
+                        >
+                          <span>
+                            {["ক", "খ", "গ", "ঘ"][optIdx]}.{" "}
+                            <MathText text={opt} />
                           </span>
-                        )}
-                        {isStudentChoice && !isRightAnswer && (
-                          <span className="text-[10px] text-red-700 font-bold shrink-0">
-                            (শিক্ষার্থীর উত্তর)
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
+                          {isRightAnswer && (
+                            <span className="text-[10px] text-emerald-700 font-bold shrink-0">
+                              (সঠিক)
+                            </span>
+                          )}
+                          {isStudentChoice && !isRightAnswer && (
+                            <span className="text-[10px] text-red-700 font-bold shrink-0">
+                              (শিক্ষার্থীর উত্তর)
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>

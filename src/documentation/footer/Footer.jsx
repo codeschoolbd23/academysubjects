@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
+import MedhaPulseLogo from "../brand/MedhaPulseLogo";
 
 export default function Footer() {
   const emailAddress = "hossainmubarak477@gmail.com";
-  const emailSubject = "একাডেমিক-সমাধান পোর্টাল সংক্রান্ত তথ্য";
+  const emailSubject = "মেধাপালস পোর্টাল সংক্রান্ত তথ্য";
   const emailBody =
-    "আসসালামু আলাইকুম,\n\nএকাডেমিক-সমাধান পোর্টাল সম্পর্কে আমার কিছু প্রশ্ন/তথ্য জানার ছিল।";
+    "আসসালামু আলাইকুম,\n\nমেধাপালস পোর্টাল সম্পর্কে আমার কিছু প্রশ্ন/তথ্য জানার ছিল।";
 
   const gmailParams = new URLSearchParams({
     view: "cm",
@@ -28,7 +29,7 @@ export default function Footer() {
 
   const whatsappParams = new URLSearchParams({
     phone: "8801302265408",
-    text: "আসসালামু আলাইকুম, একাডেমিক-সমাধান পোর্টাল সম্পর্কে জানতে চাই।",
+    text: "আসসালামু আলাইকুম, মেধাপালস পোর্টাল সম্পর্কে জানতে চাই।",
   });
   const whatsappUrl =
     ["https://api", "whatsapp", "com"].join(".") +
@@ -42,12 +43,7 @@ export default function Footer() {
           {/* ১. বাম কলাম: ব্র্যান্ড পরিচিতি */}
           <div className="md:col-span-5 space-y-3">
             <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-wide">
-                একাডেমিক-সমাধান
-              </h2>
-              <p className="text-[11px] font-bold text-amber-400 uppercase tracking-[0.2em] mt-0.5">
-                PREMIUM ONLINE LEARNING PORTAL
-              </p>
+              <MedhaPulseLogo/>
             </div>
 
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md">
@@ -64,7 +60,7 @@ export default function Footer() {
             <ul className="space-y-2 text-xs sm:text-sm font-medium">
               <li>
                 <Link
-                  to="/quiz"
+                  to="/home"
                   className="inline-flex items-center gap-2 text-slate-200 hover:text-amber-300 transition"
                 >
                   <span className="text-amber-400 text-xs">◆</span>
@@ -128,7 +124,7 @@ export default function Footer() {
             <div className="relative z-10 space-y-3">
               {/* শিরোনাম */}
               <div className="text-center sm:text-left">
-                <h3 className="text-base sm:text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-orange-300 drop-shadow-xs">
+                <h3 className="text-base sm:text-lg font-black text-transparent bg-clip-text bg-linear-to-r from-amber-200 via-amber-400 to-orange-300 drop-shadow-xs">
                   যোগাযোগ ও সহায়তা
                 </h3>
               </div>
@@ -187,7 +183,7 @@ export default function Footer() {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group w-full flex items-center justify-between gap-3 bg-gradient-to-r from-white via-emerald-50 to-green-100 hover:from-emerald-50 hover:to-green-200 px-4 py-3 rounded-none sm:rounded-xl border-t border-white border-b-4 border-[#25D366] shadow-[0_10px_25px_-5px_rgba(37,211,102,0.4)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5"
+                    className="group w-full flex items-center justify-between gap-3 bg-linear-to-r from-white via-emerald-50 to-green-100 hover:from-emerald-50 hover:to-green-200 px-4 py-3 rounded-none sm:rounded-xl border-t border-white border-b-4 border-[#25D366] shadow-[0_10px_25px_-5px_rgba(37,211,102,0.4)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5"
                   >
                     <div className="flex items-center gap-3">
                       {/* অফিশিয়াল WhatsApp লোগো */}
@@ -297,7 +293,7 @@ export default function Footer() {
 
         {/* নিচের কপিরাইট বার */}
         <div className="mt-5 pt-4 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-1 text-xs text-slate-400 pr-0 sm:pr-10">
-          <p>© ২০২৬ একাডেমিক-সমাধান। সর্বস্বত্ব সংরক্ষিত।</p>
+          <p>© ২০২৬ মেধাপালস। সর্বস্বত্ব সংরক্ষিত।</p>
           <p className="text-amber-300/80 font-medium">
             শিক্ষার্থীদের জন্য একটি স্মার্ট অনলাইন শিক্ষা প্ল্যাটফর্ম
           </p>

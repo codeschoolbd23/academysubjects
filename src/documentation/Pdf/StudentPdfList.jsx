@@ -210,7 +210,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                 <div className="flex-1 bg-orange-500" />
               </div>
 
-              <div className="w-full bg-gradient-to-r from-[#000080] via-violet-900 to-emerald-900 text-white px-3 sm:px-5 py-2 flex items-center justify-between gap-2.5 border-b border-white/15">
+              <div className="w-full bg-linear-to-r from-[#000080] via-violet-900 to-emerald-900 text-white px-3 sm:px-5 py-2 flex items-center justify-between gap-2.5 border-b border-white/15">
                 {/* বাম পাশ: গ্লাস PDF ব্যাজ ও শিরোনাম */}
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <span className="px-2 py-0.5 bg-orange-500 text-white text-[10px] font-black tracking-wider uppercase rounded-none border-b-2 border-amber-200 shrink-0 shadow-2xs">

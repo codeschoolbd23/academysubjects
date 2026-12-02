@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import MedhaPulseLogo from "../brand/MedhaPulseLogo";
 
 export default function AdminNavbar({
   adminSector = "academic",
@@ -34,7 +35,7 @@ export default function AdminNavbar({
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-gradient-to-r from-[#000066] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-lg text-white">
+    <header className="sticky top-0 z-50 w-full bg-linear-to-r from-[#000066] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-lg text-white">
       {/* ওপরে ৩ রঙের স্মার্ট স্ট্রিপ */}
       <div className="w-full h-1 flex">
         <div className="flex-1 bg-[#000080]" />
@@ -48,33 +49,14 @@ export default function AdminNavbar({
           onClick={() => navigate("/admin")}
           className="flex items-center gap-2.5 text-left shrink-0 cursor-pointer"
         >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-yellow-300 to-amber-500 text-[#000080] border-2 border-white !rounded-full flex items-center justify-center shrink-0 shadow-md">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="w-4.5 h-4.5 sm:w-5 sm:h-5"
-            >
-              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-              <path d="M6 12v5c3 3 9 3 12 0v-5" />
-            </svg>
-          </div>
-
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-sm sm:text-lg font-black tracking-tight text-white leading-none whitespace-nowrap">
-                একাডেমিক-সমাধান
-              </span>
-              <span className="bg-red-600 text-yellow-300 border border-yellow-300/70 !rounded-full text-[8px] font-black px-2 py-0.5 tracking-widest uppercase leading-none shrink-0">
+              <MedhaPulseLogo subtitle="অ্যাডমিন কন্ট্রোল ড্যাশবোর্ড" />
+              <span className="bg-red-600 text-yellow-300 border border-yellow-300/70 rounded-full text-[8px] font-black px-2 py-0.5 tracking-widest uppercase leading-none shrink-0">
                 ADMIN
               </span>
             </div>
-            <span className="block text-[10px] font-semibold text-amber-200/90 mt-1 whitespace-nowrap">
-              অ্যাডমিন কন্ট্রোল ড্যাশবোর্ড
-            </span>
+            
           </div>
         </div>
         {/* ২. ডেস্কটপ ভিউ কন্ট্রোল বার: প্রথমে অনুমোদন, এরপর সেক্টর বাটন ও ড্রপডাউন */}
@@ -96,7 +78,7 @@ export default function AdminNavbar({
             </svg>
             <span>অনুমোদন</span>
             {pendingCount > 0 && (
-              <span className="bg-red-600 text-white !rounded-full text-[10px] font-black px-1.5 py-0.2 animate-pulse">
+              <span className="bg-red-600 text-white rounded-full text-[10px] font-black px-1.5 py-0.2 animate-pulse">
                 {pendingCount}
               </span>
             )}
@@ -162,7 +144,7 @@ export default function AdminNavbar({
               onClick={() => setDesktopMoreOpen((prev) => !prev)}
               title="আরও অপশন (প্রোফাইল, স্টুডেন্ট ভিউ, লগআউট)"
               aria-label="আরও অপশন"
-              className="w-9 h-9 bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-yellow-300 border-2 border-white/80 !rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all duration-200 cursor-pointer"
+              className="w-9 h-9 bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-yellow-300 border-2 border-white/80 rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all duration-200 cursor-pointer"
             >
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
                 <circle cx="12" cy="5" r="2.2" />
@@ -236,7 +218,7 @@ export default function AdminNavbar({
             className="relative w-10 h-10 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-2 border-yellow-400/60 flex items-center justify-center transition-colors cursor-pointer"
           >
             {pendingCount > 0 && !mobileMenuOpen && (
-              <span className="absolute -top-1.5 -right-1.5 bg-red-600 text-white !rounded-full text-[9px] font-black px-1.5 py-0.2 border border-white animate-pulse">
+              <span className="absolute -top-1.5 -right-1.5 bg-red-600 text-white rounded-full text-[9px] font-black px-1.5 py-0.2 border border-white animate-pulse">
                 {pendingCount}
               </span>
             )}
@@ -342,7 +324,7 @@ export default function AdminNavbar({
               <span>শিক্ষার্থী অনুমোদন</span>
             </span>
             {pendingCount > 0 && (
-              <span className="bg-red-600 text-white !rounded-full text-[10px] font-black px-2 py-0.5">
+              <span className="bg-red-600 text-white rounded-full text-[10px] font-black px-2 py-0.5">
                 {pendingCount} জন অপেক্ষমাণ
               </span>
             )}
@@ -374,7 +356,7 @@ export default function AdminNavbar({
             <button
               type="button"
               onClick={() => handleMobileAction(onLogout)}
-              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-gradient-to-r from-red-600 to-rose-700 text-white border-b-2 border-yellow-300 text-xs font-black shadow-md cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-linear-to-r from-red-600 to-rose-700 text-white border-b-2 border-yellow-300 text-xs font-black shadow-md cursor-pointer"
             >
               <span>⏻</span>
               <span>লগআউট</span>

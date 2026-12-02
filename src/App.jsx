@@ -4,8 +4,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from './firebase';
 import { ADMIN_EMAIL } from './config';
 import LoginPage from './documentation/account/LoginPage';
-import QuizPage from './documentation/quize/QuizPage';
-import AdminPage from './documentation/account/AdminPage';
+import AdminPage from './documentation/admin/AdminPage';
 import AdminProfilePage from './documentation/profile/AdminProfilePage';
 import StudentProfilePage from './documentation/profile/StudentProfilePage';
 import StudentResultsPage from './documentation/profile/StudentResultsPage';
@@ -15,9 +14,11 @@ import AcademicBooksPage from './documentation/book/AcademicBooksPage';
 import StudentLocalLockerPage from './documentation/LockerPage/StudentLocalLockerPage';
 import AdminReturnSwitch from './documentation/account/AdminReturnSwitch';
 import JobLayoutPage from './documentation/job/JobLayoutPage';
-import JobModelTestPage from './documentation/job/JobModelTestPage';
 import JobExamPage from './documentation/job/JobExamPage';
-
+import JobModelTestPage from './documentation/job/JobModelTestPage';
+import LeaderboardPage from './documentation/leaderboard/LeaderboardPage';
+import GlobalBrandWrapper from './documentation/brand/GlobalBrandWrapper';
+import QuizPage from './documentation/studentQuiz/QuizPage';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -43,13 +44,14 @@ export default function App() {
 
   return (
     <BrowserRouter>
+    <GlobalBrandWrapper>
       <Routes>
         {/* লগইন পেজ */}
         <Route
           path="/"
           element={
             user ? (
-              <Navigate to={isAdmin ? "/admin" : "/quiz"} replace />
+              <Navigate to={isAdmin ? "/admin" : "/home"} replace />
             ) : (
               <LoginPage />
             )
@@ -58,7 +60,7 @@ export default function App() {
 
         {/* স্টুডেন্ট কুইজ পেজ */}
         <Route
-          path="/quiz"
+          path="/home"
           element={user ? <QuizPage /> : <Navigate to="/" replace />}
         />
 
@@ -71,7 +73,7 @@ export default function App() {
             ) : isAdmin ? (
               <AdminPage />
             ) : (
-              <Navigate to="/quiz" replace />
+              <Navigate to="/home" replace />
             )
           }
         />
@@ -103,10 +105,7 @@ export default function App() {
             !user ? (
               <Navigate to="/" replace />
             ) : (
-              <Navigate
-                to={isAdmin ? "/admin/profile" : "/profile"}
-                replace
-              />
+              <Navigate to={isAdmin ? "/admin/profile" : "/profile"} replace />
             )
           }
         />
@@ -114,12 +113,19 @@ export default function App() {
         <Route path="/admin/approval" element={<AdminStudentApproval />} />
         <Route path="/videos" element={<StudentVideosPage />} />
         <Route path="/books" element={<AcademicBooksPage />} />
-        <Route path="//locker" element={<StudentLocalLockerPage />} />
+        <Route path="/locker" element={<StudentLocalLockerPage />} />
         {/* job side */}
         <Route path="/job" element={<JobLayoutPage />} />
-        <Route path="/job/model-test" element={<JobModelTestPage />} />
+        {/* <Route path="/job/model-test" element={<JobModelTestPage />} /> */}
+        <Route
+          path="/job/model-test/:category"
+          element={<JobModelTestPage />}
+        />
+
         <Route path="/job/exam" element={<JobExamPage />} />
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
       </Routes>
+    </GlobalBrandWrapper>
       <AdminReturnSwitch />
     </BrowserRouter>
   );

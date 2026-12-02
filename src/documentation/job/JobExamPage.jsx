@@ -37,7 +37,6 @@ export default function JobExamPage() {
       navigate("/job", { replace: true });
       return;
     }
-
     const loadExamQuestions = async () => {
       setLoading(true);
       try {
@@ -59,18 +58,39 @@ export default function JobExamPage() {
         const allQs = qSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
         let pool = [];
 
-        if (jobTrack.isSubjectOnly && jobTrack.subjectId) {
+        // ১. নির্দিষ্ট অধ্যায়ের (Chapter-wise) পরীক্ষা হলে শুধু ওই অধ্যায়ের প্রশ্ন নেবে
+        if (jobTrack.isChapterOnly && jobTrack.quizId) {
+          pool = allQs.filter(
+            (q) =>
+              q.quizId === jobTrack.quizId ||
+              (jobTrack.chapterTitle && q.chapter === jobTrack.chapterTitle),
+          );
+        }
+        // ২. নির্দিষ্ট বিষয়ের (Subject-wise) সব অধ্যায়ের পরীক্ষা হলে ওই বিষয়ের প্রশ্ন নেবে
+        else if (jobTrack.isSubjectOnly && jobTrack.subjectId) {
           pool = allQs.filter((q) => q.subjectId === jobTrack.subjectId);
-        } else {
+        }
+        // ৩. কম্বাইন্ড ক্যাটাগরি পরীক্ষা হলে ক্যাটাগরি অনুযায়ী প্রশ্ন নেবে
+        else {
           const matchingSubjectIds = new Set();
           subSnap.docs.forEach((d) => {
-            const target = String(d.data().targetClass || "").toLowerCase();
+            const subData = d.data();
+            const classList = Array.isArray(subData.targetClasses)
+              ? subData.targetClasses
+              : [subData.targetClass || ""];
+            const target = classList.join(" ").toLowerCase();
             const cat = String(jobTrack.category || "").toLowerCase();
             const isJob =
               target.includes("job") ||
               target.includes("চাকরি") ||
               target.includes("bcs");
-            if (isJob && (cat === "all" || target.includes(cat))) {
+            const isUniversalJob = classList.some(
+              (c) => c.trim() === "Job / চাকরির প্রস্তুতি",
+            );
+            if (
+              isJob &&
+              (cat === "all" || isUniversalJob || target.includes(cat))
+            ) {
               matchingSubjectIds.add(d.id);
             }
           });
@@ -84,7 +104,12 @@ export default function JobExamPage() {
           );
         }
 
-        if (pool.length === 0) {
+        // শুধুমাত্র কম্বাইন্ড ক্যাটাগরিতে প্রশ্ন ফাঁকা থাকলে ফলব্যাক নেবে (অধ্যায় বা বিষয়ভিত্তিক পরীক্ষায় অন্য বিষয়ের প্রশ্ন আনবে না)
+        if (
+          pool.length === 0 &&
+          !jobTrack.isChapterOnly &&
+          !jobTrack.isSubjectOnly
+        ) {
           pool = allQs;
         }
 
@@ -158,18 +183,16 @@ export default function JobExamPage() {
     if (isSubmitted) return;
     setIsSubmitted(true);
 
-    // বিস্তারিত উত্তরপত্র তৈরি (ফলাফল পেজে প্রশ্ন ও উত্তর দেখানোর জন্য)
+    // এই অংশটিই প্রতিটি প্রশ্নের উত্তরপত্র তৈরি করে ডাটাবেসে পাঠাবে
     const detailedAnswerSheet = questions.map((q, idx) => {
       const correctIdx = q.answer !== undefined ? q.answer : q.correctAnswer;
       const pickedIdx =
-        selectedAnswers[idx] !== undefined ? selectedAnswers[idx] : -1;
+        selectedAnswers[idx] !== undefined ? selectedAnswers[idx] : null;
 
       return {
         question: q.question || "",
         options: Array.isArray(q.options) ? q.options : [],
         correctAnswer: correctIdx,
-        answer: correctIdx,
-        userAnswer: pickedIdx,
         selectedOption: pickedIdx,
         isCorrect: pickedIdx === correctIdx,
       };
@@ -180,17 +203,13 @@ export default function JobExamPage() {
         await addDoc(collection(db, "results"), {
           userId: auth.currentUser.uid,
           userEmail: auth.currentUser.email,
-          subjectTitle: jobTrack?.title || "Job Model Test",
+          subjectTitle:
+            jobTrack?.subjectTitle || jobTrack?.title || "জব মডেল টেস্ট",
           quizTitle: jobTrack?.title || "Job Model Test",
           isJobExam: true,
           score: finalNetScore,
-          correctCount,
-          wrongCount,
-          deductedMarks,
           total: questions.length,
           answers: detailedAnswerSheet,
-          answerSheet: detailedAnswerSheet,
-          details: detailedAnswerSheet,
           submittedAt: serverTimestamp(),
         });
       }
@@ -209,7 +228,7 @@ export default function JobExamPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-left pb-12">
-      <header className="sticky top-0 z-50 w-full bg-gradient-to-r from-[#000066] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-md text-white">
+      <header className="sticky top-0 z-50 w-full bg-linear-to-r from-[#000066] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-md text-white">
         <div className="w-full h-1 flex">
           <div className="flex-1 bg-[#000080]" />
           <div className="flex-1 bg-yellow-400" />

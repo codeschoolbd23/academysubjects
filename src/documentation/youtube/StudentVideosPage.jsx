@@ -6,6 +6,7 @@ import { auth, db } from "../../firebase";
 import { ADMIN_EMAIL } from "../../config";
 import YouTubeStylePlayer from "./YouTubeStylePlayer";
 import Footer from "../footer/Footer";
+import MedhaPulseLogo from "../brand/MedhaPulseLogo";
 
 export default function StudentVideosPage() {
   const [videos, setVideos] = useState([]);
@@ -103,36 +104,35 @@ export default function StudentVideosPage() {
   return (
     <div className="min-h-[100dvh] w-full max-w-full flex flex-col bg-slate-50 font-sans overflow-x-hidden">
       {/* Fixed Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md">
+      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2">
           <div
             onClick={() => {
               setMobileMenuOpen(false);
-              navigate("/quiz");
+              navigate("/home");
             }}
             className="flex items-center gap-2.5 cursor-pointer min-w-0"
           >
             <div className="truncate">
-              <span className="text-white font-extrabold text-sm sm:text-lg lg:text-xl tracking-wide block leading-tight truncate">
-                একাডেমিক-সমাধান
-              </span>
-              <span className="hidden sm:block text-[10px] text-amber-300/90 font-semibold uppercase tracking-[0.18em]">
-                ভিডিও লেকচার থিয়েটার
-              </span>
+              <MedhaPulseLogo
+                subtitle="ভিডিও লেকচার থিয়েটার"
+                badgeText={isJobTrack ? "JOB" : "QUIZ"}
+              />
+
             </div>
           </div>
           {/* ডেস্কটপ ও ট্যাবলেট স্মার্ট হোভার বাটনসমূহ (তীর চিহ্ন ছাড়া আধুনিক ভেক্টর আইকনসহ) */}
           <div className="hidden sm:flex items-center gap-3 shrink-0">
-            {/* ১. কুইজ পাতা বাটন */}
+            {/* ১. হোম পেইজ বাটন */}
             <button
               type="button"
-              onClick={() => navigate(isJobTrack ? "/job" : "/quiz")}
+              onClick={() => navigate(isJobTrack ? "/job" : "/home")}
               className="inline-flex items-center gap-2 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 px-4 py-2 rounded-full text-xs sm:text-sm font-black transition cursor-pointer"
             >
               <span className="w-5 h-5 rounded-full bg-yellow-400 text-[#000080] flex items-center justify-center text-xs shrink-0">
                 {isJobTrack ? "💼" : "📋"}
               </span>
-              <span>{isJobTrack ? "জব পাতা" : "কুইজ পাতা"}</span>
+              <span>{isJobTrack ? "জব পাতা" : "হোম পেইজ"}</span>
             </button>
 
             {/* ২. প্রোফাইল আইকন বাটন */}
@@ -141,7 +141,7 @@ export default function StudentVideosPage() {
               onClick={() => navigate("/profile")}
               title="আমার প্রোফাইল"
               aria-label="আমার প্রোফাইল"
-              className="group w-10 h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] !rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(251,191,36,0.5)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="group w-10 h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(251,191,36,0.5)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -162,7 +162,7 @@ export default function StudentVideosPage() {
               onClick={handleLogout}
               title="লগআউট"
               aria-label="লগআউট"
-              className="group w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white !rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="group w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -220,12 +220,12 @@ export default function StudentVideosPage() {
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                navigate("/quiz");
+                navigate("/home");
               }}
               className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 bg-white/10 text-white font-bold text-xs cursor-pointer"
             >
               <span>📚</span>
-              <span>কুইজ পাতা</span>
+              <span>হোম পেইজ</span>
             </button>
             <button
               type="button"

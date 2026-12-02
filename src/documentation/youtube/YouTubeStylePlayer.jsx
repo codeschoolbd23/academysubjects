@@ -508,7 +508,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
         </div>
 
         {/* ভিডিওর নিচে বিষয়, শিরোনাম ও বিস্তারিত তথ্য বক্স */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-white via-slate-50/80 to-blue-50/40 border-t-2 border-[#000080]/15 space-y-2.5 text-left">
+        <div className="p-4 sm:p-5 bg-linear-to-r from-white via-slate-50/80 to-blue-50/40 border-t-2 border-[#000080]/15 space-y-2.5 text-left">
           {/* বিষয় ও ক্লাস লেকচার ব্যাজ */}
           <div className="flex items-center gap-2 flex-wrap">
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold bg-[#000080] text-amber-300 px-3 py-1 rounded-none border-b-2 border-orange-500">

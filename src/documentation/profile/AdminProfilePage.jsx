@@ -160,7 +160,7 @@ export default function AdminProfilePage() {
             <div className="truncate">
               <div className="flex items-center gap-1.5">
                 <span className="text-white font-extrabold text-sm sm:text-lg lg:text-xl tracking-wide leading-tight truncate">
-                  একাডেমিক-সমাধান
+                  মেধাপালস
                 </span>
                 <span className="bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase shrink-0">
                   Admin

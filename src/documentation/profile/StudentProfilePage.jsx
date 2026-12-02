@@ -1,20 +1,11 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  signOut,
-  onAuthStateChanged,
-  updatePassword,
-} from 'firebase/auth';
-import {
-  doc,
-  getDoc,
-  setDoc,
-  serverTimestamp,
-} from 'firebase/firestore';
-import { auth, db } from '../../firebase';
-import { CLASS_OPTIONS } from '../constants/classes';
-import Footer from '../footer/Footer';
-
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { signOut, onAuthStateChanged, updatePassword } from "firebase/auth";
+import { doc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore";
+import { auth, db } from "../../firebase";
+import { CLASS_OPTIONS } from "../constants/classes";
+import Footer from "../footer/Footer";
+import MedhaPulseLogo from "../brand/MedhaPulseLogo";
 export default function StudentProfilePage() {
   const [user, setUser] = useState(null);
   const [name, setName] = useState("");
@@ -26,6 +17,7 @@ export default function StudentProfilePage() {
 
   const [loading, setLoading] = useState(true);
   const [isApproved, setIsApproved] = useState(false);
+  const [isJobStudent, setIsJobStudent] = useState(false);
 
   const [saving, setSaving] = useState(false);
 
@@ -36,57 +28,66 @@ export default function StudentProfilePage() {
 
   const navigate = useNavigate();
 
+  // অ্যাডমিন প্যানেল থেকে আপডেট করলে রিয়েল-টাইমে প্রোফাইল সিঙ্ক হবে
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (currentUser) => {
+    let unsubUserDoc = null;
+
+    const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
       if (!currentUser) {
         navigate("/");
         return;
       }
 
       setUser(currentUser);
-      try {
-        const docSnap = await getDoc(doc(db, "users", currentUser.uid));
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          setName(data.name || data.fullName || currentUser.displayName || "");
-          setStudentClass(data.studentClass || "");
-          setRollNumber(data.rollNumber || data.roll || "");
-          setInstitution(data.institution || "");
-          setPhone(data.phone || currentUser.phoneNumber || "");
-          // 👉 ঠিক এই জায়গায় অনুমোদন স্ট্যাটাস সেট করুন
-          setIsApproved(Boolean(data.isApproved));
-        } else {
-          setName(currentUser.displayName || "");
-          setPhone(currentUser.phoneNumber || "");
-          setIsApproved(false);
-        }
-      } catch (err) {
-        console.error("Profile load error:", err);
-      } finally {
-        setLoading(false);
-      }
+
+      unsubUserDoc = onSnapshot(
+        doc(db, "users", currentUser.uid),
+        (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            setName(
+              data.name || data.fullName || currentUser.displayName || "",
+            );
+            const cls = data.studentClass || "";
+            setStudentClass(cls);
+            setRollNumber(data.rollNumber || data.roll || "");
+            setInstitution(data.institution || "");
+            setPhone(data.phone || currentUser.phoneNumber || "");
+            setIsApproved(
+              Boolean(
+                data.isApproved === true ||
+                data.approved === true ||
+                data.status === "approved",
+              ),
+            );
+
+            const clsLower = String(cls).toLowerCase();
+            setIsJobStudent(
+              clsLower.includes("job") ||
+                clsLower.includes("চাকরি") ||
+                clsLower.includes("bcs"),
+            );
+          } else {
+            setName(currentUser.displayName || "");
+            setPhone(currentUser.phoneNumber || "");
+            setIsApproved(false);
+            setIsJobStudent(false);
+          }
+          setLoading(false);
+        },
+        (err) => {
+          console.error("Profile realtime sync error:", err);
+          setLoading(false);
+        },
+      );
     });
 
-    return () => unsub();
+    return () => {
+      unsubAuth();
+      if (unsubUserDoc) unsubUserDoc();
+    };
   }, [navigate]);
-  const [isJobStudent, setIsJobStudent] = useState(false);
 
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (currentUser) => {
-      if (!currentUser) return;
-      try {
-        const snap = await getDoc(doc(db, "users", currentUser.uid));
-        const cls = String(snap.data()?.studentClass || "").toLowerCase();
-        setIsJobStudent(
-          cls.includes("job") || cls.includes("চাকরি") || cls.includes("bcs"),
-        );
-      } catch (err) {
-        console.error(err);
-      }
-    });
-    return () => unsub();
-  }, []);
-  
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (!user || !name.trim()) return;
@@ -146,42 +147,36 @@ export default function StudentProfilePage() {
     }
   };
 
-  const handleLogout = async () => {
-    await signOut(auth);
-    navigate("/");
-  };
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans overflow-x-hidden">
       {/* Fully Responsive Fixed Navbar */}
       {/* রেসপন্সিভ প্রোফাইল হেডার (ডেস্কটপ বাটন + মোবাইল থ্রি-লাইন মেনু) */}
-      <header className="sticky top-0 z-50 w-full bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md text-white">
+      <header className="sticky top-0 z-50 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
           {/* বামপাশে লোগো ও সাবটাইটেল */}
           <div
-            onClick={() => navigate(isJobStudent ? "/job" : "/quiz")}
+            onClick={() => navigate(isJobStudent ? "/job" : "/home")}
             className=" min-w-0"
           >
-            <span className="block text-base sm:text-xl font-black tracking-tight text-white leading-tight truncate">
-              একাডেমিক-সমাধান
-            </span>
-            <span className="block text-[10px] sm:text-xs font-semibold text-amber-300 mt-0.5 truncate">
-              শিক্ষার্থী প্রোফাইল ড্যাশবোর্ড
-            </span>
+            <MedhaPulseLogo
+              subtitle="স্মার্ট লার্নিং পোর্টাল"
+              badgeText={isJobStudent ? "JOB" : "QUIZ"}
+            />
           </div>
 
           {/* ডেস্কটপ বাটনসমূহ (sm এবং বড় স্ক্রিনে দেখাবে) */}
           <div className="hidden sm:flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => navigate(isJobStudent ? "/job" : "/quiz")}
+              onClick={() => navigate(isJobStudent ? "/job" : "/home")}
               className="inline-flex items-center gap-2 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 px-4 py-2 rounded-full text-xs sm:text-sm font-black transition "
             >
-              <span>{isJobStudent ? "💼 জব পাতা" : "📚 কুইজ পাতা"}</span>
+              <span>{isJobStudent ? "💼 জব পাতা" : "📚 হোম পেইজ"}</span>
             </button>
 
             <button
               type="button"
-              onClick={() => navigate("/student/profile")}
+              onClick={() => navigate("/profile")}
               title="প্রোফাইল"
               className="w-9 h-9 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border border-white/25 rounded-full flex items-center justify-center transition "
             >
@@ -251,13 +246,13 @@ export default function StudentProfilePage() {
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                navigate(isJobStudent ? "/job" : "/quiz");
+                navigate(isJobStudent ? "/job" : "/home");
               }}
               className="w-full flex items-center gap-2.5 px-3.5 py-2.5 bg-yellow-400 text-[#000080] border-b-2 border-red-600 text-xs font-black "
             >
               <span>{isJobStudent ? "💼" : "📚"}</span>
               <span>
-                {isJobStudent ? "জব পাতায় ফিরে যান" : "কুইজ পাতায় ফিরে যান"}
+                {isJobStudent ? "জব পাতায় ফিরে যান" : "হোম পেইজয় ফিরে যান"}
               </span>
             </button>
 
@@ -284,7 +279,7 @@ export default function StudentProfilePage() {
                 }
                 navigate("/", { replace: true });
               }}
-              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-gradient-to-r from-red-600 to-rose-700 text-white border-b-2 border-yellow-300 text-xs font-black shadow-md "
+              className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 bg-linear-to-r from-red-600 to-rose-700 text-white border-b-2 border-yellow-300 text-xs font-black shadow-md "
             >
               <span>⏻</span>
               <span>লগআউট</span>
@@ -308,7 +303,7 @@ export default function StudentProfilePage() {
             {/* বাম পাশ: মোবাইলে একদম ফুল উইডথ (কোনো মার্জিন, প্যাডিং বা রাউন্ডেড কর্নার ছাড়া) */}
             <div className="lg:col-span-5 w-full m-0 p-0 bg-white  shadow-2xs overflow-hidden text-left">
               {/* 3D Smart Glass & Gradient Profile Banner */}
-              <div className="relative w-full m-0 overflow-hidden bg-gradient-to-r from-orange-600 via-amber-500 to-[#000080] px-3 py-2.5 text-white flex items-center gap-2 border-t border-white/40 border-b  shadow-[0_8px_20px_-4px_rgba(0,0,128,0.45)]">
+              <div className="relative w-full m-0 overflow-hidden bg-linear-to-r from-orange-600 via-amber-500 to-[#000080] px-3 py-2.5 text-white flex items-center gap-2 border-t border-white/40 border-b  shadow-[0_8px_20px_-4px_rgba(0,0,128,0.45)]">
                 {/* 3D আলোর আভা */}
                 <div className="pointer-events-none absolute -top-8 -left-8 w-24 h-24 rounded-full bg-white/25 blur-xl" />
                 <div className="pointer-events-none absolute -bottom-10 right-4 w-28 h-28 rounded-full bg-blue-400/20 blur-xl" />
@@ -729,7 +724,7 @@ export default function StudentProfilePage() {
               </div>
 
               <div
-                onClick={() => navigate("//locker")}
+                onClick={() => navigate("/locker")}
                 className="group bg-orange-50/40 sm:bg-white hover:bg-orange-50/80 border-b sm:border border-slate-200 hover:border-orange-500 rounded-none sm:rounded-3xl p-3.5 transition-all duration-300 active:scale-[0.99]  flex flex-row sm:flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-2"
               >
                 <div className="flex items-center sm:flex-col lg:flex-row sm:items-start lg:items-center gap-2 min-w-0">
@@ -818,7 +813,7 @@ export default function StudentProfilePage() {
                           state: { defaultSection: "notes" },
                         });
                       } else {
-                        navigate("/quiz");
+                        navigate("/home");
                       }
                     }}
                     className="group bg-emerald-50/40 sm:bg-white hover:bg-emerald-50/80 border-b sm:border border-slate-200 hover:border-emerald-600 rounded-none sm:rounded-3xl p-3.5 transition-all duration-300 active:scale-[0.99]  flex flex-row sm:flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-2"

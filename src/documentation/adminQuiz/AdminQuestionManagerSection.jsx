@@ -237,7 +237,7 @@ export default function AdminQuestionManagerSection({
                 type="button"
                 disabled={uploading}
                 onClick={handleSaveJsonQuestions}
-                className="w-full bg-gradient-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black py-3 border-b-2 border-yellow-400 shadow-md cursor-pointer transition-all disabled:opacity-50"
+                className="w-full bg-linear-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black py-3 border-b-2 border-yellow-400 shadow-md cursor-pointer transition-all disabled:opacity-50"
               >
                 {uploading
                   ? "প্রশ্ন সেভ হচ্ছে..."

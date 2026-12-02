@@ -5,6 +5,7 @@ import { collection, onSnapshot, doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../../firebase";
 import { ADMIN_EMAIL } from "../../config";
 import Footer from "../footer/Footer";
+import MedhaPulseLogo from "../brand/MedhaPulseLogo";
 
 function toDrivePreview(url) {
   const driveHost = ["drive", "google", "com"].join(".");
@@ -87,27 +88,14 @@ export default function AcademicBooksPage() {
   return (
     <div className="min-h-[100dvh] w-full max-w-full flex flex-col bg-slate-50 font-sans overflow-x-hidden text-left">
       {/* ১. মোবাইল থ্রি-লাইন মেনু ও ডেস্কটপ রেসপন্সিভ Fixed Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md">
+      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md">
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 flex-1 select-none">
-            <span className="text-lg sm:text-xl shrink-0">📚</span>
-            <div className="min-w-0 text-left">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-white font-extrabold text-sm sm:text-lg leading-tight truncate">
-                  বই লাইব্রেরি
-                </span>
-                {userClass && userClass !== "all" && (
-                  <span className="bg-amber-400 text-gray-950 text-[8px] sm:text-xs font-bold px-1.5 py-0.5 rounded-full truncate max-w-[130px] sm:max-w-none">
-                    {userClass}
-                  </span>
-                )}
-              </div>
-              <span className="hidden sm:block text-[10px] text-amber-300 font-semibold">
-                {isJobTrack
-                  ? "চাকরির প্রস্তুতির নির্ধারিত বই ও ডাইজেস্টসমূহ"
-                  : "আপনার শ্রেণির নির্ধারিত পাঠ্যবই ও গাইড বইসমূহ"}
-              </span>
-            </div>
+            <MedhaPulseLogo
+              subtitle={`📚 বই লাইব্রেরি ${userClass && userClass !== `all` &&  userClass ? `[${userClass}]` : ""
+              }`}
+            />
+
           </div>
 
           <div className="hidden sm:flex items-center gap-3 shrink-0">
@@ -129,7 +117,7 @@ export default function AcademicBooksPage() {
 
             <button
               type="button"
-              onClick={() => navigate(isJobTrack ? "/job" : "/quiz")}
+              onClick={() => navigate(isJobTrack ? "/job" : "/home")}
               className="group inline-flex items-center gap-2 text-sm bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold px-4 py-2 rounded-full shadow-xs transition-all duration-200 active:scale-95 cursor-pointer"
             >
               <span className="w-5 h-5 rounded-full bg-[#000080] text-amber-300 flex items-center justify-center shrink-0 group-hover:rotate-12 transition-transform">
@@ -149,7 +137,7 @@ export default function AcademicBooksPage() {
                   </svg>
                 )}
               </span>
-              <span>{isJobTrack ? "জব পাতা" : "কুইজ পাতা"}</span>
+              <span>{isJobTrack ? "জব পাতা" : "হোম পেইজ"}</span>
             </button>
           </div>
 
@@ -208,12 +196,12 @@ export default function AcademicBooksPage() {
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                navigate(isJobTrack ? "/job" : "/quiz");
+                navigate(isJobTrack ? "/job" : "/home");
               }}
               className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 rounded-none bg-amber-400 text-gray-950 font-extrabold text-xs cursor-pointer"
             >
               <span>{isJobTrack ? "💼" : "✔"}</span>
-              <span>{isJobTrack ? "জব পাতা" : "কুইজ পাতা"}</span>
+              <span>{isJobTrack ? "জব পাতা" : "হোম পেইজ"}</span>
             </button>
           </div>
         )}

@@ -81,16 +81,16 @@ export default function StudentVideosPage() {
 
   return (
     <div className="min-h-[100dvh] w-full max-w-full flex flex-col bg-slate-50 font-sans overflow-x-hidden">
-      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md">
+      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
           <div
-            onClick={() => navigate("/quiz")}
+            onClick={() => navigate("/home")}
             className="flex items-center gap-2.5 cursor-pointer"
           >
             <div className="w-1.5 h-8 bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 shrink-0" />
             <div>
               <span className="text-white font-extrabold text-base sm:text-lg lg:text-xl tracking-wide block leading-tight">
-                একাডেমিক-সমাধান
+                মেধাপালস
               </span>
               <span className="hidden sm:block text-[10px] text-amber-300/90 font-semibold uppercase tracking-[0.18em]">
                 ভিডিও লেকচার থিয়েটার
@@ -101,11 +101,11 @@ export default function StudentVideosPage() {
           <div className="flex items-center gap-2 sm:gap-2.5">
             <button
               type="button"
-              onClick={() => navigate("/quiz")}
+              onClick={() => navigate("/home")}
               className="inline-flex items-center gap-1.5 text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-slate-100 border border-white/20 font-bold px-3.5 py-2 rounded-none transition cursor-pointer"
             >
               <span>📚</span>
-              <span>কুইজ পাতা</span>
+              <span>হোম পেইজ</span>
             </button>
 
             <button
@@ -130,7 +130,7 @@ export default function StudentVideosPage() {
               type="button"
               onClick={handleLogout}
               title="লগআউট"
-              className="w-10 h-10 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 flex items-center justify-center shadow-md transition cursor-pointer"
+              className="w-10 h-10 bg-linear-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 flex items-center justify-center shadow-md transition cursor-pointer"
             >
               <svg
                 viewBox="0 0 24 24"

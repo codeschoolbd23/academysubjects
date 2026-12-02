@@ -40,7 +40,7 @@ export default function AdminApprovalManager({
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-left">
       {/* ১. স্মার্ট 3D নেভবার */}
       {/* ১. স্মার্ট 3D নেভবার (তীর চিহ্ন ছাড়া প্রিমিয়াম হোভার বাটনসহ) */}
-      <header className="sticky top-0 z-50 w-full bg-gradient-to-r from-[#000066] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-lg text-white">
+      <header className="sticky top-0 z-50 w-full bg-linear-to-r from-[#000066] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-lg text-white">
         <div className="w-full h-1 flex">
           <div className="flex-1 bg-[#000080]" />
           <div className="flex-1 bg-yellow-400" />
@@ -50,7 +50,7 @@ export default function AdminApprovalManager({
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
           {/* বামপাশে গোল ভেক্টর একাডেমিক ক্যাপ লোগো ও ছোট রাউন্ডেড ADMIN ব্যাজ */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-yellow-300 to-amber-500 text-[#000080] border-2 border-white !rounded-full flex items-center justify-center shrink-0 shadow-md">
+            <div className="w-10 h-10 bg-linear-to-br from-yellow-300 to-amber-500 text-[#000080] border-2 border-white rounded-full flex items-center justify-center shrink-0 shadow-md">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -68,9 +68,9 @@ export default function AdminApprovalManager({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-base sm:text-xl font-black tracking-tight text-white leading-none">
-                  একাডেমিক-সমাধান
+                  মেধাপালস
                 </span>
-                <span className="bg-red-600 text-yellow-300 border border-yellow-300/70 !rounded-full text-[9px] font-black px-2 py-0.5 tracking-widest uppercase leading-none shadow-xs">
+                <span className="bg-red-600 text-yellow-300 border border-yellow-300/70 rounded-full text-[9px] font-black px-2 py-0.5 tracking-widest uppercase leading-none shadow-xs">
                   ADMIN
                 </span>
               </div>
@@ -109,7 +109,7 @@ export default function AdminApprovalManager({
                 type="button"
                 onClick={onOpenProfile}
                 title="অ্যাডমিন প্রোফাইল"
-                className="group w-9 h-9 sm:w-10 sm:h-10 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-2 border-white/25 hover:border-white !rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(250,204,21,0.45)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+                className="group w-9 h-9 sm:w-10 sm:h-10 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border-2 border-white/25 hover:border-white rounded-full flex items-center justify-center shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(250,204,21,0.45)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -128,8 +128,8 @@ export default function AdminApprovalManager({
             {/* স্টুডেন্ট ভিউ বাটন */}
             <button
               type="button"
-              onClick={() => navigate("/quiz")}
-              className="group inline-flex items-center gap-1.5 bg-white/10 hover:bg-emerald-500 text-white border border-white/25 hover:border-emerald-300 !rounded-xl text-xs sm:text-sm font-extrabold px-3.5 py-2 shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(16,185,129,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+              onClick={() => navigate("/home")}
+              className="group inline-flex items-center gap-1.5 bg-white/10 hover:bg-emerald-500 text-white border border-white/25 hover:border-emerald-300 rounded-xl text-xs sm:text-sm font-extrabold px-3.5 py-2 shadow-sm hover:shadow-[0_8px_20px_-4px_rgba(16,185,129,0.5)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -151,7 +151,7 @@ export default function AdminApprovalManager({
                 onClick={onLogout}
                 title="লগআউট"
                 aria-label="লগআউট"
-                className="group w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-600 hover:to-rose-700 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white !rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+                className="group w-9 h-9 sm:w-10 sm:h-10 bg-linear-to-br from-amber-400 to-orange-500 hover:from-red-600 hover:to-rose-700 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:shadow-[0_8px_20px_-4px_rgba(239,68,68,0.55)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
               >
                 <svg
                   viewBox="0 0 24 24"

@@ -218,8 +218,8 @@ export default function StudentPerformanceCharts({ results }) {
                         style={{ width: `${st.percentage}%` }}
                         className={`h-full rounded-none transition-all duration-700 border-r-2 border-white ${
                           idx % 2 === 0
-                            ? "bg-gradient-to-r from-[#000080] via-indigo-600 to-orange-500"
-                            : "bg-gradient-to-r from-indigo-700 via-orange-500 to-emerald-500"
+                            ? "bg-linear-to-r from-[#000080] via-indigo-600 to-orange-500"
+                            : "bg-linear-to-r from-indigo-700 via-orange-500 to-emerald-500"
                         }`}
                       />
                     </div>

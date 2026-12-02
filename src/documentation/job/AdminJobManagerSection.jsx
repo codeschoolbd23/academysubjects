@@ -319,7 +319,7 @@ export default function AdminJobManagerSection({ allQuestions = [] }) {
               type="button"
               disabled={uploadingQ}
               onClick={handleUploadJobQuestions}
-              className="bg-gradient-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-6 py-2.5 border-b-2 border-yellow-400 shadow-md cursor-pointer transition-all"
+              className="bg-linear-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-6 py-2.5 border-b-2 border-yellow-400 shadow-md cursor-pointer transition-all"
             >
               {uploadingQ
                 ? "আপলোড হচ্ছে..."

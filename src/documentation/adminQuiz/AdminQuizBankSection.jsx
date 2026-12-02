@@ -237,7 +237,7 @@ export default function AdminQuizBankSection({
             <button
               type="button"
               onClick={() => setShowQuizModal(true)}
-              className="inline-flex items-center justify-center gap-1 bg-gradient-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-2 py-2.5 border-b-2 border-yellow-400 shadow-md hover:-translate-y-0.5 transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-1 bg-linear-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-2 py-2.5 border-b-2 border-yellow-400 shadow-md hover:-translate-y-0.5 transition-all cursor-pointer shrink-0"
             >
               <span className="text-base leading-none">+</span>
               <span>নতুন অধ্যায় / প্রশ্ন ব্যাংক</span>
@@ -304,7 +304,7 @@ export default function AdminQuizBankSection({
             <button
               type="button"
               onClick={() => setShowQuizModal(true)}
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white font-black text-xs sm:text-sm px-5 py-2.5 border-b-2 border-yellow-300 shadow-md cursor-pointer transition-all"
+              className="inline-flex items-center gap-2 bg-linear-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white font-black text-xs sm:text-sm px-5 py-2.5 border-b-2 border-yellow-300 shadow-md cursor-pointer transition-all"
             >
               <span>+ প্রথম অধ্যায় তৈরি করুন</span>
             </button>

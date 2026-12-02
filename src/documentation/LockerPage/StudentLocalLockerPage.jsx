@@ -5,6 +5,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../../firebase";
 import Footer from "../footer/Footer";
+import MedhaPulseLogo from "../brand/MedhaPulseLogo";
 const LOCKER_STORAGE_KEY = "academic_samadhan_locker_v1";
 
 export default function StudentLocalLockerPage() {
@@ -186,49 +187,32 @@ export default function StudentLocalLockerPage() {
   return (
     <div className="min-h-[100dvh] w-full flex flex-col bg-slate-50 font-sans overflow-x-hidden">
       {/* রেসপন্সিভ ও পরিমিত উচ্চতার Fixed Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md">
+      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md">
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2.5 min-w-0 flex-1 text-left">
-            <span className="w-8 h-8 sm:w-9 sm:h-9 bg-amber-400 text-[#000080] flex items-center justify-center shrink-0 shadow-xs">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                className="w-4.5 h-4.5"
-              >
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                <polyline points="17 21 17 13 7 13 7 21" />
-                <polyline points="7 3 7 8 15 8" />
-              </svg>
-            </span>
-            <div className="min-w-0">
-              <span className="block text-white font-extrabold text-sm sm:text-lg leading-tight truncate">
-                আমার স্টাডি লকার
-              </span>
-              <span className="hidden sm:block text-[10px] text-amber-300 font-semibold truncate mt-0.5">
-                Word (.docx), ভিডিও, PDF, ছবি ও নোট সংরক্ষণ করুন
-              </span>
-            </div>
+            <MedhaPulseLogo
+              subtitle="আমার স্টাডি লকার"
+              badgeText={isJobTrack ? "JOB" : "QUIZ"}
+            />
           </div>
 
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => navigate(isJobTrack ? "/job" : "/quiz")}
+              onClick={() => navigate(isJobTrack ? "/job" : "/home")}
               className="inline-flex items-center gap-2 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 px-4 py-2 rounded-full text-xs sm:text-sm font-black transition cursor-pointer"
             >
               <span className="w-5 h-5 rounded-full bg-yellow-400 text-[#000080] flex items-center justify-center text-xs shrink-0">
                 {isJobTrack ? "💼" : "📋"}
               </span>
-              <span>{isJobTrack ? "জব পাতা" : "কুইজ পাতা"}</span>
+              <span>{isJobTrack ? "জব পাতা" : "হোম পেইজ"}</span>
             </button>
 
             <button
               type="button"
               onClick={() => navigate("/profile")}
               title="আমার প্রোফাইল"
-              className="group w-9 h-9 sm:w-10 sm:h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] !rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-all duration-200 cursor-pointer"
+              className="group w-9 h-9 sm:w-10 sm:h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-all duration-200 cursor-pointer"
             >
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
                 <path
@@ -243,7 +227,7 @@ export default function StudentLocalLockerPage() {
               type="button"
               onClick={handleLogout}
               title="লগআউট"
-              className="group w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white !rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all duration-200 cursor-pointer"
+              className="group w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all duration-200 cursor-pointer"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -355,7 +339,7 @@ export default function StudentLocalLockerPage() {
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-[#000080] to-indigo-700 hover:from-red-600 hover:to-orange-600 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 border-b-2 border-amber-400 cursor-pointer transition shadow-sm"
+              className="inline-flex items-center gap-2 bg-linear-to-r from-[#000080] to-indigo-700 hover:from-red-600 hover:to-orange-600 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 border-b-2 border-amber-400 cursor-pointer transition shadow-sm"
             >
               <svg
                 viewBox="0 0 24 24"

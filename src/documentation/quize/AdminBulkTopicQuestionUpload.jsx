@@ -129,7 +129,7 @@ export default function AdminBulkTopicQuestionUpload({ subjects = [] }) {
         <button
           type="submit"
           disabled={uploading}
-          className="bg-gradient-to-r from-[#000080] to-indigo-700 hover:from-orange-500 hover:to-red-600 text-white text-xs sm:text-sm font-black px-6 py-2.5 border-b-2 border-amber-400 cursor-pointer transition disabled:opacity-50"
+          className="bg-linear-to-r from-[#000080] to-indigo-700 hover:from-orange-500 hover:to-red-600 text-white text-xs sm:text-sm font-black px-6 py-2.5 border-b-2 border-amber-400 cursor-pointer transition disabled:opacity-50"
         >
           {uploading
             ? "আপলোড হচ্ছে, অপেক্ষা করুন..."
