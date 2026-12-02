@@ -419,6 +419,37 @@ export default function JobLayoutPage() {
     await signOut(auth);
     navigate("/", { replace: true });
   };
+  const openExternalInsideApp = (
+    url,
+    title = "নিয়োগ বিজ্ঞপ্তি ও আবেদন পোর্টাল",
+  ) => {
+    if (!url) return;
+    navigate(
+      `/external?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`,
+    );
+  };
+
+  // বিজ্ঞপ্তির বিবরণে কোনো http/https লিংক থাকলে সেটিকে ক্লিকযোগ্য লিংকে রূপান্তর করবে
+  const renderTextWithInternalLinks = (text) => {
+    if (!text) return null;
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const parts = String(text).split(urlRegex);
+
+    return parts.map((part, index) => {
+      if (/^https?:\/\//i.test(part)) {
+        return (
+          <a
+            key={index}
+            href={part}
+            className="text-red-600 underline font-black hover:text-[#000080] break-all"
+          >
+            {part}
+          </a>
+        );
+      }
+      return part;
+    });
+  };
 
   if (!isAdminUser && isApproved === false) {
     return (
@@ -714,51 +745,54 @@ export default function JobLayoutPage() {
       </header>
       {/* মূল কন্টেন্ট */}
       <main className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
-        <div className="bg-linear-to-r from-[#000080] via-blue-900 to-indigo-900 text-white p-5 sm:p-6 border-b-4 border-red-600 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4 text-left">
-          <div>
-            <span className="inline-block bg-yellow-400 text-[#000080] text-[11px] font-black px-2.5 py-0.5 mb-2">
-              JOB PREPARATION & LIVE MODEL TEST
-            </span>
-            <h1 className="text-xl sm:text-2xl font-black text-white">
-              চাকরির প্রস্তুতি ও বিষয়ভিত্তিক মডেল টেস্ট
-            </h1>
-            <p className="text-xs sm:text-sm text-blue-200 mt-1">
-              ক্যাটাগরি নির্বাচন করে কম্বাইন্ড অথবা অধ্যায়ভিত্তিক পরীক্ষায় অংশ
-              নিন
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <div className="bg-white/10 border border-white/20 px-4 py-2.5 text-center">
-              <span className="block text-lg sm:text-xl font-black text-yellow-300">
-                {jobQuestions.length}
-              </span>
-              <span className="block text-[11px] font-bold text-blue-100">
-                মডেল MCQ
-              </span>
-            </div>
-
-            <div className="bg-white/10 border border-white/20 px-3.5 py-2 text-left">
-              <label className="block text-[10px] font-bold text-yellow-300 mb-1">
-                প্রশ্ন সংখ্যা:
-              </label>
-              <select
-                value={questionCount}
-                onChange={(e) => setQuestionCount(Number(e.target.value))}
-                className="bg-[#000080] text-white text-xs font-black border border-yellow-400 px-2.5 py-1 focus:outline-none "
-              >
-                {[10, 20, 30, 50, 100].map((num) => (
-                  <option key={num} value={num}>
-                    {num}টি প্রশ্ন
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-
         {activeSection === "exams" ? (
           <>
+            {/* 👈 নীল হিরো ব্যানারটি এখন শুধুমাত্র মডেল টেস্ট ট্যাবেই দেখাবে */}
+            <div className="bg-linear-to-r from-[#000080] via-blue-900 to-indigo-900 text-white p-4 sm:p-5 border-b-4 border-red-600 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4 text-left">
+              <div>
+                <span className="inline-block bg-yellow-400 text-[#000080] text-[10px] font-black px-2.5 py-0.5 mb-1.5 uppercase tracking-wider">
+                  JOB PREPARATION & LIVE MODEL TEST
+                </span>
+                <h2
+                  style={{ fontSize: "20px", lineHeight: "1.3", margin: 0 }}
+                  className="font-black text-white"
+                >
+                  চাকরির প্রস্তুতি ও বিষয়ভিত্তিক মডেল টেস্ট
+                </h2>
+                <p className="text-xs text-blue-200 mt-1">
+                  ক্যাটাগরি নির্বাচন করে কম্বাইন্ড অথবা অধ্যায়ভিত্তিক পরীক্ষায়
+                  অংশ নিন
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <div className="bg-white/10 border border-white/20 px-4 py-2 text-center">
+                  <span className="block text-lg sm:text-xl font-black text-yellow-300 leading-tight">
+                    {jobQuestions.length}
+                  </span>
+                  <span className="block text-[11px] font-bold text-blue-100">
+                    মডেল MCQ
+                  </span>
+                </div>
+
+                <div className="bg-white/10 border border-white/20 px-3.5 py-2 text-left">
+                  <label className="block text-[10px] font-bold text-yellow-300 mb-1">
+                    প্রশ্ন সংখ্যা:
+                  </label>
+                  <select
+                    value={questionCount}
+                    onChange={(e) => setQuestionCount(Number(e.target.value))}
+                    className="bg-[#000080] text-white text-xs font-black border border-yellow-400 px-2.5 py-1 focus:outline-none cursor-pointer"
+                  >
+                    {[10, 20, 30, 50, 100].map((num) => (
+                      <option key={num} value={num}>
+                        {num}টি প্রশ্ন
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
             <div className="bg-white p-2.5 border border-slate-200 shadow-xs flex flex-wrap items-center gap-2">
               {JOB_CATEGORIES.map((cat) => {
                 const isSelected = selectedCategory === cat.id;
@@ -860,32 +894,77 @@ export default function JobLayoutPage() {
             />
           </>
         ) : (
-          <div className="bg-white border-2 border-[#000080]/20 p-5 space-y-4 text-left">
-            <h2 className="text-lg font-black text-[#000080] border-b pb-2.5">
-              📢 সাম্প্রতিক চাকরির নিয়োগ বিজ্ঞপ্তি ({jobCirculars.length}টি)
-            </h2>
+          <div className="bg-white border-2 border-[#000080]/20 border-b-4 border-b-red-600 p-4 sm:p-6 space-y-4 text-left shadow-md">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-3">
+              <h2 className="text-base sm:text-lg font-black text-[#000080]">
+                📢 সাম্প্রতিক চাকরির নিয়োগ বিজ্ঞপ্তি ({jobCirculars.length}টি)
+              </h2>
+              <span className="bg-yellow-400 text-[#000080] text-[10px] font-black px-2.5 py-0.5 border border-red-600">
+                অ্যাপের ভেতরেই আবেদন লিংক খুলবে
+              </span>
+            </div>
+
             {jobCirculars.length === 0 ? (
               <p className="text-xs font-bold text-slate-500 py-8 text-center">
                 বর্তমানে কোনো নিয়োগ বিজ্ঞপ্তি প্রকাশিত হয়নি।
               </p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {jobCirculars.map((circ) => (
-                  <div
-                    key={circ.id}
-                    className="border border-blue-200 p-4 bg-slate-50 space-y-2"
-                  >
-                    <h4 className="text-sm font-black text-[#000080]">
-                      {circ.title}
-                    </h4>
-                    <p className="text-xs text-slate-600">{circ.description}</p>
-                    {circ.deadline && (
-                      <span className="inline-block bg-red-100 text-red-700 text-[11px] font-black px-2 py-0.5">
-                        শেষ তারিখ: {circ.deadline}
-                      </span>
-                    )}
-                  </div>
-                ))}
+                {jobCirculars.map((circ) => {
+                  const circularUrl =
+                    circ.applyUrl ||
+                    circ.link ||
+                    circ.url ||
+                    circ.website ||
+                    "";
+
+                  return (
+                    <div
+                      key={circ.id}
+                      onClick={() => navigate(`/job/circular/${circ.id}`)}
+                      className="group bg-slate-50 hover:bg-blue-50/70 border-2 border-[#000080]/15 hover:border-[#000080] border-l-4 border-l-red-600 p-3 flex flex-col justify-between gap-2.5 transition shadow-2xs cursor-pointer"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="text-xs sm:text-sm font-black text-[#000080] group-hover:text-red-600 transition-colors leading-snug line-clamp-1">
+                            {circ.title}
+                          </h4>
+                          {circ.deadline && (
+                            <span className="bg-red-100 text-red-700 border border-red-200 text-[9px] font-black px-1.5 py-0.5 shrink-0 whitespace-nowrap">
+                              শেষ: {circ.deadline}
+                            </span>
+                          )}
+                        </div>
+
+                        {circ.description && (
+                          <p className="text-[11px] text-slate-600 leading-relaxed line-clamp-2">
+                            {circ.description}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-extrabold text-emerald-700">
+                          👁️ বিস্তারিত পড়ুন
+                        </span>
+
+                        {circularUrl && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openExternalInsideApp(circularUrl, circ.title);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-gradient-to-r from-[#000080] to-red-600 hover:from-red-600 hover:to-[#000080] text-yellow-300 hover:text-white border-b-2 border-yellow-400 text-[10px] font-black cursor-pointer transition shrink-0"
+                          >
+                            <span>🌐 আবেদন / লিংক</span>
+                            <span>→</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

@@ -21,6 +21,11 @@ import GlobalBrandWrapper from "./documentation/brand/GlobalBrandWrapper";
 import QuizPage from "./documentation/studentQuiz/QuizPage";
 import InstallAppBanner from "./documentation/brand/InstallAppBanner";
 import MedhaPulseLoader from "./documentation/brand/MedhaPulseLoader";
+import NotFoundPage from "./documentation/brand/NotFoundPage";
+import OfflinePage from "./documentation/brand/OfflinePage";
+import ExternalLinkInterceptor from "./documentation/brand/ExternalLinkInterceptor";
+import ExternalViewerPage from "./documentation/brand/ExternalViewerPage";
+import JobCircularDetailsPage from "./documentation/job/JobCircularDetailsPage";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -42,6 +47,8 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <OfflinePage />
+      <ExternalLinkInterceptor />
       <GlobalBrandWrapper>
         <Routes>
           {/* লগইন পেজ */}
@@ -141,6 +148,19 @@ export default function App() {
             element={user ? <JobLayoutPage /> : <Navigate to="/" replace />}
           />
           <Route
+            path="/job/circular"
+            element={
+              user ? <JobCircularDetailsPage /> : <Navigate to="/" replace />
+            }
+          />
+          <Route
+            path="/job/circular/:id"
+            element={
+              user ? <JobCircularDetailsPage /> : <Navigate to="/" replace />
+            }
+          />
+
+          <Route
             path="/job/model-test"
             element={user ? <JobModelTestPage /> : <Navigate to="/" replace />}
           />
@@ -172,6 +192,13 @@ export default function App() {
               />
             }
           />
+          <Route
+            path="*"
+            element={
+              <NotFoundPage isAdmin={isAdmin} isLoggedIn={Boolean(user)} />
+            }
+          />
+          <Route path="/external" element={<ExternalViewerPage />} />
         </Routes>
       </GlobalBrandWrapper>
       <AdminReturnSwitch />

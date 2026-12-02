@@ -19,6 +19,7 @@ import Footer from "../footer/Footer";
 import AdminPdfSection from "../Pdf/AdminPdfSection";
 import AnswerReviewModal from "../quize/AnswerReviewModal";
 import AdminChatInbox from "../chat/AdminChatInbox";
+
 import {
   ACADEMIC_CLASS_OPTIONS,
   ADMISSION_OPTIONS,
@@ -38,6 +39,7 @@ import AdminModals from "./AdminModals";
 import AdminPaymentsTab from "./AdminPaymentsTab";
 import AdminVideoSection from './../quize/AdminVideoSection';
 import MedhaPulseLoader from "../brand/MedhaPulseLoader";
+import AdminCircularsTab from "./AdminCircularsTab";
 
 const DEFAULT_SUBJECTS = [
   { id: "physics", title: "পদার্থবিজ্ঞান", subtitle: "Physics", badge: "P" },
@@ -297,7 +299,19 @@ export default function AdminPage() {
         <div className="bg-white border-2 border-[#000080]/20 border-t-4 border-t-red-600 border-b-4 border-b-[#000080] p-2.5 sm:p-4 mb-5 shadow-md">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
             {[
-              { id: "quizzes", label: "কুইজ ব্যাংক", count: null, icon: "📚" },
+              {
+                id: "quizzes",
+                label: "প্রশ্ন  ব্যাংক",
+                count: null,
+                icon: "📚",
+              },
+              {
+                id: "circulars",
+                label: "নিয়োগ বিজ্ঞপ্তি",
+                count: null,
+                icon: "📢",
+              },
+
               {
                 id: "results",
                 label: "ফলাফল",
@@ -425,6 +439,7 @@ export default function AdminPage() {
         {/* TAB 4: MESSAGES */}
         {activeTab === "messages" && <AdminChatInbox />}
         {activeTab === "payments" && <AdminPaymentsTab />}
+        {activeTab === "circulars" && <AdminCircularsTab/>}
       </main>
 
       <AnswerReviewModal

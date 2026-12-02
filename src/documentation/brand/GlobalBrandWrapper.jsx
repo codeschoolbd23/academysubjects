@@ -4,7 +4,16 @@ import MedhaPulseLogo from "./MedhaPulseLogo";
 
 // যে পেজগুলোর নিজস্ব কাস্টম হেডার আগে থেকেই আছে, সেখানে ডাবল হেডার এড়াতে:
 // ৬ নম্বর লাইনটি এভাবে আপডেট করুন:
-const CUSTOM_HEADER_PATHS = ["/home", "/job", "/admin", "/results","/profile", "/books", "/locker"];
+const CUSTOM_HEADER_PATHS = [
+  "/home",
+  "/job",
+  "/admin",
+  "/results",
+  "/profile",
+  "/books",
+  "/locker",
+  "/external",
+];
 
 export default function GlobalBrandWrapper({ children }) {
   const location = useLocation();
