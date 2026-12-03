@@ -7,7 +7,7 @@ export function shuffleArray(array) {
   return arr;
 }
 
-export function generateTopicQuizSet(
+function generateTopicQuizSet(
   allQuestions,
   topicName,
   questionCount = 20,

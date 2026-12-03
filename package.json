@@ -5,8 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
     "lint": "oxlint",
+    "format": "prettier --write .",
+    "clean": "oxlint --fix && prettier --write . && knip --fix --allow-remove-files",
+    "prebuild": "npm run clean",
+    "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -22,7 +25,10 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "knip": "^6.50.0",
     "oxlint": "^1.90.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "vite": "^8.3.6"
   }
 }
