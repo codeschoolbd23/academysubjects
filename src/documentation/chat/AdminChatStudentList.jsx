@@ -6,14 +6,14 @@ export default function AdminChatStudentList({
   onSelectStudent,
 }) {
   return (
-    <div className="md:col-span-4 border-r border-gray-200 bg-slate-50 flex flex-col">
+    <div className="flex flex-col border-r border-gray-200 bg-slate-50 md:col-span-4">
       {/* ওপরের হেডার ও সার্চ বক্স */}
-      <div className="p-4 border-b border-gray-200 bg-white space-y-2.5 text-left">
+      <div className="space-y-2.5 border-b border-gray-200 bg-white p-4 text-left">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-gray-900">
             সকল শিক্ষার্থী ({conversations.length})
           </h2>
-          <span className="text-[11px] bg-blue-50 text-[#000080] font-bold px-2.5 py-0.5 rounded-full">
+          <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#000080]">
             ডাইরেক্ট চ্যাট
           </span>
         </div>
@@ -23,14 +23,14 @@ export default function AdminChatStudentList({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="নাম, রোল বা শ্রেণি খুঁজুন..."
-          className="w-full bg-slate-100 rounded-xl px-3.5 py-2 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+          className="w-full rounded-xl bg-slate-100 px-3.5 py-2 text-xs text-gray-800 focus:ring-2 focus:ring-[#16697a] focus:outline-none"
         />
       </div>
 
       {/* শিক্ষার্থীর তালিকা */}
-      <div className="flex-1 overflow-y-auto divide-y divide-gray-100 max-h-[430px]">
+      <div className="max-h-[430px] flex-1 divide-y divide-gray-100 overflow-y-auto">
         {conversations.length === 0 ? (
-          <p className="text-center text-xs text-gray-500 py-12">
+          <p className="py-12 text-center text-xs text-gray-500">
             কোনো শিক্ষার্থী পাওয়া যায়নি।
           </p>
         ) : (
@@ -40,20 +40,20 @@ export default function AdminChatStudentList({
               <div
                 key={conv.studentId}
                 onClick={() => onSelectStudent(conv.studentId)}
-                className={`p-3.5  transition text-left ${
+                className={`p-3.5 text-left transition ${
                   isSelected
                     ? "bg-[#000080] text-white"
-                    : "hover:bg-slate-100 text-gray-800"
+                    : "text-gray-800 hover:bg-slate-100"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-bold text-sm truncate">
+                  <p className="truncate text-sm font-bold">
                     {conv.studentName}{" "}
                     {conv.studentRoll ? `(রোল: ${conv.studentRoll})` : ""}
                   </p>
                   {conv.studentClass && (
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 font-semibold ${
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                         isSelected
                           ? "bg-amber-400 text-gray-950"
                           : "bg-slate-200 text-gray-700"
@@ -65,11 +65,11 @@ export default function AdminChatStudentList({
                 </div>
 
                 <p
-                  className={`text-xs truncate mt-1 ${
+                  className={`mt-1 truncate text-xs ${
                     isSelected
                       ? "text-blue-200"
                       : conv.lastMessage
-                        ? "text-gray-600 font-medium"
+                        ? "font-medium text-gray-600"
                         : "text-gray-400 italic"
                   }`}
                 >

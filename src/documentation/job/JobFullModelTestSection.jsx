@@ -60,8 +60,7 @@ const FULL_MODEL_PATTERNS = [
     id: "ntrca",
     badge: "NTRCA FULL MODEL TEST",
     title: "NTRCA শিক্ষক নিবন্ধন পূর্ণাঙ্গ মডেল টেস্ট",
-    subtitle:
-      "বাংলা, English, গণিত ও সাধারণ জ্ঞান—সমান অনুপাতে সমন্বিত পরীক্ষা",
+    subtitle: "বাংলা, English, গণিত ও সাধারণ জ্ঞান—সমান অনুপাতে সমন্বিত পরীক্ষা",
     negativeMark: 0.25,
     distribution: [
       { subject: "বাংলা", base200: 50, keywords: ["বাংলা", "bangla"] },
@@ -78,8 +77,7 @@ const FULL_MODEL_PATTERNS = [
     id: "primary",
     badge: "PRIMARY FULL MODEL TEST",
     title: "প্রাইমারি সহকারী শিক্ষক পূর্ণাঙ্গ মডেল টেস্ট",
-    subtitle:
-      "বাংলা, English, গণিত ও সাধারণ জ্ঞান—সমান অনুপাতে সমন্বিত পরীক্ষা",
+    subtitle: "বাংলা, English, গণিত ও সাধারণ জ্ঞান—সমান অনুপাতে সমন্বিত পরীক্ষা",
     negativeMark: 0.25,
     distribution: [
       { subject: "বাংলা", base200: 50, keywords: ["বাংলা", "bangla"] },
@@ -164,7 +162,9 @@ export function pickBalancedFromTopics(matchingQuestions, exactCount) {
     topicMap[tKey].push(q);
   });
 
-  const buckets = shuffleList(Object.values(topicMap)).map((b) => shuffleList(b));
+  const buckets = shuffleList(Object.values(topicMap)).map((b) =>
+    shuffleList(b),
+  );
   const picked = [];
   let round = 0;
 
@@ -266,22 +266,22 @@ export default function JobFullModelTestSection({
   };
 
   return (
-    <div className="bg-white border-2 border-[#000080]/25 border-t-4 border-t-[#000080] border-b-4 border-b-red-600 p-4 sm:p-6 shadow-md space-y-5 text-left">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-blue-100 pb-4">
+    <div className="space-y-5 border-2 border-t-4 border-b-4 border-[#000080]/25 border-t-[#000080] border-b-red-600 bg-white p-4 text-left shadow-md sm:p-6">
+      <div className="flex flex-col justify-between gap-4 border-b-2 border-blue-100 pb-4 md:flex-row md:items-center">
         <div className="flex items-center gap-3">
-          <span className="w-11 h-11 bg-gradient-to-br from-[#000080] to-indigo-900 text-yellow-300 border-b-3 border-red-600 flex items-center justify-center text-xl font-black shrink-0 shadow-sm">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center border-b-3 border-red-600 bg-gradient-to-br from-[#000080] to-indigo-900 text-xl font-black text-yellow-300 shadow-sm">
             🏆
           </span>
           <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="bg-red-600 text-yellow-300 text-[10px] font-black px-2 py-0.5 uppercase tracking-wider">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="bg-red-600 px-2 py-0.5 text-[10px] font-black tracking-wider text-yellow-300 uppercase">
                 {activePattern.badge}
               </span>
               <span className="text-[11px] font-extrabold text-red-600">
                 ভুল উত্তরে নেগেটিভ মার্কিং (-{activePattern.negativeMark})
               </span>
             </div>
-            <h2 className="text-lg sm:text-xl font-black text-[#000080] mt-0.5">
+            <h2 className="mt-0.5 text-lg font-black text-[#000080] sm:text-xl">
               পূর্ণাঙ্গ মডেল টেস্ট (১০০ নম্বর: ৫০ মিনিট | ২০০ নম্বর: ১০০ মিনিট)
             </h2>
             <p className="text-xs font-medium text-slate-500">
@@ -290,14 +290,14 @@ export default function JobFullModelTestSection({
           </div>
         </div>
 
-        <div className="bg-slate-100 p-1.5 border-2 border-[#000080]/20 flex items-center gap-2 shrink-0 self-start md:self-center">
+        <div className="flex shrink-0 items-center gap-2 self-start border-2 border-[#000080]/20 bg-slate-100 p-1.5 md:self-center">
           <button
             type="button"
             onClick={() => setSelectedMarks(100)}
-            className={`px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-black border-b-2 transition-all  ${
+            className={`border-b-2 px-3.5 py-2 text-xs font-black transition-all sm:px-4 sm:text-sm ${
               selectedMarks === 100
-                ? "bg-[#000080] text-yellow-300 border-red-600 shadow-sm"
-                : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
+                ? "border-red-600 bg-[#000080] text-yellow-300 shadow-sm"
+                : "border-slate-300 bg-white text-[#000080] hover:bg-blue-50"
             }`}
           >
             ১০০ নম্বর • ৫০ মিনিট
@@ -306,10 +306,10 @@ export default function JobFullModelTestSection({
           <button
             type="button"
             onClick={() => setSelectedMarks(200)}
-            className={`px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-black border-b-2 transition-all  ${
+            className={`border-b-2 px-3.5 py-2 text-xs font-black transition-all sm:px-4 sm:text-sm ${
               selectedMarks === 200
-                ? "bg-red-600 text-yellow-300 border-yellow-400 shadow-sm"
-                : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
+                ? "border-yellow-400 bg-red-600 text-yellow-300 shadow-sm"
+                : "border-slate-300 bg-white text-[#000080] hover:bg-blue-50"
             }`}
           >
             ২০০ নম্বর • ১০০ মিনিট
@@ -320,7 +320,7 @@ export default function JobFullModelTestSection({
       <div
         className={`grid gap-5 ${
           visiblePatterns.length === 1
-            ? "grid-cols-1 max-w-3xl mx-auto"
+            ? "mx-auto max-w-3xl grid-cols-1"
             : "grid-cols-1 md:grid-cols-2"
         }`}
       >
@@ -333,48 +333,48 @@ export default function JobFullModelTestSection({
             <div
               key={pattern.id}
               onClick={() => handleLaunchFullTest(pattern)}
-              className="group relative bg-white hover:bg-gradient-to-br hover:from-[#000080] hover:via-blue-950 hover:to-indigo-950 border-2 border-blue-200 hover:border-red-600 border-b-4 border-b-[#000080] hover:border-b-yellow-400 shadow-sm hover:shadow-[0_18px_38px_-10px_rgba(0,0,128,0.45)] hover:-translate-y-1.5 transition-all duration-300  flex flex-col justify-between overflow-hidden"
+              className="group relative flex flex-col justify-between overflow-hidden border-2 border-b-4 border-blue-200 border-b-[#000080] bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-red-600 hover:border-b-yellow-400 hover:bg-gradient-to-br hover:from-[#000080] hover:via-blue-950 hover:to-indigo-950 hover:shadow-[0_18px_38px_-10px_rgba(0,0,128,0.45)]"
             >
-              <div className="w-full h-1.5 flex">
+              <div className="flex h-1.5 w-full">
                 <div className="flex-1 bg-[#000080]" />
                 <div className="flex-1 bg-yellow-400" />
                 <div className="flex-1 bg-red-600" />
               </div>
 
-              <div className="p-4 sm:p-5 space-y-3.5">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="bg-[#000080] group-hover:bg-yellow-400 text-yellow-300 group-hover:text-[#000080] text-[10px] font-black px-2.5 py-1 border-b-2 border-red-600 transition-colors">
+              <div className="space-y-3.5 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="border-b-2 border-red-600 bg-[#000080] px-2.5 py-1 text-[10px] font-black text-yellow-300 transition-colors group-hover:bg-yellow-400 group-hover:text-[#000080]">
                     {pattern.badge}
                   </span>
 
                   <div className="flex items-center gap-1.5">
-                    <span className="bg-red-50 group-hover:bg-red-600 text-red-700 group-hover:text-yellow-300 border border-red-200 text-[10px] font-black px-2 py-0.5 transition-colors">
+                    <span className="border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-black text-red-700 transition-colors group-hover:bg-red-600 group-hover:text-yellow-300">
                       -{pattern.negativeMark} নেগেটিভ
                     </span>
-                    <span className="bg-emerald-50 group-hover:bg-white/15 text-emerald-800 group-hover:text-amber-300 border border-emerald-200 group-hover:border-white/20 text-[11px] font-black px-2.5 py-0.5 transition-colors">
+                    <span className="border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-black text-emerald-800 transition-colors group-hover:border-white/20 group-hover:bg-white/15 group-hover:text-amber-300">
                       ⏱ {durationMinutes} মিনিট
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-base sm:text-lg font-black text-[#000080] group-hover:text-white transition-colors leading-snug">
+                  <h3 className="text-base leading-snug font-black text-[#000080] transition-colors group-hover:text-white sm:text-lg">
                     {pattern.title}
                   </h3>
-                  <p className="text-xs font-medium text-slate-500 group-hover:text-blue-200 mt-1 transition-colors">
+                  <p className="mt-1 text-xs font-medium text-slate-500 transition-colors group-hover:text-blue-200">
                     {pattern.subtitle}
                   </p>
                 </div>
 
-                <div className="bg-slate-50 group-hover:bg-white/10 border border-slate-200 group-hover:border-white/15 p-3 space-y-1.5 transition-colors">
-                  <span className="block text-[10px] font-black uppercase tracking-wider text-orange-600 group-hover:text-yellow-300">
+                <div className="space-y-1.5 border border-slate-200 bg-slate-50 p-3 transition-colors group-hover:border-white/15 group-hover:bg-white/10">
+                  <span className="block text-[10px] font-black tracking-wider text-orange-600 uppercase group-hover:text-yellow-300">
                     রেশিও মানবণ্টন ({selectedMarks} নম্বর):
                   </span>
                   <div className="flex flex-wrap gap-1.5 pt-0.5">
                     {ratioItems.map((d) => (
                       <span
                         key={d.subject}
-                        className="text-[10px] font-bold bg-white group-hover:bg-[#000055] text-[#000080] group-hover:text-amber-200 border border-blue-100 group-hover:border-white/20 px-2 py-0.5 transition-colors"
+                        className="border border-blue-100 bg-white px-2 py-0.5 text-[10px] font-bold text-[#000080] transition-colors group-hover:border-white/20 group-hover:bg-[#000055] group-hover:text-amber-200"
                       >
                         {d.subject}: {d.targetCount}
                       </span>
@@ -383,16 +383,15 @@ export default function JobFullModelTestSection({
                 </div>
               </div>
 
-              <div className="bg-yellow-50 group-hover:bg-red-600 border-t-2 border-yellow-400 px-4 py-3 flex items-center justify-between transition-colors">
-                <span className="text-xs sm:text-sm font-black text-[#000080] group-hover:text-yellow-300">
-                  {selectedMarks} নম্বরের পরীক্ষা শুরু করুন ({durationMinutes}{" "}
-                  মিনিট)
+              <div className="flex items-center justify-between border-t-2 border-yellow-400 bg-yellow-50 px-4 py-3 transition-colors group-hover:bg-red-600">
+                <span className="text-xs font-black text-[#000080] group-hover:text-yellow-300 sm:text-sm">
+                  {selectedMarks} নম্বরের পরীক্ষা শুরু করুন ({durationMinutes} মিনিট)
                 </span>
-                <span className="w-7 h-7 bg-red-600 group-hover:bg-yellow-400 text-white group-hover:text-[#000080] flex items-center justify-center transition-transform group-hover:scale-110">
+                <span className="flex h-7 w-7 items-center justify-center bg-red-600 text-white transition-transform group-hover:scale-110 group-hover:bg-yellow-400 group-hover:text-[#000080]">
                   <svg
                     viewBox="0 0 24 24"
                     fill="currentColor"
-                    className="w-3.5 h-3.5"
+                    className="h-3.5 w-3.5"
                   >
                     <polygon points="5 3 19 12 5 21 5 3" />
                   </svg>
@@ -405,4 +404,3 @@ export default function JobFullModelTestSection({
     </div>
   );
 }
-

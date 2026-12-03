@@ -64,21 +64,21 @@ export default function AdminCircularsTab() {
   return (
     <div className="space-y-5 text-left">
       {/* নতুন নিয়োগ বিজ্ঞপ্তি ও লিংক যুক্ত করার ফর্ম */}
-      <div className="bg-white border-2 border-[#000080]/25 border-t-4 border-t-red-600 p-4 sm:p-6 shadow-md space-y-4">
+      <div className="space-y-4 border-2 border-t-4 border-[#000080]/25 border-t-red-600 bg-white p-4 shadow-md sm:p-6">
         <div className="border-b border-slate-200 pb-2.5">
-          <h2 className="text-base sm:text-lg font-black text-[#000080]">
+          <h2 className="text-base font-black text-[#000080] sm:text-lg">
             📢 নতুন চাকরির নিয়োগ বিজ্ঞপ্তি ও আবেদন লিংক যোগ করুন
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            এখানে দেওয়া লিংকটি শিক্ষার্থীদের জব পোর্টালে সরাসরি অ্যাপের ভেতরে
-            ওপেন হবে।
+          <p className="mt-0.5 text-xs text-slate-500">
+            এখানে দেওয়া লিংকটি শিক্ষার্থীদের জব পোর্টালে সরাসরি অ্যাপের ভেতরে ওপেন
+            হবে।
           </p>
         </div>
 
         <form onSubmit={handleAddCircular} className="space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div className="md:col-span-2">
-              <label className="block text-xs font-black text-[#000080] mb-1">
+              <label className="mb-1 block text-xs font-black text-[#000080]">
                 বিজ্ঞপ্তির শিরোনাম *
               </label>
               <input
@@ -87,12 +87,12 @@ export default function AdminCircularsTab() {
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="যেমন: ৪৭তম বিসিএস নিয়োগ বিজ্ঞপ্তি ২০২৬"
                 required
-                className="w-full bg-blue-50/60 border-2 border-[#000080]/20 focus:border-[#000080] p-2.5 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none"
+                className="w-full border-2 border-[#000080]/20 bg-blue-50/60 p-2.5 text-xs font-bold text-[#000080] focus:border-[#000080] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-black text-[#000080] mb-1">
+              <label className="mb-1 block text-xs font-black text-[#000080]">
                 আবেদনের শেষ তারিখ
               </label>
               <input
@@ -100,13 +100,13 @@ export default function AdminCircularsTab() {
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value)}
                 placeholder="যেমন: ৩১ ডিসেম্বর ২০২৬"
-                className="w-full bg-blue-50/60 border-2 border-[#000080]/20 focus:border-[#000080] p-2.5 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none"
+                className="w-full border-2 border-[#000080]/20 bg-blue-50/60 p-2.5 text-xs font-bold text-[#000080] focus:border-[#000080] focus:outline-none sm:text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-black text-[#000080] mb-1">
+            <label className="mb-1 block text-xs font-black text-[#000080]">
               ওয়েবসাইট / আবেদন লিংক (URL)
             </label>
             <input
@@ -114,12 +114,12 @@ export default function AdminCircularsTab() {
               value={applyUrl}
               onChange={(e) => setApplyUrl(e.target.value)}
               placeholder="https://teletalk.com.bd"
-              className="w-full bg-yellow-50/70 border-2 border-yellow-400 focus:border-[#000080] p-2.5 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none"
+              className="w-full border-2 border-yellow-400 bg-yellow-50/70 p-2.5 text-xs font-bold text-[#000080] focus:border-[#000080] focus:outline-none sm:text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-black text-[#000080] mb-1">
+            <label className="mb-1 block text-xs font-black text-[#000080]">
               বিস্তারিত বিবরণ
             </label>
             <textarea
@@ -127,7 +127,7 @@ export default function AdminCircularsTab() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="পদসংখ্যা, যোগ্যতা বা প্রয়োজনীয় নির্দেশাবলি লিখুন..."
-              className="w-full bg-slate-50 border-2 border-slate-200 focus:border-[#000080] p-2.5 text-xs sm:text-sm font-semibold text-[#000080] focus:outline-none"
+              className="w-full border-2 border-slate-200 bg-slate-50 p-2.5 text-xs font-semibold text-[#000080] focus:border-[#000080] focus:outline-none sm:text-sm"
             />
           </div>
 
@@ -135,7 +135,7 @@ export default function AdminCircularsTab() {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2.5 bg-gradient-to-r from-[#000080] to-red-600 hover:from-red-600 hover:to-[#000080] text-yellow-300 hover:text-white border-b-2 border-yellow-400 text-xs sm:text-sm font-black cursor-pointer transition shadow-md"
+              className="cursor-pointer border-b-2 border-yellow-400 bg-gradient-to-r from-[#000080] to-red-600 px-5 py-2.5 text-xs font-black text-yellow-300 shadow-md transition hover:from-red-600 hover:to-[#000080] hover:text-white sm:text-sm"
             >
               {saving ? "প্রকাশ হচ্ছে..." : "📢 বিজ্ঞপ্তি প্রকাশ করুন"}
             </button>
@@ -144,13 +144,13 @@ export default function AdminCircularsTab() {
       </div>
 
       {/* প্রকাশিত বিজ্ঞপ্তি তালিকা */}
-      <div className="bg-white border-2 border-[#000080]/20 p-4 sm:p-5 space-y-3">
-        <h3 className="text-sm sm:text-base font-black text-[#000080] border-b pb-2">
+      <div className="space-y-3 border-2 border-[#000080]/20 bg-white p-4 sm:p-5">
+        <h3 className="border-b pb-2 text-sm font-black text-[#000080] sm:text-base">
           প্রকাশিত নিয়োগ বিজ্ঞপ্তিসমূহ ({circulars.length}টি)
         </h3>
 
         {circulars.length === 0 ? (
-          <p className="text-xs text-slate-500 py-6 text-center font-bold">
+          <p className="py-6 text-center text-xs font-bold text-slate-500">
             এখনো কোনো বিজ্ঞপ্তি যুক্ত করা হয়নি।
           </p>
         ) : (
@@ -158,19 +158,19 @@ export default function AdminCircularsTab() {
             {circulars.map((c) => (
               <div
                 key={c.id}
-                className="bg-slate-50 border border-slate-200 border-l-4 border-l-red-600 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="flex flex-col justify-between gap-3 border border-l-4 border-slate-200 border-l-red-600 bg-slate-50 p-3.5 sm:flex-row sm:items-center"
               >
                 <div className="min-w-0">
                   <h4 className="text-sm font-black text-[#000080]">
                     {c.title}
                   </h4>
                   {c.applyUrl && (
-                    <p className="text-[11px] font-bold text-emerald-700 truncate mt-0.5">
+                    <p className="mt-0.5 truncate text-[11px] font-bold text-emerald-700">
                       🔗 {c.applyUrl}
                     </p>
                   )}
                   {c.deadline && (
-                    <span className="inline-block mt-1 bg-red-100 text-red-700 text-[10px] font-black px-2 py-0.5">
+                    <span className="mt-1 inline-block bg-red-100 px-2 py-0.5 text-[10px] font-black text-red-700">
                       শেষ তারিখ: {c.deadline}
                     </span>
                   )}
@@ -179,7 +179,7 @@ export default function AdminCircularsTab() {
                 <button
                   type="button"
                   onClick={() => handleDelete(c.id)}
-                  className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-black cursor-pointer shrink-0"
+                  className="shrink-0 cursor-pointer bg-red-600 px-3 py-1.5 text-xs font-black text-white hover:bg-red-700"
                 >
                   ✕ ডিলিট
                 </button>

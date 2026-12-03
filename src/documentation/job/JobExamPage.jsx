@@ -1,9 +1,15 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { collection, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
+import {
+  collection,
+  getDocs,
+  addDoc,
+  serverTimestamp,
+} from "firebase/firestore";
 import { auth, db } from "../../firebase";
 import MathText from "../json/MathText";
 import MedhaPulseLogo from "../brand/MedhaPulseLogo";
+import Footer from "../footer/Footer";
 
 function shuffleArray(arr) {
   const copy = [...arr];
@@ -228,70 +234,70 @@ export default function JobExamPage() {
   if (!jobTrack) return null;
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-left pb-12">
-      <header className="sticky top-0 z-50 w-full bg-linear-to-r from-[#000066] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-md text-white">
+    <div className="min-h-screen bg-slate-50 pb-12 text-left font-sans">
+      <header className="fixed top-0 right-0 left-0 z-50 w-full border-b-2 border-yellow-400 bg-linear-to-r from-[#000066] via-[#000080] to-[#0a1960] text-white shadow-md">
         <MedhaPulseLogo
           subtitle="BCS • NTRCA • Primary • Bank"
           badgeText="JOB"
           onClick={() => navigate("/job")}
         />
 
-        <div className="max-w-5xl mx-auto px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="bg-red-600 text-yellow-300 text-[9px] font-black px-2 py-0.5 uppercase tracking-wider shrink-0">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2.5 px-3.5 py-2 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 bg-red-600 px-2 py-0.5 text-[9px] font-black tracking-wider text-yellow-300 uppercase">
               EXAM HALL
             </span>
-            <h1 className="text-xs sm:text-base font-black text-white truncate">
+            <h1 className="truncate text-xs font-black text-white sm:text-base">
               {jobTrack.title}
             </h1>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             {!isSubmitted && !loading && (
-              <div className="bg-red-600 text-yellow-300 border-b-2 border-yellow-400 px-2.5 py-1 text-xs font-black">
+              <div className="border-b-2 border-yellow-400 bg-red-600 px-2.5 py-1 text-xs font-black text-yellow-300">
                 ⏱ {formatTime(timeLeft)}
               </div>
             )}
             <button
               type="button"
               onClick={() => navigate("/job")}
-              className="bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-yellow-300 text-[11px] sm:text-xs font-black px-3 py-1.5 border-b-2 border-red-600  transition"
+              className="border-b-2 border-red-600 bg-yellow-400 px-3 py-1.5 text-[11px] font-black text-[#000080] transition hover:bg-red-600 hover:text-yellow-300 sm:text-xs"
             >
               💼 জব হোম
             </button>
           </div>
         </div>
       </header>
-      <main className="max-w-4xl mx-auto px-3.5 sm:px-6 pt-6">
+      <main className="mx-auto max-w-7xl px-3 pt-16 pb-6 sm:px-6 sm:pt-20">
         {loading ? (
-          <div className="bg-white border-2 border-[#000080]/20 p-10 text-center font-black text-[#000080]">
+          <div className="border-2 border-[#000080]/20 bg-white p-10 text-center font-black text-[#000080]">
             র‍্যান্ডম প্রশ্নপত্র তৈরি হচ্ছে...
           </div>
         ) : questions.length === 0 ? (
-          <div className="bg-white border-2 border-red-200 p-8 text-center space-y-3">
+          <div className="space-y-3 border-2 border-red-200 bg-white p-8 text-center">
             <p className="text-sm font-bold text-slate-700">
               এই ক্যাটাগরিতে এখনো কোনো প্রশ্ন যুক্ত করা হয়নি।
             </p>
             <button
               type="button"
               onClick={() => navigate("/job")}
-              className="bg-[#000080] text-yellow-300 text-xs font-black px-5 py-2.5 "
+              className="bg-[#000080] px-5 py-2.5 text-xs font-black text-yellow-300"
             >
               জব পোর্টালে ফিরে যান
             </button>
           </div>
         ) : isSubmitted ? (
-          <div className="bg-white border-2 border-[#000080]/25 border-t-4 border-t-[#000080] border-b-4 border-b-red-600 p-6 sm:p-8 shadow-lg text-center space-y-5">
-            <span className="inline-block bg-yellow-400 text-[#000080] text-xs font-black px-3 py-1">
+          <div className="space-y-5 border-2 border-t-4 border-b-4 border-[#000080]/25 border-t-[#000080] border-b-red-600 bg-white p-6 text-center shadow-lg sm:p-8">
+            <span className="inline-block bg-yellow-400 px-3 py-1 text-xs font-black text-[#000080]">
               EXAM COMPLETED • NEGATIVE MARKING (-{negativeMarkRate})
             </span>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-[#000080]">
+            <h2 className="text-2xl font-black text-[#000080] sm:text-3xl">
               চূড়ান্ত প্রাপ্ত নম্বর: {finalNetScore} / {questions.length}
             </h2>
 
-            <div className="grid grid-cols-3 gap-2.5 max-w-md mx-auto">
-              <div className="bg-emerald-50 border border-emerald-200 p-2.5">
+            <div className="mx-auto grid max-w-md grid-cols-3 gap-2.5">
+              <div className="border border-emerald-200 bg-emerald-50 p-2.5">
                 <span className="block text-lg font-black text-emerald-700">
                   {correctCount}টি
                 </span>
@@ -300,7 +306,7 @@ export default function JobExamPage() {
                 </span>
               </div>
 
-              <div className="bg-red-50 border border-red-200 p-2.5">
+              <div className="border border-red-200 bg-red-50 p-2.5">
                 <span className="block text-lg font-black text-red-600">
                   {wrongCount}টি
                 </span>
@@ -309,7 +315,7 @@ export default function JobExamPage() {
                 </span>
               </div>
 
-              <div className="bg-slate-100 border border-slate-200 p-2.5">
+              <div className="border border-slate-200 bg-slate-100 p-2.5">
                 <span className="block text-lg font-black text-slate-700">
                   {questions.length - (correctCount + wrongCount)}টি
                 </span>
@@ -323,33 +329,33 @@ export default function JobExamPage() {
               <button
                 type="button"
                 onClick={() => navigate("/job")}
-                className="bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-6 py-3 border-b-2 border-yellow-400  transition"
+                className="border-b-2 border-yellow-400 bg-[#000080] px-6 py-3 text-xs font-black text-yellow-300 transition hover:bg-red-600 hover:text-white sm:text-sm"
               >
                 💼 জব পোর্টালে ফিরে যান
               </button>
             </div>
           </div>
         ) : (
-          <div className="bg-white border-2 border-[#000080]/20 border-t-4 border-t-[#000080] border-b-4 border-b-red-600 p-5 sm:p-7 shadow-md space-y-5">
-            <div className="flex items-center justify-between border-b border-blue-100 pb-3 flex-wrap gap-2">
+          <div className="space-y-5 border-2 border-t-4 border-b-4 border-[#000080]/20 border-t-[#000080] border-b-red-600 bg-white p-5 shadow-md sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 pb-3">
               <div className="flex items-center gap-2">
-                <span className="bg-[#000080] text-yellow-300 text-xs font-black px-3 py-1">
+                <span className="bg-[#000080] px-3 py-1 text-xs font-black text-yellow-300">
                   প্রশ্ন {currentIndex + 1} / {questions.length}
                 </span>
                 {questions[currentIndex]?.assignedSubjectLabel && (
-                  <span className="bg-amber-100 text-[#000080] text-[11px] font-extrabold px-2.5 py-1">
+                  <span className="bg-amber-100 px-2.5 py-1 text-[11px] font-extrabold text-[#000080]">
                     {questions[currentIndex].assignedSubjectLabel}
                   </span>
                 )}
               </div>
 
               <span className="text-xs font-extrabold text-slate-500">
-                উত্তর দিয়েছেন: {Object.keys(selectedAnswers).length}টি •
-                নেগেটিভ: -{negativeMarkRate}
+                উত্তর দিয়েছেন: {Object.keys(selectedAnswers).length}টি • নেগেটিভ:
+                -{negativeMarkRate}
               </span>
             </div>
 
-            <h2 className="text-base sm:text-xl font-black text-[#000080] leading-snug">
+            <h2 className="text-base leading-snug font-black text-[#000080] sm:text-xl">
               <MathText text={questions[currentIndex]?.question} />
             </h2>
 
@@ -366,17 +372,17 @@ export default function JobExamPage() {
                         [currentIndex]: optIdx,
                       }))
                     }
-                    className={`w-full text-left p-3.5 border-2 flex items-center gap-3 font-bold text-xs sm:text-sm transition  ${
+                    className={`flex w-full items-center gap-3 border-2 p-3.5 text-left text-xs font-bold transition sm:text-sm ${
                       isPicked
-                        ? "bg-[#000080] text-yellow-300 border-[#000080] border-b-4 border-b-red-600"
-                        : "bg-slate-50 hover:bg-blue-50 text-[#000080] border-slate-200 hover:border-[#000080]"
+                        ? "border-b-4 border-[#000080] border-b-red-600 bg-[#000080] text-yellow-300"
+                        : "border-slate-200 bg-slate-50 text-[#000080] hover:border-[#000080] hover:bg-blue-50"
                     }`}
                   >
                     <span
-                      className={`w-7 h-7 flex items-center justify-center text-xs font-black shrink-0 ${
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center text-xs font-black ${
                         isPicked
                           ? "bg-yellow-400 text-[#000080]"
-                          : "bg-white border border-slate-300 text-[#000080]"
+                          : "border border-slate-300 bg-white text-[#000080]"
                       }`}
                     >
                       {["ক", "খ", "গ", "ঘ"][optIdx]}
@@ -389,12 +395,12 @@ export default function JobExamPage() {
               })}
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-slate-200">
+            <div className="flex items-center justify-between border-t border-slate-200 pt-3">
               <button
                 type="button"
                 disabled={currentIndex === 0}
                 onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                className="bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-[#000080] text-xs sm:text-sm font-black px-4 py-2.5 "
+                className="bg-slate-200 px-4 py-2.5 text-xs font-black text-[#000080] hover:bg-slate-300 disabled:opacity-40 sm:text-sm"
               >
                 পূর্ববর্তী
               </button>
@@ -403,7 +409,7 @@ export default function JobExamPage() {
                 <button
                   type="button"
                   onClick={() => setCurrentIndex((i) => i + 1)}
-                  className="bg-[#000080] hover:bg-indigo-800 text-yellow-300 text-xs sm:text-sm font-black px-5 py-2.5 border-b-2 border-red-600 "
+                  className="border-b-2 border-red-600 bg-[#000080] px-5 py-2.5 text-xs font-black text-yellow-300 hover:bg-indigo-800 sm:text-sm"
                 >
                   পরবর্তী প্রশ্ন
                 </button>
@@ -411,7 +417,7 @@ export default function JobExamPage() {
                 <button
                   type="button"
                   onClick={handleSubmitExam}
-                  className="bg-red-600 hover:bg-emerald-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-6 py-2.5 border-b-2 border-yellow-400 "
+                  className="border-b-2 border-yellow-400 bg-red-600 px-6 py-2.5 text-xs font-black text-yellow-300 hover:bg-emerald-600 hover:text-white sm:text-sm"
                 >
                   ✓ পরীক্ষা জমা দিন
                 </button>
@@ -420,6 +426,7 @@ export default function JobExamPage() {
           </div>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

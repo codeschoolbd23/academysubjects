@@ -10,6 +10,8 @@ import { auth, db } from "../../firebase";
 import { CLASS_OPTIONS } from "../constants/classes";
 import Footer from "../footer/Footer";
 import MedhaPulseLogo from "../brand/MedhaPulseLogo";
+import PremiumPaymentModal from "../payment/PremiumPaymentModal";
+import SmartMessageModal from "../brand/SmartMessageModal";
 
 export default function StudentProfilePage() {
   const [user, setUser] = useState(null);
@@ -27,6 +29,8 @@ export default function StudentProfilePage() {
   const [saving, setSaving] = useState(false);
   const [activePanel, setActivePanel] = useState("none");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [isPremium, setIsPremium] = useState(false);
 
   const navigate = useNavigate();
 
@@ -125,18 +129,50 @@ export default function StudentProfilePage() {
     }
   };
 
+  const [smartMsg, setSmartMsg] = useState({
+    open: false,
+    title: "",
+    message: "",
+    email: "",
+    type: "success",
+  });
+
   const handlePasswordReset = async () => {
     if (!user?.email) {
-      alert("পাসওয়ার্ড রিসেটের জন্য আপনার অ্যাকাউন্টে ইমেইল যুক্ত থাকতে হবে।");
+      setSmartMsg({
+        open: true,
+        title: "ইমেইল পাওয়া যায়নি",
+        message: "পাসওয়ার্ড রিসেটের জন্য আপনার অ্যাকাউন্টে ইমেইল যুক্ত থাকতে হবে।",
+        email: "",
+        type: "error",
+      });
       return;
     }
+
     try {
-      await sendPasswordResetEmail(auth, user.email);
-      alert(
-        `পাসওয়ার্ড পরিবর্তনের লিংক "${user.email}" ঠিকানায় পাঠানো হয়েছে!`,
-      );
+      const actionCodeSettings = {
+        url: `${window.location.origin}/auth-action`,
+        handleCodeInApp: false,
+      };
+
+      await sendPasswordResetEmail(auth, user.email, actionCodeSettings);
+
+      setSmartMsg({
+        open: true,
+        title: "পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে",
+        message:
+          "আপনার পাসওয়ার্ড পরিবর্তনের জন্য একটি নিরাপদ লিংক নিচের ইমেইলে পাঠানো হয়েছে। ইমেইলের লিংকে ক্লিক করে নতুন পাসওয়ার্ড সেট করুন।",
+        email: user.email,
+        type: "success",
+      });
     } catch (err) {
-      alert("ইমেইল পাঠাতে সমস্যা হয়েছে: " + err.message);
+      setSmartMsg({
+        open: true,
+        title: "ইমেইল পাঠাতে সমস্যা হয়েছে",
+        message: "অনুগ্রহ করে আবার চেষ্টা করুন। বিস্তারিত: " + err.message,
+        email: "",
+        type: "error",
+      });
     }
   };
 
@@ -146,10 +182,8 @@ export default function StudentProfilePage() {
   };
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-100">
-        <p className="text-sm font-black text-[#000080]">
-          প্রোফাইল লোড হচ্ছে...
-        </p>
+      <div className="flex min-h-screen items-center justify-center bg-slate-100">
+        <p className="text-sm font-black text-[#000080]">প্রোফাইল লোড হচ্ছে...</p>
       </div>
     );
   }
@@ -157,13 +191,13 @@ export default function StudentProfilePage() {
   const homeRoute = isJobStudent ? "/job" : "/home";
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-100 font-sans">
+    <div className="flex min-h-screen flex-col bg-slate-100 font-sans">
       {/* টপ নেভবার (Yellow - Blue - Red - Green) */}
-      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-linear-to-r from-[#000070] via-[#000080] to-red-900 border-b-2 border-yellow-400 shadow-lg text-white">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <header className="fixed top-0 right-0 left-0 z-50 w-full border-b-2 border-yellow-400 bg-linear-to-r from-[#000070] via-[#000080] to-red-900 text-white shadow-lg">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6">
           <div
             onClick={() => navigate(homeRoute)}
-            className="flex items-center gap-2.5  min-w-0"
+            className="flex min-w-0 items-center gap-2.5"
           >
             <MedhaPulseLogo
               subtitle="শিক্ষার্থী প্রোফাইল ও স্টাডি ড্যাশবোর্ড"
@@ -171,11 +205,11 @@ export default function StudentProfilePage() {
             />
           </div>
 
-          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          <div className="hidden shrink-0 items-center gap-2.5 md:flex">
             <button
               type="button"
               onClick={() => navigate(homeRoute)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-yellow-400 hover:bg-emerald-500 text-[#000080] hover:text-white border-b-2 border-red-600 text-xs font-black  transition"
+              className="inline-flex items-center gap-1.5 border-b-2 border-red-600 bg-yellow-400 px-4 py-2 text-xs font-black text-[#000080] transition hover:bg-emerald-500 hover:text-white"
             >
               {isJobStudent ? (
                 <>
@@ -184,7 +218,7 @@ export default function StudentProfilePage() {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2.4"
-                    className="w-4 h-4 shrink-0"
+                    className="h-4 w-4 shrink-0"
                   >
                     <rect x="2" y="7" width="20" height="14" rx="2" />
                     <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
@@ -198,7 +232,7 @@ export default function StudentProfilePage() {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2.4"
-                    className="w-4 h-4 shrink-0"
+                    className="h-4 w-4 shrink-0"
                   >
                     <path
                       d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"
@@ -214,7 +248,7 @@ export default function StudentProfilePage() {
             <button
               type="button"
               onClick={() => navigate("/results")}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white border-b-2 border-yellow-400 text-xs font-black  transition"
+              className="border-b-2 border-yellow-400 bg-emerald-600 px-4 py-2 text-xs font-black text-white transition hover:bg-emerald-700"
             >
               📊 ফলাফল
             </button>
@@ -222,7 +256,7 @@ export default function StudentProfilePage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white border-b-2 border-yellow-400 text-xs font-black  transition"
+              className="border-b-2 border-yellow-400 bg-red-600 px-4 py-2 text-xs font-black text-white transition hover:bg-red-700"
             >
               ⏻ লগআউট
             </button>
@@ -231,21 +265,21 @@ export default function StudentProfilePage() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden w-9 h-9 bg-white/15 text-yellow-300 border border-white/25 flex items-center justify-center font-black "
+            className="flex h-9 w-9 items-center justify-center border border-white/25 bg-white/15 font-black text-yellow-300 md:hidden"
           >
             {mobileMenuOpen ? "✕" : "☰"}
           </button>
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden bg-[#000060] border-t border-white/15 px-4 py-3 space-y-2 text-left">
+          <div className="space-y-2 border-t border-white/15 bg-[#000060] px-4 py-3 text-left md:hidden">
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 navigate(homeRoute);
               }}
-              className="w-full py-2 px-3 bg-yellow-400 text-[#000080] text-xs font-black text-left inline-flex items-center gap-2 "
+              className="inline-flex w-full items-center gap-2 bg-yellow-400 px-3 py-2 text-left text-xs font-black text-[#000080]"
             >
               {isJobStudent ? (
                 <>
@@ -259,7 +293,7 @@ export default function StudentProfilePage() {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2.4"
-                    className="w-4 h-4 shrink-0"
+                    className="h-4 w-4 shrink-0"
                   >
                     <path
                       d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"
@@ -278,7 +312,7 @@ export default function StudentProfilePage() {
                 setMobileMenuOpen(false);
                 navigate("/results");
               }}
-              className="w-full py-2 px-3 bg-emerald-600 text-white text-xs font-black text-left "
+              className="w-full bg-emerald-600 px-3 py-2 text-left text-xs font-black text-white"
             >
               📊 ফলাফল দেখুন
             </button>
@@ -289,7 +323,7 @@ export default function StudentProfilePage() {
                 setMobileMenuOpen(false);
                 handleLogout();
               }}
-              className="w-full py-2 px-3 bg-red-600 text-white text-xs font-black text-center "
+              className="w-full bg-red-600 px-3 py-2 text-center text-xs font-black text-white"
             >
               ⏻ লগআউট করুন
             </button>
@@ -297,32 +331,32 @@ export default function StudentProfilePage() {
         )}
       </header>
       {/* মূল দুই-কলাম লেআউট */}
-      <main className="flex-1 pt-20 pb-10 max-w-7xl w-full mx-auto px-3.5 sm:px-6 text-left">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-3.5 pt-20 pb-10 text-left sm:px-6">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           {/* বাম কলাম: প্রোফাইল ব্যানার ও তথ্য কার্ডসমূহ (৪ কলাম) */}
-          <div className="lg:col-span-4 bg-white border-2 border-[#000080]/20 border-b-4 border-b-red-600 shadow-md overflow-hidden">
+          <div className="overflow-hidden border-2 border-b-4 border-[#000080]/20 border-b-red-600 bg-white shadow-md lg:col-span-4">
             {/* ৩-রঙা স্ট্রাইপ (Blue - Red - Yellow) */}
-            <div className="w-full h-1 flex">
+            <div className="flex h-1 w-full">
               <div className="flex-1 bg-[#000080]" />
               <div className="flex-1 bg-red-600" />
               <div className="flex-1 bg-yellow-400" />
             </div>
 
             {/* অর্ধেক উচ্চতার আল্ট্রা-কমপ্যাক্ট প্রোফাইল হেডার কার্ড */}
-            <div className="bg-linear-to-r from-[#000080] via-blue-950 to-red-800 px-3 py-6  flex items-center gap-2.5 text-white border-b-2 border-yellow-400">
+            <div className="flex items-center gap-2.5 border-b-2 border-yellow-400 bg-linear-to-r from-[#000080] via-blue-950 to-red-800 px-3 py-6 text-white">
               {user?.photoURL ? (
                 <img
                   src={user.photoURL}
                   alt={name || "Profile"}
                   referrerPolicy="no-referrer"
-                  className="w-12 h-12 rounded-full object-cover border-2 border-yellow-400 shrink-0 bg-[#000080]"
+                  className="h-12 w-12 shrink-0 rounded-full border-2 border-yellow-400 bg-[#000080] object-cover"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-yellow-400 text-[#000080] border-2 border-red-600 flex items-center justify-center shrink-0">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-red-600 bg-yellow-400 text-[#000080]">
                   <svg
                     viewBox="0 0 24 24"
                     fill="currentColor"
-                    className="w-5 h-5"
+                    className="h-5 w-5"
                   >
                     <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
                   </svg>
@@ -333,20 +367,20 @@ export default function StudentProfilePage() {
                 <div className="flex items-center gap-1.5">
                   <span
                     style={{ fontSize: "32px", lineHeight: "1.2", margin: 0 }}
-                    className="font-black text-yellow-300 tracking-wide truncate"
+                    className="truncate font-black tracking-wide text-yellow-300"
                   >
                     {name || "নাম সেট করা হয়নি"}
                   </span>
                   <span
                     title="ভেরিফাইড শিক্ষার্থী"
-                    className="w-3.5 h-3.5 rounded-full bg-emerald-400 text-[#000080] flex items-center justify-center text-[9px] font-black shrink-0"
+                    className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-emerald-400 text-[9px] font-black text-[#000080]"
                   >
                     ✓
                   </span>
                 </div>
 
                 <div className="mt-1 flex items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 bg-yellow-400 text-[#000080] border-b-2 border-red-600 text-[10px] font-black px-2 py-0.5 leading-none shadow-2xs">
+                  <span className="inline-flex items-center gap-1 border-b-2 border-red-600 bg-yellow-400 px-2 py-0.5 text-[10px] leading-none font-black text-[#000080] shadow-2xs">
                     <span>🎓</span>
                     <span>{studentClass || "শ্রেণি নির্ধারিত নয়"}</span>
                   </span>
@@ -355,92 +389,92 @@ export default function StudentProfilePage() {
             </div>
 
             {/* তথ্য তালিকা (Yellow, Blue, Red, Green অ্যাকসেন্ট বর্ডার) */}
-            <div className="p-4 space-y-2.5">
+            <div className="space-y-2.5 p-4">
               {/* ১. পূর্ণ নাম */}
-              <div className="bg-blue-50/70 border border-blue-200 border-l-4 border-l-[#000080] p-3 flex items-center gap-3">
-                <span className="w-9 h-9 bg-[#000080] text-yellow-300 flex items-center justify-center font-black text-sm shrink-0">
+              <div className="flex items-center gap-3 border border-l-4 border-blue-200 border-l-[#000080] bg-blue-50/70 p-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#000080] text-sm font-black text-yellow-300">
                   👤
                 </span>
                 <div className="min-w-0">
                   <span className="block text-[10px] font-extrabold text-red-600">
                     পূর্ণ নাম
                   </span>
-                  <span className="block text-sm font-black text-[#000080] truncate">
+                  <span className="block truncate text-sm font-black text-[#000080]">
                     {name || "দেওয়া হয়নি"}
                   </span>
                 </div>
               </div>
 
               {/* ২. ইমেইল ঠিকানা */}
-              <div className="bg-emerald-50/70 border border-emerald-200 border-l-4 border-l-emerald-600 p-3 flex items-center gap-3">
-                <span className="w-9 h-9 bg-emerald-600 text-white flex items-center justify-center font-black text-sm shrink-0">
+              <div className="flex items-center gap-3 border border-l-4 border-emerald-200 border-l-emerald-600 bg-emerald-50/70 p-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-emerald-600 text-sm font-black text-white">
                   ✉️
                 </span>
                 <div className="min-w-0">
                   <span className="block text-[10px] font-extrabold text-emerald-800">
                     ইমেইল ঠিকানা
                   </span>
-                  <span className="block text-xs sm:text-sm font-black text-[#000080] truncate">
+                  <span className="block truncate text-xs font-black text-[#000080] sm:text-sm">
                     {user?.email || "দেওয়া হয়নি"}
                   </span>
                 </div>
               </div>
 
               {/* ৩. শ্রেণি / বিভাগ */}
-              <div className="bg-yellow-50/80 border border-yellow-300 border-l-4 border-l-yellow-500 p-3 flex items-center gap-3">
-                <span className="w-9 h-9 bg-yellow-400 text-[#000080] flex items-center justify-center font-black text-sm shrink-0">
+              <div className="flex items-center gap-3 border border-l-4 border-yellow-300 border-l-yellow-500 bg-yellow-50/80 p-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-yellow-400 text-sm font-black text-[#000080]">
                   🎓
                 </span>
                 <div className="min-w-0">
                   <span className="block text-[10px] font-extrabold text-red-600">
                     শ্রেণি / বিভাগ
                   </span>
-                  <span className="block text-sm font-black text-[#000080] truncate">
+                  <span className="block truncate text-sm font-black text-[#000080]">
                     {studentClass || "দেওয়া হয়নি"}
                   </span>
                 </div>
               </div>
 
               {/* ৪. রোল নম্বর */}
-              <div className="bg-red-50/70 border border-red-200 border-l-4 border-l-red-600 p-3 flex items-center gap-3">
-                <span className="w-9 h-9 bg-red-600 text-yellow-300 flex items-center justify-center font-black text-sm shrink-0">
+              <div className="flex items-center gap-3 border border-l-4 border-red-200 border-l-red-600 bg-red-50/70 p-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-red-600 text-sm font-black text-yellow-300">
                   🆔
                 </span>
                 <div className="min-w-0">
                   <span className="block text-[10px] font-extrabold text-red-700">
                     রোল নম্বর
                   </span>
-                  <span className="block text-sm font-black text-[#000080] truncate">
+                  <span className="block truncate text-sm font-black text-[#000080]">
                     {rollNumber || "দেওয়া হয়নি"}
                   </span>
                 </div>
               </div>
 
               {/* ৫. কলেজ / শিক্ষাপ্রতিষ্ঠান */}
-              <div className="bg-blue-50/70 border border-blue-200 border-l-4 border-l-[#000080] p-3 flex items-center gap-3">
-                <span className="w-9 h-9 bg-[#000080] text-emerald-300 flex items-center justify-center font-black text-sm shrink-0">
+              <div className="flex items-center gap-3 border border-l-4 border-blue-200 border-l-[#000080] bg-blue-50/70 p-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#000080] text-sm font-black text-emerald-300">
                   🏛️
                 </span>
                 <div className="min-w-0">
                   <span className="block text-[10px] font-extrabold text-red-600">
                     কলেজ / শিক্ষাপ্রতিষ্ঠান
                   </span>
-                  <span className="block text-sm font-black text-[#000080] truncate">
+                  <span className="block truncate text-sm font-black text-[#000080]">
                     {institution || "দেওয়া হয়নি"}
                   </span>
                 </div>
               </div>
 
               {/* ৬. মোবাইল নম্বর */}
-              <div className="bg-emerald-50/70 border border-emerald-200 border-l-4 border-l-emerald-600 p-3 flex items-center gap-3">
-                <span className="w-9 h-9 bg-emerald-600 text-yellow-300 flex items-center justify-center font-black text-sm shrink-0">
+              <div className="flex items-center gap-3 border border-l-4 border-emerald-200 border-l-emerald-600 bg-emerald-50/70 p-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-emerald-600 text-sm font-black text-yellow-300">
                   📞
                 </span>
                 <div className="min-w-0">
                   <span className="block text-[10px] font-extrabold text-emerald-800">
                     মোবাইল নম্বর
                   </span>
-                  <span className="block text-sm font-black text-[#000080] truncate">
+                  <span className="block truncate text-sm font-black text-[#000080]">
                     {phone || "দেওয়া হয়নি"}
                   </span>
                 </div>
@@ -449,27 +483,40 @@ export default function StudentProfilePage() {
           </div>
 
           {/* ডান কলাম: অ্যাকাউন্ট সেটিংস ও স্টাডি রিসোর্স কার্ডসমূহ (৮ কলাম) */}
-          <div className="lg:col-span-8 space-y-4">
+          <div className="space-y-4 lg:col-span-8">
             {/* ১. অ্যাকাউন্ট সেটিংস কার্ড */}
-            <div className="bg-white border-2 border-[#000080]/20 border-t-4 border-t-yellow-400 p-4 sm:p-5 shadow-sm space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-4 border-2 border-t-4 border-[#000080]/20 border-t-yellow-400 bg-white p-4 shadow-sm sm:p-5">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
-                  <h2 className="text-base sm:text-lg font-black text-[#000080] flex items-center gap-2">
+                  <h2 className="flex items-center gap-2 text-base font-black text-[#000080] sm:text-lg">
                     <span className="text-yellow-500">⚙️</span>
                     <span>অ্যাকাউন্ট সেটিংস</span>
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     প্রোফাইল তথ্য বা পাসওয়ার্ড আপডেট করতে বাটনে ক্লিক করুন
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex shrink-0 items-center gap-2">
+                  {!isPremium ? (
+                    <button
+                      type="button"
+                      onClick={() => setPaymentModalOpen(true)}
+                      className="cursor-pointer border-b-2 border-[#000080] bg-gradient-to-r from-red-600 to-amber-500 px-4 py-2 text-xs font-black text-white shadow-sm transition hover:from-[#000080] hover:to-red-600"
+                    >
+                      💳 প্রিমিয়াম আনলক (৳২৯৯)
+                    </button>
+                  ) : (
+                    <span className="border border-emerald-400 bg-emerald-100 px-3 py-1.5 text-xs font-black text-emerald-800">
+                      ⭐ প্রিমিয়াম সদস্য
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() =>
                       setActivePanel(activePanel === "edit" ? "none" : "edit")
                     }
-                    className="px-4 py-2 bg-[#000080] hover:bg-blue-900 text-yellow-300 border-b-2 border-red-600 text-xs font-black  transition"
+                    className="border-b-2 border-red-600 bg-[#000080] px-4 py-2 text-xs font-black text-yellow-300 transition hover:bg-blue-900"
                   >
                     {activePanel === "edit" ? "✕ বন্ধ করুন" : "✎ প্রোফাইল এডিট"}
                   </button>
@@ -477,7 +524,7 @@ export default function StudentProfilePage() {
                   <button
                     type="button"
                     onClick={handlePasswordReset}
-                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white border-b-2 border-[#000080] text-xs font-black  transition"
+                    className="border-b-2 border-[#000080] bg-emerald-600 px-4 py-2 text-xs font-black text-white transition hover:bg-emerald-700"
                   >
                     🔒 পাসওয়ার্ড
                   </button>
@@ -488,11 +535,11 @@ export default function StudentProfilePage() {
               {activePanel === "edit" && (
                 <form
                   onSubmit={handleSaveProfile}
-                  className="pt-4 border-t-2 border-slate-100 space-y-3"
+                  className="space-y-3 border-t-2 border-slate-100 pt-4"
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-black text-[#000080] mb-1">
+                      <label className="mb-1 block text-xs font-black text-[#000080]">
                         পূর্ণ নাম *{" "}
                         {isNameLocked && (
                           <span className="text-[10px] text-red-600">
@@ -508,14 +555,14 @@ export default function StudentProfilePage() {
                         required
                         className={`w-full border p-2.5 text-sm font-bold focus:outline-none ${
                           isNameLocked
-                            ? "bg-slate-200 border-slate-300 text-slate-600 cursor-not-allowed"
-                            : "bg-blue-50 border-blue-300 text-[#000080]"
+                            ? "cursor-not-allowed border-slate-300 bg-slate-200 text-slate-600"
+                            : "border-blue-300 bg-blue-50 text-[#000080]"
                         }`}
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-black text-[#000080] mb-1">
+                      <label className="mb-1 block text-xs font-black text-[#000080]">
                         শ্রেণি / বিভাগ *{" "}
                         {isClassLocked && (
                           <span className="text-[10px] text-red-600">
@@ -530,8 +577,8 @@ export default function StudentProfilePage() {
                         required
                         className={`w-full border p-2.5 text-sm font-bold focus:outline-none ${
                           isClassLocked
-                            ? "bg-slate-200 border-slate-300 text-slate-600 cursor-not-allowed"
-                            : "bg-blue-50 border-blue-300 text-[#000080] "
+                            ? "cursor-not-allowed border-slate-300 bg-slate-200 text-slate-600"
+                            : "border-blue-300 bg-blue-50 text-[#000080] "
                         }`}
                       >
                         <option value="">শ্রেণি নির্বাচন করুন</option>
@@ -548,27 +595,27 @@ export default function StudentProfilePage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <input
                       type="text"
                       value={rollNumber}
                       onChange={(e) => setRollNumber(e.target.value)}
                       placeholder="রোল নম্বর"
-                      className="w-full bg-slate-50 border border-slate-300 p-2.5 text-sm font-bold text-[#000080]"
+                      className="w-full border border-slate-300 bg-slate-50 p-2.5 text-sm font-bold text-[#000080]"
                     />
                     <input
                       type="text"
                       value={institution}
                       onChange={(e) => setInstitution(e.target.value)}
                       placeholder="শিক্ষাপ্রতিষ্ঠানের নাম"
-                      className="w-full bg-slate-50 border border-slate-300 p-2.5 text-sm font-bold text-[#000080]"
+                      className="w-full border border-slate-300 bg-slate-50 p-2.5 text-sm font-bold text-[#000080]"
                     />
                     <input
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="মোবাইল নম্বর"
-                      className="w-full bg-slate-50 border border-slate-300 p-2.5 text-sm font-bold text-[#000080]"
+                      className="w-full border border-slate-300 bg-slate-50 p-2.5 text-sm font-bold text-[#000080]"
                     />
                   </div>
 
@@ -576,14 +623,14 @@ export default function StudentProfilePage() {
                     <button
                       type="button"
                       onClick={() => setActivePanel("none")}
-                      className="px-4 py-2 bg-red-50 text-red-700 border border-red-300 text-xs font-black "
+                      className="border border-red-300 bg-red-50 px-4 py-2 text-xs font-black text-red-700"
                     >
                       বাতিল
                     </button>
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-5 py-2 bg-gradient-to-r from-[#000080] to-emerald-600 text-yellow-300 border-b-2 border-red-600 text-xs font-black "
+                      className="border-b-2 border-red-600 bg-gradient-to-r from-[#000080] to-emerald-600 px-5 py-2 text-xs font-black text-yellow-300"
                     >
                       {saving ? "সেভ হচ্ছে..." : "💾 আপডেট সেভ করুন"}
                     </button>
@@ -592,9 +639,9 @@ export default function StudentProfilePage() {
               )}
             </div>
             {/* ২. আমার স্টাডি লকার */}
-            <div className="bg-white border-2 border-[#000080]/15 border-l-4 border-l-yellow-400 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col justify-between gap-3 border-2 border-l-4 border-[#000080]/15 border-l-yellow-400 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 bg-yellow-400 text-[#000080] border-b-2 border-red-600 flex items-center justify-center text-xl font-black shrink-0">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center border-b-2 border-red-600 bg-yellow-400 text-xl font-black text-[#000080]">
                   🗄️
                 </div>
                 <div>
@@ -610,16 +657,16 @@ export default function StudentProfilePage() {
               <button
                 type="button"
                 onClick={() => navigate("/books")}
-                className="px-4 py-2 bg-yellow-400 hover:bg-[#000080] text-[#000080] hover:text-yellow-300 border-b-2 border-red-600 text-xs font-black  transition shrink-0"
+                className="shrink-0 border-b-2 border-red-600 bg-yellow-400 px-4 py-2 text-xs font-black text-[#000080] transition hover:bg-[#000080] hover:text-yellow-300"
               >
                 বই, গাইড ও PDF রাখুন →
               </button>
             </div>
 
             {/* ৩. পাঠ্যবই ও গাইড বই */}
-            <div className="bg-white border-2 border-[#000080]/15 border-l-4 border-l-[#000080] p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col justify-between gap-3 border-2 border-l-4 border-[#000080]/15 border-l-[#000080] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 bg-[#000080] text-yellow-300 border-b-2 border-emerald-400 flex items-center justify-center text-xl font-black shrink-0">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center border-b-2 border-emerald-400 bg-[#000080] text-xl font-black text-yellow-300">
                   📚
                 </div>
                 <div>
@@ -635,16 +682,16 @@ export default function StudentProfilePage() {
               <button
                 type="button"
                 onClick={() => navigate("/books")}
-                className="px-4 py-2 bg-[#000080] hover:bg-blue-900 text-yellow-300 border-b-2 border-yellow-400 text-xs font-black  transition shrink-0"
+                className="shrink-0 border-b-2 border-yellow-400 bg-[#000080] px-4 py-2 text-xs font-black text-yellow-300 transition hover:bg-blue-900"
               >
                 বই দেখুন →
               </button>
             </div>
 
             {/* ৪. ক্লাস ভিডিও লেকচার */}
-            <div className="bg-white border-2 border-[#000080]/15 border-l-4 border-l-red-600 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col justify-between gap-3 border-2 border-l-4 border-[#000080]/15 border-l-red-600 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 bg-red-600 text-white border-b-2 border-yellow-400 flex items-center justify-center text-xl font-black shrink-0">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center border-b-2 border-yellow-400 bg-red-600 text-xl font-black text-white">
                   ▶️
                 </div>
                 <div>
@@ -660,16 +707,16 @@ export default function StudentProfilePage() {
               <button
                 type="button"
                 onClick={() => navigate(homeRoute)}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white border-b-2 border-[#000080] text-xs font-black  transition shrink-0"
+                className="shrink-0 border-b-2 border-[#000080] bg-red-600 px-4 py-2 text-xs font-black text-white transition hover:bg-red-700"
               >
                 দেখুন →
               </button>
             </div>
 
             {/* ৫. লেকচার শিট ও PDF */}
-            <div className="bg-white border-2 border-[#000080]/15 border-l-4 border-l-emerald-600 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col justify-between gap-3 border-2 border-l-4 border-[#000080]/15 border-l-emerald-600 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 bg-emerald-600 text-yellow-300 border-b-2 border-[#000080] flex items-center justify-center text-xl font-black shrink-0">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center border-b-2 border-[#000080] bg-emerald-600 text-xl font-black text-yellow-300">
                   📄
                 </div>
                 <div>
@@ -685,15 +732,15 @@ export default function StudentProfilePage() {
               <button
                 type="button"
                 onClick={() => navigate(homeRoute)}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white border-b-2 border-yellow-400 text-xs font-black  transition shrink-0"
+                className="shrink-0 border-b-2 border-yellow-400 bg-emerald-600 px-4 py-2 text-xs font-black text-white transition hover:bg-emerald-700"
               >
                 পড়ুন →
               </button>
             </div>
             {/* ৬. কুইজ ফলাফল ও চার্ট */}
-            <div className="bg-white border-2 border-[#000080]/15 border-l-4 border-l-yellow-400 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col justify-between gap-3 border-2 border-l-4 border-[#000080]/15 border-l-yellow-400 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 bg-gradient-to-br from-[#000080] to-blue-700 text-yellow-300 border-b-2 border-red-600 flex items-center justify-center text-xl font-black shrink-0">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center border-b-2 border-red-600 bg-gradient-to-br from-[#000080] to-blue-700 text-xl font-black text-yellow-300">
                   📊
                 </div>
                 <div>
@@ -709,7 +756,7 @@ export default function StudentProfilePage() {
               <button
                 type="button"
                 onClick={() => navigate("/results")}
-                className="px-4 py-2 bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white border-b-2 border-yellow-400 text-xs font-black  transition shrink-0"
+                className="shrink-0 border-b-2 border-yellow-400 bg-[#000080] px-4 py-2 text-xs font-black text-yellow-300 transition hover:bg-red-600 hover:text-white"
               >
                 ফলাফল →
               </button>
@@ -717,6 +764,21 @@ export default function StudentProfilePage() {
           </div>
         </div>
       </main>
+      <PremiumPaymentModal
+        isOpen={paymentModalOpen}
+        onClose={() => setPaymentModalOpen(false)}
+        courseTitle="সকল প্রিমিয়াম কোর্স ও মডেল টেস্ট (All-Access)"
+        courseAmount={299}
+        studentProfile={{ name, studentClass }}
+      />
+      <SmartMessageModal
+        isOpen={smartMsg.open}
+        onClose={() => setSmartMsg((prev) => ({ ...prev, open: false }))}
+        title={smartMsg.title}
+        message={smartMsg.message}
+        email={smartMsg.email}
+        type={smartMsg.type}
+      />
 
       <Footer />
     </div>

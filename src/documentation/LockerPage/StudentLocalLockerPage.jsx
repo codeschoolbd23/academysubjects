@@ -27,7 +27,6 @@ export default function StudentLocalLockerPage() {
   const [fileData, setFileData] = useState("");
   const [fileName, setFileName] = useState("");
   const [previewItem, setPreviewItem] = useState(null);
- 
 
   // কম্পোনেন্টের ভেতরে:
   const [isJobTrack, setIsJobTrack] = useState(false);
@@ -47,7 +46,7 @@ export default function StudentLocalLockerPage() {
     });
     return () => unsub();
   }, []);
-  
+
   useEffect(() => {
     try {
       localStorage.setItem(LOCKER_STORAGE_KEY, JSON.stringify(items));
@@ -126,8 +125,7 @@ export default function StudentLocalLockerPage() {
   };
 
   const handleDelete = (id) => {
-    if (!window.confirm("আপনি কি এটি লোকাল স্টোরেজ থেকে মুছে ফেলতে চান?"))
-      return;
+    if (!window.confirm("আপনি কি এটি লোকাল স্টোরেজ থেকে মুছে ফেলতে চান?")) return;
     setItems(items.filter((i) => i.id !== id));
     if (previewItem?.id === id) setPreviewItem(null);
   };
@@ -185,24 +183,24 @@ export default function StudentLocalLockerPage() {
     return matchTab && matchSearch;
   });
   return (
-    <div className="min-h-[100dvh] w-full flex flex-col bg-slate-50 font-sans overflow-x-hidden">
+    <div className="flex min-h-[100dvh] w-full flex-col overflow-x-hidden bg-slate-50 font-sans">
       {/* রেসপন্সিভ ও পরিমিত উচ্চতার Fixed Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md">
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+      <header className="fixed top-0 right-0 left-0 z-50 w-full border-b border-amber-400/30 bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] shadow-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
             <MedhaPulseLogo
               subtitle="আমার স্টাডি লকার"
               badgeText={isJobTrack ? "JOB" : "QUIZ"}
             />
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <button
               type="button"
               onClick={() => navigate(isJobTrack ? "/job" : "/home")}
-              className="inline-flex items-center gap-2 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 px-4 py-2 rounded-full text-xs sm:text-sm font-black transition "
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-black text-white transition hover:bg-yellow-400 hover:text-[#000080] sm:text-sm"
             >
-              <span className="w-5 h-5 rounded-full bg-yellow-400 text-[#000080] flex items-center justify-center text-xs shrink-0">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-yellow-400 text-xs text-[#000080]">
                 {isJobTrack ? "💼" : "📋"}
               </span>
               <span>{isJobTrack ? "জব পাতা" : "হোম পেইজ"}</span>
@@ -212,9 +210,9 @@ export default function StudentLocalLockerPage() {
               type="button"
               onClick={() => navigate("/profile")}
               title="আমার প্রোফাইল"
-              className="group w-9 h-9 sm:w-10 sm:h-10 bg-white/12 hover:bg-amber-400 border-2 border-white/25 hover:border-white text-amber-300 hover:text-[#000080] rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-all duration-200 "
+              className="group flex h-9 w-9 items-center justify-center rounded-full border-2 border-white/25 bg-white/12 text-amber-300 shadow-sm transition-all duration-200 hover:scale-105 hover:border-white hover:bg-amber-400 hover:text-[#000080] sm:h-10 sm:w-10"
             >
-              <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
                 <path
                   fillRule="evenodd"
                   d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z"
@@ -227,14 +225,14 @@ export default function StudentLocalLockerPage() {
               type="button"
               onClick={handleLogout}
               title="লগআউট"
-              className="group w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-500 hover:to-rose-600 text-gray-950 hover:text-white border-2 border-white/40 hover:border-white rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all duration-200 "
+              className="group flex h-9 w-9 items-center justify-center rounded-full border-2 border-white/40 bg-gradient-to-br from-amber-400 to-orange-500 text-gray-950 shadow-md transition-all duration-200 hover:scale-105 hover:border-white hover:from-red-500 hover:to-rose-600 hover:text-white sm:h-10 sm:w-10"
             >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.6"
-                className="w-5 h-5"
+                className="h-5 w-5"
               >
                 <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
                 <line x1="12" y1="2" x2="12" y2="12" />
@@ -245,19 +243,19 @@ export default function StudentLocalLockerPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 pt-20 sm:pt-24 max-w-6xl w-full mx-auto px-3.5 sm:px-6 pb-10 space-y-5 text-left">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-3.5 pt-20 pb-10 text-left sm:px-6 sm:pt-24">
         <form
           onSubmit={handleAddItem}
-          className="relative bg-white border-2 border-[#000080]/20 shadow-sm overflow-hidden"
+          className="relative overflow-hidden border-2 border-[#000080]/20 bg-white shadow-sm"
         >
-          <div className="w-full h-1.5 flex">
+          <div className="flex h-1.5 w-full">
             <div className="flex-1 bg-[#000080]" />
             <div className="flex-1 bg-amber-400" />
             <div className="flex-1 bg-red-600" />
           </div>
 
-          <div className="p-4 sm:p-5 space-y-3.5">
-            <h2 className="text-sm sm:text-base font-black text-[#000080]">
+          <div className="space-y-3.5 p-4 sm:p-5">
+            <h2 className="text-sm font-black text-[#000080] sm:text-base">
               নতুন Word ফাইল, ভিডিও, PDF, ছবি বা নোট সেভ করুন
             </h2>
 
@@ -278,10 +276,10 @@ export default function StudentLocalLockerPage() {
                     setFileData("");
                     setFileName("");
                   }}
-                  className={`px-3.5 py-2 text-xs font-extrabold border-b-2  transition ${
+                  className={`border-b-2 px-3.5 py-2 text-xs font-extrabold transition ${
                     itemType === t.id
-                      ? "bg-[#000080] text-amber-300 border-red-600 shadow-2xs"
-                      : "bg-slate-100 text-slate-700 border-slate-300 hover:bg-blue-50"
+                      ? "border-red-600 bg-[#000080] text-amber-300 shadow-2xs"
+                      : "border-slate-300 bg-slate-100 text-slate-700 hover:bg-blue-50"
                   }`}
                 >
                   {t.label}
@@ -289,13 +287,13 @@ export default function StudentLocalLockerPage() {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="শিরোনাম লিখুন (যেমন: জীববিজ্ঞান অ্যাসাইনমেন্ট)..."
-                className="w-full bg-slate-50 border-2 border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none focus:border-[#000080] focus:bg-white transition-colors"
+                className="w-full border-2 border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-[#000080] transition-colors focus:border-[#000080] focus:bg-white focus:outline-none sm:text-sm"
               />
 
               {itemType === "word" ? (
@@ -303,14 +301,14 @@ export default function StudentLocalLockerPage() {
                   type="file"
                   accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   onChange={handleDeviceFileChange}
-                  className="w-full bg-blue-50/70 border-2 border-blue-200 px-3 py-2 text-xs font-bold text-[#000080] "
+                  className="w-full border-2 border-blue-200 bg-blue-50/70 px-3 py-2 text-xs font-bold text-[#000080]"
                 />
               ) : itemType === "image" ? (
                 <input
                   type="file"
                   accept="image/*"
                   onChange={handleDeviceFileChange}
-                  className="w-full bg-slate-50 border-2 border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 "
+                  className="w-full border-2 border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700"
                 />
               ) : itemType !== "text" ? (
                 <input
@@ -322,7 +320,7 @@ export default function StudentLocalLockerPage() {
                       ? "YouTube বা Google Drive ভিডিও লিংক দিন..."
                       : "Google Drive বা PDF লিংক দিন..."
                   }
-                  className="w-full bg-slate-50 border-2 border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none focus:border-[#000080] focus:bg-white transition-colors"
+                  className="w-full border-2 border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-[#000080] transition-colors focus:border-[#000080] focus:bg-white focus:outline-none sm:text-sm"
                 />
               ) : null}
             </div>
@@ -333,20 +331,20 @@ export default function StudentLocalLockerPage() {
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="আপনার গুরুত্বপূর্ণ পড়া, সূত্র বা নোট এখানে লিখে সেভ করুন..."
-                className="w-full bg-slate-50 border-2 border-slate-200 p-3 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:border-[#000080] focus:bg-white transition-colors"
+                className="w-full border-2 border-slate-200 bg-slate-50 p-3 text-xs font-medium text-slate-800 transition-colors focus:border-[#000080] focus:bg-white focus:outline-none sm:text-sm"
               />
             )}
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 bg-linear-to-r from-[#000080] to-indigo-700 hover:from-red-600 hover:to-orange-600 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 border-b-2 border-amber-400  transition shadow-sm"
+              className="inline-flex items-center gap-2 border-b-2 border-amber-400 bg-linear-to-r from-[#000080] to-indigo-700 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:from-red-600 hover:to-orange-600 sm:text-sm"
             >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.4"
-                className="w-4 h-4 text-amber-300"
+                className="h-4 w-4 text-amber-300"
               >
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
                 <polyline points="17 21 17 13 7 13 7 21" />
@@ -357,7 +355,7 @@ export default function StudentLocalLockerPage() {
           </div>
         </form>
         {/* ফিল্টার ট্যাব ও সার্চ */}
-        <div className="bg-white border-2 border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col justify-between gap-3 border-2 border-slate-200 bg-white p-3.5 sm:flex-row sm:items-center">
           <div className="flex flex-wrap gap-1.5">
             {[
               { id: "all", label: `সব (${items.length})` },
@@ -371,7 +369,7 @@ export default function StudentLocalLockerPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 text-xs font-extrabold  transition ${
+                className={`px-3 py-1.5 text-xs font-extrabold transition ${
                   activeTab === tab.id
                     ? "bg-red-600 text-white"
                     : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -387,29 +385,29 @@ export default function StudentLocalLockerPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="সেভ করা ফাইল খুঁজুন..."
-            className="bg-slate-50 border-2 border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#000080]"
+            className="border-2 border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 focus:border-[#000080] focus:outline-none"
           />
         </div>
 
         {/* প্রিভিউ বক্স */}
         {previewItem && (
-          <div className="bg-white border-2 border-[#000080] p-4 shadow-lg space-y-3">
-            <div className="flex items-center justify-between border-b pb-2 gap-2">
-              <h3 className="text-sm sm:text-base font-black text-[#000080] truncate">
+          <div className="space-y-3 border-2 border-[#000080] bg-white p-4 shadow-lg">
+            <div className="flex items-center justify-between gap-2 border-b pb-2">
+              <h3 className="truncate text-sm font-black text-[#000080] sm:text-base">
                 {previewItem.title}
               </h3>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleDownloadItem(previewItem)}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1 "
+                  className="bg-emerald-600 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-700"
                 >
                   ⬇ ডাউনলোড
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewItem(null)}
-                  className="bg-red-600 text-white text-xs font-bold px-3 py-1 "
+                  className="bg-red-600 px-3 py-1 text-xs font-bold text-white"
                 >
                   ✕ বন্ধ করুন
                 </button>
@@ -417,8 +415,8 @@ export default function StudentLocalLockerPage() {
             </div>
 
             {previewItem.type === "word" && (
-              <div className="bg-blue-50 border-2 border-blue-200 p-6 text-center space-y-3">
-                <span className="text-4xl block">📘</span>
+              <div className="space-y-3 border-2 border-blue-200 bg-blue-50 p-6 text-center">
+                <span className="block text-4xl">📘</span>
                 <p className="text-sm font-extrabold text-[#000080]">
                   Microsoft Word ফাইল:{" "}
                   {previewItem.fileName || `${previewItem.title}.docx`}
@@ -430,7 +428,7 @@ export default function StudentLocalLockerPage() {
                 <button
                   type="button"
                   onClick={() => handleDownloadItem(previewItem)}
-                  className="bg-[#000080] hover:bg-emerald-600 text-white text-xs font-extrabold px-5 py-2.5  transition"
+                  className="bg-[#000080] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-emerald-600"
                 >
                   ⬇ এখনই Word ফাইল ডাউনলোড করুন
                 </button>
@@ -438,7 +436,7 @@ export default function StudentLocalLockerPage() {
             )}
 
             {previewItem.type === "text" && (
-              <p className="text-sm text-slate-800 whitespace-pre-line bg-amber-50/60 p-4 border-l-4 border-amber-500">
+              <p className="border-l-4 border-amber-500 bg-amber-50/60 p-4 text-sm whitespace-pre-line text-slate-800">
                 {previewItem.data}
               </p>
             )}
@@ -447,7 +445,7 @@ export default function StudentLocalLockerPage() {
               <img
                 src={previewItem.data}
                 alt={previewItem.title}
-                className="max-h-[70vh] mx-auto border border-slate-200"
+                className="mx-auto max-h-[70vh] border border-slate-200"
               />
             )}
 
@@ -455,7 +453,7 @@ export default function StudentLocalLockerPage() {
               <iframe
                 src={previewItem.data.replace("/view", "/preview")}
                 title={previewItem.title}
-                className="w-full h-[65vh] border-0"
+                className="h-[65vh] w-full border-0"
                 allowFullScreen
               />
             )}
@@ -464,18 +462,18 @@ export default function StudentLocalLockerPage() {
 
         {/* সংরক্ষিত আইটেমের তালিকা */}
         {filteredItems.length === 0 ? (
-          <div className="bg-white border-2 border-slate-200 p-8 text-center text-xs sm:text-sm font-bold text-slate-500">
+          <div className="border-2 border-slate-200 bg-white p-8 text-center text-xs font-bold text-slate-500 sm:text-sm">
             আপনার লোকাল স্টোরেজে এই ক্যাটাগরিতে এখনো কিছু সেভ করা নেই।
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredItems.map((item) => (
               <div
                 key={item.id}
-                className="bg-white border-2 border-slate-200 border-l-4 border-l-[#000080] p-4 flex flex-col justify-between gap-3 shadow-2xs"
+                className="flex flex-col justify-between gap-3 border-2 border-l-4 border-slate-200 border-l-[#000080] bg-white p-4 shadow-2xs"
               >
                 <div>
-                  <div className="flex items-center justify-between text-[10px] font-extrabold mb-1.5">
+                  <div className="mb-1.5 flex items-center justify-between text-[10px] font-extrabold">
                     <span
                       className={`px-2 py-0.5 uppercase ${
                         item.type === "word"
@@ -487,26 +485,26 @@ export default function StudentLocalLockerPage() {
                     </span>
                     <span className="text-slate-400">{item.savedAt}</span>
                   </div>
-                  <h4 className="text-sm font-black text-[#000080] line-clamp-2">
+                  <h4 className="line-clamp-2 text-sm font-black text-[#000080]">
                     {item.title}
                   </h4>
                   {item.fileName && (
-                    <p className="text-[11px] font-semibold text-indigo-600 truncate mt-1">
+                    <p className="mt-1 truncate text-[11px] font-semibold text-indigo-600">
                       📎 {item.fileName}
                     </p>
                   )}
                   {item.type === "text" && (
-                    <p className="text-xs text-slate-600 line-clamp-2 mt-1">
+                    <p className="mt-1 line-clamp-2 text-xs text-slate-600">
                       {item.data}
                     </p>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 pt-2.5 border-t border-slate-100">
+                <div className="flex items-center gap-1.5 border-t border-slate-100 pt-2.5">
                   <button
                     type="button"
                     onClick={() => setPreviewItem(item)}
-                    className="flex-1 bg-[#000080] hover:bg-indigo-700 text-white text-xs font-extrabold py-2 px-2  transition"
+                    className="flex-1 bg-[#000080] px-2 py-2 text-xs font-extrabold text-white transition hover:bg-indigo-700"
                   >
                     দেখুন / পড়ুন
                   </button>
@@ -515,7 +513,7 @@ export default function StudentLocalLockerPage() {
                     type="button"
                     onClick={() => handleDownloadItem(item)}
                     title="ডিভাইসে ডাউনলোড করুন"
-                    className="inline-flex items-center justify-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2  transition shrink-0"
+                    className="inline-flex shrink-0 items-center justify-center gap-1 bg-emerald-600 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-emerald-700"
                   >
                     <span>⬇</span>
                     <span>ডাউনলোড</span>
@@ -525,7 +523,7 @@ export default function StudentLocalLockerPage() {
                     type="button"
                     onClick={() => handleDelete(item.id)}
                     title="মুছে ফেলুন"
-                    className="bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-extrabold px-2.5 py-2  transition shrink-0"
+                    className="shrink-0 bg-red-100 px-2.5 py-2 text-xs font-extrabold text-red-700 transition hover:bg-red-600 hover:text-white"
                   >
                     ✕
                   </button>

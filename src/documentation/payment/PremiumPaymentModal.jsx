@@ -42,7 +42,7 @@ export default function PremiumPaymentModal({
   if (!isOpen) return null;
 
   const activeMethodObj =
-    PAYMENT_METHODS.find((m) => m.id === selectedMethod) || PAYMENT_METHODS;
+    PAYMENT_METHODS.find((m) => m.id === selectedMethod) || PAYMENT_METHODS[0];
 
   const handleCopyNumber = () => {
     navigator.clipboard?.writeText(activeMethodObj.number.replace("-", ""));
@@ -95,49 +95,49 @@ export default function PremiumPaymentModal({
     }
   };
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 text-left overflow-y-auto">
-      <div className="bg-white max-w-lg w-full border-2 border-[#000080] border-b-4 border-b-red-600 shadow-2xl overflow-hidden my-auto">
-        <div className="w-full h-1.5 flex">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-3 text-left backdrop-blur-xs sm:p-4">
+      <div className="my-auto w-full max-w-lg overflow-hidden border-2 border-b-4 border-[#000080] border-b-red-600 bg-white shadow-2xl">
+        <div className="flex h-1.5 w-full">
           <div className="flex-1 bg-[#000080]" />
           <div className="flex-1 bg-yellow-400" />
           <div className="flex-1 bg-red-600" />
         </div>
 
         {/* হেডার */}
-        <div className="bg-gradient-to-r from-[#000080] to-indigo-950 text-white px-5 py-3.5 flex items-center justify-between">
+        <div className="flex items-center justify-between bg-gradient-to-r from-[#000080] to-indigo-950 px-5 py-3.5 text-white">
           <div>
-            <span className="inline-block bg-yellow-400 text-[#000080] text-[10px] font-black px-2 py-0.5 uppercase">
+            <span className="inline-block bg-yellow-400 px-2 py-0.5 text-[10px] font-black text-[#000080] uppercase">
               PREMIUM COURSE ENROLLMENT
             </span>
-            <h3 className="text-base sm:text-lg font-black text-white mt-0.5">
+            <h3 className="mt-0.5 text-base font-black text-white sm:text-lg">
               প্রিমিয়াম কোর্স পেমেন্ট
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-white hover:text-yellow-300 font-black text-sm px-2 "
+            className="px-2 text-sm font-black text-white hover:text-yellow-300"
           >
             ✕
           </button>
         </div>
 
-        <div className="p-4 sm:p-5 space-y-4">
+        <div className="space-y-4 p-4 sm:p-5">
           {/* কোর্স ও ফি সারসংক্ষেপ */}
-          <div className="bg-blue-50 border border-blue-200 p-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 border border-blue-200 bg-blue-50 p-3.5">
             <div>
               <span className="block text-[11px] font-bold text-slate-500">
                 নির্বাচিত প্যাকেজ / কোর্স:
               </span>
-              <span className="block text-xs sm:text-sm font-black text-[#000080]">
+              <span className="block text-xs font-black text-[#000080] sm:text-sm">
                 {courseTitle}
               </span>
             </div>
-            <div className="text-right shrink-0">
+            <div className="shrink-0 text-right">
               <span className="block text-[10px] font-bold text-slate-500">
                 কোর্স ফি
               </span>
-              <span className="text-lg sm:text-xl font-black text-red-600">
+              <span className="text-lg font-black text-red-600 sm:text-xl">
                 ৳{courseAmount}
               </span>
             </div>
@@ -145,7 +145,7 @@ export default function PremiumPaymentModal({
 
           {/* পেমেন্ট মেথড নির্বাচন */}
           <div>
-            <label className="block text-xs font-black text-[#000080] mb-1.5">
+            <label className="mb-1.5 block text-xs font-black text-[#000080]">
               ১. পেমেন্ট মাধ্যম নির্বাচন করুন:
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -156,10 +156,10 @@ export default function PremiumPaymentModal({
                     key={m.id}
                     type="button"
                     onClick={() => setSelectedMethod(m.id)}
-                    className={`py-2 px-2 text-xs font-black border-2 transition  ${
+                    className={`border-2 px-2 py-2 text-xs font-black transition ${
                       isSelected
                         ? `${m.badgeBg} border-[#000080] shadow-sm`
-                        : "bg-slate-50 hover:bg-slate-100 text-[#000080] border-slate-200"
+                        : "border-slate-200 bg-slate-50 text-[#000080] hover:bg-slate-100"
                     }`}
                   >
                     {m.name}
@@ -170,7 +170,7 @@ export default function PremiumPaymentModal({
           </div>
 
           {/* নম্বর ও নির্দেশনা বক্স */}
-          <div className="bg-amber-50 border border-amber-300 p-3.5 space-y-1.5">
+          <div className="space-y-1.5 border border-amber-300 bg-amber-50 p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-extrabold text-slate-700">
                 {activeMethodObj.name} নম্বর ({activeMethodObj.type}):
@@ -178,12 +178,12 @@ export default function PremiumPaymentModal({
               <button
                 type="button"
                 onClick={handleCopyNumber}
-                className="bg-[#000080] text-yellow-300 text-[10px] font-black px-2.5 py-1 "
+                className="bg-[#000080] px-2.5 py-1 text-[10px] font-black text-yellow-300"
               >
                 📋 নম্বর কপি করুন
               </button>
             </div>
-            <div className="text-base sm:text-lg font-black text-[#000080] tracking-wider">
+            <div className="text-base font-black tracking-wider text-[#000080] sm:text-lg">
               {activeMethodObj.number}
             </div>
             <p className="text-[11px] font-semibold text-slate-600">
@@ -195,7 +195,7 @@ export default function PremiumPaymentModal({
           {/* পেমেন্ট ভেরিফিকেশন ফর্ম */}
           <form onSubmit={handleSubmitPayment} className="space-y-3">
             <div>
-              <label className="block text-xs font-black text-[#000080] mb-1">
+              <label className="mb-1 block text-xs font-black text-[#000080]">
                 ২. যে নম্বর থেকে টাকা পাঠিয়েছেন *
               </label>
               <input
@@ -204,12 +204,11 @@ export default function PremiumPaymentModal({
                 onChange={(e) => setSenderNumber(e.target.value)}
                 placeholder="যেমন: 017XXXXXXXX"
                 required
-                className="w-full bg-slate-100 border border-slate-300 p-2.5 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none focus:border-[#000080]"
+                className="w-full border border-slate-300 bg-slate-100 p-2.5 text-xs font-bold text-[#000080] focus:border-[#000080] focus:outline-none sm:text-sm"
               />
             </div>
-
             <div>
-              <label className="block text-xs font-black text-[#000080] mb-1">
+              <label className="mb-1 block text-xs font-black text-[#000080]">
                 ৩. Transaction ID (TrxID) *
               </label>
               <input
@@ -218,22 +217,23 @@ export default function PremiumPaymentModal({
                 onChange={(e) => setTrxId(e.target.value)}
                 placeholder="যেমন: 9H7K4L2M8P"
                 required
-                className="w-full bg-slate-100 border border-slate-300 p-2.5 text-xs sm:text-sm font-black uppercase text-[#000080] focus:outline-none focus:border-[#000080]"
+                className="w-full border border-slate-300 bg-slate-100 p-2.5 text-xs font-black text-[#000080] uppercase focus:border-[#000080] focus:outline-none sm:text-sm"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 "
+                className="cursor-pointer bg-slate-200 px-4 py-2.5 text-xs font-black text-[#000080] transition hover:bg-slate-300"
               >
                 বাতিল
               </button>
+
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-5 py-2.5 bg-gradient-to-r from-[#000080] to-indigo-900 hover:from-emerald-600 hover:to-emerald-700 text-yellow-300 hover:text-white border-b-2 border-red-600 text-xs sm:text-sm font-black  transition"
+                className="flex-1 cursor-pointer border-b-2 border-yellow-400 bg-gradient-to-r from-[#000080] to-red-600 px-4 py-2.5 text-xs font-black text-yellow-300 shadow-md transition hover:from-red-600 hover:to-[#000080] hover:text-white sm:text-sm"
               >
                 {submitting ? "জমা হচ্ছে..." : "✅ পেমেন্ট নিশ্চিত করুন"}
               </button>

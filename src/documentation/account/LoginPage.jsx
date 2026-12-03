@@ -10,12 +10,7 @@ import {
   onAuthStateChanged,
   signOut,
 } from "firebase/auth";
-import {
-  doc,
-  getDoc,
-  setDoc,
-  serverTimestamp,
-} from "firebase/firestore";
+import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../../firebase";
 import { ADMIN_EMAIL } from "../../config";
 import { CLASS_OPTIONS } from "../constants/classes";
@@ -139,9 +134,7 @@ export default function LoginPage() {
     try {
       if (isRegister) {
         if (!fullName.trim() || !studentClass.trim()) {
-          setError(
-            "অনুগ্রহ করে আপনার পূর্ণ নাম এবং শ্রেণি/ট্র্যাক নির্বাচন করুন।",
-          );
+          setError("অনুগ্রহ করে আপনার পূর্ণ নাম এবং শ্রেণি/ট্র্যাক নির্বাচন করুন।");
           setLoading(false);
           return;
         }
@@ -171,7 +164,12 @@ export default function LoginPage() {
           createdAt: serverTimestamp(),
         });
 
-        await sendEmailVerification(cred.user);
+        const actionCodeSettings = {
+          url: `${window.location.origin}/auth-action`,
+          handleCodeInApp: false,
+        };
+
+        await sendEmailVerification(cred.user, actionCodeSettings);
         await signOut(auth);
 
         setMessage(
@@ -233,40 +231,43 @@ export default function LoginPage() {
       return;
     }
     try {
-      await sendPasswordResetEmail(auth, email.trim());
-      setMessage(
-        `পাসওয়ার্ড রিসেট লিংক "${email.trim()}" ঠিকানায় পাঠানো হয়েছে!`,
-      );
+      const actionCodeSettings = {
+        url: `${window.location.origin}/auth-action`,
+        handleCodeInApp: false,
+      };
+
+      await sendPasswordResetEmail(auth, email.trim(), actionCodeSettings);
+      setMessage(`পাসওয়ার্ড রিসেট লিংক "${email.trim()}" ঠিকানায় পাঠানো হয়েছে!`);
       setError("");
     } catch (err) {
       setError("রিসেট ইমেইল পাঠাতে সমস্যা হয়েছে: " + err.message);
     }
   };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#000070] via-[#000080] to-slate-900 flex items-center justify-center p-4 font-sans">
-      <div className="bg-white max-w-md w-full border-2 border-[#000080] border-b-4 border-b-red-600 shadow-2xl overflow-hidden text-left">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#000070] via-[#000080] to-slate-900 p-4 font-sans">
+      <div className="w-full max-w-md overflow-hidden border-2 border-b-4 border-[#000080] border-b-red-600 bg-white text-left shadow-2xl">
         {/* উপরের ত্রি-রঙা অ্যাকসেন্ট বার */}
-        <div className="w-full h-1.5 flex">
+        <div className="flex h-1.5 w-full">
           <div className="flex-1 bg-[#000080]" />
           <div className="flex-1 bg-red-600" />
           <div className="flex-1 bg-orange-500" />
         </div>
 
         {/* ব্র্যান্ড হেডার */}
-        <div className="bg-linear-to-r from-[#000080] via-blue-950 to-red-900 px-6 py-4 text-center text-white border-b-2 border-yellow-400">
-
-            <MedhaPulseLogo />
+        <div className="border-b-2 border-yellow-400 bg-linear-to-r from-[#000080] via-blue-950 to-red-900 px-6 py-4 text-center text-white">
+          <MedhaPulseLogo />
         </div>
 
-        <div className="p-5 sm:p-6 space-y-4">
+        <div className="space-y-4 p-5 sm:p-6">
           {error && (
-            <div className="bg-red-50 border-l-4 border-red-600 text-red-700 p-3 text-xs font-bold space-y-1.5">
+            <div className="space-y-1.5 border-l-4 border-red-600 bg-red-50 p-3 text-xs font-bold text-red-700">
               <p>{error}</p>
               {unverifiedUser && (
                 <button
                   type="button"
                   onClick={handleResendVerification}
-                  className="underline font-black text-[#000080] "
+                  className="font-black text-[#000080] underline"
                 >
                   পুনরায় ভেরিফিকেশন ইমেইল পাঠান →
                 </button>
@@ -275,7 +276,7 @@ export default function LoginPage() {
           )}
 
           {message && (
-            <div className="bg-emerald-50 border-l-4 border-emerald-600 text-emerald-800 p-3 text-xs font-bold">
+            <div className="border-l-4 border-emerald-600 bg-emerald-50 p-3 text-xs font-bold text-emerald-800">
               {message}
             </div>
           )}
@@ -285,9 +286,9 @@ export default function LoginPage() {
             type="button"
             onClick={handleGoogleLogin}
             disabled={loading}
-            className="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border-2 border-[#000080]/25 hover:border-[#000080] text-[#000080] font-black text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-xs transition "
+            className="flex w-full items-center justify-center gap-2.5 border-2 border-[#000080]/25 bg-white px-4 py-2.5 text-xs font-black text-[#000080] shadow-xs transition hover:border-[#000080] hover:bg-slate-50 sm:text-sm"
           >
-            <svg viewBox="0 0 24 24" className="w-5 h-5">
+            <svg viewBox="0 0 24 24" className="h-5 w-5">
               <path
                 fill="#EA4335"
                 d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
@@ -309,18 +310,18 @@ export default function LoginPage() {
           </button>
 
           <div className="relative flex items-center justify-center">
-            <div className="border-t border-slate-200 w-1/3" />
+            <div className="w-1/3 border-t border-slate-200" />
             <span className="bg-white px-2 text-[11px] font-bold text-slate-400 uppercase">
               অথবা ইমেইল দিয়ে
             </span>
-            <div className="border-t border-slate-200 w-1/3" />
+            <div className="w-1/3 border-t border-slate-200" />
           </div>
 
           <form onSubmit={handleEmailAuth} className="space-y-3">
             {isRegister && (
               <>
                 <div>
-                  <label className="block text-xs font-black text-[#000080] mb-1">
+                  <label className="mb-1 block text-xs font-black text-[#000080]">
                     পূর্ণ নাম *
                   </label>
                   <input
@@ -329,19 +330,19 @@ export default function LoginPage() {
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="আপনার পূর্ণ নাম লিখুন"
                     required
-                    className="w-full bg-slate-50 border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none focus:border-[#000080]"
+                    className="w-full border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-[#000080] focus:border-[#000080] focus:outline-none sm:text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black text-[#000080] mb-1">
+                  <label className="mb-1 block text-xs font-black text-[#000080]">
                     শ্রেণি / প্রস্তুতি ট্র্যাক *
                   </label>
                   <select
                     value={studentClass}
                     onChange={(e) => setStudentClass(e.target.value)}
                     required
-                    className="w-full bg-slate-50 border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none focus:border-[#000080]"
+                    className="w-full border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-[#000080] focus:border-[#000080] focus:outline-none sm:text-sm"
                   >
                     <option value="">নির্বাচন করুন</option>
                     {CLASS_OPTIONS.map((cls) => (
@@ -358,21 +359,21 @@ export default function LoginPage() {
                     value={rollNumber}
                     onChange={(e) => setRollNumber(e.target.value)}
                     placeholder="রোল নম্বর"
-                    className="w-full bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-bold text-[#000080]"
+                    className="w-full border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-[#000080]"
                   />
                   <input
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="মোবাইল নম্বর"
-                    className="w-full bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-bold text-[#000080]"
+                    className="w-full border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-[#000080]"
                   />
                 </div>
               </>
             )}
 
             <div>
-              <label className="block text-xs font-black text-[#000080] mb-1">
+              <label className="mb-1 block text-xs font-black text-[#000080]">
                 ইমেইল ঠিকানা *
               </label>
               <input
@@ -381,12 +382,12 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="example@gmail.com"
                 required
-                className="w-full bg-slate-50 border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none focus:border-[#000080]"
+                className="w-full border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-[#000080] focus:border-[#000080] focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1">
+              <div className="mb-1 flex items-center justify-between">
                 <label className="block text-xs font-black text-[#000080]">
                   পাসওয়ার্ড *
                 </label>
@@ -394,7 +395,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={handleForgotPassword}
-                    className="text-[11px] font-bold text-red-600 hover:underline "
+                    className="text-[11px] font-bold text-red-600 hover:underline"
                   >
                     পাসওয়ার্ড ভুলে গেছেন?
                   </button>
@@ -406,14 +407,14 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                className="w-full bg-slate-50 border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none focus:border-[#000080]"
+                className="w-full border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-[#000080] focus:border-[#000080] focus:outline-none sm:text-sm"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 bg-gradient-to-r from-[#000080] to-red-600 hover:from-red-600 hover:to-[#000080] text-yellow-300 hover:text-white border-b-2 border-orange-500 text-xs sm:text-sm font-black  transition shadow-md"
+              className="w-full border-b-2 border-orange-500 bg-gradient-to-r from-[#000080] to-red-600 py-2.5 text-xs font-black text-yellow-300 shadow-md transition hover:from-red-600 hover:to-[#000080] hover:text-white sm:text-sm"
             >
               {loading
                 ? "অপেক্ষা করুন..."
@@ -423,7 +424,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="pt-2 border-t border-slate-200 text-center">
+          <div className="border-t border-slate-200 pt-2 text-center">
             <button
               type="button"
               onClick={() => {
@@ -431,7 +432,7 @@ export default function LoginPage() {
                 setError("");
                 setMessage("");
               }}
-              className="text-xs font-extrabold text-[#000080] hover:text-red-600 "
+              className="text-xs font-extrabold text-[#000080] hover:text-red-600"
             >
               {isRegister
                 ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন"

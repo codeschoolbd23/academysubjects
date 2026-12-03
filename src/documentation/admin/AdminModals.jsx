@@ -92,9 +92,7 @@ export default function AdminModals({
           )
           .filter((x) => x.title);
       } catch {
-        alert(
-          "JSON ফরম্যাট সঠিক নয়! 'স্যাম্পল JSON' বাটনে ক্লিক করে দেখে নিন।",
-        );
+        alert("JSON ফরম্যাট সঠিক নয়! 'স্যাম্পল JSON' বাটনে ক্লিক করে দেখে নিন।");
         return;
       }
     } else {
@@ -161,20 +159,20 @@ export default function AdminModals({
   return (
     <>
       {showSubjectModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 text-left">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border-2 border-[#000080]/20 max-h-[92vh] overflow-y-auto">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
-              <h3 className="text-base sm:text-lg font-black text-[#000080]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 text-left backdrop-blur-xs sm:p-4">
+          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border-2 border-[#000080]/20 bg-white p-5 shadow-2xl sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+              <h3 className="text-base font-black text-[#000080] sm:text-lg">
                 {subjectAddMode === "single"
                   ? "📘 নতুন বিষয় যোগ করুন"
                   : "📚 একসাথে একাধিক বিষয় (Multi-Subject)"}
               </h3>
 
-              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+              <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
                 <button
                   type="button"
                   onClick={() => setSubjectAddMode("single")}
-                  className={`px-3 py-1.5 text-xs font-extrabold rounded-lg transition  ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
                     subjectAddMode === "single"
                       ? "bg-[#000080] text-yellow-300 shadow-2xs"
                       : "text-slate-600 hover:bg-white"
@@ -185,7 +183,7 @@ export default function AdminModals({
                 <button
                   type="button"
                   onClick={() => setSubjectAddMode("multi")}
-                  className={`px-3 py-1.5 text-xs font-extrabold rounded-lg transition  ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
                     subjectAddMode === "multi"
                       ? "bg-emerald-600 text-white shadow-2xs"
                       : "text-slate-600 hover:bg-white"
@@ -200,7 +198,7 @@ export default function AdminModals({
               {subjectAddMode === "single" ? (
                 <>
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="mb-1 block text-xs font-bold text-gray-700">
                       বিষয়ের নাম (বাংলায়) *
                     </label>
                     <input
@@ -209,13 +207,13 @@ export default function AdminModals({
                       onChange={(e) => setNewSubTitle(e.target.value)}
                       placeholder="যেমন: জীববিজ্ঞান"
                       required
-                      className="w-full bg-slate-100 rounded-xl p-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+                      className="w-full rounded-xl bg-slate-100 p-2.5 text-sm font-semibold focus:ring-2 focus:ring-[#16697a] focus:outline-none"
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1">
+                      <label className="mb-1 block text-xs font-bold text-gray-700">
                         ইংরেজি নাম (Subtitle)
                       </label>
                       <input
@@ -223,12 +221,12 @@ export default function AdminModals({
                         value={newSubSubtitle}
                         onChange={(e) => setNewSubSubtitle(e.target.value)}
                         placeholder="যেমন: Biology"
-                        className="w-full bg-slate-100 rounded-xl p-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+                        className="w-full rounded-xl bg-slate-100 p-2.5 text-sm font-semibold focus:ring-2 focus:ring-[#16697a] focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1">
+                      <label className="mb-1 block text-xs font-bold text-gray-700">
                         শর্ট ব্যাজ (১-২ অক্ষর)
                       </label>
                       <input
@@ -237,7 +235,7 @@ export default function AdminModals({
                         value={newSubBadge}
                         onChange={(e) => setNewSubBadge(e.target.value)}
                         placeholder="যেমন: B"
-                        className="w-full bg-slate-100 rounded-xl p-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+                        className="w-full rounded-xl bg-slate-100 p-2.5 text-sm font-semibold focus:ring-2 focus:ring-[#16697a] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -255,7 +253,7 @@ export default function AdminModals({
                           `[\n  { "title": "বাংলা ভাষা ও সাহিত্য", "subtitle": "Bangla", "badge": "বা" },\n  { "title": "English Language", "subtitle": "English", "badge": "EN" },\n  { "title": "সাধারণ বিজ্ঞান", "subtitle": "General Science", "badge": "SC" },\n  { "title": "কম্পিউটার ও তথ্যপ্রযুক্তি (ICT)", "subtitle": "ICT", "badge": "IC" }\n]`,
                         )
                       }
-                      className="text-[11px] bg-amber-100 hover:bg-amber-200 text-[#000080] border border-amber-300 font-black px-2.5 py-1 rounded-lg "
+                      className="rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1 text-[11px] font-black text-[#000080] hover:bg-amber-200"
                     >
                       ✨ স্যাম্পল JSON বসান
                     </button>
@@ -266,18 +264,18 @@ export default function AdminModals({
                     value={bulkSubjectsInput}
                     onChange={(e) => setBulkSubjectsInput(e.target.value)}
                     placeholder={`উদাহরণ ১ (প্রতি লাইনে একটি নাম):\nবাংলা ভাষা ও সাহিত্য\nEnglish Language\nসাধারণ বিজ্ঞান\n\nউদাহরণ ২ (JSON ফরম্যাট):\n[{"title": "বাংলা", "subtitle": "Bangla", "badge": "বা"}]`}
-                    className="w-full bg-slate-900 text-emerald-300 font-mono text-xs p-3 rounded-xl border border-[#000080] focus:outline-none"
+                    className="w-full rounded-xl border border-[#000080] bg-slate-900 p-3 font-mono text-xs text-emerald-300 focus:outline-none"
                   />
                 </div>
               )}
 
               <div className="space-y-1.5">
                 <label className="block text-xs font-extrabold text-[#000080]">
-                  🎯 কোন কোন শ্রেণি বা জব সেক্টরের জন্য? (একাধিক সিলেক্ট করতে
-                  ক্লিক করুন)
+                  🎯 কোন কোন শ্রেণি বা জব সেক্টরের জন্য? (একাধিক সিলেক্ট করতে ক্লিক
+                  করুন)
                 </label>
 
-                <div className="max-h-36 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-wrap gap-1.5">
+                <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2.5">
                   {["all", ...CLASS_OPTIONS].map((cls) => {
                     const label = cls === "all" ? "সকল শ্রেণি (All)" : cls;
                     const isSelected = selectedSubClasses.includes(cls);
@@ -286,10 +284,10 @@ export default function AdminModals({
                         key={cls}
                         type="button"
                         onClick={() => toggleSubClassOption(cls)}
-                        className={`px-2.5 py-1 text-xs font-extrabold rounded-lg border transition  ${
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-extrabold transition ${
                           isSelected
-                            ? "bg-[#000080] text-yellow-300 border-red-600 shadow-2xs"
-                            : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
+                            ? "border-red-600 bg-[#000080] text-yellow-300 shadow-2xs"
+                            : "border-slate-300 bg-white text-[#000080] hover:bg-blue-50"
                         }`}
                       >
                         {isSelected ? "✓ " : "+ "}
@@ -307,18 +305,18 @@ export default function AdminModals({
                 )}
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
                 <button
                   type="button"
                   onClick={onCloseSubjectModal}
-                  className="px-4 py-2 text-xs sm:text-sm font-bold text-gray-600 hover:bg-gray-100 rounded-xl "
+                  className="rounded-xl px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 sm:text-sm"
                 >
                   বাতিল
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="bg-[#16697a] hover:bg-[#000080] text-white text-xs sm:text-sm font-black px-5 py-2 rounded-xl shadow-xs  transition"
+                  className="rounded-xl bg-[#16697a] px-5 py-2 text-xs font-black text-white shadow-xs transition hover:bg-[#000080] sm:text-sm"
                 >
                   {isSaving
                     ? "সেভ হচ্ছে..."
@@ -332,18 +330,18 @@ export default function AdminModals({
         </div>
       )}
       {showQuizModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 text-left">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-1">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 text-left backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-xl">
+            <h3 className="mb-1 text-lg font-semibold text-gray-900">
               নতুন কুইজ সেট তৈরি করুন
             </h3>
-            <p className="text-xs text-gray-500 mb-4">
+            <p className="mb-4 text-xs text-gray-500">
               নির্বাচিত বিষয়ের অধীনে নতুন অধ্যায় বা মডেল টেস্ট সেট যোগ করুন।
             </p>
 
             <form onSubmit={handleCreateQuizBank} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="mb-1 block text-xs font-semibold text-gray-700">
                   কুইজ সেটের নাম *
                 </label>
                 <input
@@ -352,12 +350,12 @@ export default function AdminModals({
                   onChange={(e) => setNewQuizTitle(e.target.value)}
                   placeholder="যেমন: অধ্যায় ১ - ভৌত জগৎ ও পরিমাপ"
                   required
-                  className="w-full bg-slate-100 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+                  className="w-full rounded-xl bg-slate-100 p-2.5 text-sm focus:ring-2 focus:ring-[#16697a] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="mb-1 block text-xs font-semibold text-gray-700">
                   প্রতি প্রশ্নের সময়সীমা (সেকেন্ড) *
                 </label>
                 <input
@@ -367,7 +365,7 @@ export default function AdminModals({
                   value={newQuizTime}
                   onChange={(e) => setNewQuizTime(e.target.value)}
                   required
-                  className="w-full bg-slate-100 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+                  className="w-full rounded-xl bg-slate-100 p-2.5 text-sm focus:ring-2 focus:ring-[#16697a] focus:outline-none"
                 />
               </div>
 
@@ -375,14 +373,14 @@ export default function AdminModals({
                 <button
                   type="button"
                   onClick={onCloseQuizModal}
-                  className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl "
+                  className="rounded-xl px-4 py-2 text-sm text-gray-600 hover:bg-gray-100"
                 >
                   বাতিল
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="bg-amber-500 hover:bg-amber-600 text-gray-950 text-sm font-semibold px-5 py-2 rounded-xl "
+                  className="rounded-xl bg-amber-500 px-5 py-2 text-sm font-semibold text-gray-950 hover:bg-amber-600"
                 >
                   {isSaving ? "তৈরি হচ্ছে..." : "কুইজ সেট তৈরি করুন"}
                 </button>

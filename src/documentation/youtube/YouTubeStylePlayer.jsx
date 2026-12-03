@@ -5,7 +5,7 @@ function parseVideoSource(vid) {
   const rawUrl = vid.youtubeUrl || vid.url || "";
 
   const ytMatch = rawUrl.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
   );
   const ytId = vid.videoId || (ytMatch && ytMatch.at(1)) || null;
 
@@ -127,7 +127,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
 
   if (!videos || videos.length === 0) {
     return (
-      <div className="bg-white rounded-none p-12 text-center border border-slate-200">
+      <div className="rounded-none border border-slate-200 bg-white p-12 text-center">
         <p className="text-sm font-bold text-slate-600">
           এই বিষয়ে এখনো কোনো ক্লাস ভিডিও যুক্ত করা হয়নি।
         </p>
@@ -222,20 +222,20 @@ export default function YouTubeStylePlayer({ videos = [] }) {
     : false;
   return (
     <div
-      className={`grid grid-cols-1 ${isTheaterMode ? "lg:grid-cols-1" : "lg:grid-cols-12"} gap-5 items-start`}
+      className={`grid grid-cols-1 ${isTheaterMode ? "lg:grid-cols-1" : "lg:grid-cols-12"} items-start gap-5`}
     >
       <div
-        className={`${isTheaterMode ? "lg:col-span-12" : "lg:col-span-8"} bg-white rounded-none border border-slate-200 shadow-sm overflow-hidden text-left`}
+        className={`${isTheaterMode ? "lg:col-span-12" : "lg:col-span-8"} overflow-hidden rounded-none border border-slate-200 bg-white text-left shadow-sm`}
       >
         <div
-          className={`group relative w-full rounded-none overflow-hidden bg-black select-none ${
+          className={`group relative w-full overflow-hidden rounded-none bg-black select-none ${
             isTheaterMode ? "h-[55vh] sm:h-[75vh]" : "aspect-video"
           }`}
         >
           {source.type === "youtube" && (
             <div
               id={playerContainerId}
-              className="w-full h-full pointer-events-auto"
+              className="pointer-events-auto h-full w-full"
             />
           )}
 
@@ -244,7 +244,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
               key={source.embedUrl}
               src={source.embedUrl}
               title={currentVideo.title}
-              className="w-full h-full border-0"
+              className="h-full w-full border-0"
               allow="autoplay; fullscreen"
               allowFullScreen
             />
@@ -259,16 +259,16 @@ export default function YouTubeStylePlayer({ videos = [] }) {
               onClick={handleTogglePlay}
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
-              className="w-full h-full object-contain bg-black "
+              className="h-full w-full bg-black object-contain"
             />
           )}
 
           <div
-            className={`absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/95 via-black/75 to-transparent pt-8 pb-2.5 px-3 sm:px-4 transition-opacity duration-300 ${
+            className={`absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/95 via-black/75 to-transparent px-3 pt-8 pb-2.5 transition-opacity duration-300 sm:px-4 ${
               isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
             }`}
           >
-            <div className="w-full h-1 bg-white/25 mb-2.5 overflow-hidden">
+            <div className="mb-2.5 h-1 w-full overflow-hidden bg-white/25">
               <div
                 className={`h-full bg-red-600 transition-all duration-500 ${isPlaying ? "w-full" : "w-1/3"}`}
               />
@@ -282,13 +282,13 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       type="button"
                       onClick={handleTogglePlay}
                       title={isPlaying ? "Pause" : "Play"}
-                      className="text-white hover:text-red-500 transition  p-1"
+                      className="p-1 text-white transition hover:text-red-500"
                     >
                       {isPlaying ? (
                         <svg
                           viewBox="0 0 24 24"
                           fill="currentColor"
-                          className="w-5 h-5"
+                          className="h-5 w-5"
                         >
                           <rect x="6" y="4" width="4" height="16" />
                           <rect x="14" y="4" width="4" height="16" />
@@ -297,7 +297,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                         <svg
                           viewBox="0 0 24 24"
                           fill="currentColor"
-                          className="w-5 h-5"
+                          className="h-5 w-5"
                         >
                           <polygon points="5 3 19 12 5 21 5 3" />
                         </svg>
@@ -308,12 +308,12 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       type="button"
                       onClick={handleStop}
                       title="Stop"
-                      className="text-white/85 hover:text-red-500 transition  p-1"
+                      className="p-1 text-white/85 transition hover:text-red-500"
                     >
                       <svg
                         viewBox="0 0 24 24"
                         fill="currentColor"
-                        className="w-4 h-4"
+                        className="h-4 w-4"
                       >
                         <rect x="5" y="5" width="14" height="14" />
                       </svg>
@@ -324,7 +324,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                         type="button"
                         onClick={handleToggleMute}
                         title="Mute / Unmute"
-                        className="text-white hover:text-amber-400 transition  p-1"
+                        className="p-1 text-white transition hover:text-amber-400"
                       >
                         {isMuted || volume === 0 ? (
                           <svg
@@ -332,7 +332,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="2"
-                            className="w-4.5 h-4.5"
+                            className="h-4.5 w-4.5"
                           >
                             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                             <line x1="23" y1="9" x2="17" y2="15" />
@@ -344,7 +344,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="2"
-                            className="w-4.5 h-4.5"
+                            className="h-4.5 w-4.5"
                           >
                             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                             <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
@@ -354,17 +354,17 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       <button
                         type="button"
                         onClick={() => handleVolumeChange(volume - 15)}
-                        className="px-1 text-white/80 hover:text-white font-bold "
+                        className="px-1 font-bold text-white/80 hover:text-white"
                       >
                         -
                       </button>
-                      <span className="text-[11px] font-semibold text-white/90 w-7 text-center">
+                      <span className="w-7 text-center text-[11px] font-semibold text-white/90">
                         {isMuted ? 0 : volume}%
                       </span>
                       <button
                         type="button"
                         onClick={() => handleVolumeChange(volume + 15)}
-                        className="px-1 text-white/80 hover:text-white font-bold "
+                        className="px-1 font-bold text-white/80 hover:text-white"
                       >
                         +
                       </button>
@@ -379,10 +379,10 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       type="button"
                       onClick={() => setCcEnabled(!ccEnabled)}
                       title="Subtitles / CC"
-                      className={`px-1.5 py-0.5 text-[10px] font-bold border-b-2 transition  ${
+                      className={`border-b-2 px-1.5 py-0.5 text-[10px] font-bold transition ${
                         ccEnabled
-                          ? "text-white border-red-600"
-                          : "text-white/70 border-transparent hover:text-white"
+                          ? "border-red-600 text-white"
+                          : "border-transparent text-white/70 hover:text-white"
                       }`}
                     >
                       CC
@@ -391,7 +391,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       type="button"
                       onClick={() => setCcLang(ccLang === "bn" ? "en" : "bn")}
                       title="Subtitle Language"
-                      className="px-1.5 py-0.5 text-[10px] font-bold text-white/85 hover:text-white bg-white/10 hover:bg-white/20 transition "
+                      className="bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-white/85 transition hover:bg-white/20 hover:text-white"
                     >
                       {ccLang.toUpperCase()}
                     </button>
@@ -404,21 +404,21 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       type="button"
                       onClick={() => setShowSpeedMenu(!showSpeedMenu)}
                       title="Playback Speed"
-                      className="px-1.5 py-0.5 text-[11px] font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 transition "
+                      className="bg-white/10 px-1.5 py-0.5 text-[11px] font-bold text-white/90 transition hover:bg-white/20 hover:text-white"
                     >
                       {playbackRate}x
                     </button>
 
                     {showSpeedMenu && (
-                      <div className="absolute bottom-8 right-0 bg-black/95 border border-white/20 py-1 min-w-[70px] z-30 shadow-xl">
+                      <div className="absolute right-0 bottom-8 z-30 min-w-[70px] border border-white/20 bg-black/95 py-1 shadow-xl">
                         {[0.5, 0.75, 1, 1.25, 1.5, 2].map((rate) => (
                           <button
                             key={rate}
                             type="button"
                             onClick={() => handleSpeedChange(rate)}
-                            className={`w-full px-3 py-1 text-left text-[11px] font-semibold hover:bg-white/15  flex items-center justify-between ${
+                            className={`flex w-full items-center justify-between px-3 py-1 text-left text-[11px] font-semibold hover:bg-white/15 ${
                               playbackRate === rate
-                                ? "text-red-500 font-bold"
+                                ? "font-bold text-red-500"
                                 : "text-white/85"
                             }`}
                           >
@@ -437,14 +437,14 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                   title={
                     isCurrentSaved ? "সেভ করা আছে" : "Local Storage-এ সেভ করুন"
                   }
-                  className={`p-1 transition  ${isCurrentSaved ? "text-amber-400" : "text-white/80 hover:text-white"}`}
+                  className={`p-1 transition ${isCurrentSaved ? "text-amber-400" : "text-white/80 hover:text-white"}`}
                 >
                   <svg
                     viewBox="0 0 24 24"
                     fill={isCurrentSaved ? "currentColor" : "none"}
                     stroke="currentColor"
                     strokeWidth="2"
-                    className="w-4.5 h-4.5"
+                    className="h-4.5 w-4.5"
                   >
                     <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                   </svg>
@@ -456,14 +456,14 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                   rel="noopener noreferrer"
                   download
                   title="ডাউনলোড করুন"
-                  className="p-1 text-white/80 hover:text-white transition"
+                  className="p-1 text-white/80 transition hover:text-white"
                 >
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2.2"
-                    className="w-4.5 h-4.5"
+                    className="h-4.5 w-4.5"
                   >
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                     <polyline points="7 10 12 15 17 10" />
@@ -475,7 +475,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                   type="button"
                   onClick={() => setIsTheaterMode(!isTheaterMode)}
                   title={isTheaterMode ? "Default View" : "Theater View"}
-                  className="p-1 text-white/85 hover:text-white transition "
+                  className="p-1 text-white/85 transition hover:text-white"
                 >
                   {isTheaterMode ? (
                     <svg
@@ -483,7 +483,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2.2"
-                      className="w-4.5 h-4.5"
+                      className="h-4.5 w-4.5"
                     >
                       <polyline points="4 14 10 14 10 20" />
                       <polyline points="20 10 14 10 14 4" />
@@ -496,7 +496,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2.2"
-                      className="w-4.5 h-4.5"
+                      className="h-4.5 w-4.5"
                     >
                       <rect x="2" y="5" width="20" height="14" />
                     </svg>
@@ -508,28 +508,26 @@ export default function YouTubeStylePlayer({ videos = [] }) {
         </div>
 
         {/* ভিডিওর নিচে বিষয়, শিরোনাম ও বিস্তারিত তথ্য বক্স */}
-        <div className="p-4 sm:p-5 bg-linear-to-r from-white via-slate-50/80 to-blue-50/40 border-t-2 border-[#000080]/15 space-y-2.5 text-left">
+        <div className="space-y-2.5 border-t-2 border-[#000080]/15 bg-linear-to-r from-white via-slate-50/80 to-blue-50/40 p-4 text-left sm:p-5">
           {/* বিষয় ও ক্লাস লেকচার ব্যাজ */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold bg-[#000080] text-amber-300 px-3 py-1 rounded-none border-b-2 border-orange-500">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-none border-b-2 border-orange-500 bg-[#000080] px-3 py-1 text-xs font-extrabold text-amber-300">
               <span>📘</span>
-              <span>
-                বিষয়: {currentVideo.subjectTitle || "সাধারণ বিজ্ঞান"}
-              </span>
+              <span>বিষয়: {currentVideo.subjectTitle || "সাধারণ বিজ্ঞান"}</span>
             </span>
 
-            <span className="inline-block text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-none">
+            <span className="inline-block rounded-none border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700">
               🎬 ক্লাস লেকচার ভিডিও
             </span>
           </div>
 
           {/* মূল টপিক / ভিডিওর শিরোনাম */}
-          <h2 className="text-lg sm:text-2xl font-black text-[#000080] leading-snug">
+          <h2 className="text-lg leading-snug font-black text-[#000080] sm:text-2xl">
             {currentVideo.title}
           </h2>
 
           {/* ভিডিওর বিস্তারিত বিবরণ বা টপিক পরিচিতি */}
-          <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed border-l-3 border-l-orange-500 pl-3 bg-white/80 py-1.5">
+          <p className="border-l-3 border-l-orange-500 bg-white/80 py-1.5 pl-3 text-xs leading-relaxed font-medium text-slate-600 sm:text-sm">
             {currentVideo.description ||
               currentVideo.details ||
               `${currentVideo.subjectTitle || "এই"} বিষয়ের "${currentVideo.title}" টপিকের ওপর বিস্তারিত আলোচনা ও একাডেমিক ক্লাস লেকচার।`}
@@ -539,24 +537,24 @@ export default function YouTubeStylePlayer({ videos = [] }) {
       <div
         className={`${
           isTheaterMode ? "lg:col-span-12" : "lg:col-span-4"
-        } bg-white rounded-none border border-slate-200 shadow-sm overflow-hidden flex flex-col text-left`}
+        } flex flex-col overflow-hidden rounded-none border border-slate-200 bg-white text-left shadow-sm`}
       >
         <div className="p-4 sm:p-5">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
-            <h3 className="text-sm sm:text-base font-black text-slate-900">
+          <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-3">
+            <h3 className="text-sm font-black text-slate-900 sm:text-base">
               ক্লাস প্লে-লিস্ট ({videos.length}টি)
             </h3>
             {savedIds.length > 0 && (
-              <span className="text-[11px] font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5">
+              <span className="bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
                 ★ {savedIds.length}টি সেভড
               </span>
             )}
           </div>
 
           <div
-            className={`overflow-y-auto pr-1 space-y-2 ${
+            className={`space-y-2 overflow-y-auto pr-1 ${
               isTheaterMode
-                ? "max-h-72 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 space-y-0"
+                ? "grid max-h-72 grid-cols-1 gap-2.5 space-y-0 sm:grid-cols-2 lg:grid-cols-3"
                 : "max-h-[460px]"
             }`}
           >
@@ -570,26 +568,26 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                   key={vid.id}
                   type="button"
                   onClick={() => setSelectedVideo(vid)}
-                  className={`w-full flex items-start gap-3 p-2.5 rounded-none border text-left transition  ${
+                  className={`flex w-full items-start gap-3 rounded-none border p-2.5 text-left transition ${
                     isPlayingNow
-                      ? "bg-slate-100 border-slate-400"
-                      : "bg-white hover:bg-slate-50 border-slate-200"
+                      ? "border-slate-400 bg-slate-100"
+                      : "border-slate-200 bg-white hover:bg-slate-50"
                   }`}
                 >
-                  <div className="relative w-24 h-14 rounded-none overflow-hidden bg-black shrink-0 flex items-center justify-center">
+                  <div className="relative flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-none bg-black">
                     {vInfo.thumbnail ? (
                       <img
                         src={vInfo.thumbnail}
                         alt={vid.title}
-                        className="w-full h-full object-cover"
+                        className="h-full w-full object-cover"
                       />
                     ) : (
-                      <span className="text-white/80 text-base font-bold">
+                      <span className="text-base font-bold text-white/80">
                         {vInfo.type === "drive" ? "📁" : "▶"}
                       </span>
                     )}
                     {isPlayingNow && (
-                      <span className="absolute inset-0 bg-black/65 text-white text-[10px] font-bold flex items-center justify-center">
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/65 text-[10px] font-bold text-white">
                         ▶ চলছে
                       </span>
                     )}
@@ -597,7 +595,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
 
                   <div className="min-w-0 flex-1">
                     <p
-                      className={`text-xs sm:text-sm line-clamp-2 leading-snug ${
+                      className={`line-clamp-2 text-xs leading-snug sm:text-sm ${
                         isPlayingNow
                           ? "font-black text-slate-950"
                           : "font-bold text-slate-800"
@@ -605,7 +603,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                     >
                       {idx + 1}. {vid.title}
                     </p>
-                    <div className="flex items-center gap-2 mt-1">
+                    <div className="mt-1 flex items-center gap-2">
                       <span className="inline-block text-[10px] font-semibold text-slate-500">
                         {vid.subjectTitle || "লেকচার ভিডিও"}
                       </span>

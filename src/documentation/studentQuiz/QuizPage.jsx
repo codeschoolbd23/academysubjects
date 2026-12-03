@@ -288,7 +288,7 @@ export default function QuizPage() {
     if (!selectedQuizBank || isFinished || activeQuestions.length === 0) return;
 
     if (timeLeft <= 0) {
-        handleNextQuestion(true);
+      handleNextQuestion(true);
       return;
     }
 
@@ -303,15 +303,14 @@ export default function QuizPage() {
     await signOut(auth);
     navigate("/");
   };
- 
+
   // যখন loading === true হবে:
   if (loading) {
     return <MedhaPulseLoader text="কুইজ ও পাঠ্যবিষয় লোড হচ্ছে..." />;
   }
 
-
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 font-sans">
+    <div className="flex min-h-screen flex-col bg-slate-50 font-sans">
       <StudentQuizNavbar
         userClass={userClass}
         isAdmin={isAdmin}
@@ -335,32 +334,32 @@ export default function QuizPage() {
         onLogout={handleLogout}
       />
 
-      <main className="flex-1 pt-20 max-w-6xl w-full mx-auto px-3 sm:px-4 pb-6 flex flex-col items-center">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-3 pt-20 pb-6 sm:px-4">
         {checkingApproval ? (
-          <div className="bg-white rounded-3xl p-10 text-center border border-gray-200 max-w-md w-full">
+          <div className="w-full max-w-md rounded-3xl border border-gray-200 bg-white p-10 text-center">
             <p className="text-sm font-semibold text-gray-600">
               অ্যাকাউন্টের অনুমতি যাচাই হচ্ছে...
             </p>
           </div>
         ) : !isApproved && !isAdmin ? (
-          <div className="bg-white rounded-3xl p-8 sm:p-10 text-center border-2 border-[#000080] border-b-4 border-b-red-600 shadow-lg max-w-lg w-full space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-3xl mx-auto">
+          <div className="w-full max-w-lg space-y-4 rounded-3xl border-2 border-b-4 border-[#000080] border-b-red-600 bg-white p-8 text-center shadow-lg sm:p-10">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-3xl text-amber-700">
               🔒
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#000080]">
+            <h2 className="text-xl font-black text-[#000080] sm:text-2xl">
               অ্যাডমিনের অনুমোদনের অপেক্ষায়
             </h2>
-            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-              আপনার অ্যাকাউন্টটি সফলভাবে নিবন্ধিত হয়েছে। প্রিমিয়াম কোর্স আনলক
-              করতে নিচের বাটনে ক্লিক করে পেমেন্ট সম্পন্ন করুন অথবা অ্যাডমিনের
-              অনুমতির জন্য অপেক্ষা করুন।
+            <p className="text-xs leading-relaxed text-gray-600 sm:text-sm">
+              আপনার অ্যাকাউন্টটি সফলভাবে নিবন্ধিত হয়েছে। প্রিমিয়াম কোর্স আনলক করতে
+              নিচের বাটনে ক্লিক করে পেমেন্ট সম্পন্ন করুন অথবা অ্যাডমিনের অনুমতির জন্য
+              অপেক্ষা করুন।
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setShowPaymentModal(true)}
-                className="px-4 py-2.5 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-[#000080] hover:to-indigo-900 text-[#000080] hover:text-yellow-300 font-black text-xs sm:text-sm border-b-2 border-red-600  transition shadow-sm"
+                className="border-b-2 border-red-600 bg-gradient-to-r from-amber-400 to-yellow-500 px-4 py-2.5 text-xs font-black text-[#000080] shadow-sm transition hover:from-[#000080] hover:to-indigo-900 hover:text-yellow-300 sm:text-sm"
               >
                 💎 প্রিমিয়াম কোর্স কিনুন (৳২৯৯)
               </button>
@@ -368,7 +367,7 @@ export default function QuizPage() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-black border-b-2 border-yellow-400  transition"
+                className="border-b-2 border-yellow-400 bg-red-600 px-4 py-2.5 text-xs font-black text-white transition hover:bg-red-700 sm:text-sm"
               >
                 লগআউট করুন
               </button>
@@ -406,9 +405,9 @@ export default function QuizPage() {
       </main>
 
       {showProfileModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 z-40">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 text-left">
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 text-left shadow-2xl">
+            <h3 className="mb-3 text-xl font-semibold text-gray-900">
               আপনার নাম ও পরিচয় দিন
             </h3>
             <form onSubmit={handleSaveRequiredProfile} className="space-y-3.5">
@@ -418,14 +417,14 @@ export default function QuizPage() {
                 onChange={(e) => setReqName(e.target.value)}
                 placeholder="শিক্ষার্থীর পূর্ণ নাম *"
                 required
-                className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm"
+                className="w-full rounded-xl bg-slate-100 px-3.5 py-2.5 text-sm"
               />
               <div className="grid grid-cols-2 gap-2">
                 <select
                   value={reqClass}
                   onChange={(e) => setReqClass(e.target.value)}
                   required
-                  className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-slate-100 px-3.5 py-2.5 text-sm"
                 >
                   <option value="">শ্রেণি নির্বাচন করুন</option>
                   {CLASS_OPTIONS.map((cls) => (
@@ -440,7 +439,7 @@ export default function QuizPage() {
                   onChange={(e) => setReqRoll(e.target.value)}
                   placeholder="রোল নম্বর *"
                   required
-                  className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-slate-100 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <input
@@ -449,11 +448,11 @@ export default function QuizPage() {
                 onChange={(e) => setReqPhone(e.target.value)}
                 placeholder="মোবাইল নম্বর *"
                 required
-                className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm"
+                className="w-full rounded-xl bg-slate-100 px-3.5 py-2.5 text-sm"
               />
               <button
                 type="submit"
-                className="w-full bg-[#16697a] text-white font-semibold text-sm py-3 rounded-xl "
+                className="w-full rounded-xl bg-[#16697a] py-3 text-sm font-semibold text-white"
               >
                 তথ্য সংরক্ষণ করুন ও কুইজ দেখুন
               </button>

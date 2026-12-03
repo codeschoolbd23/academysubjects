@@ -86,27 +86,29 @@ export default function AcademicBooksPage() {
     return matchClass && matchCat && matchSearch;
   });
   return (
-    <div className="min-h-[100dvh] w-full max-w-full flex flex-col bg-slate-50 font-sans overflow-x-hidden text-left">
+    <div className="flex min-h-[100dvh] w-full max-w-full flex-col overflow-x-hidden bg-slate-50 text-left font-sans">
       {/* ১. মোবাইল থ্রি-লাইন মেনু ও ডেস্কটপ রেসপন্সিভ Fixed Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md">
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0 flex-1 select-none">
+      <header className="fixed top-0 right-0 left-0 z-50 w-full border-b border-amber-400/30 bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] shadow-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2 select-none">
             <MedhaPulseLogo
-              subtitle={`📚 বই লাইব্রেরি ${userClass && userClass !== `all` &&  userClass ? `[${userClass}]` : ""
+              subtitle={`📚 বই লাইব্রেরি ${
+                userClass && userClass !== `all` && userClass
+                  ? `[${userClass}]`
+                  : ""
               }`}
             />
-
           </div>
 
-          <div className="hidden sm:flex items-center gap-3 shrink-0">
+          <div className="hidden shrink-0 items-center gap-3 sm:flex">
             <button
               type="button"
               onClick={() => navigate("/profile")}
               title="আমার প্রোফাইল"
               aria-label="আমার প্রোফাইল"
-              className="group w-10 h-10 rounded-full bg-amber-400 hover:bg-amber-300 text-[#000080] border-2 border-white/80 flex items-center justify-center shadow-md transition-all duration-200 hover:scale-105 active:scale-95  shrink-0"
+              className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-amber-400 text-[#000080] shadow-md transition-all duration-200 hover:scale-105 hover:bg-amber-300 active:scale-95"
             >
-              <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
                 <path
                   fillRule="evenodd"
                   d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z"
@@ -118,9 +120,9 @@ export default function AcademicBooksPage() {
             <button
               type="button"
               onClick={() => navigate(isJobTrack ? "/job" : "/home")}
-              className="group inline-flex items-center gap-2 text-sm bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold px-4 py-2 rounded-full shadow-xs transition-all duration-200 active:scale-95 "
+              className="group inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-sm font-extrabold text-gray-950 shadow-xs transition-all duration-200 hover:bg-amber-300 active:scale-95"
             >
-              <span className="w-5 h-5 rounded-full bg-[#000080] text-amber-300 flex items-center justify-center shrink-0 group-hover:rotate-12 transition-transform">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#000080] text-amber-300 transition-transform group-hover:rotate-12">
                 {isJobTrack ? (
                   <span className="text-[11px]">💼</span>
                 ) : (
@@ -131,7 +133,7 @@ export default function AcademicBooksPage() {
                     strokeWidth="2.8"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="w-3.5 h-3.5"
+                    className="h-3.5 w-3.5"
                   >
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
@@ -145,7 +147,7 @@ export default function AcademicBooksPage() {
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="মেনু খুলুন"
-            className="sm:hidden p-2 rounded-none bg-white/10 hover:bg-white/20 text-amber-300 border border-white/20 transition  shrink-0"
+            className="shrink-0 rounded-none border border-white/20 bg-white/10 p-2 text-amber-300 transition hover:bg-white/20 sm:hidden"
           >
             {mobileMenuOpen ? (
               <svg
@@ -155,7 +157,7 @@ export default function AcademicBooksPage() {
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="w-5 h-5"
+                className="h-5 w-5"
               >
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
@@ -168,7 +170,7 @@ export default function AcademicBooksPage() {
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="w-5 h-5"
+                className="h-5 w-5"
               >
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <line x1="3" y1="12" x2="21" y2="12" />
@@ -179,14 +181,14 @@ export default function AcademicBooksPage() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="sm:hidden bg-[#000066] border-t border-white/15 px-3.5 py-3 space-y-2 shadow-xl">
+          <div className="space-y-2 border-t border-white/15 bg-[#000066] px-3.5 py-3 shadow-xl sm:hidden">
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 navigate("/profile");
               }}
-              className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 rounded-none bg-white/10 hover:bg-white/20 text-white font-bold text-xs "
+              className="flex w-full items-center gap-2 rounded-none bg-white/10 px-3.5 py-2.5 text-left text-xs font-bold text-white hover:bg-white/20"
             >
               <span>👤</span>
               <span>শিক্ষার্থী প্রোফাইল</span>
@@ -198,7 +200,7 @@ export default function AcademicBooksPage() {
                 setMobileMenuOpen(false);
                 navigate(isJobTrack ? "/job" : "/home");
               }}
-              className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 rounded-none bg-amber-400 text-gray-950 font-extrabold text-xs "
+              className="flex w-full items-center gap-2 rounded-none bg-amber-400 px-3.5 py-2.5 text-left text-xs font-extrabold text-gray-950"
             >
               <span>{isJobTrack ? "💼" : "✔"}</span>
               <span>{isJobTrack ? "জব পাতা" : "হোম পেইজ"}</span>
@@ -208,9 +210,9 @@ export default function AcademicBooksPage() {
       </header>
 
       {/* ২. মূল বই লাইব্রেরি কন্টেন্ট */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 pt-20 pb-10 space-y-5">
-        <div className="bg-white border-2 border-[#000080]/20 border-b-4 border-b-[#000080] p-4 sm:p-5 shadow-md space-y-4">
-          <div className="w-full h-1 flex">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-3.5 pt-20 pb-10 sm:px-6">
+        <div className="space-y-4 border-2 border-b-4 border-[#000080]/20 border-b-[#000080] bg-white p-4 shadow-md sm:p-5">
+          <div className="flex h-1 w-full">
             <div className="flex-1 bg-red-600" />
             <div className="flex-1 bg-[#000080]" />
             <div className="flex-1 bg-emerald-500" />
@@ -220,10 +222,10 @@ export default function AcademicBooksPage() {
             <button
               type="button"
               onClick={() => setCategoryTab("all")}
-              className={`px-4 py-2 text-xs sm:text-sm font-black border-b-2  transition ${
+              className={`border-b-2 px-4 py-2 text-xs font-black transition sm:text-sm ${
                 categoryTab === "all"
-                  ? "bg-[#000080] text-yellow-300 border-red-600"
-                  : "bg-slate-100 text-[#000080] border-slate-300 hover:bg-blue-50"
+                  ? "border-red-600 bg-[#000080] text-yellow-300"
+                  : "border-slate-300 bg-slate-100 text-[#000080] hover:bg-blue-50"
               }`}
             >
               সকল বই ({filteredBooks.length})
@@ -232,10 +234,10 @@ export default function AcademicBooksPage() {
             <button
               type="button"
               onClick={() => setCategoryTab("textbook")}
-              className={`px-4 py-2 text-xs sm:text-sm font-black border-b-2  transition ${
+              className={`border-b-2 px-4 py-2 text-xs font-black transition sm:text-sm ${
                 categoryTab === "textbook"
-                  ? "bg-emerald-600 text-white border-yellow-400"
-                  : "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+                  ? "border-yellow-400 bg-emerald-600 text-white"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
               }`}
             >
               {isJobTrack ? "📘 চাকরির বই ও ডাইজেস্ট" : "📘 পাঠ্যবই (Academic)"}
@@ -244,10 +246,10 @@ export default function AcademicBooksPage() {
             <button
               type="button"
               onClick={() => setCategoryTab("guide")}
-              className={`px-4 py-2 text-xs sm:text-sm font-black border-b-2  transition ${
+              className={`border-b-2 px-4 py-2 text-xs font-black transition sm:text-sm ${
                 categoryTab === "guide"
-                  ? "bg-red-600 text-yellow-300 border-yellow-400"
-                  : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
+                  ? "border-yellow-400 bg-red-600 text-yellow-300"
+                  : "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
               }`}
             >
               {isJobTrack ? "📙 প্রশ্নব্যাংক ও সাজেশন" : "📙 গাইড বই (Guide)"}
@@ -259,33 +261,33 @@ export default function AcademicBooksPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="বই বা লেখকের নাম লিখে খুঁজুন..."
-            className="w-full bg-slate-50 border-2 border-slate-200 focus:border-[#000080] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none"
+            className="w-full border-2 border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-[#000080] focus:border-[#000080] focus:outline-none sm:text-sm"
           />
         </div>
         {loading ? (
-          <div className="bg-white border-2 border-slate-200 p-10 text-center text-sm font-black text-[#000080]">
+          <div className="border-2 border-slate-200 bg-white p-10 text-center text-sm font-black text-[#000080]">
             বই লোড হচ্ছে...
           </div>
         ) : filteredBooks.length === 0 ? (
-          <div className="bg-white border-2 border-slate-200 p-8 text-center text-xs sm:text-sm font-extrabold text-[#000080]">
-            {userClass || "আপনার শ্রেণি"}-এর জন্য এই ক্যাটাগরিতে এখনো কোনো বই
-            যুক্ত করা হয়নি।
+          <div className="border-2 border-slate-200 bg-white p-8 text-center text-xs font-extrabold text-[#000080] sm:text-sm">
+            {userClass || "আপনার শ্রেণি"}-এর জন্য এই ক্যাটাগরিতে এখনো কোনো বই যুক্ত
+            করা হয়নি।
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredBooks.map((book) => (
               <div
                 key={book.id}
-                className="bg-white border-2 border-[#000080]/20 hover:border-[#000080] border-b-4 border-b-[#000080] shadow-sm hover:shadow-lg transition-all flex flex-col justify-between overflow-hidden"
+                className="flex flex-col justify-between overflow-hidden border-2 border-b-4 border-[#000080]/20 border-b-[#000080] bg-white shadow-sm transition-all hover:border-[#000080] hover:shadow-lg"
               >
-                <div className="w-full h-1.5 flex">
+                <div className="flex h-1.5 w-full">
                   <div className="flex-1 bg-[#000080]" />
                   <div className="flex-1 bg-yellow-400" />
                   <div className="flex-1 bg-red-600" />
                 </div>
 
-                <div className="p-5 space-y-3">
-                  <span className="inline-block bg-blue-50 text-[#000080] border border-blue-200 text-[10px] font-black px-2.5 py-0.5 uppercase">
+                <div className="space-y-3 p-5">
+                  <span className="inline-block border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[10px] font-black text-[#000080] uppercase">
                     {book.category === "guide"
                       ? isJobTrack
                         ? "প্রশ্নব্যাংক ও সাজেশন"
@@ -295,7 +297,7 @@ export default function AcademicBooksPage() {
                         : "পাঠ্যবই"}
                   </span>
 
-                  <h3 className="text-base sm:text-lg font-black text-[#000080] leading-snug">
+                  <h3 className="text-base leading-snug font-black text-[#000080] sm:text-lg">
                     {book.title}
                   </h3>
 
@@ -306,11 +308,11 @@ export default function AcademicBooksPage() {
                   )}
                 </div>
 
-                <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
                   <button
                     type="button"
                     onClick={() => setReadingBook(book)}
-                    className="flex-1 bg-[#000080] hover:bg-red-600 text-yellow-300 hover:text-white text-xs font-black py-2 px-3 border-b-2 border-yellow-400  transition text-center"
+                    className="flex-1 border-b-2 border-yellow-400 bg-[#000080] px-3 py-2 text-center text-xs font-black text-yellow-300 transition hover:bg-red-600 hover:text-white"
                   >
                     📖 বই পড়ুন
                   </button>
@@ -320,7 +322,7 @@ export default function AcademicBooksPage() {
                       href={book.pdfUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-2 px-3 border-b-2 border-yellow-300 transition"
+                      className="border-b-2 border-yellow-300 bg-emerald-600 px-3 py-2 text-xs font-black text-white transition hover:bg-emerald-700"
                     >
                       ⬇ ডাউনলোড
                     </a>
@@ -334,16 +336,16 @@ export default function AcademicBooksPage() {
 
       {/* ৩. PDF রিডার মোডাল */}
       {readingBook && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-2 sm:p-5">
-          <div className="bg-white w-full max-w-5xl h-[88vh] border-2 border-yellow-400 flex flex-col overflow-hidden shadow-2xl">
-            <div className="bg-[#000080] text-white px-4 py-2.5 flex items-center justify-between gap-3">
-              <h4 className="text-xs sm:text-base font-black truncate">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-5">
+          <div className="flex h-[88vh] w-full max-w-5xl flex-col overflow-hidden border-2 border-yellow-400 bg-white shadow-2xl">
+            <div className="flex items-center justify-between gap-3 bg-[#000080] px-4 py-2.5 text-white">
+              <h4 className="truncate text-xs font-black sm:text-base">
                 📖 {readingBook.title}
               </h4>
               <button
                 type="button"
                 onClick={() => setReadingBook(null)}
-                className="bg-red-600 hover:bg-red-500 text-white text-xs font-black px-3 py-1.5 "
+                className="bg-red-600 px-3 py-1.5 text-xs font-black text-white hover:bg-red-500"
               >
                 ✕ বন্ধ করুন
               </button>

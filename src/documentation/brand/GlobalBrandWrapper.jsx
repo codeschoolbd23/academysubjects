@@ -58,8 +58,8 @@ export default function GlobalBrandWrapper({ children }) {
     <>
       {/* যেসব পেজে আলাদা হেডার নেই (যেমন: Profile, Books, Results), সেখানে অটোমেটিক লোগো বার দেখাবে */}
       {!hasCustomHeader && (
-        <header className="sticky top-0 z-50 w-full bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-md text-white">
-          <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-50 w-full border-b-2 border-yellow-400 bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] text-white shadow-md">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3.5 py-2.5 sm:px-6">
             <MedhaPulseLogo
               subtitle={branding.subtitle}
               badgeText={branding.badgeText}
@@ -69,7 +69,7 @@ export default function GlobalBrandWrapper({ children }) {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="px-3.5 py-1.5 bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-white border-b-2 border-red-600 text-xs font-black transition  shrink-0"
+              className="shrink-0 border-b-2 border-red-600 bg-yellow-400 px-3.5 py-1.5 text-xs font-black text-[#000080] transition hover:bg-red-600 hover:text-white"
             >
               ← ফিরে যান
             </button>

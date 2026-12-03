@@ -78,16 +78,16 @@ export default function EditSubjectModal({ subject, onClose }) {
     }
   };
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 text-left">
-      <div className="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border-2 border-[#000080]/20 max-h-[92vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
-          <h3 className="text-base sm:text-lg font-black text-[#000080]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 text-left backdrop-blur-xs sm:p-4">
+      <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border-2 border-[#000080]/20 bg-white p-5 shadow-2xl sm:p-6">
+        <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
+          <h3 className="text-base font-black text-[#000080] sm:text-lg">
             ✏️ বিষয় এডিট করুন (একাধিক শ্রেণি/জব সাপোর্টসহ)
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-500 hover:text-red-600 font-black text-sm px-2 "
+            className="px-2 text-sm font-black text-slate-500 hover:text-red-600"
           >
             ✕
           </button>
@@ -95,7 +95,7 @@ export default function EditSubjectModal({ subject, onClose }) {
 
         <form onSubmit={handleUpdate} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">
+            <label className="mb-1 block text-xs font-bold text-gray-700">
               বিষয়ের নাম (বাংলায়) *
             </label>
             <input
@@ -103,25 +103,25 @@ export default function EditSubjectModal({ subject, onClose }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="w-full bg-slate-100 rounded-xl p-2.5 text-sm font-semibold text-[#000080] focus:outline-none focus:ring-2 focus:ring-[#000080]"
+              className="w-full rounded-xl bg-slate-100 p-2.5 text-sm font-semibold text-[#000080] focus:ring-2 focus:ring-[#000080] focus:outline-none"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">
+              <label className="mb-1 block text-xs font-bold text-gray-700">
                 ইংরেজি নাম (Subtitle)
               </label>
               <input
                 type="text"
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
-                className="w-full bg-slate-100 rounded-xl p-2.5 text-sm font-semibold text-[#000080] focus:outline-none focus:ring-2 focus:ring-[#000080]"
+                className="w-full rounded-xl bg-slate-100 p-2.5 text-sm font-semibold text-[#000080] focus:ring-2 focus:ring-[#000080] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">
+              <label className="mb-1 block text-xs font-bold text-gray-700">
                 শর্ট ব্যাজ (১-২ অক্ষর)
               </label>
               <input
@@ -129,7 +129,7 @@ export default function EditSubjectModal({ subject, onClose }) {
                 maxLength={2}
                 value={badge}
                 onChange={(e) => setBadge(e.target.value)}
-                className="w-full bg-slate-100 rounded-xl p-2.5 text-sm font-semibold text-[#000080] focus:outline-none focus:ring-2 focus:ring-[#000080]"
+                className="w-full rounded-xl bg-slate-100 p-2.5 text-sm font-semibold text-[#000080] focus:ring-2 focus:ring-[#000080] focus:outline-none"
               />
             </div>
           </div>
@@ -141,7 +141,7 @@ export default function EditSubjectModal({ subject, onClose }) {
               করুন)
             </label>
 
-            <div className="max-h-40 overflow-y-auto bg-slate-50 border-2 border-slate-200 rounded-xl p-2.5 flex flex-wrap gap-1.5">
+            <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto rounded-xl border-2 border-slate-200 bg-slate-50 p-2.5">
               {["all", ...ALL_CLASS_AND_JOB_OPTIONS].map((cls) => {
                 const label = cls === "all" ? "সকল শ্রেণি (All)" : cls;
                 const isPicked = selectedClasses.includes(cls);
@@ -150,10 +150,10 @@ export default function EditSubjectModal({ subject, onClose }) {
                     key={cls}
                     type="button"
                     onClick={() => toggleClassOption(cls)}
-                    className={`px-2.5 py-1 text-xs font-extrabold rounded-lg border transition  ${
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-extrabold transition ${
                       isPicked
-                        ? "bg-[#000080] text-yellow-300 border-red-600 shadow-2xs"
-                        : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
+                        ? "border-red-600 bg-[#000080] text-yellow-300 shadow-2xs"
+                        : "border-slate-300 bg-white text-[#000080] hover:bg-blue-50"
                     }`}
                   >
                     {isPicked ? "✓ " : "+ "}
@@ -171,18 +171,18 @@ export default function EditSubjectModal({ subject, onClose }) {
             )}
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs sm:text-sm font-bold text-gray-600 hover:bg-gray-100 rounded-xl "
+              className="rounded-xl px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 sm:text-sm"
             >
               বাতিল
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="bg-[#000080] hover:bg-emerald-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black px-5 py-2 rounded-xl shadow-xs  transition"
+              className="rounded-xl bg-[#000080] px-5 py-2 text-xs font-black text-yellow-300 shadow-xs transition hover:bg-emerald-600 hover:text-white sm:text-sm"
             >
               {saving ? "আপডেট হচ্ছে..." : "💾 আপডেট সেভ করুন"}
             </button>

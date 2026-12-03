@@ -151,9 +151,7 @@ export default function AdminChatInbox() {
   // একক মেসেজ ডিলিট করা
   // একক মেসেজ ডেটাবেজ থেকে স্থায়ীভাবে ডিলিট করা
   const handleDeleteMsg = async (msgId) => {
-    if (
-      !window.confirm("এই মেসেজটি ডেটাবেজ থেকে স্থায়ীভাবে মুছে ফেলতে চান?")
-    ) {
+    if (!window.confirm("এই মেসেজটি ডেটাবেজ থেকে স্থায়ীভাবে মুছে ফেলতে চান?")) {
       return;
     }
     try {
@@ -166,8 +164,7 @@ export default function AdminChatInbox() {
 
   // সম্পূর্ণ চ্যাট ডিলিট করা
   const handleDeleteConversation = async (stId) => {
-    if (!window.confirm("এই শিক্ষার্থীর সম্পূর্ণ চ্যাট মুছে ফেলতে চান?"))
-      return;
+    if (!window.confirm("এই শিক্ষার্থীর সম্পূর্ণ চ্যাট মুছে ফেলতে চান?")) return;
     try {
       const snap = await getDocs(
         query(
@@ -184,7 +181,7 @@ export default function AdminChatInbox() {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[520px]">
+    <div className="grid min-h-[520px] grid-cols-1 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xs md:grid-cols-12">
       {/* বামপাশ: সকল শিক্ষার্থীর তালিকা */}
       <AdminChatStudentList
         conversations={conversations}
@@ -195,16 +192,16 @@ export default function AdminChatInbox() {
       />
 
       {/* ডানপাশ: চ্যাট উইন্ডো */}
-      <div className="md:col-span-8 flex flex-col">
+      <div className="flex flex-col md:col-span-8">
         {!selectedStudentId ? (
-          <div className="flex-1 flex items-center justify-center text-sm text-gray-400">
+          <div className="flex flex-1 items-center justify-center text-sm text-gray-400">
             বামপাশ থেকে একজন শিক্ষার্থী নির্বাচন করুন
           </div>
         ) : (
           <>
-            <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-white text-left">
+            <div className="flex items-center justify-between border-b border-gray-200 bg-white p-4 text-left">
               <div>
-                <h3 className="font-bold text-gray-900 text-sm">
+                <h3 className="text-sm font-bold text-gray-900">
                   {activeStudent?.studentName}{" "}
                   {activeStudent?.studentRoll
                     ? `(রোল: ${activeStudent.studentRoll})`
@@ -222,16 +219,16 @@ export default function AdminChatInbox() {
                 <button
                   type="button"
                   onClick={() => handleDeleteConversation(selectedStudentId)}
-                  className="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-semibold px-3 py-1.5 rounded-lg "
+                  className="rounded-lg bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-200"
                 >
                   সম্পূর্ণ চ্যাট ডিলিট
                 </button>
               )}
             </div>
 
-            <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50 max-h-[360px]">
+            <div className="max-h-[360px] flex-1 space-y-3 overflow-y-auto bg-slate-50 p-4">
               {activeThread.length === 0 ? (
-                <div className="text-center py-14 space-y-1">
+                <div className="space-y-1 py-14 text-center">
                   <p className="text-sm font-semibold text-gray-600">
                     {activeStudent?.studentName}-এর সাথে এখনো কোনো কথা হয়নি।
                   </p>
@@ -260,19 +257,19 @@ export default function AdminChatInbox() {
 
             <form
               onSubmit={handleSendReply}
-              className="p-3 bg-white border-t border-gray-200 flex gap-2"
+              className="flex gap-2 border-t border-gray-200 bg-white p-3"
             >
               <input
                 type="text"
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder={`${activeStudent?.studentName || "শিক্ষার্থী"}-কে মেসেজ লিখুন...`}
-                className="flex-1 bg-slate-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+                className="flex-1 rounded-xl bg-slate-100 px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#16697a] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={sending}
-                className="bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold text-sm px-5 py-2.5 rounded-xl  shrink-0"
+                className="shrink-0 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-gray-950 hover:bg-amber-600"
               >
                 {sending ? "..." : "পাঠান"}
               </button>

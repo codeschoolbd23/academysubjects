@@ -37,7 +37,7 @@ import AdminResultsTab from "./AdminResultsTab";
 import AdminStudentsTab from "./AdminStudentsTab";
 import AdminModals from "./AdminModals";
 import AdminPaymentsTab from "./AdminPaymentsTab";
-import AdminVideoSection from './../quize/AdminVideoSection';
+import AdminVideoSection from "./../quize/AdminVideoSection";
 import MedhaPulseLoader from "../brand/MedhaPulseLoader";
 import AdminCircularsTab from "./AdminCircularsTab";
 
@@ -169,8 +169,7 @@ export default function AdminPage() {
       joined.includes("job") ||
       joined.includes("চাকরি") ||
       joined.includes("bcs");
-    const isAdmission =
-      joined.includes("admission") || joined.includes("ভর্তি");
+    const isAdmission = joined.includes("admission") || joined.includes("ভর্তি");
 
     if (adminSector === "job" && !isJob) return false;
     if (adminSector === "admission" && !isAdmission) return false;
@@ -273,7 +272,7 @@ export default function AdminPage() {
   const activeSubject = subjects.find((s) => s.id === selectedSubjectId);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 font-sans">
+    <div className="flex min-h-screen flex-col bg-slate-50 font-sans">
       <AdminNavbar
         adminSector={adminSector}
         setAdminSector={setAdminSector}
@@ -294,10 +293,10 @@ export default function AdminPage() {
         onLogout={handleLogout}
       />
 
-      <main className="w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-10 overflow-x-hidden">
+      <main className="mx-auto max-w-7xl px-3 pt-16 pb-6 sm:px-6 sm:pt-20">
         {/* স্মার্ট ট্যাব বার (মোবাইলে ২ কলাম ও ডেস্কটপে ৫ কলাম — সব বাটন স্পষ্ট দেখাবে) */}
-        <div className="bg-white border-2 border-[#000080]/20 border-t-4 border-t-red-600 border-b-4 border-b-[#000080] p-2.5 sm:p-4 mb-5 shadow-md">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
+        <div className="mb-5 border-2 border-t-4 border-b-4 border-[#000080]/20 border-t-red-600 border-b-[#000080] bg-white p-2.5 shadow-md sm:p-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
             {[
               {
                 id: "quizzes",
@@ -343,17 +342,17 @@ export default function AdminPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`group w-full flex items-center justify-center gap-1.5 px-2.5 py-2.5 sm:py-3 text-xs sm:text-sm font-black border-2 border-b-4 transition-all duration-200  ${
+                  className={`group flex w-full items-center justify-center gap-1.5 border-2 border-b-4 px-2.5 py-2.5 text-xs font-black transition-all duration-200 sm:py-3 sm:text-sm ${
                     isActive
-                      ? "bg-linear-to-r from-[#000080] via-blue-900 to-indigo-900 text-yellow-300 border-[#000080] border-b-red-600 shadow-md"
-                      : "bg-slate-50 hover:bg-linear-to-r hover:from-[#000080] hover:to-indigo-800 text-[#000080] hover:text-yellow-300 border-blue-200 hover:border-[#000080] border-b-orange-500 hover:border-b-red-600"
+                      ? "border-[#000080] border-b-red-600 bg-linear-to-r from-[#000080] via-blue-900 to-indigo-900 text-yellow-300 shadow-md"
+                      : "border-blue-200 border-b-orange-500 bg-slate-50 text-[#000080] hover:border-[#000080] hover:border-b-red-600 hover:bg-linear-to-r hover:from-[#000080] hover:to-indigo-800 hover:text-yellow-300"
                   }`}
                 >
                   <span className="shrink-0">{tab.icon}</span>
                   <span className="truncate">{tab.label}</span>
                   {tab.count !== null && (
                     <span
-                      className={`text-[10px] font-black px-1.5 py-0.5 leading-none shrink-0 ${
+                      className={`shrink-0 px-1.5 py-0.5 text-[10px] leading-none font-black ${
                         isActive
                           ? "bg-red-600 text-yellow-300"
                           : "bg-[#000080] text-yellow-300 group-hover:bg-red-600"
@@ -439,7 +438,7 @@ export default function AdminPage() {
         {/* TAB 4: MESSAGES */}
         {activeTab === "messages" && <AdminChatInbox />}
         {activeTab === "payments" && <AdminPaymentsTab />}
-        {activeTab === "circulars" && <AdminCircularsTab/>}
+        {activeTab === "circulars" && <AdminCircularsTab />}
       </main>
 
       <AnswerReviewModal

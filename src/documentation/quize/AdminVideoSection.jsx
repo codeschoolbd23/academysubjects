@@ -11,7 +11,7 @@ import { db } from "../../firebase";
 function detectVideoMeta(url) {
   const cleanUrl = (url || "").trim();
   const ytMatch = cleanUrl.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
   );
   if (ytMatch && ytMatch.at(1) && !cleanUrl.includes("://google.com")) {
     const videoId = ytMatch.at(1);
@@ -87,44 +87,44 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
     }
   };
   return (
-    <div className="bg-white border-2 border-[#000080]/20 border-b-4 border-b-red-600 shadow-md overflow-hidden mb-6 text-left">
+    <div className="mb-6 overflow-hidden border-2 border-b-4 border-[#000080]/20 border-b-red-600 bg-white text-left shadow-md">
       {/* ওপরে ৩ রঙের (Red-Yellow-Navy) 3D স্মার্ট স্ট্রিপ */}
-      <div className="w-full h-1.5 flex">
+      <div className="flex h-1.5 w-full">
         <div className="flex-1 bg-red-600" />
         <div className="flex-1 bg-yellow-400" />
         <div className="flex-1 bg-[#000080]" />
       </div>
 
-      <div className="p-5 sm:p-6 space-y-5">
+      <div className="space-y-5 p-5 sm:p-6">
         {/* ১. হেডার অংশ */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-blue-100 pb-4">
+        <div className="flex flex-col justify-between gap-3 border-b-2 border-blue-100 pb-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 bg-gradient-to-br from-red-600 to-orange-600 text-yellow-300 border-b-3 border-[#000080] flex items-center justify-center shrink-0 shadow-sm">
-              <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center border-b-3 border-[#000080] bg-gradient-to-br from-red-600 to-orange-600 text-yellow-300 shadow-sm">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
             </div>
 
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="bg-[#000080] text-yellow-300 text-[11px] font-black px-2.5 py-0.5">
+              <div className="mb-1 flex items-center gap-2">
+                <span className="bg-[#000080] px-2.5 py-0.5 text-[11px] font-black text-yellow-300">
                   {activeSubject.title}
                 </span>
-                <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">
+                <span className="text-[11px] font-extrabold tracking-widest text-slate-400 uppercase">
                   VIDEO LECTURE THEATER
                 </span>
               </div>
-              <h3 className="text-lg sm:text-xl font-black text-[#000080] leading-tight">
+              <h3 className="text-lg leading-tight font-black text-[#000080] sm:text-xl">
                 ক্লাস ভিডিও লেকচার ব্যবস্থাপনা
               </h3>
-              <p className="text-xs font-medium text-slate-500 mt-0.5">
+              <p className="mt-0.5 text-xs font-medium text-slate-500">
                 YouTube, Google Drive অথবা যেকোনো সরাসরি ভিডিও লিংক যুক্ত করলে
                 শিক্ষার্থীরা ভিডিও থিয়েটারে দেখতে পারবে।
               </p>
             </div>
           </div>
 
-          <span className="bg-red-50 text-red-700 border border-red-200 border-l-4 border-l-red-600 text-xs font-black px-3 py-1.5 shrink-0 self-start sm:self-center">
+          <span className="shrink-0 self-start border border-l-4 border-red-200 border-l-red-600 bg-red-50 px-3 py-1.5 text-xs font-black text-red-700 sm:self-center">
             মোট ভিডিও: {subjectVideos.length}টি
           </span>
         </div>
@@ -132,7 +132,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
         {/* ২. নতুন ভিডিও যুক্ত করার ইনপুট ফর্ম */}
         <form
           onSubmit={handleAddVideo}
-          className="bg-slate-50 border-2 border-slate-200 p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center"
+          className="grid grid-cols-1 items-center gap-3 border-2 border-slate-200 bg-slate-50 p-3.5 sm:p-4 md:grid-cols-12"
         >
           <div className="md:col-span-5">
             <input
@@ -140,7 +140,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
               value={videoTitle}
               onChange={(e) => setVideoTitle(e.target.value)}
               placeholder="ভিডিওর শিরোনাম (যেমন: অধ্যায় ১ - মাইটোকন্ড্রিয়া)"
-              className="w-full bg-white border-2 border-slate-200 focus:border-[#000080] px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none transition-colors"
+              className="w-full border-2 border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-[#000080] transition-colors focus:border-[#000080] focus:outline-none sm:text-sm"
             />
           </div>
 
@@ -150,7 +150,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
               placeholder="YouTube বা Google Drive ভিডিও লিংক পেস্ট করুন..."
-              className="w-full bg-white border-2 border-slate-200 focus:border-[#000080] px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none transition-colors"
+              className="w-full border-2 border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-[#000080] transition-colors focus:border-[#000080] focus:outline-none sm:text-sm"
             />
           </div>
 
@@ -158,7 +158,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
             <button
               type="submit"
               disabled={saving}
-              className="w-full inline-flex items-center justify-center gap-1.5 bg-red-600 hover:bg-[#000080] text-white hover:text-yellow-300 text-xs sm:text-sm font-black px-4 py-2.5 border-b-2 border-yellow-400 shadow-sm transition-all  disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex w-full items-center justify-center gap-1.5 border-b-2 border-yellow-400 bg-red-600 px-4 py-2.5 text-xs font-black whitespace-nowrap text-white shadow-sm transition-all hover:bg-[#000080] hover:text-yellow-300 disabled:opacity-50 sm:text-sm"
             >
               <span className="text-base leading-none">+</span>
               <span>{saving ? "যুক্ত হচ্ছে..." : "ভিডিও যুক্ত করুন"}</span>
@@ -167,11 +167,11 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
         </form>
         {/* ৩. সংরক্ষিত ভিডিও কার্ড তালিকা */}
         {subjectVideos.length === 0 ? (
-          <div className="bg-slate-50 border-2 border-dashed border-slate-300 p-8 text-center text-xs sm:text-sm font-bold text-slate-500">
+          <div className="border-2 border-dashed border-slate-300 bg-slate-50 p-8 text-center text-xs font-bold text-slate-500 sm:text-sm">
             "{activeSubject.title}" বিষয়ে এখনো কোনো ক্লাস ভিডিও যুক্ত করা হয়নি।
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
             {subjectVideos.map((vid, index) => {
               const rawLink = vid.youtubeUrl || vid.url || "";
               const meta = detectVideoMeta(rawLink);
@@ -179,32 +179,32 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
               return (
                 <div
                   key={vid.id}
-                  className="group bg-white hover:bg-blue-50/50 border-2 border-slate-200 hover:border-[#000080] border-l-4 border-l-red-600 p-3 flex items-center justify-between gap-3 transition-all shadow-2xs"
+                  className="group flex items-center justify-between gap-3 border-2 border-l-4 border-slate-200 border-l-red-600 bg-white p-3 shadow-2xs transition-all hover:border-[#000080] hover:bg-blue-50/50"
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     {/* ভিডিও থাম্বনেইল বা সোর্স আইকন */}
-                    <div className="relative w-20 h-13 bg-slate-900 border border-slate-300 shrink-0 overflow-hidden flex items-center justify-center">
+                    <div className="relative flex h-13 w-20 shrink-0 items-center justify-center overflow-hidden border border-slate-300 bg-slate-900">
                       {meta.thumbnail ? (
                         <img
                           src={meta.thumbnail}
                           alt={vid.title}
-                          className="w-full h-full object-cover"
+                          className="h-full w-full object-cover"
                         />
                       ) : (
-                        <span className="text-amber-300 text-base font-black">
+                        <span className="text-base font-black text-amber-300">
                           {meta.sourceType === "Google Drive" ? "📁" : "🎬"}
                         </span>
                       )}
-                      <span className="absolute top-0 left-0 bg-[#000080] text-yellow-300 text-[9px] font-black px-1.5 py-0.2">
+                      <span className="py-0.2 absolute top-0 left-0 bg-[#000080] px-1.5 text-[9px] font-black text-yellow-300">
                         #{index + 1}
                       </span>
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <span className="inline-block bg-slate-100 text-[#000080] text-[9px] font-black uppercase px-1.5 py-0.5 mb-0.5">
+                      <span className="mb-0.5 inline-block bg-slate-100 px-1.5 py-0.5 text-[9px] font-black text-[#000080] uppercase">
                         {meta.sourceType}
                       </span>
-                      <h4 className="text-sm font-black text-[#000080] truncate">
+                      <h4 className="truncate text-sm font-black text-[#000080]">
                         {vid.title}
                       </h4>
                       {rawLink && (
@@ -212,7 +212,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
                           href={rawLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] font-extrabold text-orange-600 hover:text-red-600 mt-0.5 transition-colors"
+                          className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-orange-600 transition-colors hover:text-red-600"
                         >
                           <span>ভিডিও ওপেন করে দেখুন</span>
                           <svg
@@ -220,7 +220,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="2.5"
-                            className="w-3 h-3"
+                            className="h-3 w-3"
                           >
                             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
                             <polyline points="15 3 21 3 21 9" />
@@ -234,7 +234,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
                   <button
                     type="button"
                     onClick={() => handleDeleteVideo(vid.id, vid.title)}
-                    className="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold px-3 py-1.5 transition-colors  shrink-0"
+                    className="shrink-0 border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-extrabold text-red-600 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white"
                   >
                     ডিলিট
                   </button>

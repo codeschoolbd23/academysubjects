@@ -27,15 +27,15 @@ export default function AdminReturnSwitch() {
       <button
         type="button"
         onClick={() => navigate("/admin")}
-        className="group flex items-center gap-2.5 bg-linear-to-r from-[#000080] via-blue-900 to-indigo-900 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white border-2 border-yellow-400 border-b-4 border-b-red-600 px-4 py-2.5 shadow-[0_12px_30px_-5px_rgba(0,0,128,0.6)] hover:-translate-y-1 transition-all duration-200 "
+        className="group flex items-center gap-2.5 border-2 border-b-4 border-yellow-400 border-b-red-600 bg-linear-to-r from-[#000080] via-blue-900 to-indigo-900 px-4 py-2.5 text-yellow-300 shadow-[0_12px_30px_-5px_rgba(0,0,128,0.6)] transition-all duration-200 hover:-translate-y-1 hover:from-red-600 hover:to-orange-600 hover:text-white"
       >
-        <span className="w-7 h-7 bg-yellow-400 text-[#000080] flex items-center justify-center font-black text-xs shrink-0 group-hover:rotate-12 transition-transform">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center bg-yellow-400 text-xs font-black text-[#000080] transition-transform group-hover:rotate-12">
           <svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             strokeWidth="2.5"
-            className="w-4 h-4"
+            className="h-4 w-4"
           >
             <rect x="3" y="3" width="7" height="7" />
             <rect x="14" y="3" width="7" height="7" />
@@ -45,10 +45,10 @@ export default function AdminReturnSwitch() {
         </span>
 
         <div className="text-left">
-          <span className="block text-[9px] font-extrabold uppercase tracking-widest text-amber-200 leading-none">
+          <span className="block text-[9px] leading-none font-extrabold tracking-widest text-amber-200 uppercase">
             ADMIN MODE
           </span>
-          <span className="block text-xs sm:text-sm font-black leading-tight mt-0.5">
+          <span className="mt-0.5 block text-xs leading-tight font-black sm:text-sm">
             অ্যাডমিন প্যানেলে ফিরুন
           </span>
         </div>

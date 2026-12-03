@@ -143,23 +143,23 @@ export default function AdminStudentsTab({ students, results, subjects }) {
   });
   return (
     <>
-      <div className="bg-white  border-2 border-[#000080]/15 shadow-sm overflow-hidden text-left">
-        <div className="w-full h-1.5 flex">
+      <div className="overflow-hidden border-2 border-[#000080]/15 bg-white text-left shadow-sm">
+        <div className="flex h-1.5 w-full">
           <div className="flex-1 bg-[#000080]" />
           <div className="flex-1 bg-yellow-400" />
           <div className="flex-1 bg-emerald-600" />
         </div>
 
-        <div className="p-4 sm:p-6 space-y-5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 border-b border-slate-200 pb-4">
+        <div className="space-y-5 p-4 sm:p-6">
+          <div className="flex flex-col justify-between gap-3.5 border-b border-slate-200 pb-4 md:flex-row md:items-center">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-linear-to-br from-[#000080] to-indigo-800 text-yellow-300 flex items-center justify-center shrink-0 shadow-xs">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-[#000080] to-indigo-800 text-yellow-300 shadow-xs">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2.2"
-                  className="w-5 h-5"
+                  className="h-5 w-5"
                 >
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                   <circle cx="9" cy="7" r="4" />
@@ -169,17 +169,17 @@ export default function AdminStudentsTab({ students, results, subjects }) {
               </div>
 
               <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-lg sm:text-xl font-black text-[#000080]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-black text-[#000080] sm:text-xl">
                     নিবন্ধিত শিক্ষার্থী তালিকা
                   </h2>
-                  <span className="bg-[#000080] text-yellow-300 text-xs font-black px-2.5 py-0.5 rounded-full">
+                  <span className="rounded-full bg-[#000080] px-2.5 py-0.5 text-xs font-black text-yellow-300">
                     {filteredStudents.length} জন
                   </span>
                 </div>
-                <p className="text-xs font-medium text-slate-500 mt-0.5">
-                  সকল শিক্ষার্থীর প্রোফাইল তথ্য, শ্রেণি, রোল ও অংশগ্রহণকৃত
-                  কুইজের সারসংক্ষেপ
+                <p className="mt-0.5 text-xs font-medium text-slate-500">
+                  সকল শিক্ষার্থীর প্রোফাইল তথ্য, শ্রেণি, রোল ও অংশগ্রহণকৃত কুইজের
+                  সারসংক্ষেপ
                 </p>
               </div>
             </div>
@@ -190,12 +190,12 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                 value={studentSearch}
                 onChange={(e) => setStudentSearch(e.target.value)}
                 placeholder="🔍 নাম, ইমেইল, রোল বা প্রতিষ্ঠান খুঁজুন..."
-                className="w-full bg-slate-50 hover:bg-white focus:bg-white border-2 border-slate-200 focus:border-[#000080] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-[#000080] focus:outline-none transition"
+                className="w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-[#000080] transition hover:bg-white focus:border-[#000080] focus:bg-white focus:outline-none sm:text-sm"
               />
             </div>
           </div>
           {filteredStudents.length === 0 ? (
-            <div className="bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl p-10 text-center">
+            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-10 text-center">
               <p className="text-sm font-bold text-slate-500">
                 কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।
               </p>
@@ -203,7 +203,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
           ) : (
             <>
               {/* মোবাইল স্ক্রিন কার্ড ভিউ (md-এর নিচে — ডানদিকে কাটবে না) */}
-              <div className="md:hidden space-y-3">
+              <div className="space-y-3 md:hidden">
                 {filteredStudents.map((st, idx) => {
                   const studentDisplayName =
                     st.name ||
@@ -223,15 +223,15 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                   return (
                     <div
                       key={st.id}
-                      className="bg-slate-50/70 border-2 border-[#000080]/15 border-l-4 border-l-[#000080] p-3.5 space-y-2.5"
+                      className="space-y-2.5 border-2 border-l-4 border-[#000080]/15 border-l-[#000080] bg-slate-50/70 p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-full bg-[#000080] text-yellow-300 font-black text-xs flex items-center justify-center shrink-0">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#000080] text-xs font-black text-yellow-300">
                             {studentDisplayName.charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0">
-                            <span className="block font-black text-[#000080] text-sm truncate">
+                            <span className="block truncate text-sm font-black text-[#000080]">
                               {studentDisplayName}
                             </span>
                             <span className="block text-[10px] font-bold text-slate-500">
@@ -242,17 +242,17 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span className="bg-amber-50 text-amber-900 border border-amber-200 font-extrabold px-2 py-0.5">
+                        <span className="border border-amber-200 bg-amber-50 px-2 py-0.5 font-extrabold text-amber-900">
                           {st.studentClass || "শ্রেণি নেই"}
                         </span>
                         {studentRoll && (
-                          <span className="bg-blue-50 text-[#000080] border border-blue-200 font-black px-2 py-0.5">
+                          <span className="border border-blue-200 bg-blue-50 px-2 py-0.5 font-black text-[#000080]">
                             রোল: {studentRoll}
                           </span>
                         )}
                       </div>
 
-                      <div className="text-xs text-slate-600 space-y-0.5 break-all">
+                      <div className="space-y-0.5 text-xs break-all text-slate-600">
                         {st.email && <div>✉️ {st.email}</div>}
                         {st.phone && (
                           <div className="font-bold text-emerald-700">
@@ -262,11 +262,11 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                         {st.institution && <div>🏛️ {st.institution}</div>}
                       </div>
 
-                      <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-200">
+                      <div className="grid grid-cols-3 gap-1.5 border-t border-slate-200 pt-2">
                         <button
                           type="button"
                           onClick={() => handleOpenSubjectAccess(st)}
-                          className="py-1.5 px-2 text-[11px] bg-blue-100 text-[#000080] border border-blue-300 font-black "
+                          className="border border-blue-300 bg-blue-100 px-2 py-1.5 text-[11px] font-black text-[#000080]"
                         >
                           🔐 অ্যাক্সেস
                           {Array.isArray(st.allowedSubjects) &&
@@ -278,7 +278,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                         <button
                           type="button"
                           onClick={() => handleOpenEditStudent(st)}
-                          className="py-1.5 px-2 text-[11px] bg-amber-100 text-amber-950 border border-amber-300 font-black "
+                          className="border border-amber-300 bg-amber-100 px-2 py-1.5 text-[11px] font-black text-amber-950"
                         >
                           ✎ এডিট
                         </button>
@@ -288,7 +288,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                           onClick={() =>
                             handleDeleteStudent(st.id, studentDisplayName)
                           }
-                          className="py-1.5 px-2 text-[11px] bg-red-50 text-red-700 border border-red-200 font-black "
+                          className="border border-red-200 bg-red-50 px-2 py-1.5 text-[11px] font-black text-red-700"
                         >
                           ✕ ডিলিট
                         </button>
@@ -298,22 +298,22 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                 })}
               </div>
               {/* ডেস্কটপ স্ক্রিন টেবিল ভিউ (md+) — কমপ্যাক্ট স্পেসিং, Blue-Red-Green ও Rounded-None */}
-              <div className="hidden md:block overflow-x-auto border-2 border-[#000080]/25 border-b-4 border-b-red-600 rounded-none shadow-md">
-                <div className="w-full h-1 flex">
+              <div className="hidden overflow-x-auto rounded-none border-2 border-b-4 border-[#000080]/25 border-b-red-600 shadow-md md:block">
+                <div className="flex h-1 w-full">
                   <div className="flex-1 bg-[#000080]" />
                   <div className="flex-1 bg-red-600" />
                   <div className="flex-1 bg-emerald-600" />
                 </div>
 
-                <table className="w-full text-left border-collapse text-xs">
+                <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="bg-linear-to-r from-[#000080] via-blue-950 to-emerald-900 text-white text-[11px] font-black uppercase tracking-wide border-b-2 border-red-600">
-                      <th className="py-2.5 px-2.5">শিক্ষার্থীর পরিচয়</th>
-                      <th className="py-2.5 px-2">যোগাযোগ</th>
-                      <th className="py-2.5 px-2">শ্রেণি ও রোল</th>
-                      <th className="py-2.5 px-2">প্রতিষ্ঠান</th>
-                      <th className="py-2.5 px-2 text-center">কুইজ</th>
-                      <th className="py-2.5 px-2.5 text-right">অ্যাকশন</th>
+                    <tr className="border-b-2 border-red-600 bg-linear-to-r from-[#000080] via-blue-950 to-emerald-900 text-[11px] font-black tracking-wide text-white uppercase">
+                      <th className="px-2.5 py-2.5">শিক্ষার্থীর পরিচয়</th>
+                      <th className="px-2 py-2.5">যোগাযোগ</th>
+                      <th className="px-2 py-2.5">শ্রেণি ও রোল</th>
+                      <th className="px-2 py-2.5">প্রতিষ্ঠান</th>
+                      <th className="px-2 py-2.5 text-center">কুইজ</th>
+                      <th className="px-2.5 py-2.5 text-right">অ্যাকশন</th>
                     </tr>
                   </thead>
 
@@ -338,19 +338,19 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                       return (
                         <tr
                           key={st.id}
-                          className="group hover:bg-blue-50/60 transition-colors border-l-3 border-l-transparent hover:border-l-red-600"
+                          className="group border-l-3 border-l-transparent transition-colors hover:border-l-red-600 hover:bg-blue-50/60"
                         >
                           {/* ১. পরিচয় */}
-                          <td className="py-2 px-2.5">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <div className="w-7 h-7 rounded-none bg-gradient-to-br from-[#000080] to-blue-800 border-b-2 border-red-600 text-white font-black text-[11px] flex items-center justify-center shrink-0">
+                          <td className="px-2.5 py-2">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-none border-b-2 border-red-600 bg-gradient-to-br from-[#000080] to-blue-800 text-[11px] font-black text-white">
                                 {studentDisplayName.charAt(0).toUpperCase()}
                               </div>
-                              <div className="min-w-0 max-w-[165px]">
-                                <span className="block font-black text-[#000080] group-hover:text-red-600 transition-colors text-xs truncate">
+                              <div className="max-w-[165px] min-w-0">
+                                <span className="block truncate text-xs font-black text-[#000080] transition-colors group-hover:text-red-600">
                                   {studentDisplayName}
                                 </span>
-                                <span className="block text-[9px] font-extrabold text-emerald-700 leading-tight">
+                                <span className="block text-[9px] leading-tight font-extrabold text-emerald-700">
                                   ID #{idx + 1}
                                 </span>
                               </div>
@@ -358,29 +358,29 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                           </td>
 
                           {/* ২. যোগাযোগ */}
-                          <td className="py-2 px-2 text-[11px] max-w-[155px]">
+                          <td className="max-w-[155px] px-2 py-2 text-[11px]">
                             {st.email ? (
-                              <div className="font-semibold text-slate-700 truncate">
+                              <div className="truncate font-semibold text-slate-700">
                                 ✉️ {st.email}
                               </div>
                             ) : !st.phone ? (
                               <div className="text-slate-400">—</div>
                             ) : null}
                             {st.phone && (
-                              <div className="font-black text-emerald-700 whitespace-nowrap">
+                              <div className="font-black whitespace-nowrap text-emerald-700">
                                 📞 {st.phone}
                               </div>
                             )}
                           </td>
 
                           {/* ৩. শ্রেণি ও রোল */}
-                          <td className="py-2 px-2">
-                            <div className="flex items-center gap-1 flex-wrap">
-                              <span className="bg-blue-50 text-[#000080] border border-[#000080]/30 text-[10px] font-black px-1.5 py-0.5 rounded-none whitespace-nowrap">
+                          <td className="px-2 py-2">
+                            <div className="flex flex-wrap items-center gap-1">
+                              <span className="rounded-none border border-[#000080]/30 bg-blue-50 px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap text-[#000080]">
                                 {st.studentClass || "শ্রেণি নেই"}
                               </span>
                               {studentRoll && (
-                                <span className="bg-red-50 text-red-700 border border-red-300 text-[10px] font-black px-1.5 py-0.5 rounded-none whitespace-nowrap">
+                                <span className="rounded-none border border-red-300 bg-red-50 px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap text-red-700">
                                   রোল: {studentRoll}
                                 </span>
                               )}
@@ -388,7 +388,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                           </td>
 
                           {/* ৪. প্রতিষ্ঠান */}
-                          <td className="py-2 px-2 text-[11px] font-bold text-slate-700 max-w-[140px]">
+                          <td className="max-w-[140px] px-2 py-2 text-[11px] font-bold text-slate-700">
                             {st.institution ? (
                               <span
                                 className="block truncate"
@@ -402,12 +402,12 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                           </td>
 
                           {/* ৫. কুইজ অংশগ্রহণ */}
-                          <td className="py-2 px-2 text-center whitespace-nowrap">
+                          <td className="px-2 py-2 text-center whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-none border ${
+                              className={`inline-flex items-center gap-1 rounded-none border px-2 py-0.5 text-[11px] font-black ${
                                 attemptCount > 0
-                                  ? "bg-emerald-600 text-white border-emerald-800"
-                                  : "bg-slate-100 text-slate-500 border-slate-300"
+                                  ? "border-emerald-800 bg-emerald-600 text-white"
+                                  : "border-slate-300 bg-slate-100 text-slate-500"
                               }`}
                             >
                               📝 {attemptCount}টি
@@ -415,12 +415,12 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                           </td>
 
                           {/* ৬. অ্যাকশন বাটনসমূহ */}
-                          <td className="py-2 px-2.5 text-right whitespace-nowrap">
+                          <td className="px-2.5 py-2 text-right whitespace-nowrap">
                             <div className="inline-flex items-center justify-end gap-1">
                               <button
                                 type="button"
                                 onClick={() => handleOpenSubjectAccess(st)}
-                                className="inline-flex items-center gap-1 text-[11px] bg-[#000080] hover:bg-blue-900 text-white border-b-2 border-emerald-400 font-black px-2 py-1 rounded-none transition "
+                                className="inline-flex items-center gap-1 rounded-none border-b-2 border-emerald-400 bg-[#000080] px-2 py-1 text-[11px] font-black text-white transition hover:bg-blue-900"
                               >
                                 <span>🔐</span>
                                 <span>
@@ -435,7 +435,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                               <button
                                 type="button"
                                 onClick={() => handleOpenEditStudent(st)}
-                                className="inline-flex items-center gap-1 text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white border-b-2 border-[#000080] font-black px-2 py-1 rounded-none transition "
+                                className="inline-flex items-center gap-1 rounded-none border-b-2 border-[#000080] bg-emerald-600 px-2 py-1 text-[11px] font-black text-white transition hover:bg-emerald-700"
                               >
                                 <span>✎</span>
                                 <span>এডিট</span>
@@ -446,7 +446,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                                 onClick={() =>
                                   handleDeleteStudent(st.id, studentDisplayName)
                                 }
-                                className="inline-flex items-center gap-1 text-[11px] bg-red-600 hover:bg-red-700 text-white border-b-2 border-[#000080] font-black px-2 py-1 rounded-none transition "
+                                className="inline-flex items-center gap-1 rounded-none border-b-2 border-[#000080] bg-red-600 px-2 py-1 text-[11px] font-black text-white transition hover:bg-red-700"
                               >
                                 <span>✕</span>
                                 <span>ডিলিট</span>
@@ -465,24 +465,24 @@ export default function AdminStudentsTab({ students, results, subjects }) {
       </div>
       {/* MODAL: শিক্ষার্থীর তথ্য এডিট (Red - Blue - Yellow Smart Look) */}
       {editingStudent && (
-        <div className="fixed inset-0 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 text-left">
-          <div className="bg-white rounded-none max-w-md w-full border-2 border-[#000080] border-b-4 border-b-red-600 shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 text-left backdrop-blur-xs sm:p-4">
+          <div className="w-full max-w-md overflow-hidden rounded-none border-2 border-b-4 border-[#000080] border-b-red-600 bg-white shadow-2xl">
             {/* উপরের ত্রি-রঙা স্ট্রাইপ (Blue - Red - Yellow) */}
-            <div className="w-full h-1.5 flex">
+            <div className="flex h-1.5 w-full">
               <div className="flex-1 bg-[#000080]" />
               <div className="flex-1 bg-red-600" />
               <div className="flex-1 bg-yellow-400" />
             </div>
 
             {/* মোডাল হেডার */}
-            <div className="bg-linear-to-r from-[#000080] via-blue-950 to-red-900 px-5 py-3.5 text-white flex items-center justify-between border-b-2 border-yellow-400">
+            <div className="flex items-center justify-between border-b-2 border-yellow-400 bg-linear-to-r from-[#000080] via-blue-950 to-red-900 px-5 py-3.5 text-white">
               <div className="min-w-0">
-                <span className="inline-block bg-yellow-400 text-[#000080] text-[10px] font-black px-2 py-0.5 uppercase tracking-wider truncate max-w-full">
+                <span className="inline-block max-w-full truncate bg-yellow-400 px-2 py-0.5 text-[10px] font-black tracking-wider text-[#000080] uppercase">
                   {editingStudent.email ||
                     editingStudent.phone ||
                     "শিক্ষার্থী প্রোফাইল"}
                 </span>
-                <h3 className="text-base sm:text-lg font-black text-white mt-1 leading-tight">
+                <h3 className="mt-1 text-base leading-tight font-black text-white sm:text-lg">
                   ✎ শিক্ষার্থীর তথ্য এডিট করুন
                 </h3>
               </div>
@@ -490,16 +490,16 @@ export default function AdminStudentsTab({ students, results, subjects }) {
               <button
                 type="button"
                 onClick={() => setEditingStudent(null)}
-                className="w-8 h-8 bg-red-600 hover:bg-yellow-400 text-white hover:text-[#000080] border border-yellow-300/60 flex items-center justify-center font-black text-xs transition  shrink-0"
+                className="flex h-8 w-8 shrink-0 items-center justify-center border border-yellow-300/60 bg-red-600 text-xs font-black text-white transition hover:bg-yellow-400 hover:text-[#000080]"
               >
                 ✕
               </button>
             </div>
 
             {/* এডিট ফর্ম */}
-            <form onSubmit={handleUpdateStudent} className="p-5 space-y-3.5">
+            <form onSubmit={handleUpdateStudent} className="space-y-3.5 p-5">
               <div>
-                <label className="block text-xs font-black text-[#000080] mb-1">
+                <label className="mb-1 block text-xs font-black text-[#000080]">
                   পূর্ণ নাম <span className="text-red-600">*</span>
                 </label>
                 <input
@@ -507,19 +507,19 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                   value={editStName}
                   onChange={(e) => setEditStName(e.target.value)}
                   required
-                  className="w-full bg-blue-50/60 border-2 border-[#000080]/20 focus:border-[#000080] rounded-none p-2.5 text-sm font-bold text-[#000080] focus:outline-none"
+                  className="w-full rounded-none border-2 border-[#000080]/20 bg-blue-50/60 p-2.5 text-sm font-bold text-[#000080] focus:border-[#000080] focus:outline-none"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-black text-[#000080] mb-1">
+                  <label className="mb-1 block text-xs font-black text-[#000080]">
                     শ্রেণি / বিভাগ
                   </label>
                   <select
                     value={editStClass}
                     onChange={(e) => setEditStClass(e.target.value)}
-                    className="w-full bg-blue-50/60 border-2 border-[#000080]/20 focus:border-[#000080] rounded-none p-2.5 text-xs sm:text-sm font-black text-[#000080] focus:outline-none "
+                    className="w-full rounded-none border-2 border-[#000080]/20 bg-blue-50/60 p-2.5 text-xs font-black text-[#000080] focus:border-[#000080] focus:outline-none sm:text-sm"
                   >
                     <option value="">শ্রেণি বা জব সেক্টর নির্বাচন করুন</option>
                     {CLASS_OPTIONS.map((cls) => (
@@ -534,7 +534,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black text-[#000080] mb-1">
+                  <label className="mb-1 block text-xs font-black text-[#000080]">
                     রোল নম্বর
                   </label>
                   <input
@@ -542,13 +542,13 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                     value={editStRoll}
                     onChange={(e) => setEditStRoll(e.target.value)}
                     placeholder="যেমন: ১০৫"
-                    className="w-full bg-blue-50/60 border-2 border-[#000080]/20 focus:border-[#000080] rounded-none p-2.5 text-sm font-bold text-[#000080] focus:outline-none"
+                    className="w-full rounded-none border-2 border-[#000080]/20 bg-blue-50/60 p-2.5 text-sm font-bold text-[#000080] focus:border-[#000080] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-black text-[#000080] mb-1">
+                <label className="mb-1 block text-xs font-black text-[#000080]">
                   শিক্ষা প্রতিষ্ঠান
                 </label>
                 <input
@@ -556,12 +556,12 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                   value={editStInstitution}
                   onChange={(e) => setEditStInstitution(e.target.value)}
                   placeholder="কলেজ বা স্কুলের নাম"
-                  className="w-full bg-blue-50/60 border-2 border-[#000080]/20 focus:border-[#000080] rounded-none p-2.5 text-sm font-bold text-[#000080] focus:outline-none"
+                  className="w-full rounded-none border-2 border-[#000080]/20 bg-blue-50/60 p-2.5 text-sm font-bold text-[#000080] focus:border-[#000080] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-black text-[#000080] mb-1">
+                <label className="mb-1 block text-xs font-black text-[#000080]">
                   মোবাইল নম্বর
                 </label>
                 <input
@@ -569,22 +569,22 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                   value={editStPhone}
                   onChange={(e) => setEditStPhone(e.target.value)}
                   placeholder="017XXXXXXXX"
-                  className="w-full bg-blue-50/60 border-2 border-[#000080]/20 focus:border-[#000080] rounded-none p-2.5 text-sm font-bold text-[#000080] focus:outline-none"
+                  className="w-full rounded-none border-2 border-[#000080]/20 bg-blue-50/60 p-2.5 text-sm font-bold text-[#000080] focus:border-[#000080] focus:outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t-2 border-slate-100">
+              <div className="flex justify-end gap-2 border-t-2 border-slate-100 pt-3">
                 <button
                   type="button"
                   onClick={() => setEditingStudent(null)}
-                  className="px-4 py-2 bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-300 rounded-none text-xs sm:text-sm font-black transition "
+                  className="rounded-none border border-red-300 bg-red-50 px-4 py-2 text-xs font-black text-red-700 transition hover:bg-red-600 hover:text-white sm:text-sm"
                 >
                   বাতিল
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="bg-gradient-to-r from-[#000080] to-red-600 hover:from-red-600 hover:to-[#000080] text-yellow-300 hover:text-white border-b-2 border-yellow-400 rounded-none text-xs sm:text-sm font-black px-5 py-2 shadow-md transition "
+                  className="rounded-none border-b-2 border-yellow-400 bg-gradient-to-r from-[#000080] to-red-600 px-5 py-2 text-xs font-black text-yellow-300 shadow-md transition hover:from-red-600 hover:to-[#000080] hover:text-white sm:text-sm"
                 >
                   {isSaving ? "আপডেট হচ্ছে..." : "💾 আপডেট সেভ করুন"}
                 </button>
@@ -596,34 +596,33 @@ export default function AdminStudentsTab({ students, results, subjects }) {
 
       {/* MODAL: বিষয় অ্যাক্সেস নিয়ন্ত্রণ */}
       {accessStudent && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 z-50 text-left">
-          <div className="bg-white w-full max-w-xl rounded-2xl border-2 border-[#000080] shadow-2xl overflow-hidden">
-            <div className="bg-[#000080] text-white px-5 py-3.5 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 text-left backdrop-blur-xs">
+          <div className="w-full max-w-xl overflow-hidden rounded-2xl border-2 border-[#000080] bg-white shadow-2xl">
+            <div className="flex items-center justify-between bg-[#000080] px-5 py-3.5 text-white">
               <div>
                 <h3 className="text-base font-black">
-                  🔐 বিষয় অ্যাক্সেস নিয়ন্ত্রণ —{" "}
-                  {accessStudent.name || "শিক্ষার্থী"}
+                  🔐 বিষয় অ্যাক্সেস নিয়ন্ত্রণ — {accessStudent.name || "শিক্ষার্থী"}
                 </h3>
-                <p className="text-xs text-yellow-300 mt-0.5">
+                <p className="mt-0.5 text-xs text-yellow-300">
                   শ্রেণি/ট্র্যাক: {accessStudent.studentClass || "নির্ধারিত নয়"}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setAccessStudent(null)}
-                className="text-white hover:text-yellow-300 font-black text-sm px-2 "
+                className="px-2 text-sm font-black text-white hover:text-yellow-300"
               >
                 ✕
               </button>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="space-y-4 p-5">
               <p className="text-xs font-bold text-slate-600">
-                নিচের যে যে বিষয়ে টিক দেবেন, এই শিক্ষার্থী শুধুমাত্র সেই
-                বিষয়গুলোই দেখতে ও পরীক্ষা দিতে পারবে।
+                নিচের যে যে বিষয়ে টিক দেবেন, এই শিক্ষার্থী শুধুমাত্র সেই বিষয়গুলোই
+                দেখতে ও পরীক্ষা দিতে পারবে।
               </p>
 
-              <div className="max-h-64 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 border border-slate-200 p-3 rounded-xl bg-slate-50">
+              <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
                 {subjects.map((sub) => {
                   const isChecked = tempAllowedSubjects.includes(sub.id);
                   return (
@@ -631,25 +630,25 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                       key={sub.id}
                       type="button"
                       onClick={() => toggleStudentSubjectAccess(sub.id)}
-                      className={`p-2.5 rounded-xl border text-left transition  flex items-center justify-between gap-2 ${
+                      className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 text-left transition ${
                         isChecked
-                          ? "bg-[#000080] text-yellow-300 border-[#000080]"
-                          : "bg-white text-[#000080] border-slate-200 hover:bg-blue-50"
+                          ? "border-[#000080] bg-[#000080] text-yellow-300"
+                          : "border-slate-200 bg-white text-[#000080] hover:bg-blue-50"
                       }`}
                     >
                       <div className="min-w-0">
-                        <span className="block text-xs font-black truncate">
+                        <span className="block truncate text-xs font-black">
                           {sub.title}
                         </span>
                         <span
-                          className={`block text-[10px] truncate ${
+                          className={`block truncate text-[10px] ${
                             isChecked ? "text-blue-200" : "text-slate-500"
                           }`}
                         >
                           {sub.targetClass || "সকল"}
                         </span>
                       </div>
-                      <span className="text-xs font-black shrink-0">
+                      <span className="shrink-0 text-xs font-black">
                         {isChecked ? "✓" : "+"}
                       </span>
                     </button>
@@ -657,11 +656,11 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                 })}
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-2">
                 <button
                   type="button"
                   onClick={() => setAccessStudent(null)}
-                  className="px-4 py-2 text-xs font-bold bg-slate-100 text-slate-700 rounded-xl "
+                  className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700"
                 >
                   বাতিল
                 </button>
@@ -669,7 +668,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                   type="button"
                   disabled={savingAccess}
                   onClick={handleSaveSubjectAccess}
-                  className="px-5 py-2 text-xs font-black bg-[#000080] hover:bg-emerald-600 text-yellow-300 hover:text-white rounded-xl  transition"
+                  className="rounded-xl bg-[#000080] px-5 py-2 text-xs font-black text-yellow-300 transition hover:bg-emerald-600 hover:text-white"
                 >
                   {savingAccess ? "সেভ হচ্ছে..." : "💾 অ্যাক্সেস সেভ করুন"}
                 </button>

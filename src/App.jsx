@@ -26,6 +26,7 @@ import OfflinePage from "./documentation/brand/OfflinePage";
 import ExternalLinkInterceptor from "./documentation/brand/ExternalLinkInterceptor";
 import ExternalViewerPage from "./documentation/brand/ExternalViewerPage";
 import JobCircularDetailsPage from "./documentation/job/JobCircularDetailsPage";
+import AuthActionPage from "./documentation/account/AuthActionPage";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -199,6 +200,7 @@ export default function App() {
             }
           />
           <Route path="/external" element={<ExternalViewerPage />} />
+          <Route path="/auth-action" element={<AuthActionPage />} />
         </Routes>
       </GlobalBrandWrapper>
       <AdminReturnSwitch />

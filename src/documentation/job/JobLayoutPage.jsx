@@ -18,6 +18,7 @@ import {
 } from "./JobFullModelTestSection";
 import MedhaPulseLogo from "../brand/MedhaPulseLogo";
 import PremiumPaymentModal from "../payment/PremiumPaymentModal";
+import Footer from "../footer/Footer";
 
 const JOB_CATEGORIES = [
   {
@@ -71,8 +72,7 @@ const DEFAULT_JOB_TRACKS = [
     category: "primary",
     badge: "PRIMARY COMBINED",
     title: "প্রাইমারি শিক্ষক কম্বাইন্ড প্রস্তুতি",
-    fallbackSubtitle:
-      "অ্যাডমিন প্যানেল থেকে যুক্ত প্রাইমারি নিয়োগ বিষয় ও টপিকসমূহ",
+    fallbackSubtitle: "অ্যাডমিন প্যানেল থেকে যুক্ত প্রাইমারি নিয়োগ বিষয় ও টপিকসমূহ",
     timePerQ: 30,
   },
   {
@@ -88,8 +88,7 @@ const DEFAULT_JOB_TRACKS = [
     category: "gk",
     badge: "GK COMBINED",
     title: "সাম্প্রতিক ও সাধারণ জ্ঞান কম্বাইন্ড",
-    fallbackSubtitle:
-      "অ্যাডমিন প্যানেল থেকে যুক্ত সাধারণ জ্ঞান বিষয় ও টপিকসমূহ",
+    fallbackSubtitle: "অ্যাডমিন প্যানেল থেকে যুক্ত সাধারণ জ্ঞান বিষয় ও টপিকসমূহ",
     timePerQ: 25,
   },
 ];
@@ -441,7 +440,7 @@ export default function JobLayoutPage() {
           <a
             key={index}
             href={part}
-            className="text-red-600 underline font-black hover:text-[#000080] break-all"
+            className="font-black break-all text-red-600 underline hover:text-[#000080]"
           >
             {part}
           </a>
@@ -453,25 +452,25 @@ export default function JobLayoutPage() {
 
   if (!isAdminUser && isApproved === false) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4 text-center">
-        <div className="bg-white max-w-md w-full border-2 border-[#000080] border-b-4 border-b-red-600 p-6 sm:p-8 shadow-xl space-y-4">
-          <div className="w-14 h-14 mx-auto bg-amber-100 text-amber-600 border-2 border-amber-400 flex items-center justify-center text-2xl font-black">
+      <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4 text-center">
+        <div className="w-full max-w-md space-y-4 border-2 border-b-4 border-[#000080] border-b-red-600 bg-white p-6 shadow-xl sm:p-8">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center border-2 border-amber-400 bg-amber-100 text-2xl font-black text-amber-600">
             ⏳
           </div>
-          <h2 className="text-lg sm:text-xl font-black text-[#000080]">
+          <h2 className="text-lg font-black text-[#000080] sm:text-xl">
             অ্যাডমিন অনুমোদনের অপেক্ষায় রয়েছে
           </h2>
-          <p className="text-xs sm:text-sm font-medium text-slate-600 leading-relaxed">
+          <p className="text-xs leading-relaxed font-medium text-slate-600 sm:text-sm">
             আপনার অ্যাকাউন্টটি সফলভাবে নিবন্ধিত হয়েছে। প্রিমিয়াম কোর্স আনলক করতে
-            নিচের বাটনে ক্লিক করে পেমেন্ট সম্পন্ন করুন অথবা অ্যাডমিন অনুমোদনের
-            জন্য অপেক্ষা করুন।
+            নিচের বাটনে ক্লিক করে পেমেন্ট সম্পন্ন করুন অথবা অ্যাডমিন অনুমোদনের জন্য
+            অপেক্ষা করুন।
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => setShowPaymentModal(true)}
-              className="px-4 py-2.5 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-[#000080] hover:to-indigo-900 text-[#000080] hover:text-yellow-300 font-black text-xs border-b-2 border-red-600  transition"
+              className="border-b-2 border-red-600 bg-gradient-to-r from-amber-400 to-yellow-500 px-4 py-2.5 text-xs font-black text-[#000080] transition hover:from-[#000080] hover:to-indigo-900 hover:text-yellow-300"
             >
               💎 প্রিমিয়াম কোর্স কিনুন (৳২৯৯)
             </button>
@@ -479,7 +478,7 @@ export default function JobLayoutPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="bg-red-600 hover:bg-red-700 text-white text-xs font-black px-4 py-2.5 border-b-2 border-yellow-400  transition"
+              className="border-b-2 border-yellow-400 bg-red-600 px-4 py-2.5 text-xs font-black text-white transition hover:bg-red-700"
             >
               লগআউট করুন
             </button>
@@ -496,23 +495,23 @@ export default function JobLayoutPage() {
     );
   }
   return (
-    <div className="min-h-screen bg-[#f4f7fb] text-slate-900 font-sans">
-      <header className="sticky top-0 z-50 w-full bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b-4 border-yellow-400 shadow-lg text-white">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+    <div className="min-h-screen bg-[#f4f7fb] font-sans text-slate-900">
+      <header className="fixed top-0 right-0 left-0 z-50 w-full border-b-4 border-yellow-400 bg-gradient-to-r from-[#000070] via-[#000080] to-[#0a1960] text-white shadow-lg">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3.5 py-2.5 sm:px-6">
           <MedhaPulseLogo
             subtitle="BCS • BANK • PRIMARY • NTRCA"
             badgeText="JOB"
             onClick={() => setActiveSection("exams")}
           />
 
-          <div className="hidden lg:flex items-center gap-2 shrink-0">
+          <div className="hidden shrink-0 items-center gap-2 lg:flex">
             <button
               type="button"
               onClick={() => setActiveSection("exams")}
-              className={`px-3.5 py-2 text-xs font-black border-b-2 transition  whitespace-nowrap ${
+              className={`border-b-2 px-3.5 py-2 text-xs font-black whitespace-nowrap transition ${
                 activeSection === "exams"
-                  ? "bg-yellow-400 text-[#000080] border-red-600 shadow-sm"
-                  : "bg-white/10 hover:bg-white/20 text-white border-transparent"
+                  ? "border-red-600 bg-yellow-400 text-[#000080] shadow-sm"
+                  : "border-transparent bg-white/10 text-white hover:bg-white/20"
               }`}
             >
               📝 মডেল টেস্ট ও কুইজ
@@ -525,14 +524,14 @@ export default function JobLayoutPage() {
                   setModelMenuOpen((prev) => !prev);
                   setThreeDotOpen(false);
                 }}
-                className="px-3.5 py-2 text-xs font-black bg-white/10 hover:bg-white/20 text-yellow-300 transition  whitespace-nowrap inline-flex items-center gap-1.5"
+                className="inline-flex items-center gap-1.5 bg-white/10 px-3.5 py-2 text-xs font-black whitespace-nowrap text-yellow-300 transition hover:bg-white/20"
               >
                 <span>🏆 পূর্ণাঙ্গ মডেল (১০০/২০০)</span>
                 <span className="text-[10px]">▼</span>
               </button>
 
               {modelMenuOpen && (
-                <div className="absolute right-0 mt-2 w-72 bg-white border-2 border-[#000080] border-b-4 border-b-red-600 shadow-2xl z-50 text-left divide-y divide-slate-100">
+                <div className="absolute right-0 z-50 mt-2 w-72 divide-y divide-slate-100 border-2 border-b-4 border-[#000080] border-b-red-600 bg-white text-left shadow-2xl">
                   {MODEL_TEST_MENU.map((cat) => (
                     <button
                       key={cat.id}
@@ -543,12 +542,12 @@ export default function JobLayoutPage() {
                           state: { category: cat.id },
                         });
                       }}
-                      className="w-full px-4 py-2.5 hover:bg-amber-50 text-[#000080] text-left transition cursor-pointer"
+                      className="w-full cursor-pointer px-4 py-2.5 text-left text-[#000080] transition hover:bg-amber-50"
                     >
                       <span className="block text-xs font-black">
                         {cat.icon} {cat.title}
                       </span>
-                      <span className="block text-[10px] font-bold text-slate-500 mt-0.5">
+                      <span className="mt-0.5 block text-[10px] font-bold text-slate-500">
                         {cat.sub}
                       </span>
                     </button>
@@ -560,10 +559,10 @@ export default function JobLayoutPage() {
             <button
               type="button"
               onClick={() => setActiveSection("circulars")}
-              className={`px-3.5 py-2 text-xs font-black border-b-2 transition  whitespace-nowrap ${
+              className={`border-b-2 px-3.5 py-2 text-xs font-black whitespace-nowrap transition ${
                 activeSection === "circulars"
-                  ? "bg-yellow-400 text-[#000080] border-red-600"
-                  : "bg-white/10 hover:bg-white/20 text-white border-transparent"
+                  ? "border-red-600 bg-yellow-400 text-[#000080]"
+                  : "border-transparent bg-white/10 text-white hover:bg-white/20"
               }`}
             >
               📢 নিয়োগ বিজ্ঞপ্তি ({jobCirculars.length})
@@ -572,7 +571,7 @@ export default function JobLayoutPage() {
             <button
               type="button"
               onClick={() => navigate("/results")}
-              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-black transition  whitespace-nowrap"
+              className="bg-white/10 px-3.5 py-2 text-xs font-black whitespace-nowrap text-white transition hover:bg-white/20"
             >
               📊 আমার ফলাফল
             </button>
@@ -585,14 +584,14 @@ export default function JobLayoutPage() {
                 }}
                 title="আরও অপশন"
                 aria-label="আরও অপশন"
-                className="w-9 h-9 bg-white/15 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border border-white/25 rounded-none flex items-center justify-center font-black text-lg transition  shrink-0"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-white/25 bg-white/15 text-lg font-black text-yellow-300 transition hover:bg-yellow-400 hover:text-[#000080]"
               >
                 ⋮
               </button>
 
               {threeDotOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-white border-2 border-[#000080] border-b-4 border-b-red-600 shadow-2xl z-50 overflow-hidden text-left divide-y divide-slate-100">
-                  <div className="w-full h-1 flex">
+                <div className="absolute right-0 z-50 mt-2 w-56 divide-y divide-slate-100 overflow-hidden border-2 border-b-4 border-[#000080] border-b-red-600 bg-white text-left shadow-2xl">
+                  <div className="flex h-1 w-full">
                     <div className="flex-1 bg-[#000080]" />
                     <div className="flex-1 bg-red-600" />
                     <div className="flex-1 bg-orange-500" />
@@ -605,7 +604,7 @@ export default function JobLayoutPage() {
                         setThreeDotOpen(false);
                         navigate("/admin");
                       }}
-                      className="w-full px-4 py-2.5 hover:bg-emerald-50 text-emerald-800 text-xs font-black flex items-center gap-2.5 transition-all hover:translate-x-1 "
+                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-xs font-black text-emerald-800 transition-all hover:translate-x-1 hover:bg-emerald-50"
                     >
                       <span>⚙️</span>
                       <span>অ্যাডমিন প্যানেল</span>
@@ -618,7 +617,7 @@ export default function JobLayoutPage() {
                       setThreeDotOpen(false);
                       setShowPaymentModal(true);
                     }}
-                    className="w-full px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-[#000080] text-xs font-black flex items-center gap-2.5 transition-all hover:translate-x-1 "
+                    className="flex w-full items-center gap-2.5 bg-amber-50 px-4 py-2.5 text-xs font-black text-[#000080] transition-all hover:translate-x-1 hover:bg-amber-100"
                   >
                     <span>💎</span>
                     <span>প্রিমিয়াম কোর্স কিনুন</span>
@@ -630,7 +629,7 @@ export default function JobLayoutPage() {
                       setThreeDotOpen(false);
                       navigate("/leaderboard");
                     }}
-                    className="w-full px-4 py-3 hover:bg-blue-50 text-[#000080] text-xs font-black flex items-center gap-2.5 transition-all hover:translate-x-1 "
+                    className="flex w-full items-center gap-2.5 px-4 py-3 text-xs font-black text-[#000080] transition-all hover:translate-x-1 hover:bg-blue-50"
                   >
                     <span>🏆</span>
                     <span>লিডারবোর্ড র‍্যাঙ্কিং</span>
@@ -642,7 +641,7 @@ export default function JobLayoutPage() {
                       setThreeDotOpen(false);
                       navigate(isAdminUser ? "/admin/profile" : "/profile");
                     }}
-                    className="w-full px-4 py-3 hover:bg-blue-50 text-[#000080] text-xs font-black flex items-center gap-2.5 transition-all hover:translate-x-1 "
+                    className="flex w-full items-center gap-2.5 px-4 py-3 text-xs font-black text-[#000080] transition-all hover:translate-x-1 hover:bg-blue-50"
                   >
                     <span>👤</span>
                     <span>আমার প্রোফাইল</span>
@@ -654,7 +653,7 @@ export default function JobLayoutPage() {
                       setThreeDotOpen(false);
                       handleLogout();
                     }}
-                    className="w-full px-4 py-3 bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-black flex items-center gap-2.5 transition "
+                    className="flex w-full items-center gap-2.5 bg-red-50 px-4 py-3 text-xs font-black text-red-700 transition hover:bg-red-600 hover:text-white"
                   >
                     <span>⏻</span>
                     <span>লগআউট করুন</span>
@@ -667,21 +666,21 @@ export default function JobLayoutPage() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="lg:hidden w-9 h-9 bg-white/15 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border border-white/25 rounded-none flex items-center justify-center font-black  shrink-0"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-white/25 bg-white/15 font-black text-yellow-300 hover:bg-yellow-400 hover:text-[#000080] lg:hidden"
           >
             {mobileMenuOpen ? "✕" : "☰"}
           </button>
         </div>
 
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-[#000060] border-t border-white/15 px-4 py-3 space-y-2 text-left shadow-xl">
+          <div className="space-y-2 border-t border-white/15 bg-[#000060] px-4 py-3 text-left shadow-xl lg:hidden">
             <button
               type="button"
               onClick={() => {
                 setActiveSection("exams");
                 setMobileMenuOpen(false);
               }}
-              className="w-full px-3.5 py-2.5 bg-yellow-400 text-[#000080] text-xs font-black text-left "
+              className="w-full bg-yellow-400 px-3.5 py-2.5 text-left text-xs font-black text-[#000080]"
             >
               📝 মডেল টেস্ট ও কুইজ
             </button>
@@ -692,7 +691,7 @@ export default function JobLayoutPage() {
                 setActiveSection("circulars");
                 setMobileMenuOpen(false);
               }}
-              className="w-full px-3.5 py-2.5 bg-white/10 text-white text-xs font-black text-left "
+              className="w-full bg-white/10 px-3.5 py-2.5 text-left text-xs font-black text-white"
             >
               📢 নিয়োগ বিজ্ঞপ্তি ({jobCirculars.length})
             </button>
@@ -703,7 +702,7 @@ export default function JobLayoutPage() {
                 setMobileMenuOpen(false);
                 navigate("/results");
               }}
-              className="w-full px-3.5 py-2.5 bg-white/10 text-white text-xs font-black text-left "
+              className="w-full bg-white/10 px-3.5 py-2.5 text-left text-xs font-black text-white"
             >
               📊 আমার ফলাফল
             </button>
@@ -714,7 +713,7 @@ export default function JobLayoutPage() {
                 setMobileMenuOpen(false);
                 navigate("/leaderboard");
               }}
-              className="w-full px-3.5 py-2.5 bg-white/10 text-yellow-300 text-xs font-black text-left "
+              className="w-full bg-white/10 px-3.5 py-2.5 text-left text-xs font-black text-yellow-300"
             >
               🏆 লিডারবোর্ড র‍্যাঙ্কিং
             </button>
@@ -725,7 +724,7 @@ export default function JobLayoutPage() {
                 setMobileMenuOpen(false);
                 navigate(isAdminUser ? "/admin/profile" : "/profile");
               }}
-              className="w-full px-3.5 py-2.5 bg-white/10 text-white text-xs font-black text-left "
+              className="w-full bg-white/10 px-3.5 py-2.5 text-left text-xs font-black text-white"
             >
               👤 আমার প্রোফাইল
             </button>
@@ -736,7 +735,7 @@ export default function JobLayoutPage() {
                 setMobileMenuOpen(false);
                 handleLogout();
               }}
-              className="w-full py-2.5 bg-red-600 text-white text-xs font-black text-center "
+              className="w-full bg-red-600 py-2.5 text-center text-xs font-black text-white"
             >
               ⏻ লগআউট করুন
             </button>
@@ -744,13 +743,13 @@ export default function JobLayoutPage() {
         )}
       </header>
       {/* মূল কন্টেন্ট */}
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+      <main className="mx-auto max-w-7xl px-3 pt-16 pb-6 sm:px-6 sm:pt-20">
         {activeSection === "exams" ? (
           <>
             {/* 👈 নীল হিরো ব্যানারটি এখন শুধুমাত্র মডেল টেস্ট ট্যাবেই দেখাবে */}
-            <div className="bg-linear-to-r from-[#000080] via-blue-900 to-indigo-900 text-white p-4 sm:p-5 border-b-4 border-red-600 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4 text-left">
+            <div className="flex flex-col justify-between gap-4 border-b-4 border-red-600 bg-linear-to-r from-[#000080] via-blue-900 to-indigo-900 p-4 text-left text-white shadow-lg sm:p-5 md:flex-row md:items-center">
               <div>
-                <span className="inline-block bg-yellow-400 text-[#000080] text-[10px] font-black px-2.5 py-0.5 mb-1.5 uppercase tracking-wider">
+                <span className="mb-1.5 inline-block bg-yellow-400 px-2.5 py-0.5 text-[10px] font-black tracking-wider text-[#000080] uppercase">
                   JOB PREPARATION & LIVE MODEL TEST
                 </span>
                 <h2
@@ -759,15 +758,14 @@ export default function JobLayoutPage() {
                 >
                   চাকরির প্রস্তুতি ও বিষয়ভিত্তিক মডেল টেস্ট
                 </h2>
-                <p className="text-xs text-blue-200 mt-1">
-                  ক্যাটাগরি নির্বাচন করে কম্বাইন্ড অথবা অধ্যায়ভিত্তিক পরীক্ষায়
-                  অংশ নিন
+                <p className="mt-1 text-xs text-blue-200">
+                  ক্যাটাগরি নির্বাচন করে কম্বাইন্ড অথবা অধ্যায়ভিত্তিক পরীক্ষায় অংশ নিন
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <div className="bg-white/10 border border-white/20 px-4 py-2 text-center">
-                  <span className="block text-lg sm:text-xl font-black text-yellow-300 leading-tight">
+              <div className="flex shrink-0 flex-wrap items-center gap-3">
+                <div className="border border-white/20 bg-white/10 px-4 py-2 text-center">
+                  <span className="block text-lg leading-tight font-black text-yellow-300 sm:text-xl">
                     {jobQuestions.length}
                   </span>
                   <span className="block text-[11px] font-bold text-blue-100">
@@ -775,14 +773,14 @@ export default function JobLayoutPage() {
                   </span>
                 </div>
 
-                <div className="bg-white/10 border border-white/20 px-3.5 py-2 text-left">
-                  <label className="block text-[10px] font-bold text-yellow-300 mb-1">
+                <div className="border border-white/20 bg-white/10 px-3.5 py-2 text-left">
+                  <label className="mb-1 block text-[10px] font-bold text-yellow-300">
                     প্রশ্ন সংখ্যা:
                   </label>
                   <select
                     value={questionCount}
                     onChange={(e) => setQuestionCount(Number(e.target.value))}
-                    className="bg-[#000080] text-white text-xs font-black border border-yellow-400 px-2.5 py-1 focus:outline-none cursor-pointer"
+                    className="cursor-pointer border border-yellow-400 bg-[#000080] px-2.5 py-1 text-xs font-black text-white focus:outline-none"
                   >
                     {[10, 20, 30, 50, 100].map((num) => (
                       <option key={num} value={num}>
@@ -793,7 +791,7 @@ export default function JobLayoutPage() {
                 </div>
               </div>
             </div>
-            <div className="bg-white p-2.5 border border-slate-200 shadow-xs flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 border border-slate-200 bg-white p-2.5 shadow-xs">
               {JOB_CATEGORIES.map((cat) => {
                 const isSelected = selectedCategory === cat.id;
                 return (
@@ -801,10 +799,10 @@ export default function JobLayoutPage() {
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`px-3.5 py-2 text-xs font-black border-b-2 transition  flex items-center gap-1.5 ${
+                    className={`flex items-center gap-1.5 border-b-2 px-3.5 py-2 text-xs font-black transition ${
                       isSelected
-                        ? "bg-red-600 text-white border-yellow-400 shadow-xs"
-                        : "bg-slate-50 hover:bg-blue-50 text-[#000080] border-transparent"
+                        ? "border-yellow-400 bg-red-600 text-white shadow-xs"
+                        : "border-transparent bg-slate-50 text-[#000080] hover:bg-blue-50"
                     }`}
                   >
                     <span>{cat.icon}</span>
@@ -814,7 +812,7 @@ export default function JobLayoutPage() {
               })}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 text-left">
+            <div className="grid grid-cols-1 gap-5 text-left md:grid-cols-2 lg:grid-cols-3">
               {filteredTracks.map((track) => {
                 const { matchedSubs, matchedQs } =
                   getCategorySubjectsAndQuestions(track.category);
@@ -822,26 +820,26 @@ export default function JobLayoutPage() {
                 return (
                   <div
                     key={track.id}
-                    className="bg-white border-2 border-[#000080]/20 hover:border-[#000080] border-b-4 border-b-[#000080] shadow-sm hover:shadow-lg transition flex flex-col justify-between"
+                    className="flex flex-col justify-between border-2 border-b-4 border-[#000080]/20 border-b-[#000080] bg-white shadow-sm transition hover:border-[#000080] hover:shadow-lg"
                   >
                     <div>
-                      <div className="w-full h-1.5 flex">
+                      <div className="flex h-1.5 w-full">
                         <div className="flex-1 bg-[#000080]" />
                         <div className="flex-1 bg-yellow-400" />
                         <div className="flex-1 bg-red-600" />
                       </div>
 
-                      <div className="p-5 space-y-3">
+                      <div className="space-y-3 p-5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="bg-[#000080] text-yellow-300 text-[10px] font-black px-2.5 py-0.5">
+                          <span className="bg-[#000080] px-2.5 py-0.5 text-[10px] font-black text-yellow-300">
                             {track.badge}
                           </span>
-                          <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black px-2.5 py-0.5">
+                          <span className="border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-black text-emerald-800">
                             {matchedQs.length}টি প্রশ্ন ব্যাংক
                           </span>
                         </div>
 
-                        <h3 className="text-base sm:text-lg font-black text-[#000080]">
+                        <h3 className="text-base font-black text-[#000080] sm:text-lg">
                           {track.title}
                         </h3>
 
@@ -850,7 +848,7 @@ export default function JobLayoutPage() {
                             {matchedSubs.map((ms) => (
                               <span
                                 key={ms.id}
-                                className="bg-blue-50 text-[#000080] text-[11px] font-extrabold px-2 py-0.5 border border-blue-200"
+                                className="border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-extrabold text-[#000080]"
                               >
                                 • {ms.title}
                               </span>
@@ -862,10 +860,8 @@ export default function JobLayoutPage() {
                           </p>
                         )}
 
-                        <div className="flex items-center gap-3 pt-2 text-xs font-extrabold text-slate-600 border-t border-slate-100">
-                          <span>
-                            📝 কম্বাইন্ড: {questionCount}টি র‍্যান্ডম MCQ
-                          </span>
+                        <div className="flex items-center gap-3 border-t border-slate-100 pt-2 text-xs font-extrabold text-slate-600">
+                          <span>📝 কম্বাইন্ড: {questionCount}টি র‍্যান্ডম MCQ</span>
                           <span>⏱ {track.timePerQ} সেকেন্ড/প্রশ্ন</span>
                         </div>
                       </div>
@@ -874,10 +870,10 @@ export default function JobLayoutPage() {
                     <button
                       type="button"
                       onClick={() => handleStartJobExam(track)}
-                      className="w-full px-5 py-3 bg-slate-50 hover:bg-[#000080] text-[#000080] hover:text-yellow-300 border-t border-slate-200 flex items-center justify-between text-xs font-black  transition"
+                      className="flex w-full items-center justify-between border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs font-black text-[#000080] transition hover:bg-[#000080] hover:text-yellow-300"
                     >
                       <span>সব টপিক থেকে কম্বাইন্ড পরীক্ষা শুরু করুন</span>
-                      <span className="w-6 h-6 bg-red-600 text-white flex items-center justify-center">
+                      <span className="flex h-6 w-6 items-center justify-center bg-red-600 text-white">
                         ▶
                       </span>
                     </button>
@@ -894,22 +890,22 @@ export default function JobLayoutPage() {
             />
           </>
         ) : (
-          <div className="bg-white border-2 border-[#000080]/20 border-b-4 border-b-red-600 p-4 sm:p-6 space-y-4 text-left shadow-md">
+          <div className="space-y-4 border-2 border-b-4 border-[#000080]/20 border-b-red-600 bg-white p-4 text-left shadow-md sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-3">
-              <h2 className="text-base sm:text-lg font-black text-[#000080]">
+              <h2 className="text-base font-black text-[#000080] sm:text-lg">
                 📢 সাম্প্রতিক চাকরির নিয়োগ বিজ্ঞপ্তি ({jobCirculars.length}টি)
               </h2>
-              <span className="bg-yellow-400 text-[#000080] text-[10px] font-black px-2.5 py-0.5 border border-red-600">
+              <span className="border border-red-600 bg-yellow-400 px-2.5 py-0.5 text-[10px] font-black text-[#000080]">
                 অ্যাপের ভেতরেই আবেদন লিংক খুলবে
               </span>
             </div>
 
             {jobCirculars.length === 0 ? (
-              <p className="text-xs font-bold text-slate-500 py-8 text-center">
+              <p className="py-8 text-center text-xs font-bold text-slate-500">
                 বর্তমানে কোনো নিয়োগ বিজ্ঞপ্তি প্রকাশিত হয়নি।
               </p>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {jobCirculars.map((circ) => {
                   const circularUrl =
                     circ.applyUrl ||
@@ -922,28 +918,28 @@ export default function JobLayoutPage() {
                     <div
                       key={circ.id}
                       onClick={() => navigate(`/job/circular/${circ.id}`)}
-                      className="group bg-slate-50 hover:bg-blue-50/70 border-2 border-[#000080]/15 hover:border-[#000080] border-l-4 border-l-red-600 p-3 flex flex-col justify-between gap-2.5 transition shadow-2xs cursor-pointer"
+                      className="group flex cursor-pointer flex-col justify-between gap-2.5 border-2 border-l-4 border-[#000080]/15 border-l-red-600 bg-slate-50 p-3 shadow-2xs transition hover:border-[#000080] hover:bg-blue-50/70"
                     >
                       <div className="space-y-1.5">
                         <div className="flex items-start justify-between gap-2">
-                          <h4 className="text-xs sm:text-sm font-black text-[#000080] group-hover:text-red-600 transition-colors leading-snug line-clamp-1">
+                          <h4 className="line-clamp-1 text-xs leading-snug font-black text-[#000080] transition-colors group-hover:text-red-600 sm:text-sm">
                             {circ.title}
                           </h4>
                           {circ.deadline && (
-                            <span className="bg-red-100 text-red-700 border border-red-200 text-[9px] font-black px-1.5 py-0.5 shrink-0 whitespace-nowrap">
+                            <span className="shrink-0 border border-red-200 bg-red-100 px-1.5 py-0.5 text-[9px] font-black whitespace-nowrap text-red-700">
                               শেষ: {circ.deadline}
                             </span>
                           )}
                         </div>
 
                         {circ.description && (
-                          <p className="text-[11px] text-slate-600 leading-relaxed line-clamp-2">
+                          <p className="line-clamp-2 text-[11px] leading-relaxed text-slate-600">
                             {circ.description}
                           </p>
                         )}
                       </div>
 
-                      <div className="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
                         <span className="text-[10px] font-extrabold text-emerald-700">
                           👁️ বিস্তারিত পড়ুন
                         </span>
@@ -955,7 +951,7 @@ export default function JobLayoutPage() {
                               e.stopPropagation();
                               openExternalInsideApp(circularUrl, circ.title);
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-gradient-to-r from-[#000080] to-red-600 hover:from-red-600 hover:to-[#000080] text-yellow-300 hover:text-white border-b-2 border-yellow-400 text-[10px] font-black cursor-pointer transition shrink-0"
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1 border-b-2 border-yellow-400 bg-gradient-to-r from-[#000080] to-red-600 px-2.5 py-1 text-[10px] font-black text-yellow-300 transition hover:from-red-600 hover:to-[#000080] hover:text-white"
                           >
                             <span>🌐 আবেদন / লিংক</span>
                             <span>→</span>
@@ -977,6 +973,7 @@ export default function JobLayoutPage() {
         courseTitle="প্রিমিয়াম জব প্রস্তুতি অল-অ্যাক্সেস"
         courseAmount={299}
       />
+      <Footer />
     </div>
   );
 }

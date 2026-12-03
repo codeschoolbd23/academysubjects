@@ -37,69 +37,69 @@ export default function Footer() {
     whatsappParams.toString();
 
   return (
-    <footer className="w-full bg-gradient-to-b from-[#000066] to-[#000044] text-slate-200 border-t-2 border-amber-400 mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start text-left">
+    <footer className="mt-auto w-full border-t-2 border-amber-400 bg-gradient-to-b from-[#000066] to-[#000044] text-slate-200">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <div className="grid grid-cols-1 items-start gap-8 text-left md:grid-cols-12">
           {/* ১. বাম কলাম: ব্র্যান্ড পরিচিতি */}
-          <div className="md:col-span-5 space-y-3">
+          <div className="space-y-3 md:col-span-5">
             <div>
-              <MedhaPulseLogo/>
+              <MedhaPulseLogo />
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md">
-              শিক্ষার্থীদের মেধা যাচাই, অধ্যায়ভিত্তিক অনলাইন কুইজ অনুশীলন,
-              পাঠ্যবই ও গাইড লাইব্রেরি এবং মানসম্মত লেকচার শিট PDF-এর মাধ্যমে
-              স্মার্ট ও আধুনিক শিক্ষার একটি বিশ্বস্ত ডিজিটাল প্ল্যাটফর্ম।
+            <p className="max-w-md text-xs leading-relaxed text-slate-300 sm:text-sm">
+              শিক্ষার্থীদের মেধা যাচাই, অধ্যায়ভিত্তিক অনলাইন কুইজ অনুশীলন, পাঠ্যবই ও
+              গাইড লাইব্রেরি এবং মানসম্মত লেকচার শিট PDF-এর মাধ্যমে স্মার্ট ও আধুনিক
+              শিক্ষার একটি বিশ্বস্ত ডিজিটাল প্ল্যাটফর্ম।
             </p>
           </div>
           {/* ২. মাঝের কলাম: মোবাইলে লুকানো থাকবে (hidden md:block), ডেস্কটপে দেখাবে */}
-          <div className="hidden md:block md:col-span-3 space-y-3">
-            <h3 className="text-sm sm:text-base font-extrabold text-amber-400">
+          <div className="hidden space-y-3 md:col-span-3 md:block">
+            <h3 className="text-sm font-extrabold text-amber-400 sm:text-base">
               গুরুত্বপূর্ণ পেজসমূহ
             </h3>
-            <ul className="space-y-2 text-xs sm:text-sm font-medium">
+            <ul className="space-y-2 text-xs font-medium sm:text-sm">
               <li>
                 <Link
                   to="/home"
-                  className="inline-flex items-center gap-2 text-slate-200 hover:text-amber-300 transition"
+                  className="inline-flex items-center gap-2 text-slate-200 transition hover:text-amber-300"
                 >
-                  <span className="text-amber-400 text-xs">◆</span>
+                  <span className="text-xs text-amber-400">◆</span>
                   <span>বিষয়ভিত্তিক কুইজ ও PDF</span>
                 </Link>
               </li>
               <li>
                 <Link
                   to="/books"
-                  className="inline-flex items-center gap-2 text-slate-200 hover:text-amber-300 transition"
+                  className="inline-flex items-center gap-2 text-slate-200 transition hover:text-amber-300"
                 >
-                  <span className="text-amber-400 text-xs">◆</span>
+                  <span className="text-xs text-amber-400">◆</span>
                   <span>পাঠ্যবই ও গাইড লাইব্রেরি</span>
                 </Link>
               </li>
               <li>
                 <Link
                   to="/results"
-                  className="inline-flex items-center gap-2 text-slate-200 hover:text-amber-300 transition"
+                  className="inline-flex items-center gap-2 text-slate-200 transition hover:text-amber-300"
                 >
-                  <span className="text-amber-400 text-xs">◆</span>
+                  <span className="text-xs text-amber-400">◆</span>
                   <span>ফলাফল ও উত্তরপত্র</span>
                 </Link>
               </li>
               <li>
                 <Link
                   to="/profile"
-                  className="inline-flex items-center gap-2 text-slate-200 hover:text-amber-300 transition"
+                  className="inline-flex items-center gap-2 text-slate-200 transition hover:text-amber-300"
                 >
-                  <span className="text-amber-400 text-xs">◆</span>
+                  <span className="text-xs text-amber-400">◆</span>
                   <span>শিক্ষার্থী প্রোফাইল</span>
                 </Link>
               </li>
               <li>
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-2 text-slate-200 hover:text-amber-300 transition"
+                  className="inline-flex items-center gap-2 text-slate-200 transition hover:text-amber-300"
                 >
-                  <span className="text-amber-400 text-xs">◆</span>
+                  <span className="text-xs text-amber-400">◆</span>
                   <span>লগইন / রেজিস্ট্রেশন</span>
                 </Link>
               </li>
@@ -108,9 +108,9 @@ export default function Footer() {
 
           {/* ৩. ডান কলাম: স্মার্ট SVG আইকনসহ যোগাযোগ ও সহায়তা */}
           {/* ৩. ডান কলাম: 3D ডাইমেনশন ও মাল্টিকালার গ্লাস-গ্র্যাডিয়েন্ট কার্ড */}
-          <div className="relative overflow-hidden md:col-span-4 rounded-none sm:rounded-3xl p-2 sm:p-6 bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#064e3b] border-t border-l border-white/30 border-b-4 border-r-2 border-amber-400/80 shadow-[0_20px_45px_-10px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.25)] space-y-4">
+          <div className="relative space-y-4 overflow-hidden rounded-none border-t border-r-2 border-b-4 border-l border-amber-400/80 border-white/30 bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#064e3b] p-2 shadow-[0_20px_45px_-10px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.25)] sm:rounded-3xl sm:p-6 md:col-span-4">
             {/* কার্ডের ওপরে ৪ রঙের (Blue-Violet-Emerald-Amber) 3D গ্লো স্ট্রিপ */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 flex">
+            <div className="absolute top-0 right-0 left-0 flex h-1.5">
               <div className="flex-1 bg-blue-500" />
               <div className="flex-1 bg-violet-500" />
               <div className="flex-1 bg-emerald-400" />
@@ -118,26 +118,26 @@ export default function Footer() {
             </div>
 
             {/* 3D ব্যাকগ্রাউন্ড মাল্টিকালার আলোর আভা */}
-            <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-violet-600/30 blur-2xl" />
-            <div className="pointer-events-none absolute -bottom-14 -left-10 w-40 h-40 rounded-full bg-emerald-500/25 blur-2xl" />
+            <div className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-violet-600/30 blur-2xl" />
+            <div className="pointer-events-none absolute -bottom-14 -left-10 h-40 w-40 rounded-full bg-emerald-500/25 blur-2xl" />
 
             <div className="relative z-10 space-y-3">
               {/* শিরোনাম */}
               <div className="text-center sm:text-left">
-                <h3 className="text-base sm:text-lg font-black text-transparent bg-clip-text bg-linear-to-r from-amber-200 via-amber-400 to-orange-300 drop-shadow-xs">
+                <h3 className="bg-linear-to-r from-amber-200 via-amber-400 to-orange-300 bg-clip-text text-base font-black text-transparent drop-shadow-xs sm:text-lg">
                   যোগাযোগ ও সহায়তা
                 </h3>
               </div>
 
-              <p className="text-xs text-slate-200/90 leading-relaxed">
-                কুইজ, অ্যাকাউন্ট অনুমোদন বা স্টাডি ম্যাটেরিয়াল সংক্রান্ত যেকোনো
-                তথ্যের জন্য নিচের বাটনে ক্লিক করে সরাসরি মেসেজ পাঠান।
+              <p className="text-xs leading-relaxed text-slate-200/90">
+                কুইজ, অ্যাকাউন্ট অনুমোদন বা স্টাডি ম্যাটেরিয়াল সংক্রান্ত যেকোনো তথ্যের
+                জন্য নিচের বাটনে ক্লিক করে সরাসরি মেসেজ পাঠান।
               </p>
 
               <div className="space-y-2.5 pt-1 text-xs sm:text-sm">
                 {/* 3D গ্লাস লোকেশন বক্স */}
-                <div className="flex items-center gap-3 bg-white/[0.07] backdrop-blur-md border border-white/15 px-3 py-2 rounded-none sm:rounded-xl text-slate-100">
-                  <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-700 text-amber-300 flex items-center justify-center shrink-0 shadow-md border border-white/20">
+                <div className="flex items-center gap-3 rounded-none border border-white/15 bg-white/[0.07] px-3 py-2 text-slate-100 backdrop-blur-md sm:rounded-xl">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-gradient-to-br from-violet-600 to-indigo-700 text-amber-300 shadow-md">
                     <svg
                       xmlns="http://w3.org"
                       viewBox="0 0 24 24"
@@ -146,7 +146,7 @@ export default function Footer() {
                       strokeWidth="2.2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      className="w-4 h-4"
+                      className="h-4 w-4"
                     >
                       <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                       <circle cx="12" cy="10" r="3" />
@@ -158,9 +158,9 @@ export default function Footer() {
                 {/* 3D গ্লাস ইমেইল ঠিকানা বক্স */}
                 <a
                   href={mailtoUrl}
-                  className="group flex items-center gap-3 bg-white/[0.07] hover:bg-white/[0.14] backdrop-blur-md border border-white/15 hover:border-amber-300/50 px-3 py-2 rounded-none sm:rounded-xl text-slate-100 hover:text-amber-300 transition-all break-all"
+                  className="group flex items-center gap-3 rounded-none border border-white/15 bg-white/[0.07] px-3 py-2 break-all text-slate-100 backdrop-blur-md transition-all hover:border-amber-300/50 hover:bg-white/[0.14] hover:text-amber-300 sm:rounded-xl"
                 >
-                  <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-md border border-white/25 group-hover:scale-105 transition-transform">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md transition-transform group-hover:scale-105">
                     <svg
                       xmlns="http://w3.org"
                       viewBox="0 0 24 24"
@@ -169,7 +169,7 @@ export default function Footer() {
                       strokeWidth="2.2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      className="w-4 h-4"
+                      className="h-4 w-4"
                     >
                       <rect x="2" y="4" width="20" height="16" rx="2" />
                       <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
@@ -178,20 +178,20 @@ export default function Footer() {
                   <span className="font-semibold">{emailAddress}</span>
                 </a>
                 {/* 3D WhatsApp ও Gmail-Mail বাটন গ্রুপ */}
-                <div className="pt-2 space-y-2.5">
+                <div className="space-y-2.5 pt-2">
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group w-full flex items-center justify-between gap-3 bg-linear-to-r from-white via-emerald-50 to-green-100 hover:from-emerald-50 hover:to-green-200 px-4 py-3 rounded-none sm:rounded-xl border-t border-white border-b-4 border-[#25D366] shadow-[0_10px_25px_-5px_rgba(37,211,102,0.4)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5"
+                    className="group flex w-full items-center justify-between gap-3 rounded-none border-t border-b-4 border-[#25D366] border-white bg-linear-to-r from-white via-emerald-50 to-green-100 px-4 py-3 shadow-[0_10px_25px_-5px_rgba(37,211,102,0.4)] transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-50 hover:to-green-200 active:translate-y-0.5 sm:rounded-xl"
                   >
                     <div className="flex items-center gap-3">
                       {/* অফিশিয়াল WhatsApp লোগো */}
-                      <span className="w-11 h-11 rounded-full bg-emerald-500/15 border border-[#25D366]/40 flex items-center justify-center shrink-0 shadow-xs group-hover:scale-110 transition-transform duration-300">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#25D366]/40 bg-emerald-500/15 shadow-xs transition-transform duration-300 group-hover:scale-110">
                         <svg
                           xmlns="http://w3.org"
                           viewBox="0 0 48 48"
-                          className="w-7 h-7 shrink-0"
+                          className="h-7 w-7 shrink-0"
                         >
                           <path
                             fill="#25D366"
@@ -206,17 +206,17 @@ export default function Footer() {
 
                       {/* অফিশিয়াল সবুজ রঙের লেখা */}
                       <div className="text-left">
-                        <span className="block text-xs sm:text-sm font-black text-[#075E54] tracking-wide leading-tight">
+                        <span className="block text-xs leading-tight font-black tracking-wide text-[#075E54] sm:text-sm">
                           WhatsApp-এ সরাসরি কথা বলুন
                         </span>
-                        <span className="block text-[10px] text-[#128C7E] font-bold mt-0.5">
+                        <span className="mt-0.5 block text-[10px] font-bold text-[#128C7E]">
                           দ্রুত সহায়তা পেতে ক্লিক করুন
                         </span>
                       </div>
                     </div>
 
                     {/* তীর চিহ্নের বদলে স্মার্ট Chevron Arrow SVG আইকন */}
-                    <span className="w-7 h-7 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-xs group-hover:translate-x-1 transition-transform">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xs transition-transform group-hover:translate-x-1">
                       <svg
                         xmlns="http://w3.org"
                         viewBox="0 0 24 24"
@@ -225,7 +225,7 @@ export default function Footer() {
                         strokeWidth="3"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="w-4 h-4"
+                        className="h-4 w-4"
                       >
                         <polyline points="9 18 15 12 9 6" />
                       </svg>
@@ -238,12 +238,12 @@ export default function Footer() {
                       href={gmailWebUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center justify-center gap-2 bg-gradient-to-b from-white to-slate-100 hover:to-rose-50 text-slate-900 font-extrabold text-xs px-3 py-2.5 rounded-none sm:rounded-xl border-t border-white border-b-4 border-red-600 shadow-[0_6px_16px_rgba(220,38,38,0.28)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5"
+                      className="group inline-flex items-center justify-center gap-2 rounded-none border-t border-b-4 border-red-600 border-white bg-gradient-to-b from-white to-slate-100 px-3 py-2.5 text-xs font-extrabold text-slate-900 shadow-[0_6px_16px_rgba(220,38,38,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:to-rose-50 active:translate-y-0.5 sm:rounded-xl"
                     >
                       <svg
                         xmlns="http://w3.org"
                         viewBox="0 0 24 24"
-                        className="w-4.5 h-4.5 shrink-0 group-hover:scale-110 transition-transform"
+                        className="h-4.5 w-4.5 shrink-0 transition-transform group-hover:scale-110"
                       >
                         <path
                           fill="#4285F4"
@@ -267,7 +267,7 @@ export default function Footer() {
 
                     <a
                       href={mailtoUrl}
-                      className="group inline-flex items-center justify-center gap-2 bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 hover:from-amber-200 hover:to-orange-400 text-gray-950 font-extrabold text-xs px-3 py-2.5 rounded-none sm:rounded-xl border-t border-amber-100 border-b-4 border-orange-800 shadow-[0_6px_16px_rgba(245,158,11,0.3)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5"
+                      className="group inline-flex items-center justify-center gap-2 rounded-none border-t border-b-4 border-amber-100 border-orange-800 bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 px-3 py-2.5 text-xs font-extrabold text-gray-950 shadow-[0_6px_16px_rgba(245,158,11,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:from-amber-200 hover:to-orange-400 active:translate-y-0.5 sm:rounded-xl"
                     >
                       <svg
                         xmlns="http://w3.org"
@@ -277,7 +277,7 @@ export default function Footer() {
                         strokeWidth="2.4"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                        className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       >
                         <line x1="22" y1="2" x2="11" y2="13" />
                         <polygon points="22 2 15 22 11 13 2 9 22 2" />
@@ -292,9 +292,9 @@ export default function Footer() {
         </div>
 
         {/* নিচের কপিরাইট বার */}
-        <div className="mt-5 pt-4 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-1 text-xs text-slate-400 pr-0 sm:pr-10">
+        <div className="mt-5 flex flex-col items-center justify-between gap-1 border-t border-white/15 pt-4 pr-0 text-xs text-slate-400 sm:flex-row sm:pr-10">
           <p>© ২০২৬ মেধাপালস। সর্বস্বত্ব সংরক্ষিত।</p>
-          <p className="text-amber-300/80 font-medium">
+          <p className="font-medium text-amber-300/80">
             শিক্ষার্থীদের জন্য একটি স্মার্ট অনলাইন শিক্ষা প্ল্যাটফর্ম
           </p>
         </div>

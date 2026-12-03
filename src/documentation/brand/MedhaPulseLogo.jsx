@@ -7,13 +7,13 @@ export default function MedhaPulseLogo({
   return (
     <div
       onClick={onClick}
-      className={`inline-flex items-center gap-2.5 min-w-0 shrink select-none ${
-        onClick ? "cursor-pointer group" : ""
+      className={`inline-flex min-w-0 shrink items-center gap-2.5 select-none ${
+        onClick ? "group cursor-pointer" : ""
       }`}
     >
       {/* খোলা বই + ওপরে পালস ওয়েভ + বইয়ের ওপর তির্যকভাবে বিঁধে থাকা কলম */}
-      <div className="relative w-10 h-10 sm:w-11 sm:h-11 p-0.5 rounded-lg bg-[#000080] border border-yellow-400 shadow-md flex items-center justify-center shrink-0 group-hover:border-yellow-300 transition-all overflow-hidden">
-        <svg viewBox="0 0 36 36" fill="none" className="w-full h-full">
+      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-yellow-400 bg-[#000080] p-0.5 shadow-md transition-all group-hover:border-yellow-300 sm:h-11 sm:w-11">
+        <svg viewBox="0 0 36 36" fill="none" className="h-full w-full">
           {/* ১. ওপরের উজ্জ্বল পালস ওয়েভ (Red + Yellow Pulse Wave) */}
           <path
             d="M3 10.5H10.5L13 5L16 14.5L18.8 6.5L20.8 10.5H33"
@@ -121,32 +121,25 @@ export default function MedhaPulseLogo({
       </div>
 
       {/* ব্র্যান্ড টাইটেল ও সাবটাইটেল */}
-      <div className="text-left min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-white font-black text-base sm:text-lg lg:text-xl tracking-tight leading-none whitespace-nowrap">
-            মেধাপালস
-          </span>
-
-          <span className="h-3.5 w-[1.5px] bg-yellow-400/50 hidden sm:inline-block" />
-
-          <span className="text-[11px] sm:text-xs font-extrabold text-yellow-400 tracking-[0.14em] uppercase leading-none whitespace-nowrap">
+      <div className="min-w-0 text-left">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-base leading-none font-black tracking-tight whitespace-nowrap text-white uppercase sm:text-lg lg:text-xl">
             MedhaPulse
           </span>
-
           {badgeText && (
-            <span className="bg-red-600 text-white border border-yellow-400/80 text-[9px] font-black px-2 py-0.5 tracking-widest uppercase leading-none shrink-0">
+            <span className="shrink-0 rounded-full border border-yellow-400/80 bg-red-600 px-2 py-0.5 text-[9px] leading-none font-black tracking-widest text-white uppercase">
               {badgeText}
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2 mt-1 flex-wrap">
-          <span className="text-[10px] sm:text-xs text-slate-200 font-medium tracking-wide whitespace-nowrap">
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <span className="text-[10px] font-medium tracking-wide whitespace-nowrap text-slate-200 sm:text-xs">
             {subtitle}
           </span>
 
           {userClass && (
-            <span className="inline-block bg-yellow-400 text-[#000080] text-[10px] font-black px-2 py-0.5 leading-none whitespace-nowrap">
+            <span className="inline-block bg-yellow-400 px-2 py-0.5 text-[10px] leading-none font-black whitespace-nowrap text-[#000080]">
               {userClass}
             </span>
           )}

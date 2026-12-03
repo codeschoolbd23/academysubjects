@@ -159,15 +159,15 @@ export default function StudentSupportChat() {
   if (!user) return null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 font-sans">
+    <div className="fixed right-5 bottom-5 z-50 font-sans">
       {isOpen && (
-        <div className="mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col">
+        <div className="mb-3 flex w-80 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:w-96">
           {/* Header */}
-          <div className="bg-linear-to-r from-[#000080] to-[#16697a] text-white px-4 py-3.5 flex items-center justify-between">
+          <div className="flex items-center justify-between bg-linear-to-r from-[#000080] to-[#16697a] px-4 py-3.5 text-white">
             <div className="flex items-center gap-2.5 text-left">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-emerald-400" />
               <div>
-                <h3 className="text-sm font-bold leading-tight">
+                <h3 className="text-sm leading-tight font-bold">
                   আপনার প্রিয় মারুফ স্যারের সাপোর্ট চ্যাট
                 </h3>
                 <p className="text-[10px] text-amber-300">
@@ -178,18 +178,18 @@ export default function StudentSupportChat() {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-white/80 hover:text-white px-2 py-1 text-sm font-bold "
+              className="px-2 py-1 text-sm font-bold text-white/80 hover:text-white"
             >
               ✕
             </button>
           </div>
 
           {/* Message List with Three-Dot Edit & Delete */}
-          <div className="h-72 overflow-y-auto p-4 space-y-3 bg-slate-50">
+          <div className="h-72 space-y-3 overflow-y-auto bg-slate-50 p-4">
             {messages.length === 0 ? (
-              <p className="text-center text-xs text-gray-500 py-10">
-                আপনার যেকোনো সমস্যা বা প্রশ্ন লিখে পাঠান। মারুফ স্যার এখান থেকেই
-                উত্তর দেবেন।
+              <p className="py-10 text-center text-xs text-gray-500">
+                আপনার যেকোনো সমস্যা বা প্রশ্ন লিখে পাঠান। মারুফ স্যার এখান থেকেই উত্তর
+                দেবেন।
               </p>
             ) : (
               messages.map((msg) => {
@@ -215,19 +215,19 @@ export default function StudentSupportChat() {
           {/* Input Form */}
           <form
             onSubmit={handleSendMessage}
-            className="p-3 bg-white border-t border-gray-100 flex items-center gap-2"
+            className="flex items-center gap-2 border-t border-gray-100 bg-white p-3"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="আপনার মেসেজ লিখুন..."
-              className="flex-1 bg-slate-100 text-gray-900 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+              className="flex-1 rounded-xl bg-slate-100 px-3.5 py-2 text-xs text-gray-900 focus:ring-2 focus:ring-[#16697a] focus:outline-none sm:text-sm"
             />
             <button
               type="submit"
               disabled={sending}
-              className="bg-linear-to-r from-blue-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-gray-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition  shrink-0"
+              className="shrink-0 rounded-xl bg-linear-to-r from-blue-400 to-orange-500 px-4 py-2.5 text-xs font-bold text-gray-950 shadow-xs transition hover:from-amber-300 hover:to-orange-400"
             >
               {sending ? "..." : "পাঠান"}
             </button>
@@ -240,7 +240,7 @@ export default function StudentSupportChat() {
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="চ্যাট খুলুন"
-        className="relative ml-auto w-13 h-13 rounded-full bg-linear-to-r from-[#000080] to-[#16697a] hover:scale-105 text-white shadow-xl border-2 border-amber-400/70 flex items-center justify-center transition-all "
+        className="relative ml-auto flex h-13 w-13 items-center justify-center rounded-full border-2 border-amber-400/70 bg-linear-to-r from-[#000080] to-[#16697a] text-white shadow-xl transition-all hover:scale-105"
       >
         <svg
           xmlns="http://w3.org"
@@ -250,13 +250,13 @@ export default function StudentSupportChat() {
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="w-6 h-6 text-amber-300"
+          className="h-6 w-6 text-amber-300"
         >
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
 
         {unreadAdminCount > 0 && (
-          <span className="absolute -top-1.5 -right-1 min-w-[22px] h-[22px] px-1 rounded-full bg-red-600 text-white text-[11px] font-extrabold flex items-center justify-center shadow-md border-2 border-white animate-bounce">
+          <span className="absolute -top-1.5 -right-1 flex h-[22px] min-w-[22px] animate-bounce items-center justify-center rounded-full border-2 border-white bg-red-600 px-1 text-[11px] font-extrabold text-white shadow-md">
             {unreadAdminCount}
           </span>
         )}

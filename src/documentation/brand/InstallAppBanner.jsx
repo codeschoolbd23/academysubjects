@@ -74,36 +74,36 @@ export default function InstallAppBanner() {
   if (!showBanner) return null;
 
   return (
-    <div className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-5 sm:bottom-5 sm:max-w-sm z-50 bg-white border-2 border-[#000080] border-b-4 border-b-red-600 shadow-2xl text-left">
+    <div className="fixed right-3 bottom-3 left-3 z-50 border-2 border-b-4 border-[#000080] border-b-red-600 bg-white text-left shadow-2xl sm:right-5 sm:bottom-5 sm:left-auto sm:max-w-sm">
       {/* উপরের ত্রি-রঙা স্ট্রাইপ (Blue - Red - Yellow) */}
-      <div className="w-full h-1 flex">
+      <div className="flex h-1 w-full">
         <div className="flex-1 bg-[#000080]" />
         <div className="flex-1 bg-red-600" />
         <div className="flex-1 bg-yellow-400" />
       </div>
 
-      <div className="p-3.5 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center justify-between gap-3 p-3.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <img
             src="/icon-192.png?v=2"
             alt="MedhaPulse"
-            className="w-10 h-10 border border-yellow-400 shrink-0 bg-[#000080]"
+            className="h-10 w-10 shrink-0 border border-yellow-400 bg-[#000080]"
           />
           <div className="min-w-0">
-            <span className="block text-xs sm:text-sm font-black text-[#000080] truncate">
+            <span className="block truncate text-xs font-black text-[#000080] sm:text-sm">
               মেধাপালস (MedhaPulse) অ্যাপ
             </span>
-            <span className="block text-[11px] font-semibold text-slate-600 leading-tight mt-0.5">
+            <span className="mt-0.5 block text-[11px] leading-tight font-semibold text-slate-600">
               দ্রুত ও সহজ ব্যবহারের জন্য হোম স্ক্রিনে ইনস্টল করুন
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={handleInstallClick}
-            className="px-3 py-2 bg-gradient-to-r from-[#000080] to-red-600 hover:from-red-600 hover:to-[#000080] text-yellow-300 hover:text-white border-b-2 border-yellow-400 text-[11px] font-black cursor-pointer transition whitespace-nowrap"
+            className="cursor-pointer border-b-2 border-yellow-400 bg-gradient-to-r from-[#000080] to-red-600 px-3 py-2 text-[11px] font-black whitespace-nowrap text-yellow-300 transition hover:from-red-600 hover:to-[#000080] hover:text-white"
           >
             📲 ইনস্টল
           </button>
@@ -112,7 +112,7 @@ export default function InstallAppBanner() {
             type="button"
             onClick={handleDismiss}
             aria-label="বন্ধ করুন"
-            className="w-7 h-7 bg-slate-100 hover:bg-red-600 text-slate-600 hover:text-white text-xs font-black flex items-center justify-center cursor-pointer transition"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center bg-slate-100 text-xs font-black text-slate-600 transition hover:bg-red-600 hover:text-white"
           >
             ✕
           </button>
@@ -121,7 +121,7 @@ export default function InstallAppBanner() {
 
       {/* iPhone / iPad (iOS) ব্যবহারকারীদের জন্য সংক্ষিপ্ত গাইড */}
       {showIosGuide && (
-        <div className="bg-amber-50 border-t border-amber-300 px-3.5 py-2.5 text-[11px] font-bold text-[#000080]">
+        <div className="border-t border-amber-300 bg-amber-50 px-3.5 py-2.5 text-[11px] font-bold text-[#000080]">
           iPhone/iPad-এ ইনস্টল করতে নিচের <strong>Share (⍐)</strong> বাটনে ট্যাপ
           করে <strong>"Add to Home Screen"</strong> নির্বাচন করুন।
         </div>

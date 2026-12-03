@@ -36,15 +36,15 @@ export default function EditQuizBankModal({ quizBank, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-gray-200 text-left">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 text-left shadow-xl">
+        <h3 className="mb-4 text-lg font-bold text-gray-900">
           কুইজ সেটের নাম ও সময় এডিট করুন
         </h3>
 
         <form onSubmit={handleUpdate} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label className="mb-1 block text-xs font-semibold text-gray-700">
               কুইজ সেটের নাম *
             </label>
             <input
@@ -52,12 +52,12 @@ export default function EditQuizBankModal({ quizBank, onClose }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+              className="w-full rounded-xl bg-slate-100 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#16697a] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label className="mb-1 block text-xs font-semibold text-gray-700">
               প্রতি প্রশ্নের সময়সীমা (সেকেন্ড) *
             </label>
             <input
@@ -67,7 +67,7 @@ export default function EditQuizBankModal({ quizBank, onClose }) {
               value={timeLimit}
               onChange={(e) => setTimeLimit(e.target.value)}
               required
-              className="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#16697a]"
+              className="w-full rounded-xl bg-slate-100 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#16697a] focus:outline-none"
             />
           </div>
 
@@ -75,14 +75,14 @@ export default function EditQuizBankModal({ quizBank, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl "
+              className="rounded-xl px-4 py-2 text-sm text-gray-600 hover:bg-gray-100"
             >
               বাতিল
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="bg-amber-500 hover:bg-amber-600 text-gray-950 text-sm font-bold px-5 py-2 rounded-xl "
+              className="rounded-xl bg-amber-500 px-5 py-2 text-sm font-bold text-gray-950 hover:bg-amber-600"
             >
               {isSaving ? "আপডেট হচ্ছে..." : "আপডেট সেভ করুন"}
             </button>

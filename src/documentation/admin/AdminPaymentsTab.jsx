@@ -1,252 +1,312 @@
 import { useState, useEffect } from "react";
 import {
-  arrayUnion,
   collection,
-  deleteDoc,
-  doc,
   onSnapshot,
-  orderBy,
   query,
-  serverTimestamp,
+  orderBy,
+  doc,
   updateDoc,
+  deleteDoc,
+  arrayUnion,
+  serverTimestamp,
 } from "firebase/firestore";
 import { db } from "../../firebase";
 
 export default function AdminPaymentsTab() {
-  const [payments, setPayments] = useState([]);
+  const [requests, setRequests] = useState([]);
   const [filterStatus, setFilterStatus] = useState("all");
-  const [processingId, setProcessingId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [processingId, setProcessingId] = useState(null);
 
   useEffect(() => {
     const q = query(
       collection(db, "paymentRequests"),
       orderBy("createdAt", "desc"),
     );
-    const unsub = onSnapshot(q, (snap) => {
-      setPayments(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    });
+
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        setRequests(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        setLoading(false);
+      },
+      (err) => {
+        console.error("Payment requests sync error:", err);
+        setLoading(false);
+      },
+    );
+
     return () => unsub();
   }, []);
 
-  // পেমেন্ট অ্যাপ্রুভ করলে শিক্ষার্থীর অ্যাকাউন্ট ও প্রিমিয়াম বিষয় অটোমেটিক আনলক হবে
-  const handleApprovePayment = async (pay) => {
+  // পেমেন্ট অনুমোদন (Approve) ও শিক্ষার্থীর প্রিমিয়াম অ্যাক্সেস অটো-আনলক
+  const handleApprove = async (req) => {
     if (
       !window.confirm(
-        `আপনি কি "${pay.studentName}"-এর ৳${pay.amount} (TrxID: ${pay.trxId}) পেমেন্টটি অনুমোদন করে প্রিমিয়াম অ্যাক্সেস চালু করতে চান?`,
+        `আপনি কি "${req.studentName}"-এর ৳${req.amount} (${req.trxId}) পেমেন্টটি অনুমোদন করতে চান?`,
       )
-    )
+    ) {
       return;
+    }
 
-    setProcessingId(pay.id);
+    setProcessingId(req.id);
     try {
-      await updateDoc(doc(db, "paymentRequests", pay.id), {
+      await updateDoc(doc(db, "paymentRequests", req.id), {
         status: "approved",
         approvedAt: serverTimestamp(),
       });
 
-      if (pay.userId) {
-        const userUpdate = {
+      if (req.userId) {
+        const userUpdatePayload = {
           isApproved: true,
           isPremium: true,
-          updatedAt: serverTimestamp(),
+          lastPaymentTrxId: req.trxId || "",
+          premiumActivatedAt: serverTimestamp(),
         };
 
-        if (Array.isArray(pay.subjectIds) && pay.subjectIds.length > 0) {
-          userUpdate.allowedSubjects = arrayUnion(...pay.subjectIds);
+        if (Array.isArray(req.subjectIds) && req.subjectIds.length > 0) {
+          userUpdatePayload.allowedSubjects = arrayUnion(...req.subjectIds);
         }
 
-        await updateDoc(doc(db, "users", pay.userId), userUpdate).catch(
-          () => {},
-        );
+        await updateDoc(doc(db, "users", req.userId), userUpdatePayload);
       }
 
-      alert(
-        `"${pay.studentName}"-এর পেমেন্ট অনুমোদিত হয়েছে এবং প্রিমিয়াম কোর্স আনলক হয়েছে!`,
-      );
+      alert("পেমেন্ট অনুমোদিত হয়েছে এবং শিক্ষার্থীর প্রিমিয়াম অ্যাক্সেস চালু হয়েছে!");
     } catch (err) {
       alert("অনুমোদন করতে সমস্যা হয়েছে: " + err.message);
     } finally {
-      setProcessingId("");
+      setProcessingId(null);
     }
   };
 
-  const handleRejectPayment = async (payId) => {
+  // পেমেন্ট বাতিল (Reject) করা
+  const handleReject = async (req) => {
     if (
-      !window.confirm("আপনি কি এই পেমেন্ট রিকোয়েস্টটি বাতিল (Reject) করতে চান?")
-    )
+      !window.confirm(
+        `আপনি কি "${req.studentName}"-এর এই পেমেন্ট রিকোয়েস্টটি বাতিল (Reject) করতে চান?`,
+      )
+    ) {
       return;
-    setProcessingId(payId);
+    }
+
+    setProcessingId(req.id);
     try {
-      await updateDoc(doc(db, "paymentRequests", payId), {
+      await updateDoc(doc(db, "paymentRequests", req.id), {
         status: "rejected",
+        rejectedAt: serverTimestamp(),
       });
     } catch (err) {
-      alert("সমস্যা হয়েছে: " + err.message);
+      alert("বাতিল করতে সমস্যা হয়েছে: " + err.message);
     } finally {
-      setProcessingId("");
+      setProcessingId(null);
     }
   };
 
-  const handleDeletePayment = async (payId) => {
-    if (!window.confirm("এই পেমেন্ট রেকর্ডটি মুছে ফেলতে চান?")) return;
+  // রেকর্ড ডিলিট করা
+  const handleDelete = async (id) => {
+    if (!window.confirm("আপনি কি এই পেমেন্ট রেকর্ডটি স্থায়ীভাবে মুছে ফেলতে চান?")) {
+      return;
+    }
     try {
-      await deleteDoc(doc(db, "paymentRequests", payId));
+      await deleteDoc(doc(db, "paymentRequests", id));
     } catch (err) {
-      alert("ডিলিট করতে সমস্যা হয়েছে: " + err.message);
+      alert("মুছতে সমস্যা হয়েছে: " + err.message);
     }
   };
 
-  const filteredPayments =
-    filterStatus === "all"
-      ? payments
-      : payments.filter((p) => p.status === filterStatus);
+  const filteredRequests = requests.filter((r) =>
+    filterStatus === "all" ? true : (r.status || "pending") === filterStatus,
+  );
 
-  const pendingCount = payments.filter((p) => p.status === "pending").length;
+  const pendingCount = requests.filter(
+    (r) => (r.status || "pending") === "pending",
+  ).length;
+
+  const totalApprovedAmount = requests
+    .filter((r) => r.status === "approved")
+    .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
   return (
-    <div className="bg-white rounded-2xl border-2 border-[#000080]/15 p-4 sm:p-6 shadow-sm space-y-5 text-left">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+    <div className="space-y-4 text-left">
+      {/* উপরের সামারি ও ফিল্টার বার (Blue - Red - Yellow) */}
+      <div className="flex flex-col justify-between gap-4 border-2 border-t-4 border-[#000080]/20 border-t-red-600 bg-white p-4 shadow-md sm:p-5 md:flex-row md:items-center">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg sm:text-xl font-black text-[#000080]">
-              💳 প্রিমিয়াম কোর্স পেমেন্ট তালিকা ({payments.length}টি)
-            </h2>
-            {pendingCount > 0 && (
-              <span className="bg-red-600 text-yellow-300 text-xs font-black px-2.5 py-0.5 rounded-full animate-pulse">
-                {pendingCount}টি অপেক্ষমাণ
-              </span>
-            )}
-          </div>
-          <p className="text-xs font-medium text-slate-500 mt-0.5">
-            TrxID যাচাই করে "Approve & Unlock" বাটনে ক্লিক করলে শিক্ষার্থীর
-            অ্যাকাউন্ট স্বয়ংক্রিয়ভাবে সক্রিয় হবে।
+          <h2 className="text-base font-black text-[#000080] sm:text-lg">
+            💳 শিক্ষার্থী পেমেন্ট ভেরিফিকেশন ({requests.length}টি)
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-600">
+            বিকাশ, নগদ ও রকেট TrxID যাচাই করে এক ক্লিকেই কোর্স আনলক করুন।
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
-          {[
-            { id: "all", label: "সব" },
-            { id: "pending", label: "অপেক্ষমাণ" },
-            { id: "approved", label: "অনুমোদিত" },
-            { id: "rejected", label: "বাতিল" },
-          ].map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFilterStatus(f.id)}
-              className={`px-3 py-1.5 text-xs font-black rounded-lg  transition ${
-                filterStatus === f.id
-                  ? "bg-[#000080] text-yellow-300"
-                  : "text-slate-600 hover:bg-white"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="border border-amber-300 bg-amber-50 px-3 py-1.5 text-center">
+            <span className="block text-[10px] font-bold text-slate-600">
+              অপেক্ষমাণ (Pending)
+            </span>
+            <span className="text-sm font-black text-red-600">
+              {pendingCount}টি
+            </span>
+          </div>
+
+          <div className="border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-center">
+            <span className="block text-[10px] font-bold text-slate-600">
+              মোট অনুমোদিত আয়
+            </span>
+            <span className="text-sm font-black text-emerald-700">
+              ৳{totalApprovedAmount}
+            </span>
+          </div>
         </div>
       </div>
 
-      {filteredPayments.length === 0 ? (
-        <p className="text-center text-sm font-bold text-slate-500 py-10">
-          কোনো পেমেন্ট রিকোয়েস্ট পাওয়া যায়নি।
-        </p>
+      {/* স্ট্যাটাস ফিল্টার বাটন */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { id: "all", label: `সবগুলো (${requests.length})` },
+          { id: "pending", label: `⏳ পেন্ডিং (${pendingCount})` },
+          { id: "approved", label: "✅ অনুমোদিত" },
+          { id: "rejected", label: "❌ বাতিল" },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setFilterStatus(tab.id)}
+            className={`cursor-pointer border-2 px-3.5 py-1.5 text-xs font-black transition ${
+              filterStatus === tab.id
+                ? "border-[#000080] border-b-red-600 bg-[#000080] text-yellow-300"
+                : "border-slate-200 bg-white text-[#000080] hover:border-[#000080]"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* পেমেন্ট তালিকা */}
+      {loading ? (
+        <div className="border border-slate-200 bg-white p-8 text-center text-xs font-black text-[#000080]">
+          পেমেন্ট তথ্য লোড হচ্ছে...
+        </div>
+      ) : filteredRequests.length === 0 ? (
+        <div className="border-2 border-dashed border-slate-300 bg-white p-10 text-center text-xs font-bold text-slate-500">
+          এই ক্যাটাগরিতে কোনো পেমেন্ট রিকোয়েস্ট পাওয়া যায়নি।
+        </div>
       ) : (
-        <div className="overflow-x-auto border border-slate-200 rounded-xl">
-          <table className="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr className="bg-linear-to-r from-[#000080] to-indigo-900 text-white text-[11px] font-black uppercase">
-                <th className="py-3 px-4">শিক্ষার্থী</th>
-                <th className="py-3 px-3">কোর্স ও ফি</th>
-                <th className="py-3 px-3">মাধ্যম ও নম্বর</th>
-                <th className="py-3 px-3">TrxID</th>
-                <th className="py-3 px-3">স্ট্যাটাস</th>
-                <th className="py-3 px-4 text-right">অ্যাকশন</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200 bg-white">
-              {filteredPayments.map((pay) => (
-                <tr key={pay.id} className="hover:bg-blue-50/40">
-                  <td className="py-3 px-4">
-                    <div className="font-black text-[#000080]">
-                      {pay.studentName}
-                    </div>
-                    <div className="text-[11px] text-slate-500">
-                      {pay.userEmail || pay.studentClass || "—"}
-                    </div>
-                  </td>
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+          {filteredRequests.map((req) => {
+            const status = req.status || "pending";
+            const isBusy = processingId === req.id;
 
-                  <td className="py-3 px-3">
-                    <div className="font-bold text-slate-800 max-w-[200px] truncate">
-                      {pay.courseTitle}
+            return (
+              <div
+                key={req.id}
+                className="flex flex-col justify-between gap-3 border-2 border-l-4 border-[#000080]/15 border-l-red-600 bg-white p-4 shadow-xs"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="block truncate text-sm font-black text-[#000080]">
+                        {req.studentName}
+                      </span>
+                      <span className="block truncate text-[11px] text-slate-500">
+                        ✉️ {req.userEmail || "ইমেইল নেই"}{" "}
+                        {req.studentClass && `• 🎓 ${req.studentClass}`}
+                      </span>
                     </div>
-                    <span className="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black px-2 py-0.5 mt-0.5">
-                      ৳{pay.amount}
+
+                    <span
+                      className={`shrink-0 px-2 py-0.5 text-[10px] font-black uppercase ${
+                        status === "approved"
+                          ? "border border-emerald-300 bg-emerald-100 text-emerald-800"
+                          : status === "rejected"
+                            ? "border border-red-300 bg-red-100 text-red-700"
+                            : "border border-red-600 bg-yellow-300 text-[#000080]"
+                      }`}
+                    >
+                      {status === "approved"
+                        ? "✓ অনুমোদিত"
+                        : status === "rejected"
+                          ? "✕ বাতিল"
+                          : "⏳ পেন্ডিং"}
                     </span>
-                  </td>
+                  </div>
 
-                  <td className="py-3 px-3 text-xs">
-                    <div className="font-black text-[#000080]">
-                      {pay.method}
-                    </div>
-                    <div className="font-bold text-slate-600">
-                      {pay.senderNumber}
-                    </div>
-                  </td>
-
-                  <td className="py-3 px-3">
-                    <span className="bg-amber-50 text-amber-950 border border-amber-300 font-mono text-xs font-black px-2.5 py-1">
-                      {pay.trxId}
+                  {/* কোর্স ও টাকার পরিমাণ */}
+                  <div className="flex items-center justify-between gap-2 border border-blue-200 bg-blue-50/70 p-2.5">
+                    <span className="line-clamp-1 text-xs font-bold text-[#000080]">
+                      📦{" "}
+                      {req.packageTitle || req.courseTitle || "প্রিমিয়াম প্যাকেজ"}
                     </span>
-                  </td>
+                    <span className="shrink-0 text-sm font-black text-red-600">
+                      ৳{req.amount}
+                    </span>
+                  </div>
 
-                  <td className="py-3 px-3">
-                    {pay.status === "approved" ? (
-                      <span className="bg-emerald-100 text-emerald-800 text-xs font-black px-2.5 py-1 rounded-full">
-                        ✅ অনুমোদিত
+                  {/* পেমেন্ট মাধ্যম ও TrxID */}
+                  <div className="grid grid-cols-3 gap-1.5 border border-amber-200 bg-amber-50/80 p-2 text-[11px]">
+                    <div>
+                      <span className="block text-[9px] font-bold text-slate-500">
+                        মাধ্যম
                       </span>
-                    ) : pay.status === "rejected" ? (
-                      <span className="bg-red-100 text-red-700 text-xs font-black px-2.5 py-1 rounded-full">
-                        ❌ বাতিল
+                      <span className="font-black text-[#000080]">
+                        {req.method}
                       </span>
-                    ) : (
-                      <span className="bg-amber-100 text-amber-800 text-xs font-black px-2.5 py-1 rounded-full">
-                        ⏳ অপেক্ষমাণ
+                    </div>
+                    <div>
+                      <span className="block text-[9px] font-bold text-slate-500">
+                        সেন্ডার নম্বর
                       </span>
-                    )}
-                  </td>
+                      <span className="font-black text-emerald-700">
+                        {req.senderNumber}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[9px] font-bold text-slate-500">
+                        TrxID
+                      </span>
+                      <span className="font-black text-red-600 select-all">
+                        {req.trxId}
+                      </span>
+                    </div>
+                  </div>
+                </div>
 
-                  <td className="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
-                    {pay.status === "pending" && (
-                      <>
-                        <button
-                          type="button"
-                          disabled={processingId === pay.id}
-                          onClick={() => handleApprovePayment(pay)}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-3 py-1.5 rounded-lg  transition"
-                        >
-                          ✓ Approve & Unlock
-                        </button>
-                        <button
-                          type="button"
-                          disabled={processingId === pay.id}
-                          onClick={() => handleRejectPayment(pay.id)}
-                          className="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-black px-2.5 py-1.5 rounded-lg "
-                        >
-                          Reject
-                        </button>
-                      </>
-                    )}
+                {/* অ্যাকশন বাটনসমূহ */}
+                <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2">
+                  {status !== "approved" && (
                     <button
                       type="button"
-                      onClick={() => handleDeletePayment(pay.id)}
-                      className="bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-black px-2.5 py-1.5 rounded-lg  transition"
+                      disabled={isBusy}
+                      onClick={() => handleApprove(req)}
+                      className="cursor-pointer border-b-2 border-[#000080] bg-emerald-600 px-3.5 py-1.5 text-xs font-black text-white transition hover:bg-emerald-700"
                     >
-                      ✕
+                      {isBusy ? "..." : "✓ অনুমোদন ও আনলক"}
                     </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  )}
+
+                  {status === "pending" && (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => handleReject(req)}
+                      className="cursor-pointer border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-black text-amber-900 transition hover:bg-amber-200"
+                    >
+                      বাতিল
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => handleDelete(req.id)}
+                    className="cursor-pointer bg-red-600 px-2.5 py-1.5 text-xs font-black text-white transition hover:bg-red-700"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

@@ -32,11 +32,11 @@ export default function StudentQuizNavbar({
       : validSubjects;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 w-full bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] border-b border-amber-400/30 shadow-md backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2">
+    <header className="fixed top-0 right-0 left-0 z-50 w-full border-b border-amber-400/30 bg-linear-to-r from-[#000070] via-[#000080] to-[#0a1960] shadow-md backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 lg:px-8">
         {/* বাম পাশ: ব্র্যান্ড নাম ও নিচে স্মার্ট পোর্টালের পাশে শ্রেণি ব্যাজ */}
-        <div className="flex items-center gap-2.5 min-w-0 shrink">
-          <div className="text-left min-w-0">
+        <div className="flex min-w-0 shrink items-center gap-2.5">
+          <div className="min-w-0 text-left">
             <MedhaPulseLogo
               subtitle="স্মার্ট লার্নিং পোর্টাল"
               userClass={!isAdmin ? "" : ""}
@@ -46,11 +46,11 @@ export default function StudentQuizNavbar({
         </div>
 
         {/* ডান পাশ: ডেস্কটপ ও ট্যাবলেট বাটনসমূহ */}
-        <div className="hidden md:flex items-center gap-2 lg:gap-2.5 shrink-0">
+        <div className="hidden shrink-0 items-center gap-2 md:flex lg:gap-2.5">
           <button
             type="button"
             onClick={onOpenPayment}
-            className="inline-flex items-center gap-1 text-xs lg:text-sm bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-red-600 hover:to-red-700 text-[#000080] hover:text-yellow-300 font-black px-3 lg:px-3.5 py-2 rounded-xl transition  whitespace-nowrap shadow-xs"
+            className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 px-3 py-2 text-xs font-black whitespace-nowrap text-[#000080] shadow-xs transition hover:from-red-600 hover:to-red-700 hover:text-yellow-300 lg:px-3.5 lg:text-sm"
           >
             💎 প্রিমিয়াম কোর্স
           </button>
@@ -58,7 +58,7 @@ export default function StudentQuizNavbar({
           <button
             type="button"
             onClick={() => navigate("/results")}
-            className="inline-flex items-center gap-1 text-xs lg:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition  whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold whitespace-nowrap text-white transition hover:bg-white/20 lg:px-3.5 lg:text-sm"
           >
             📊 ফলাফল ও উত্তরপত্র
           </button>
@@ -71,26 +71,26 @@ export default function StudentQuizNavbar({
                 setSubjectDropdownOpen((prev) => !prev);
                 setThreeDotOpen(false);
               }}
-              className="inline-flex items-center gap-1 text-xs lg:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition  whitespace-nowrap"
+              className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold whitespace-nowrap text-white transition hover:bg-white/20 lg:px-3.5 lg:text-sm"
             >
               <span>📚 বিষয় তালিকা</span>
               <span className="text-[10px] text-amber-300">▼</span>
             </button>
 
             {subjectDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-76 sm:w-84 bg-white rounded-none border-2 border-[#000080] border-b-4 border-b-red-600 shadow-[0_22px_50px_-10px_rgba(0,0,128,0.45)] z-50 overflow-hidden text-left">
-                <div className="w-full h-1.5 flex">
+              <div className="absolute right-0 z-50 mt-2 w-76 overflow-hidden rounded-none border-2 border-b-4 border-[#000080] border-b-red-600 bg-white text-left shadow-[0_22px_50px_-10px_rgba(0,0,128,0.45)] sm:w-84">
+                <div className="flex h-1.5 w-full">
                   <div className="flex-1 bg-red-600" />
                   <div className="flex-1 bg-yellow-400" />
                   <div className="flex-1 bg-[#000080]" />
                   <div className="flex-1 bg-orange-500" />
                 </div>
 
-                <div className="bg-linear-to-r from-[#000080] via-blue-900 to-red-800 px-4 py-2.5 flex items-center justify-between border-b-2 border-yellow-400">
-                  <span className="text-white font-black text-sm">
+                <div className="flex items-center justify-between border-b-2 border-yellow-400 bg-linear-to-r from-[#000080] via-blue-900 to-red-800 px-4 py-2.5">
+                  <span className="text-sm font-black text-white">
                     বিষয় নির্বাচন করুন
                   </span>
-                  <span className="bg-orange-500 text-white text-xs font-black px-2.5 py-0.5">
+                  <span className="bg-orange-500 px-2.5 py-0.5 text-xs font-black text-white">
                     {permittedSubjects.length}টি
                   </span>
                 </div>
@@ -101,13 +101,13 @@ export default function StudentQuizNavbar({
                     onResetAll();
                     setSubjectDropdownOpen(false);
                   }}
-                  className="w-full px-4 py-2.5 bg-yellow-50 hover:bg-orange-500 text-[#000080] hover:text-white border-b-2 border-blue-100 flex items-center gap-2.5 text-xs sm:text-sm font-black transition "
+                  className="flex w-full items-center gap-2.5 border-b-2 border-blue-100 bg-yellow-50 px-4 py-2.5 text-xs font-black text-[#000080] transition hover:bg-orange-500 hover:text-white sm:text-sm"
                 >
                   <span>🏠</span>
                   <span>সকল বিষয়ের মূল পাতা</span>
                 </button>
 
-                <div className="max-h-[60vh] overflow-y-auto divide-y divide-blue-100 pb-3">
+                <div className="max-h-[60vh] divide-y divide-blue-100 overflow-y-auto pb-3">
                   {permittedSubjects.length === 0 ? (
                     <div className="p-6 text-center text-xs font-bold text-slate-500">
                       এখনো কোনো বিষয়ের অ্যাক্সেস দেওয়া হয়নি।
@@ -123,18 +123,18 @@ export default function StudentQuizNavbar({
                             onSelectSubject(sub);
                             setSubjectDropdownOpen(false);
                           }}
-                          className={`w-full px-4 py-3 flex items-center justify-between gap-3 transition  text-left ${
+                          className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition ${
                             isActive
-                              ? "bg-yellow-50 border-l-4 border-l-red-600"
+                              ? "border-l-4 border-l-red-600 bg-yellow-50"
                               : "bg-white hover:bg-blue-50"
                           }`}
                         >
-                          <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <span className="w-8 h-8 bg-[#000080] text-yellow-300 font-black text-xs flex items-center justify-center shrink-0">
+                          <div className="flex min-w-0 flex-1 items-center gap-3">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#000080] text-xs font-black text-yellow-300">
                               {sub.badge ||
                                 (sub.title || "S").charAt(0).toUpperCase()}
                             </span>
-                            <span className="text-sm font-extrabold text-[#000080] truncate">
+                            <span className="truncate text-sm font-extrabold text-[#000080]">
                               {sub.title}
                             </span>
                           </div>
@@ -152,7 +152,7 @@ export default function StudentQuizNavbar({
           <button
             type="button"
             onClick={() => navigate("/books")}
-            className="inline-flex items-center gap-1 text-xs lg:text-sm bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-semibold px-3 lg:px-3.5 py-2 rounded-xl transition  whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/40 bg-emerald-500/20 px-3 py-2 text-xs font-semibold whitespace-nowrap text-emerald-200 transition hover:bg-emerald-500/30 lg:px-3.5 lg:text-sm"
           >
             📖 বই ও গাইড
           </button>
@@ -178,14 +178,14 @@ export default function StudentQuizNavbar({
               }}
               title="আরও অপশন"
               aria-label="আরও অপশন"
-              className="w-9 h-9 bg-white/12 hover:bg-amber-400 border border-white/25 text-amber-300 hover:text-[#000080] rounded-full flex items-center justify-center font-black text-lg transition  shrink-0"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/12 text-lg font-black text-amber-300 transition hover:bg-amber-400 hover:text-[#000080]"
             >
               ⋮
             </button>
 
             {threeDotOpen && (
-              <div className="absolute right-0 mt-2 w-56 bg-white border-2 border-[#000080] border-b-4 border-b-red-600 shadow-2xl z-50 overflow-hidden text-left divide-y divide-slate-100">
-                <div className="w-full h-1 flex">
+              <div className="absolute right-0 z-50 mt-2 w-56 divide-y divide-slate-100 overflow-hidden border-2 border-b-4 border-[#000080] border-b-red-600 bg-white text-left shadow-2xl">
+                <div className="flex h-1 w-full">
                   <div className="flex-1 bg-[#000080]" />
                   <div className="flex-1 bg-yellow-400" />
                   <div className="flex-1 bg-red-600" />
@@ -198,7 +198,7 @@ export default function StudentQuizNavbar({
                       setThreeDotOpen(false);
                       navigate("/admin");
                     }}
-                    className="w-full px-4 py-2.5 hover:bg-emerald-50 text-emerald-800 text-xs font-black flex items-center gap-2.5 transition-all hover:translate-x-1 "
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-xs font-black text-emerald-800 transition-all hover:translate-x-1 hover:bg-emerald-50"
                   >
                     <span>⚙️</span>
                     <span>অ্যাডমিন প্যানেল</span>
@@ -211,7 +211,7 @@ export default function StudentQuizNavbar({
                     setThreeDotOpen(false);
                     navigate("/leaderboard");
                   }}
-                  className="w-full px-4 py-3 hover:bg-amber-50 text-[#000080] text-xs font-black flex items-center gap-2.5 transition-all hover:translate-x-1 "
+                  className="flex w-full items-center gap-2.5 px-4 py-3 text-xs font-black text-[#000080] transition-all hover:translate-x-1 hover:bg-amber-50"
                 >
                   <span>🏆</span>
                   <span>লিডারবোর্ড র‍্যাঙ্কিং</span>
@@ -223,7 +223,7 @@ export default function StudentQuizNavbar({
                     setThreeDotOpen(false);
                     navigate(isAdmin ? "/admin/profile" : "/profile");
                   }}
-                  className="w-full px-4 py-3 hover:bg-blue-50 text-[#000080] text-xs font-black flex items-center gap-2.5 transition-all hover:translate-x-1 "
+                  className="flex w-full items-center gap-2.5 px-4 py-3 text-xs font-black text-[#000080] transition-all hover:translate-x-1 hover:bg-blue-50"
                 >
                   <span>👤</span>
                   <span>আমার প্রোফাইল</span>
@@ -235,7 +235,7 @@ export default function StudentQuizNavbar({
                     setThreeDotOpen(false);
                     onLogout();
                   }}
-                  className="w-full px-4 py-3 bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-black flex items-center gap-2.5 transition "
+                  className="flex w-full items-center gap-2.5 bg-red-50 px-4 py-3 text-xs font-black text-red-700 transition hover:bg-red-600 hover:text-white"
                 >
                   <span>⏻</span>
                   <span>লগআউট করুন</span>
@@ -245,7 +245,7 @@ export default function StudentQuizNavbar({
           </div>
         </div>
         {/* মোবাইল স্ক্রিনে নোটিফিকেশন বেল ও থ্রি-লাইন বাটন */}
-        <div className="flex md:hidden items-center gap-2 shrink-0">
+        <div className="flex shrink-0 items-center gap-2 md:hidden">
           <QuizNotificationBell
             validQuizBanks={allowedQuizBanksForNotif}
             subjectPdfs={allowedPdfsForNotif}
@@ -261,7 +261,7 @@ export default function StudentQuizNavbar({
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label="মেনু খুলুন"
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 border border-white/15 font-black transition "
+            className="rounded-xl border border-white/15 bg-white/10 p-2 font-black text-amber-300 transition hover:bg-white/20"
           >
             {mobileMenuOpen ? "✕" : "☰"}
           </button>
@@ -270,14 +270,14 @@ export default function StudentQuizNavbar({
 
       {/* মোবাইল ড্রপডাউন মেনু তালিকা */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#000066] border-t border-white/15 px-4 pt-3 pb-4 space-y-2 shadow-xl text-left">
+        <div className="space-y-2 border-t border-white/15 bg-[#000066] px-4 pt-3 pb-4 text-left shadow-xl md:hidden">
           <button
             type="button"
             onClick={() => {
               setMobileMenuOpen(false);
               onOpenPayment();
             }}
-            className="w-full text-left flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-[#000080] font-black text-sm "
+            className="flex w-full items-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 px-4 py-3 text-left text-sm font-black text-[#000080]"
           >
             <span>💎</span>
             <span>প্রিমিয়াম কোর্স কিনুন</span>
@@ -290,7 +290,7 @@ export default function StudentQuizNavbar({
                 setMobileMenuOpen(false);
                 navigate("/admin");
               }}
-              className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-semibold text-sm "
+              className="flex w-full items-center gap-2.5 rounded-xl bg-emerald-500/20 px-4 py-2.5 text-left text-sm font-semibold text-emerald-300"
             >
               <span>⚙️</span>
               <span>অ্যাডমিন প্যানেল</span>
@@ -303,27 +303,27 @@ export default function StudentQuizNavbar({
               setMobileMenuOpen(false);
               navigate("/results");
             }}
-            className="w-full text-left flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition "
+            className="flex w-full items-center gap-2.5 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-left text-sm font-semibold text-white transition hover:bg-white/15"
           >
             <span>📊</span>
             <span>ফলাফল ও উত্তরপত্র</span>
           </button>
 
           {/* মোবাইল বিষয় তালিকা ড্রপডাউন */}
-          <div className="bg-white/5 rounded-2xl overflow-hidden border border-white/15">
+          <div className="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
             <button
               type="button"
               onClick={() => setMobileSubjectDropdownOpen((prev) => !prev)}
-              className="w-full text-left flex items-center justify-between px-4 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-sm transition "
+              className="flex w-full items-center justify-between bg-white/10 px-4 py-3 text-left text-sm font-bold text-white transition hover:bg-white/15"
             >
               <span>📚 বিষয় তালিকা</span>
-              <span className="text-amber-300 text-xs">
+              <span className="text-xs text-amber-300">
                 {mobileSubjectDropdownOpen ? "▲" : "▼"}
               </span>
             </button>
 
             {mobileSubjectDropdownOpen && (
-              <div className="bg-[#000055] border-t border-white/15 px-2.5 py-2.5 space-y-1.5 max-h-60 overflow-y-auto">
+              <div className="max-h-60 space-y-1.5 overflow-y-auto border-t border-white/15 bg-[#000055] px-2.5 py-2.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -331,7 +331,7 @@ export default function StudentQuizNavbar({
                     setMobileSubjectDropdownOpen(false);
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full text-left px-3 py-2 bg-emerald-600/25 text-amber-300 text-xs font-extrabold "
+                  className="w-full bg-emerald-600/25 px-3 py-2 text-left text-xs font-extrabold text-amber-300"
                 >
                   🏠 সকল বিষয়ের মূল পাতা
                 </button>
@@ -345,10 +345,10 @@ export default function StudentQuizNavbar({
                       setMobileSubjectDropdownOpen(false);
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2 text-xs font-bold transition  ${
+                    className={`w-full px-3 py-2 text-left text-xs font-bold transition ${
                       selectedSubject?.id === sub.id
-                        ? "bg-amber-400 text-gray-950 font-black"
-                        : "bg-white/5 hover:bg-white/15 text-slate-100"
+                        ? "bg-amber-400 font-black text-gray-950"
+                        : "bg-white/5 text-slate-100 hover:bg-white/15"
                     }`}
                   >
                     {sub.title}
@@ -364,7 +364,7 @@ export default function StudentQuizNavbar({
               setMobileMenuOpen(false);
               navigate("/books");
             }}
-            className="w-full text-left flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition "
+            className="flex w-full items-center gap-2.5 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-left text-sm font-semibold text-white transition hover:bg-white/15"
           >
             <span>📖</span>
             <span>পাঠ্যবই ও গাইড বই</span>
@@ -376,7 +376,7 @@ export default function StudentQuizNavbar({
               setMobileMenuOpen(false);
               navigate("/leaderboard");
             }}
-            className="w-full text-left flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-yellow-300 font-semibold text-sm transition "
+            className="flex w-full items-center gap-2.5 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-left text-sm font-semibold text-yellow-300 transition hover:bg-white/15"
           >
             <span>🏆</span>
             <span>লিডারবোর্ড র‍্যাঙ্কিং</span>
@@ -388,7 +388,7 @@ export default function StudentQuizNavbar({
               setMobileMenuOpen(false);
               navigate(isAdmin ? "/admin/profile" : "/profile");
             }}
-            className="w-full text-left flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition "
+            className="flex w-full items-center gap-2.5 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-left text-sm font-semibold text-white transition hover:bg-white/15"
           >
             <span>👤</span>
             <span>আমার প্রোফাইল</span>
@@ -400,7 +400,7 @@ export default function StudentQuizNavbar({
               setMobileMenuOpen(false);
               onLogout();
             }}
-            className="w-full py-2.5 rounded-xl bg-red-600 text-white font-black text-sm mt-2 "
+            className="mt-2 w-full rounded-xl bg-red-600 py-2.5 text-sm font-black text-white"
           >
             ⏻ লগআউট
           </button>

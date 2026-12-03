@@ -52,306 +52,299 @@ function getDisplayChapterTitle(quizBank, activeSubject) {
     .trim();
 }
 export default function AdminQuestionManagerSection({
-    activeSubject,
-    selectedQuizBank,
-    questions = [],
-    onEditQuestion,
-  }) {
-    const [importMode, setImportMode] = useState("paste");
-    const [jsonText, setJsonText] = useState("");
-    const [searchQuery, setSearchQuery] = useState("");
-    const [uploading, setUploading] = useState(false);
+  activeSubject,
+  selectedQuizBank,
+  questions = [],
+  onEditQuestion,
+}) {
+  const [importMode, setImportMode] = useState("paste");
+  const [jsonText, setJsonText] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [uploading, setUploading] = useState(false);
 
-    if (!activeSubject || !selectedQuizBank) return null;
+  if (!activeSubject || !selectedQuizBank) return null;
 
-    const bankQuestions = questions.filter(
-      (q) => q.quizId === selectedQuizBank.id,
-    );
+  const bankQuestions = questions.filter(
+    (q) => q.quizId === selectedQuizBank.id,
+  );
 
-    const filteredQuestions = bankQuestions.filter((q) =>
-      (q.question || "").toLowerCase().includes(searchQuery.toLowerCase()),
-    );
+  const filteredQuestions = bankQuestions.filter((q) =>
+    (q.question || "").toLowerCase().includes(searchQuery.toLowerCase()),
+  );
 
-    const handleJsonFileUpload = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setJsonText(event.target?.result || "");
-      };
-      reader.readAsText(file);
+  const handleJsonFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setJsonText(event.target?.result || "");
     };
-    const handleSaveJsonQuestions = async () => {
-      if (!jsonText.trim()) {
-        alert("অনুগ্রহ করে JSON কোড পেস্ট করুন অথবা ফাইল নির্বাচন করুন।");
-        return;
+    reader.readAsText(file);
+  };
+  const handleSaveJsonQuestions = async () => {
+    if (!jsonText.trim()) {
+      alert("অনুগ্রহ করে JSON কোড পেস্ট করুন অথবা ফাইল নির্বাচন করুন।");
+      return;
+    }
+
+    let parsed = [];
+    try {
+      parsed = JSON.parse(jsonText.trim());
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error("Invalid format");
       }
+    } catch {
+      alert("JSON ফরম্যাট সঠিক নয়! অনুগ্রহ করে কমা ও ব্র্যাকেট চেক করুন।");
+      return;
+    }
 
-      let parsed = [];
-      try {
-        parsed = JSON.parse(jsonText.trim());
-        if (!Array.isArray(parsed) || parsed.length === 0) {
-          throw new Error("Invalid format");
-        }
-      } catch {
-        alert("JSON ফরম্যাট সঠিক নয়! অনুগ্রহ করে কমা ও ব্র্যাকেট চেক করুন।");
-        return;
-      }
+    setUploading(true);
+    try {
+      const chapterTitle = getDisplayChapterTitle(
+        selectedQuizBank,
+        activeSubject,
+      );
+      const chunkSize = 400;
 
-      setUploading(true);
-      try {
-        const chapterTitle = getDisplayChapterTitle(
-          selectedQuizBank,
-          activeSubject,
-        );
-        const chunkSize = 400;
+      for (let i = 0; i < parsed.length; i += chunkSize) {
+        const batch = writeBatch(db);
+        parsed.slice(i, i + chunkSize).forEach((item) => {
+          // আপনার ডাটাবেসের আসল কালেকশন নাম "quizzes" ব্যবহার করা হয়েছে
+          const ref = doc(collection(db, "quizzes"));
+          const ansIdx = Number(item.answer ?? item.correctAnswer ?? 0);
 
-        for (let i = 0; i < parsed.length; i += chunkSize) {
-          const batch = writeBatch(db);
-          parsed.slice(i, i + chunkSize).forEach((item) => {
-            // আপনার ডাটাবেসের আসল কালেকশন নাম "quizzes" ব্যবহার করা হয়েছে
-            const ref = doc(collection(db, "quizzes"));
-            const ansIdx = Number(item.answer ?? item.correctAnswer ?? 0);
-
-            batch.set(ref, {
-              subjectId: activeSubject.id || "",
-              quizId: selectedQuizBank.id || "",
-              chapter: String(item.chapter || chapterTitle || ""),
-              question: String(item.question || ""),
-              options: Array.isArray(item.options)
-                ? item.options.map(String)
-                : [],
-              answer: isNaN(ansIdx) ? 0 : ansIdx,
-              correctAnswer: isNaN(ansIdx) ? 0 : ansIdx,
-              createdAt: serverTimestamp(),
-            });
+          batch.set(ref, {
+            subjectId: activeSubject.id || "",
+            quizId: selectedQuizBank.id || "",
+            chapter: String(item.chapter || chapterTitle || ""),
+            question: String(item.question || ""),
+            options: Array.isArray(item.options)
+              ? item.options.map(String)
+              : [],
+            answer: isNaN(ansIdx) ? 0 : ansIdx,
+            correctAnswer: isNaN(ansIdx) ? 0 : ansIdx,
+            createdAt: serverTimestamp(),
           });
-          await batch.commit();
-        }
-
-        alert(
-          `সফলভাবে ${parsed.length}টি প্রশ্ন "${chapterTitle}"-এ যুক্ত হয়েছে!`,
-        );
-        setJsonText("");
-      } catch (err) {
-        console.error("Question upload error:", err);
-        alert(`প্রশ্ন আপলোড করতে সমস্যা হয়েছে:\n${err.message}`);
-      } finally {
-        setUploading(false);
+        });
+        await batch.commit();
       }
-    };
 
-    const handleDeleteQuestion = async (qId) => {
-      if (!window.confirm("আপনি কি এই প্রশ্নটি ডিলিট করতে চান?")) return;
-      try {
-        // আপনার ডাটাবেসের আসল কালেকশন নাম "quizzes" ব্যবহার করা হয়েছে
-        await deleteDoc(doc(db, "quizzes", qId));
-      } catch (err) {
-        console.error(err);
-        alert("ডিলিট করতে সমস্যা হয়েছে।");
-      }
-    };
-    
-    return (
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start mb-8 text-left">
-        <div className="lg:col-span-5 bg-white border-2 border-[#000080]/20 border-b-4 border-b-[#000080] shadow-md overflow-hidden">
-          <div className="w-full h-1.5 flex">
-            <div className="flex-1 bg-[#000080]" />
-            <div className="flex-1 bg-yellow-400" />
-            <div className="flex-1 bg-red-600" />
+      alert(`সফলভাবে ${parsed.length}টি প্রশ্ন "${chapterTitle}"-এ যুক্ত হয়েছে!`);
+      setJsonText("");
+    } catch (err) {
+      console.error("Question upload error:", err);
+      alert(`প্রশ্ন আপলোড করতে সমস্যা হয়েছে:\n${err.message}`);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleDeleteQuestion = async (qId) => {
+    if (!window.confirm("আপনি কি এই প্রশ্নটি ডিলিট করতে চান?")) return;
+    try {
+      // আপনার ডাটাবেসের আসল কালেকশন নাম "quizzes" ব্যবহার করা হয়েছে
+      await deleteDoc(doc(db, "quizzes", qId));
+    } catch (err) {
+      console.error(err);
+      alert("ডিলিট করতে সমস্যা হয়েছে।");
+    }
+  };
+
+  return (
+    <div className="mb-8 grid grid-cols-1 items-start gap-5 text-left lg:grid-cols-12">
+      <div className="overflow-hidden border-2 border-b-4 border-[#000080]/20 border-b-[#000080] bg-white shadow-md lg:col-span-5">
+        <div className="flex h-1.5 w-full">
+          <div className="flex-1 bg-[#000080]" />
+          <div className="flex-1 bg-yellow-400" />
+          <div className="flex-1 bg-red-600" />
+        </div>
+
+        <div className="space-y-4 p-5">
+          <div className="border-b-2 border-blue-100 pb-3">
+            <span className="mb-1 inline-block bg-orange-100 px-2.5 py-0.5 text-[11px] font-black text-orange-800">
+              {activeSubject.title} —{" "}
+              {getDisplayChapterTitle(selectedQuizBank, activeSubject)}
+            </span>
+            <h3 className="text-lg font-black text-[#000080] sm:text-xl">
+              নতুন প্রশ্ন যোগ করুন
+            </h3>
           </div>
 
-          <div className="p-5 space-y-4">
-            <div className="border-b-2 border-blue-100 pb-3">
-              <span className="inline-block bg-orange-100 text-orange-800 text-[11px] font-black px-2.5 py-0.5 mb-1">
-                {activeSubject.title} —{" "}
-                {getDisplayChapterTitle(selectedQuizBank, activeSubject)}
+          <div className="space-y-3.5 border-2 border-slate-200 bg-slate-50 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-black text-[#000080] sm:text-sm">
+                ⚡ JSON প্রশ্ন ইমপোর্ট (পেস্ট বা ফাইল)
               </span>
-              <h3 className="text-lg sm:text-xl font-black text-[#000080]">
-                নতুন প্রশ্ন যোগ করুন
-              </h3>
-            </div>
-
-            <div className="bg-slate-50 border-2 border-slate-200 p-4 space-y-3.5">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs sm:text-sm font-black text-[#000080]">
-                  ⚡ JSON প্রশ্ন ইমপোর্ট (পেস্ট বা ফাইল)
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setImportMode("paste");
-                    setJsonText(SAMPLE_LATEX_JSON);
-                  }}
-                  className="bg-amber-400 hover:bg-amber-300 text-[#000080] text-[10px] font-black px-2.5 py-1 border-b-2 border-red-600  transition"
-                >
-                  📋 LaTeX উদাহরণ বসান
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setImportMode("paste")}
-                  className={`flex-1 py-2 text-xs font-black border-b-2  transition ${
-                    importMode === "paste"
-                      ? "bg-[#000080] text-yellow-300 border-red-600"
-                      : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
-                  }`}
-                >
-                  📝 টেক্সট পেস্ট করুন
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setImportMode("file")}
-                  className={`flex-1 py-2 text-xs font-black border-b-2  transition ${
-                    importMode === "file"
-                      ? "bg-[#000080] text-yellow-300 border-red-600"
-                      : "bg-white text-[#000080] border-slate-300 hover:bg-blue-50"
-                  }`}
-                >
-                  📁 ফাইল আপলোড (.json)
-                </button>
-              </div>
-
-              {importMode === "file" && (
-                <input
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={handleJsonFileUpload}
-                  className="w-full bg-white border-2 border-blue-200 p-2 text-xs font-bold text-[#000080] "
-                />
-              )}
-
-              <textarea
-                rows={8}
-                value={jsonText}
-                onChange={(e) => setJsonText(e.target.value)}
-                placeholder="এখানে JSON অ্যারে পেস্ট করুন..."
-                className="w-full bg-slate-900 text-emerald-300 font-mono text-xs p-3 border-2 border-[#000080] focus:outline-none"
-              />
 
               <button
                 type="button"
-                disabled={uploading}
-                onClick={handleSaveJsonQuestions}
-                className="w-full bg-linear-to-r from-[#000080] to-indigo-800 hover:from-red-600 hover:to-orange-600 text-yellow-300 hover:text-white text-xs sm:text-sm font-black py-3 border-b-2 border-yellow-400 shadow-md  transition-all disabled:opacity-50"
+                onClick={() => {
+                  setImportMode("paste");
+                  setJsonText(SAMPLE_LATEX_JSON);
+                }}
+                className="border-b-2 border-red-600 bg-amber-400 px-2.5 py-1 text-[10px] font-black text-[#000080] transition hover:bg-amber-300"
               >
-                {uploading
-                  ? "প্রশ্ন সেভ হচ্ছে..."
-                  : "🚀 সব প্রশ্ন ডাটাবেসে যুক্ত করুন"}
+                📋 LaTeX উদাহরণ বসান
               </button>
             </div>
-          </div>
-        </div>
 
-        <div className="lg:col-span-7 bg-white border-2 border-[#000080]/20 border-b-4 border-b-red-600 shadow-md overflow-hidden">
-          <div className="w-full h-1.5 flex">
-            <div className="flex-1 bg-red-600" />
-            <div className="flex-1 bg-yellow-400" />
-            <div className="flex-1 bg-[#000080]" />
-          </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setImportMode("paste")}
+                className={`flex-1 border-b-2 py-2 text-xs font-black transition ${
+                  importMode === "paste"
+                    ? "border-red-600 bg-[#000080] text-yellow-300"
+                    : "border-slate-300 bg-white text-[#000080] hover:bg-blue-50"
+                }`}
+              >
+                📝 টেক্সট পেস্ট করুন
+              </button>
 
-          <div className="p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b-2 border-blue-100 pb-3.5">
-              <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-black text-[#000080]">
-                  প্রশ্ন তালিকা ({bankQuestions.length}টি)
-                </h3>
-                <span className="bg-yellow-400 text-[#000080] text-[10px] font-black px-2 py-0.5">
-                  LaTeX Active
-                </span>
-              </div>
+              <button
+                type="button"
+                onClick={() => setImportMode("file")}
+                className={`flex-1 border-b-2 py-2 text-xs font-black transition ${
+                  importMode === "file"
+                    ? "border-red-600 bg-[#000080] text-yellow-300"
+                    : "border-slate-300 bg-white text-[#000080] hover:bg-blue-50"
+                }`}
+              >
+                📁 ফাইল আপলোড (.json)
+              </button>
+            </div>
 
+            {importMode === "file" && (
               <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="প্রশ্ন খুঁজুন..."
-                className="bg-slate-50 border-2 border-slate-200 focus:border-[#000080] px-3 py-1.5 text-xs font-bold text-[#000080] focus:outline-none w-full sm:w-56"
+                type="file"
+                accept=".json,application/json"
+                onChange={handleJsonFileUpload}
+                className="w-full border-2 border-blue-200 bg-white p-2 text-xs font-bold text-[#000080]"
               />
-            </div>
+            )}
 
-            <div className="max-h-[620px] overflow-y-auto pr-1 space-y-3.5">
-              {filteredQuestions.length === 0 ? (
-                <div className="bg-slate-50 border-2 border-dashed border-slate-300 p-10 text-center text-xs sm:text-sm font-bold text-slate-500">
-                  এই সেটে এখনো কোনো প্রশ্ন যুক্ত করা হয়নি।
-                </div>
-              ) : (
-                filteredQuestions.map((q, idx) => {
-                  const correctIdx =
-                    q.answer !== undefined ? q.answer : q.correctAnswer;
-                  return (
-                    <div
-                      key={q.id}
-                      className="bg-white border-2 border-slate-200 hover:border-[#000080] border-l-4 border-l-[#000080] p-4 space-y-3 transition-all shadow-2xs"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <h4 className="text-sm sm:text-base font-black text-[#000080] leading-snug">
-                          <span className="text-red-600 mr-1.5">
-                            {idx + 1}.
-                          </span>
-                          <MathText text={q.question} />
-                        </h4>
+            <textarea
+              rows={8}
+              value={jsonText}
+              onChange={(e) => setJsonText(e.target.value)}
+              placeholder="এখানে JSON অ্যারে পেস্ট করুন..."
+              className="w-full border-2 border-[#000080] bg-slate-900 p-3 font-mono text-xs text-emerald-300 focus:outline-none"
+            />
 
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          {onEditQuestion && (
-                            <button
-                              type="button"
-                              onClick={() => onEditQuestion(q)}
-                              className="bg-amber-400 hover:bg-amber-300 text-gray-950 text-xs font-extrabold px-2.5 py-1  transition"
-                            >
-                              এডিট
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteQuestion(q.id)}
-                            className="bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-extrabold px-2.5 py-1  transition"
-                          >
-                            ডিলিট (✕)
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {(q.options || []).map((opt, optIdx) => {
-                          const isCorrect = optIdx === correctIdx;
-                          return (
-                            <div
-                              key={optIdx}
-                              className={`px-3 py-2 text-xs font-bold border flex items-center gap-2 ${
-                                isCorrect
-                                  ? "bg-emerald-50 border-emerald-500 text-emerald-900 font-black"
-                                  : "bg-slate-50 border-slate-200 text-slate-700"
-                              }`}
-                            >
-                              <span
-                                className={`w-5 h-5 flex items-center justify-center text-[10px] font-black shrink-0 ${
-                                  isCorrect
-                                    ? "bg-emerald-600 text-white"
-                                    : "bg-white border border-slate-300 text-slate-600"
-                                }`}
-                              >
-                                {["ক", "খ", "গ", "ঘ"][optIdx]}
-                              </span>
-                              <span className="truncate">
-                                <MathText text={opt} />
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={handleSaveJsonQuestions}
+              className="w-full border-b-2 border-yellow-400 bg-linear-to-r from-[#000080] to-indigo-800 py-3 text-xs font-black text-yellow-300 shadow-md transition-all hover:from-red-600 hover:to-orange-600 hover:text-white disabled:opacity-50 sm:text-sm"
+            >
+              {uploading ? "প্রশ্ন সেভ হচ্ছে..." : "🚀 সব প্রশ্ন ডাটাবেসে যুক্ত করুন"}
+            </button>
           </div>
         </div>
       </div>
-    );
-  }
-      
+
+      <div className="overflow-hidden border-2 border-b-4 border-[#000080]/20 border-b-red-600 bg-white shadow-md lg:col-span-7">
+        <div className="flex h-1.5 w-full">
+          <div className="flex-1 bg-red-600" />
+          <div className="flex-1 bg-yellow-400" />
+          <div className="flex-1 bg-[#000080]" />
+        </div>
+
+        <div className="space-y-4 p-5">
+          <div className="flex flex-col justify-between gap-2.5 border-b-2 border-blue-100 pb-3.5 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-2">
+              <h3 className="text-base font-black text-[#000080] sm:text-lg">
+                প্রশ্ন তালিকা ({bankQuestions.length}টি)
+              </h3>
+              <span className="bg-yellow-400 px-2 py-0.5 text-[10px] font-black text-[#000080]">
+                LaTeX Active
+              </span>
+            </div>
+
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="প্রশ্ন খুঁজুন..."
+              className="w-full border-2 border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#000080] focus:border-[#000080] focus:outline-none sm:w-56"
+            />
+          </div>
+
+          <div className="max-h-[620px] space-y-3.5 overflow-y-auto pr-1">
+            {filteredQuestions.length === 0 ? (
+              <div className="border-2 border-dashed border-slate-300 bg-slate-50 p-10 text-center text-xs font-bold text-slate-500 sm:text-sm">
+                এই সেটে এখনো কোনো প্রশ্ন যুক্ত করা হয়নি।
+              </div>
+            ) : (
+              filteredQuestions.map((q, idx) => {
+                const correctIdx =
+                  q.answer !== undefined ? q.answer : q.correctAnswer;
+                return (
+                  <div
+                    key={q.id}
+                    className="space-y-3 border-2 border-l-4 border-slate-200 border-l-[#000080] bg-white p-4 shadow-2xs transition-all hover:border-[#000080]"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <h4 className="text-sm leading-snug font-black text-[#000080] sm:text-base">
+                        <span className="mr-1.5 text-red-600">{idx + 1}.</span>
+                        <MathText text={q.question} />
+                      </h4>
+
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {onEditQuestion && (
+                          <button
+                            type="button"
+                            onClick={() => onEditQuestion(q)}
+                            className="bg-amber-400 px-2.5 py-1 text-xs font-extrabold text-gray-950 transition hover:bg-amber-300"
+                          >
+                            এডিট
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteQuestion(q.id)}
+                          className="bg-red-100 px-2.5 py-1 text-xs font-extrabold text-red-700 transition hover:bg-red-600 hover:text-white"
+                        >
+                          ডিলিট (✕)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {(q.options || []).map((opt, optIdx) => {
+                        const isCorrect = optIdx === correctIdx;
+                        return (
+                          <div
+                            key={optIdx}
+                            className={`flex items-center gap-2 border px-3 py-2 text-xs font-bold ${
+                              isCorrect
+                                ? "border-emerald-500 bg-emerald-50 font-black text-emerald-900"
+                                : "border-slate-200 bg-slate-50 text-slate-700"
+                            }`}
+                          >
+                            <span
+                              className={`flex h-5 w-5 shrink-0 items-center justify-center text-[10px] font-black ${
+                                isCorrect
+                                  ? "bg-emerald-600 text-white"
+                                  : "border border-slate-300 bg-white text-slate-600"
+                              }`}
+                            >
+                              {["ক", "খ", "গ", "ঘ"][optIdx]}
+                            </span>
+                            <span className="truncate">
+                              <MathText text={opt} />
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

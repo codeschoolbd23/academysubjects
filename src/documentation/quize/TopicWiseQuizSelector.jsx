@@ -153,27 +153,27 @@ export default function TopicWiseQuizSelector({
   return (
     <div className="space-y-4 text-left">
       {/* ১. অধ্যায় ও প্রশ্ন সংখ্যা নিয়ন্ত্রণ বার */}
-      <div className="bg-white border-2 border-[#000080]/25 border-t-4 border-t-red-600 p-3.5 sm:p-4 shadow-2xs space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b-2 border-yellow-400 pb-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 bg-[#000080] text-yellow-300 border-b-2 border-red-600 flex items-center justify-center text-sm font-black shrink-0">
+      <div className="space-y-3 border-2 border-t-4 border-[#000080]/25 border-t-red-600 bg-white p-3.5 shadow-2xs sm:p-4">
+        <div className="flex flex-col justify-between gap-2.5 border-b-2 border-yellow-400 pb-2.5 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center border-b-2 border-red-600 bg-[#000080] text-sm font-black text-yellow-300">
               📘
             </span>
-            <div className="flex items-center gap-2 flex-wrap min-w-0">
-              <span className="text-sm sm:text-base font-black text-[#000080] truncate">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <span className="truncate text-sm font-black text-[#000080] sm:text-base">
                 {activeChapterFilter === "all"
                   ? `${subjectTitle} — অধ্যায়সমূহ`
                   : activeChapterFilter}
               </span>
-              <span className="bg-red-600 text-yellow-300 text-[11px] font-black px-2 py-0.5 border-b-2 border-yellow-400 shrink-0">
+              <span className="shrink-0 border-b-2 border-yellow-400 bg-red-600 px-2 py-0.5 text-[11px] font-black text-yellow-300">
                 {allChaptersList.length}টি অধ্যায়
               </span>
             </div>
           </div>
 
           {/* ১০, ১৫, ২০, ২৫, ৩০টি প্রশ্ন নির্বাচনের বাটন */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-extrabold text-[#000080] mr-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-xs font-extrabold text-[#000080]">
               প্রশ্ন সংখ্যা:
             </span>
             {[10, 15, 20, 25, 30].map((num) => (
@@ -181,9 +181,9 @@ export default function TopicWiseQuizSelector({
                 key={num}
                 type="button"
                 onClick={() => setQuestionLimit(num)}
-                className={`px-2.5 py-1 text-xs font-black  transition ${
+                className={`px-2.5 py-1 text-xs font-black transition ${
                   questionLimit === num
-                    ? "bg-[#000080] text-yellow-300 border-b-2 border-red-600"
+                    ? "border-b-2 border-red-600 bg-[#000080] text-yellow-300"
                     : "bg-slate-100 text-[#000080] hover:bg-blue-50"
                 }`}
               >
@@ -199,10 +199,10 @@ export default function TopicWiseQuizSelector({
             <button
               type="button"
               onClick={() => setActiveChapterFilter("all")}
-              className={`px-3 py-1.5 text-xs font-extrabold border-b-2  transition ${
+              className={`border-b-2 px-3 py-1.5 text-xs font-extrabold transition ${
                 activeChapterFilter === "all"
-                  ? "bg-[#000080] text-yellow-300 border-red-600"
-                  : "bg-slate-100 text-[#000080] border-slate-300 hover:bg-blue-50"
+                  ? "border-red-600 bg-[#000080] text-yellow-300"
+                  : "border-slate-300 bg-slate-100 text-[#000080] hover:bg-blue-50"
               }`}
             >
               সব অধ্যায় ({allChaptersList.length})
@@ -213,10 +213,10 @@ export default function TopicWiseQuizSelector({
                 key={chap.key}
                 type="button"
                 onClick={() => setActiveChapterFilter(chap.key)}
-                className={`px-3 py-1.5 text-xs font-extrabold border-b-2  transition ${
+                className={`border-b-2 px-3 py-1.5 text-xs font-extrabold transition ${
                   activeChapterFilter === chap.key
-                    ? "bg-red-600 text-white border-yellow-400"
-                    : "bg-blue-50/70 text-[#000080] border-blue-200 hover:bg-yellow-50"
+                    ? "border-yellow-400 bg-red-600 text-white"
+                    : "border-blue-200 bg-blue-50/70 text-[#000080] hover:bg-yellow-50"
                 }`}
               >
                 {i + 1}. {chap.chapterTitle} ({chap.questions.length} MCQ)
@@ -228,13 +228,13 @@ export default function TopicWiseQuizSelector({
 
       {/* ২. অধ্যায়ভিত্তিক র‍্যান্ডম কুইজ কার্ড গ্রিড */}
       {displayedChapters.length === 0 ? (
-        <div className="bg-white p-10 text-center border-2 border-slate-200 shadow-xs">
-          <p className="text-sm text-slate-500 font-bold">
+        <div className="border-2 border-slate-200 bg-white p-10 text-center shadow-xs">
+          <p className="text-sm font-bold text-slate-500">
             এই বিষয়ে এখনো কোনো অধ্যায়ের কুইজ যুক্ত করা হয়নি।
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {displayedChapters.map((chap, idx) => {
             const seqKey = `chapter_quiz_seq_${subjectTitle}_${chap.key}`;
             const nextNum = Number(localStorage.getItem(seqKey) || 0) + 1;
@@ -264,49 +264,49 @@ export default function TopicWiseQuizSelector({
               <div
                 key={chap.key}
                 onClick={() => handleStartChapterQuiz(chap)}
-                className="group relative bg-white hover:bg-gradient-to-br hover:from-blue-50 hover:via-yellow-50/80 hover:to-red-50/50 rounded-none border-2 border-[#000080]/20 hover:border-red-600 shadow-md hover:shadow-[0_18px_40px_-10px_rgba(0,0,128,0.28)] hover:-translate-y-1.5 transition-all duration-300  flex flex-col justify-between overflow-hidden text-left"
+                className="group relative flex flex-col justify-between overflow-hidden rounded-none border-2 border-[#000080]/20 bg-white text-left shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:border-red-600 hover:bg-gradient-to-br hover:from-blue-50 hover:via-yellow-50/80 hover:to-red-50/50 hover:shadow-[0_18px_40px_-10px_rgba(0,0,128,0.28)]"
               >
-                <div className="w-full h-1.5 flex">
+                <div className="flex h-1.5 w-full">
                   <div className="flex-1 bg-[#000080]" />
                   <div className="flex-1 bg-yellow-400" />
                   <div className="flex-1 bg-red-600" />
                 </div>
 
                 <div className="p-5 sm:p-6">
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="inline-block bg-[#000080] group-hover:bg-red-600 text-yellow-300 text-xs font-extrabold px-3 py-1 rounded-none border-b-2 border-yellow-400 transition-colors">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <span className="inline-block rounded-none border-b-2 border-yellow-400 bg-[#000080] px-3 py-1 text-xs font-extrabold text-yellow-300 transition-colors group-hover:bg-red-600">
                       📘 অধ্যায় #{idx + 1}
                     </span>
 
-                    <span className="inline-flex items-center gap-1 bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-none border-l-4 border-yellow-300 shadow-xs">
+                    <span className="inline-flex items-center gap-1 rounded-none border-l-4 border-yellow-300 bg-emerald-600 px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs">
                       পরবর্তী: {nextSetName}
                     </span>
                   </div>
 
-                  <h3 className="text-lg sm:text-xl font-black text-[#000080] group-hover:text-red-600 transition-colors leading-snug">
+                  <h3 className="text-lg leading-snug font-black text-[#000080] transition-colors group-hover:text-red-600 sm:text-xl">
                     {chap.chapterTitle}
                   </h3>
 
-                  <div className="flex flex-wrap items-center gap-2 mt-4">
-                    <span className="text-xs bg-blue-50 group-hover:bg-white text-[#000080] border border-blue-200 border-l-4 border-l-[#000080] font-extrabold px-3 py-1.5 rounded-none transition-colors">
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <span className="rounded-none border border-l-4 border-blue-200 border-l-[#000080] bg-blue-50 px-3 py-1.5 text-xs font-extrabold text-[#000080] transition-colors group-hover:bg-white">
                       ❓ মোট: {chap.questions.length} MCQ (নতুন বাকি:{" "}
                       {remainingNew}টি)
                     </span>
-                    <span className="text-xs bg-yellow-50 group-hover:bg-white text-red-700 border border-yellow-300 border-l-4 border-l-yellow-500 font-extrabold px-3 py-1.5 rounded-none transition-colors">
+                    <span className="rounded-none border border-l-4 border-yellow-300 border-l-yellow-500 bg-yellow-50 px-3 py-1.5 text-xs font-extrabold text-red-700 transition-colors group-hover:bg-white">
                       📝 পরীক্ষা: {willTakeCount}টি • ⏱ {chap.timeLimit} সে.
                     </span>
                   </div>
                 </div>
 
-                <div className="bg-yellow-50 group-hover:bg-[#000080] border-t-2 border-yellow-400 group-hover:border-red-600 px-5 sm:px-6 py-3 flex items-center justify-between transition-colors duration-300">
-                  <span className="text-xs sm:text-sm font-extrabold text-[#000080] group-hover:text-yellow-300 transition-colors">
+                <div className="flex items-center justify-between border-t-2 border-yellow-400 bg-yellow-50 px-5 py-3 transition-colors duration-300 group-hover:border-red-600 group-hover:bg-[#000080] sm:px-6">
+                  <span className="text-xs font-extrabold text-[#000080] transition-colors group-hover:text-yellow-300 sm:text-sm">
                     নতুন র‍্যান্ডম কুইজ শুরু করুন ({nextSetName})
                   </span>
-                  <span className="w-7 h-7 bg-red-600 group-hover:bg-yellow-400 text-white group-hover:text-[#000080] flex items-center justify-center transition-colors">
+                  <span className="flex h-7 w-7 items-center justify-center bg-red-600 text-white transition-colors group-hover:bg-yellow-400 group-hover:text-[#000080]">
                     <svg
                       viewBox="0 0 24 24"
                       fill="currentColor"
-                      className="w-3.5 h-3.5"
+                      className="h-3.5 w-3.5"
                     >
                       <polygon points="5 3 19 12 5 21 5 3" />
                     </svg>

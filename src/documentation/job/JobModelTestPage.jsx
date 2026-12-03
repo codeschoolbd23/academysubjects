@@ -5,6 +5,7 @@ import { auth, db } from "../../firebase";
 import JobFullModelTestSection from "./JobFullModelTestSection";
 import { useParams, useNavigate } from "react-router-dom";
 import MedhaPulseLogo from "../brand/MedhaPulseLogo";
+import Footer from "../footer/Footer";
 
 export default function JobModelTestPage() {
   const navigate = useNavigate();
@@ -62,35 +63,35 @@ export default function JobModelTestPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-left pb-12">
+    <div className="min-h-screen bg-slate-50 pb-12 text-left font-sans">
       {/* ১. জব মডেল টেস্ট স্মার্ট টপ হেডার */}
       {/* ১. জব মডেল টেস্ট স্মার্ট রেসপন্সিভ টপ হেডার */}
       {/* ১. জব মডেল টেস্ট স্মার্ট রেসপন্সিভ টপ হেডার (মোবাইলে থ্রি-লাইন মেনুসহ) */}
-      <header className="sticky top-0 z-50 w-full bg-linear-to-r from-[#000066] via-[#000080] to-[#0a1960] border-b-2 border-yellow-400 shadow-lg text-white">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <header className="fixed top-0 right-0 left-0 z-50 w-full border-b-2 border-yellow-400 bg-linear-to-r from-[#000066] via-[#000080] to-[#0a1960] text-white shadow-lg">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
           <MedhaPulseLogo
             subtitle="BCS • BANK • PRIMARY • NTRCA"
             badgeText="MODEL TEST"
             onClick={() => navigate("/job")}
           />
           {/* ডানপাশে নেভিগেশন: ডেস্কটপে সব বাটন, মোবাইলে হোম + থ্রি-লাইন মেনু */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             {/* জব হোম বাটন (মোবাইল ও ডেস্কটপ উভয় স্ক্রিনে থাকবে) */}
             <button
               type="button"
               onClick={() => navigate("/job")}
-              className="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-yellow-400 hover:bg-red-600 text-[#000080] hover:text-yellow-300 border-b-2 border-red-600 hover:border-yellow-300 text-xs sm:text-sm font-black shadow-sm transition-all  whitespace-nowrap"
+              className="rounded-2xl border-b-2 border-red-600 bg-yellow-400 px-3 py-1.5 text-xs font-black whitespace-nowrap text-[#000080] shadow-sm transition-all hover:border-yellow-300 hover:bg-red-600 hover:text-yellow-300 sm:px-3.5 sm:py-2 sm:text-sm"
             >
               💼 <span className="hidden sm:inline">জব হোম</span>
               <span className="sm:hidden">হোম</span>
             </button>
 
             {/* ডেস্কটপ ভিউ: বই, প্রোফাইল ও লগআউট */}
-            <div className="hidden md:flex items-center gap-2">
+            <div className="hidden items-center gap-2 md:flex">
               <button
                 type="button"
                 onClick={() => navigate("/books")}
-                className="px-3 py-2 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 text-xs sm:text-sm font-extrabold transition "
+                className="border border-white/25 bg-white/10 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-yellow-400 hover:text-[#000080] sm:text-sm"
               >
                 📖 বই ও গাইড
               </button>
@@ -99,7 +100,7 @@ export default function JobModelTestPage() {
                 type="button"
                 onClick={() => navigate("/profile")}
                 title="প্রোফাইল"
-                className="w-9 h-9 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border border-white/25 rounded-full flex items-center justify-center transition "
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-yellow-300 transition hover:bg-yellow-400 hover:text-[#000080]"
               >
                 👤
               </button>
@@ -116,7 +117,7 @@ export default function JobModelTestPage() {
                 }}
                 title="লগআউট"
                 aria-label="লগআউট"
-                className="w-9 h-9 bg-gradient-to-br from-amber-400 to-orange-500 hover:from-red-600 hover:to-rose-700 text-gray-950 hover:text-white border-2 border-white/40 rounded-full flex items-center justify-center font-black transition "
+                className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white/40 bg-gradient-to-br from-amber-400 to-orange-500 font-black text-gray-950 transition hover:from-red-600 hover:to-rose-700 hover:text-white"
               >
                 ⏻
               </button>
@@ -127,7 +128,7 @@ export default function JobModelTestPage() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="মেনু"
-              className="md:hidden w-9 h-9 bg-white/15 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/25 flex items-center justify-center text-base font-black transition "
+              className="flex h-9 w-9 items-center justify-center border border-white/25 bg-white/15 text-base font-black text-white transition hover:bg-yellow-400 hover:text-[#000080] md:hidden"
             >
               {mobileMenuOpen ? "✕" : "☰"}
             </button>
@@ -136,14 +137,14 @@ export default function JobModelTestPage() {
 
         {/* মোবাইল থ্রি-লাইন ড্রপডাউন মেনু (বই ও গাইড, প্রোফাইল, লগআউট) */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-[#000066] border-t border-white/15 px-3.5 py-3 space-y-2 text-left shadow-xl">
+          <div className="space-y-2 border-t border-white/15 bg-[#000066] px-3.5 py-3 text-left shadow-xl md:hidden">
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 navigate("/books");
               }}
-              className="w-full px-3.5 py-2.5 bg-white/10 hover:bg-yellow-400 text-white hover:text-[#000080] border border-white/15 flex items-center gap-2.5 text-xs font-black transition "
+              className="flex w-full items-center gap-2.5 border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-black text-white transition hover:bg-yellow-400 hover:text-[#000080]"
             >
               <span>📖</span>
               <span>বই ও গাইড</span>
@@ -155,7 +156,7 @@ export default function JobModelTestPage() {
                 setMobileMenuOpen(false);
                 navigate("/profile");
               }}
-              className="w-full px-3.5 py-2.5 bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border border-white/15 flex items-center gap-2.5 text-xs font-black transition "
+              className="flex w-full items-center gap-2.5 border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-black text-yellow-300 transition hover:bg-yellow-400 hover:text-[#000080]"
             >
               <span>👤</span>
               <span>আমার প্রোফাইল</span>
@@ -172,7 +173,7 @@ export default function JobModelTestPage() {
                 }
                 navigate("/", { replace: true });
               }}
-              className="w-full px-3.5 py-2.5 bg-red-600 hover:bg-red-700 text-white border-b-2 border-yellow-400 flex items-center gap-2.5 text-xs font-black transition "
+              className="flex w-full items-center gap-2.5 border-b-2 border-yellow-400 bg-red-600 px-3.5 py-2.5 text-xs font-black text-white transition hover:bg-red-700"
             >
               <span>⏻</span>
               <span>লগআউট করুন</span>
@@ -182,16 +183,16 @@ export default function JobModelTestPage() {
       </header>
 
       {/* ২. হিরো ব্যানার */}
-      <div className="bg-linear-to-r from-[#000080] via-blue-950 to-indigo-950 border-b-4 border-red-600 text-white py-6 sm:py-8 px-4 sm:px-6 shadow-md">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border-b-4 border-red-600 bg-linear-to-r from-[#000080] via-blue-950 to-indigo-950 px-4 py-6 text-white shadow-md sm:px-6 sm:py-8">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <span className="inline-block bg-yellow-400 text-[#000080] text-[10px] font-black px-2.5 py-0.5 uppercase tracking-wider mb-1.5">
+            <span className="mb-1.5 inline-block bg-yellow-400 px-2.5 py-0.5 text-[10px] font-black tracking-wider text-[#000080] uppercase">
               LIVE FULL SYLLABUS EXAM HALL
             </span>
-            <h1 className="text-xl sm:text-3xl font-black text-white">
+            <h1 className="text-xl font-black text-white sm:text-3xl">
               চাকরির পূর্ণাঙ্গ মডেল টেস্ট পোর্টাল
             </h1>
-            <p className="text-xs sm:text-sm text-blue-200 mt-1">
+            <p className="mt-1 text-xs text-blue-200 sm:text-sm">
               ১০০ নম্বর (৫০ মিনিট) অথবা ২০০ নম্বর (১০০ মিনিট) সিলেক্ট করে আসল
               পরীক্ষার মানবণ্টনে র‍্যান্ডম পরীক্ষা দিন।
             </p>
@@ -200,7 +201,7 @@ export default function JobModelTestPage() {
           <button
             type="button"
             onClick={() => navigate("/job")}
-            className="self-start sm:self-center bg-white/10 hover:bg-yellow-400 text-yellow-300 hover:text-[#000080] border border-yellow-400/50 px-4 py-2 text-xs sm:text-sm font-black transition "
+            className="self-start border border-yellow-400/50 bg-white/10 px-4 py-2 text-xs font-black text-yellow-300 transition hover:bg-yellow-400 hover:text-[#000080] sm:self-center sm:text-sm"
           >
             বিষয়ভিত্তিক জব প্রস্তুতিতে যান
           </button>
@@ -209,7 +210,7 @@ export default function JobModelTestPage() {
 
       {/* ৩. ১০০ ও ২০০ নম্বর পূর্ণাঙ্গ মডেল টেস্ট সেকশন */}
       {/* ৩. ১০০ ও ২০০ নম্বর পূর্ণাঙ্গ মডেল টেস্ট সেকশন */}
-      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 pt-6">
+      <main className="mx-auto max-w-7xl px-3 pt-16 pb-6 sm:px-6 sm:pt-20">
         <JobFullModelTestSection
           allQuestions={jobQuestions}
           selectedCategory={category || "all"}
@@ -225,6 +226,7 @@ export default function JobModelTestPage() {
           }}
         />
       </main>
+      <Footer />
     </div>
   );
 }

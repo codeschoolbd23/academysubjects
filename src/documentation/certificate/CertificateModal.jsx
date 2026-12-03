@@ -162,73 +162,73 @@ export default function CertificateModal({ result, studentName, onClose }) {
     link.click();
   };
   return (
-    <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 z-50 overflow-y-auto">
-      <div className="bg-white max-w-3xl w-full border-2 border-[#000080] shadow-2xl overflow-hidden my-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-3 backdrop-blur-xs sm:p-5">
+      <div className="my-auto w-full max-w-3xl overflow-hidden border-2 border-[#000080] bg-white shadow-2xl">
         {/* মোডাল টপ বার */}
-        <div className="bg-[#000080] text-white px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center justify-between bg-[#000080] px-4 py-3 text-white">
           <div className="flex items-center gap-2">
             <span className="text-lg">🎓</span>
-            <h3 className="text-sm sm:text-base font-black text-yellow-300">
+            <h3 className="text-sm font-black text-yellow-300 sm:text-base">
               ডিজিটাল সাফল্যের সনদপত্র (Certificate Preview)
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-white hover:text-yellow-300 font-black text-sm px-2 "
+            className="px-2 text-sm font-black text-white hover:text-yellow-300"
           >
             ✕
           </button>
         </div>
 
         {/* সার্টিফিকেট প্রিভিউ কার্ড */}
-        <div className="p-4 sm:p-6 bg-slate-100">
+        <div className="bg-slate-100 p-4 sm:p-6">
           <div
             ref={printRef}
-            className="bg-[#fffdf7] border-8 border-[#000080] outline-2 outline-yellow-400 -outline-offset-12 p-5 sm:p-8 text-center shadow-lg space-y-4 relative"
+            className="relative space-y-4 border-8 border-[#000080] bg-[#fffdf7] p-5 text-center shadow-lg outline-2 -outline-offset-12 outline-yellow-400 sm:p-8"
           >
-            <div className="bg-[#000080] text-white py-3 px-4 border-b-4 border-yellow-400">
-              <h4 className="text-base sm:text-xl font-black text-yellow-300">
+            <div className="border-b-4 border-yellow-400 bg-[#000080] px-4 py-3 text-white">
+              <h4 className="text-base font-black text-yellow-300 sm:text-xl">
                 মেধাপালস অনলাইন এক্সাম পোর্টাল
               </h4>
-              <p className="text-[10px] sm:text-xs font-bold tracking-widest uppercase text-blue-100 mt-0.5">
+              <p className="mt-0.5 text-[10px] font-bold tracking-widest text-blue-100 uppercase sm:text-xs">
                 CERTIFICATE OF ACHIEVEMENT • সাফল্যের সনদপত্র
               </p>
             </div>
 
-            <div className="pt-2 space-y-2">
-              <h2 className="text-xl sm:text-2xl font-black text-red-600">
+            <div className="space-y-2 pt-2">
+              <h2 className="text-xl font-black text-red-600 sm:text-2xl">
                 অভিনন্দন সনদপত্র
               </h2>
-              <p className="text-xs sm:text-sm font-semibold text-slate-600">
+              <p className="text-xs font-semibold text-slate-600 sm:text-sm">
                 এই মর্মে প্রত্যয়ন করা যাচ্ছে যে,
               </p>
               <div className="inline-block border-b-2 border-yellow-500 px-6 pb-1">
-                <span className="text-xl sm:text-3xl font-black text-[#000080]">
+                <span className="text-xl font-black text-[#000080] sm:text-3xl">
                   {candidateName}
                 </span>
               </div>
             </div>
 
-            <p className="text-xs sm:text-sm font-medium text-slate-700 max-w-xl mx-auto leading-relaxed">
+            <p className="mx-auto max-w-xl text-xs leading-relaxed font-medium text-slate-700 sm:text-sm">
               বিষয়: <strong className="text-[#000080]">"{subjectName}"</strong>{" "}
               ({quizName}) পরীক্ষায় সফলভাবে অংশগ্রহণ করে মোট{" "}
               <strong>{total}</strong> নম্বরের মধ্যে{" "}
               <strong className="text-emerald-700">
                 {score} নম্বর ({percentage}%)
               </strong>{" "}
-              এবং গ্রেড <strong className="text-[#000080]">{grade}</strong>{" "}
-              অর্জন করে কৃতিত্বের সাথে উত্তীর্ণ হয়েছেন।
+              এবং গ্রেড <strong className="text-[#000080]">{grade}</strong> অর্জন
+              করে কৃতিত্বের সাথে উত্তীর্ণ হয়েছেন।
             </p>
 
             {/* ফুটার সিল ও স্বাক্ষর */}
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200 text-xs">
-              <div className="text-left space-y-0.5 font-bold text-slate-600">
+            <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-4 text-xs sm:flex-row">
+              <div className="space-y-0.5 text-left font-bold text-slate-600">
                 <div>তারিখ: {examDate}</div>
                 <div className="text-[#000080]">সনদ আইডি: {certId}</div>
               </div>
 
-              <div className="w-16 h-16 rounded-full bg-yellow-400 border-3 border-red-600 text-[#000080] flex flex-col items-center justify-center font-black text-[10px] shadow-md shrink-0">
+              <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full border-3 border-red-600 bg-yellow-400 text-[10px] font-black text-[#000080] shadow-md">
                 <span>VERIFIED</span>
                 <span className="text-red-600">PASSED</span>
               </div>
@@ -246,11 +246,11 @@ export default function CertificateModal({ result, studentName, onClose }) {
         </div>
 
         {/* নিচের অ্যাকশন বাটন */}
-        <div className="bg-white px-5 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2.5">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-200 bg-white px-5 py-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 "
+            className="bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200"
           >
             বন্ধ করুন
           </button>
@@ -258,7 +258,7 @@ export default function CertificateModal({ result, studentName, onClose }) {
           <button
             type="button"
             onClick={handleDownloadPNG}
-            className="px-5 py-2.5 bg-linear-to-r from-[#000080] to-indigo-900 hover:from-red-600 hover:to-red-700 text-yellow-300 hover:text-white border-b-2 border-yellow-400 text-xs sm:text-sm font-black shadow-md  transition flex items-center gap-2"
+            className="flex items-center gap-2 border-b-2 border-yellow-400 bg-linear-to-r from-[#000080] to-indigo-900 px-5 py-2.5 text-xs font-black text-yellow-300 shadow-md transition hover:from-red-600 hover:to-red-700 hover:text-white sm:text-sm"
           >
             <span>⬇️</span>
             <span>সার্টিফিকেট ডাউনলোড করুন (PNG)</span>

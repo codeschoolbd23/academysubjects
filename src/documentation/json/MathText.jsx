@@ -37,7 +37,7 @@ export default function MathText({ text }) {
               <span
                 key={index}
                 className={
-                  isBlock ? "block my-2 overflow-x-auto" : "inline-block mx-0.5"
+                  isBlock ? "my-2 block overflow-x-auto" : "mx-0.5 inline-block"
                 }
                 dangerouslySetInnerHTML={{ __html: html }}
               />

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com",
+  "entry": ["src/main.{js,jsx,ts,tsx}", "vite.config.{js,ts}"],
+  "project": ["src/**/*.{js,jsx,ts,tsx}"],
+  "ignore": ["dist/**", "public/**"],
+  "ignoreDependencies": [
+    "tailwindcss",
+    "@tailwindcss/vite",
+    "prettier-plugin-tailwindcss"
+  ]
+}

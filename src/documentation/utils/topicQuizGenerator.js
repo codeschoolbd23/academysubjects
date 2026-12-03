@@ -7,11 +7,7 @@ export function shuffleArray(array) {
   return arr;
 }
 
-function generateTopicQuizSet(
-  allQuestions,
-  topicName,
-  questionCount = 20,
-) {
+function generateTopicQuizSet(allQuestions, topicName, questionCount = 20) {
   const topicQuestions = allQuestions.filter(
     (q) => (q.topic || q.lesson || "").trim() === topicName.trim(),
   );

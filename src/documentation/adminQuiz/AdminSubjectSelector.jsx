@@ -13,18 +13,17 @@ export default function AdminSubjectSelector({
   return (
     <div className="mb-6">
       {/* ১. স্মার্ট 3D হেডার বার ও + বিষয় যোগ করুন বাটন */}
-      <div className="bg-white border-2 border-[#000080]/20 border-t-4 border-t-[#000080] p-4 sm:p-5 mb-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="mb-5 flex flex-col justify-between gap-3 border-2 border-t-4 border-[#000080]/20 border-t-[#000080] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-3 text-left">
-          <span className="w-10 h-10 bg-gradient-to-br from-[#000080] to-indigo-800 text-yellow-300 border-b-2 border-red-600 flex items-center justify-center text-lg font-black shrink-0">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center border-b-2 border-red-600 bg-gradient-to-br from-[#000080] to-indigo-800 text-lg font-black text-yellow-300">
             🗂️
           </span>
           <div>
-            <h2 className="text-base sm:text-xl font-black text-[#000080] leading-tight">
+            <h2 className="text-base leading-tight font-black text-[#000080] sm:text-xl">
               বিষয় নির্বাচন করুন
             </h2>
             <p className="text-xs font-semibold text-slate-500">
-              যেকোনো বিষয়ে ক্লিক করে অধ্যায়ভিত্তিক MCQ, PDF ও ভিডিও পরিচালনা
-              করুন
+              যেকোনো বিষয়ে ক্লিক করে অধ্যায়ভিত্তিক MCQ, PDF ও ভিডিও পরিচালনা করুন
             </p>
           </div>
         </div>
@@ -32,7 +31,7 @@ export default function AdminSubjectSelector({
         <button
           type="button"
           onClick={() => setShowSubjectModal(true)}
-          className="inline-flex items-center justify-center gap-2 bg-linear-to-r from-orange-500 to-red-600 hover:from-[#000080] hover:to-indigo-800 text-white text-xs sm:text-sm font-black px-5 py-2.5 border-b-2 border-yellow-300 shadow-md hover:-translate-y-0.5 transition-all  shrink-0"
+          className="inline-flex shrink-0 items-center justify-center gap-2 border-b-2 border-yellow-300 bg-linear-to-r from-orange-500 to-red-600 px-5 py-2.5 text-xs font-black text-white shadow-md transition-all hover:-translate-y-0.5 hover:from-[#000080] hover:to-indigo-800 sm:text-sm"
         >
           <span className="text-base leading-none">+</span>
           <span>বিষয় যোগ করুন</span>
@@ -40,7 +39,7 @@ export default function AdminSubjectSelector({
       </div>
 
       {/* ২. 3D শার্প-এজ বিষয় কার্ড গ্রিড (মোট MCQ ও PDF সংখ্যা সহ) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
         {filteredAdminSubjects.map((sub) => {
           const mcqCount = allQuestions.filter(
             (q) => q.subjectId === sub.id,
@@ -52,44 +51,44 @@ export default function AdminSubjectSelector({
             <div
               key={sub.id}
               onClick={() => setSelectedSubjectId(sub.id)}
-              className={`group relative overflow-hidden border-2 border-b-4 transition-all duration-300  flex flex-col justify-between text-left ${
+              className={`group relative flex flex-col justify-between overflow-hidden border-2 border-b-4 text-left transition-all duration-300 ${
                 isSelected
-                  ? "bg-gradient-to-br from-[#000080] via-blue-950 to-indigo-950 text-white border-[#000080] border-b-orange-500 shadow-[0_18px_38px_-10px_rgba(0,0,128,0.45)] -translate-y-1"
-                  : "bg-white hover:bg-blue-50/40 text-[#000080] border-blue-200 hover:border-[#000080] border-b-[#000080] shadow-sm hover:shadow-lg hover:-translate-y-1"
+                  ? "-translate-y-1 border-[#000080] border-b-orange-500 bg-gradient-to-br from-[#000080] via-blue-950 to-indigo-950 text-white shadow-[0_18px_38px_-10px_rgba(0,0,128,0.45)]"
+                  : "border-blue-200 border-b-[#000080] bg-white text-[#000080] shadow-sm hover:-translate-y-1 hover:border-[#000080] hover:bg-blue-50/40 hover:shadow-lg"
               }`}
             >
               {/* ওপরে ৩ রঙের (Navy-Yellow-Red) 3D অ্যাকসেন্ট স্ট্রিপ */}
-              <div className="w-full h-1.5 flex">
+              <div className="flex h-1.5 w-full">
                 <div className="flex-1 bg-[#000080]" />
                 <div className="flex-1 bg-yellow-400" />
                 <div className="flex-1 bg-red-600" />
               </div>
 
-              <div className="p-4 space-y-3.5">
+              <div className="space-y-3.5 p-4">
                 {/* ওপরের সারি: ব্যাজ, মোট MCQ ও PDF কাউন্ট এবং এডিট/ডিলিট বাটন */}
                 <div className="flex items-center justify-between gap-1.5">
                   <span
-                    className={`w-9 h-9 font-black text-sm flex items-center justify-center border-b-2 shrink-0 ${
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center border-b-2 text-sm font-black ${
                       isSelected
-                        ? "bg-yellow-400 text-[#000080] border-red-600"
-                        : "bg-[#000080] text-yellow-300 border-orange-500"
+                        ? "border-red-600 bg-yellow-400 text-[#000080]"
+                        : "border-orange-500 bg-[#000080] text-yellow-300"
                     }`}
                   >
                     {sub.badge}
                   </span>
 
                   <span
-                    className={`text-[11px] font-extrabold px-2.5 py-1 border whitespace-nowrap ${
+                    className={`border px-2.5 py-1 text-[11px] font-extrabold whitespace-nowrap ${
                       isSelected
-                        ? "bg-white/10 text-amber-200 border-white/20"
-                        : "bg-slate-100 text-slate-700 border-slate-200"
+                        ? "border-white/20 bg-white/10 text-amber-200"
+                        : "border-slate-200 bg-slate-100 text-slate-700"
                     }`}
                   >
                     {mcqCount} MCQ • {pdfCount} PDF
                   </span>
 
                   <div
-                    className="flex items-center gap-1 shrink-0"
+                    className="flex shrink-0 items-center gap-1"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <button
@@ -99,7 +98,7 @@ export default function AdminSubjectSelector({
                         setEditingSubject({ ...sub });
                       }}
                       title="বিষয় এডিট করুন"
-                      className="w-7 h-7 bg-amber-400 hover:bg-amber-300 text-gray-950 flex items-center justify-center text-xs font-bold  transition"
+                      className="flex h-7 w-7 items-center justify-center bg-amber-400 text-xs font-bold text-gray-950 transition hover:bg-amber-300"
                     >
                       ✏️
                     </button>
@@ -108,7 +107,7 @@ export default function AdminSubjectSelector({
                       type="button"
                       onClick={(e) => handleDeleteSubject(e, sub.id, sub.title)}
                       title="বিষয়টি ডিলিট করুন"
-                      className="w-7 h-7 bg-red-600 hover:bg-red-500 text-white flex items-center justify-center text-xs font-black  transition"
+                      className="flex h-7 w-7 items-center justify-center bg-red-600 text-xs font-black text-white transition hover:bg-red-500"
                     >
                       ✕
                     </button>
@@ -118,14 +117,14 @@ export default function AdminSubjectSelector({
                 {/* বিষয়ের নাম ও সাবটাইটেল */}
                 <div>
                   <h3
-                    className={`text-lg font-black leading-snug truncate ${
+                    className={`truncate text-lg leading-snug font-black ${
                       isSelected ? "text-white" : "text-[#000080]"
                     }`}
                   >
                     {sub.title}
                   </h3>
                   <p
-                    className={`text-xs font-bold uppercase tracking-wider mt-0.5 truncate ${
+                    className={`mt-0.5 truncate text-xs font-bold tracking-wider uppercase ${
                       isSelected ? "text-amber-300" : "text-orange-600"
                     }`}
                   >
@@ -140,10 +139,10 @@ export default function AdminSubjectSelector({
                   onChange={(e) =>
                     handleUpdateSubjectClass(e, sub.id, e.target.value)
                   }
-                  className={`w-full text-xs font-extrabold px-3 py-2 border-2 border-l-4 focus:outline-none  transition ${
+                  className={`w-full border-2 border-l-4 px-3 py-2 text-xs font-extrabold transition focus:outline-none ${
                     isSelected
-                      ? "bg-[#000055] text-yellow-300 border-white/25 border-l-yellow-400"
-                      : "bg-slate-50 text-[#000080] border-blue-200 border-l-orange-500 hover:bg-blue-50"
+                      ? "border-white/25 border-l-yellow-400 bg-[#000055] text-yellow-300"
+                      : "border-blue-200 border-l-orange-500 bg-slate-50 text-[#000080] hover:bg-blue-50"
                   }`}
                 >
                   <option value="" className="text-gray-900">
