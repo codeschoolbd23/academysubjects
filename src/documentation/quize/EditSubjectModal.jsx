@@ -1,23 +1,11 @@
 import { useState, useEffect } from "react";
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../../firebase";
-
+import { ACADEMIC_CLASS_OPTIONS, ADMISSION_OPTIONS, JOB_OPTIONS } from "../constants/classes";
 const ALL_CLASS_AND_JOB_OPTIONS = [
-  "Job — বিসিএস (BCS)",
-  "Job — ব্যাংক জব (Bank)",
-  "Job — প্রাইমারি শিক্ষক (Primary)",
-  "Job — NTRCA নিবন্ধন",
-  "Job — সাধারণ জ্ঞান ও সাম্প্রতিক",
-  "Job / চাকরির প্রস্তুতি",
-  "ভর্তি পরীক্ষা (Admission)",
-  "একাদশ-দ্বাদশ (সকল বিভাগ)",
-  "একাদশ-দ্বাদশ (বিজ্ঞান)",
-  "একাদশ-দ্বাদশ (মানবিক)",
-  "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)",
-  "নবম-দশম শ্রেণি",
-  "অষ্টম শ্রেণি",
-  "সপ্তম শ্রেণি",
-  "ষষ্ঠ শ্রেণি",
+  ...ACADEMIC_CLASS_OPTIONS,
+  ...ADMISSION_OPTIONS,
+  ...JOB_OPTIONS,
 ];
 
 export default function EditSubjectModal({ subject, onClose }) {
@@ -141,7 +129,7 @@ export default function EditSubjectModal({ subject, onClose }) {
               করুন)
             </label>
 
-            <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto rounded-xl border-2 border-slate-200 bg-slate-50 p-2.5">
+            <div className="flex max-h-50 flex-wrap gap-1.5 overflow-y-auto rounded-xl border-2 border-slate-200 bg-slate-50 p-2.5">
               {["all", ...ALL_CLASS_AND_JOB_OPTIONS].map((cls) => {
                 const label = cls === "all" ? "সকল শ্রেণি (All)" : cls;
                 const isPicked = selectedClasses.includes(cls);

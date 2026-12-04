@@ -141,8 +141,8 @@ export default function AdminSubjectSelector({
                   }
                   className={`w-full border-2 border-l-4 px-3 py-2 text-xs font-extrabold transition focus:outline-none ${
                     isSelected
-                      ? "border-white/25 border-l-yellow-400 bg-[#000055] text-yellow-300"
-                      : "border-blue-200 border-l-orange-500 bg-slate-50 text-[#000080] hover:bg-blue-50"
+                      ? "border-white/25 border-l-yellow-400 bg-slate-50 text-[#000080]"
+                      : "border-blue-200 border-l-orange-500 bg-slate-50 text-[#000080] hover:bg-blue-500"
                   }`}
                 >
                   <option value="" className="text-gray-900">
