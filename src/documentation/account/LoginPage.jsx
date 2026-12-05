@@ -10,7 +10,7 @@ import {
   onAuthStateChanged,
   signOut,
 } from "firebase/auth";
-import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, query, setDoc, where, writeBatch, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../../firebase";
 import { ADMIN_EMAIL } from "../../config";
 import { CLASS_OPTIONS } from "../constants/classes";
@@ -31,6 +31,68 @@ export default function LoginPage() {
   const [unverifiedUser, setUnverifiedUser] = useState(null);
 
   const navigate = useNavigate();
+
+    const syncAndMergeProfileByEmail = async (uid, userEmail, fallbackData = {}) => {
+    const cleanEmail = String(userEmail || "").trim().toLowerCase();
+    const userRef = doc(db, "users", uid);
+    const currentSnap = await getDoc(userRef);
+    const currentData = currentSnap.exists() ? currentSnap.data() : {};
+
+    let mergedAllowed = Array.isArray(currentData.allowedSubjects)
+      ? [...currentData.allowedSubjects]
+      : [];
+    let bestData = { ...fallbackData, ...currentData };
+    const duplicateIds = [];
+
+    if (cleanEmail) {
+      const allUsersSnap = await getDocs(collection(db, "users"));
+      allUsersSnap.forEach((docItem) => {
+        if (docItem.id === uid) return;
+        const d = docItem.data();
+        if (String(d.email || "").trim().toLowerCase() === cleanEmail) {
+          duplicateIds.push(docItem.id);
+          if (Array.isArray(d.allowedSubjects)) {
+            mergedAllowed = Array.from(new Set([...mergedAllowed, ...d.allowedSubjects]));
+          }
+          bestData = {
+            ...d,
+            ...bestData,
+            name: bestData.name || d.name || d.fullName || "",
+            fullName: bestData.fullName || d.fullName || d.name || "",
+            studentClass: bestData.studentClass || d.studentClass || "",
+            rollNumber: bestData.rollNumber || d.rollNumber || d.roll || "",
+            roll: bestData.roll || d.roll || d.rollNumber || "",
+            institution: bestData.institution || d.institution || "",
+            phone: bestData.phone || d.phone || "",
+            photoURL: bestData.photoURL || d.photoURL || "",
+            isApproved: Boolean(bestData.isApproved || d.isApproved),
+          };
+        }
+      });
+    }
+
+    const finalPayload = {
+      ...bestData,
+      uid,
+      email: userEmail || bestData.email || "",
+      allowedSubjects: mergedAllowed,
+      lastLogin: serverTimestamp(),
+    };
+
+    await setDoc(userRef, finalPayload, { merge: true });
+
+    if (duplicateIds.length > 0) {
+      const batch = writeBatch(db);
+      for (const oldId of duplicateIds) {
+        const resSnap = await getDocs(
+          query(collection(db, "results"), where("userId", "==", oldId)),
+        );
+        resSnap.forEach((rDoc) => batch.update(rDoc.ref, { userId: uid }));
+        batch.delete(doc(db, "users", oldId));
+      }
+      await batch.commit();
+    }
+  };
 
   const redirectUserByTrack = async (uid, userEmail) => {
     if (userEmail && userEmail.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
@@ -92,26 +154,18 @@ export default function LoginPage() {
       const userRef = doc(db, "users", user.uid);
       const existingSnap = await getDoc(userRef);
       const existingData = existingSnap.exists() ? existingSnap.data() : {};
-
-      // আগে থেকে প্রোফাইলে নাম সেভ করা থাকলে সেটিই স্থায়ী থাকবে
       const preservedName =
         existingData.name || existingData.fullName || user.displayName || "";
 
-      await setDoc(
-        userRef,
-        {
-          name: preservedName,
-          fullName: preservedName,
-          email: user.email || existingData.email || "",
-          photoURL: existingData.photoURL || user.photoURL || "",
-          role:
-            user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()
-              ? "admin"
-              : existingData.role || "student",
-          lastLogin: serverTimestamp(),
-        },
-        { merge: true },
-      );
+      await syncAndMergeProfileByEmail(user.uid, user.email, {
+        name: preservedName,
+        fullName: preservedName,
+        photoURL: existingData.photoURL || user.photoURL || "",
+        role:
+          user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+            ? "admin"
+            : existingData.role || "student",
+      });
 
       await redirectUserByTrack(user.uid, user.email);
     } catch (err) {
@@ -145,8 +199,7 @@ export default function LoginPage() {
           password,
         );
 
-        await setDoc(doc(db, "users", cred.user.uid), {
-          uid: cred.user.uid,
+        await syncAndMergeProfileByEmail(cred.user.uid, email.trim(), {
           name: fullName.trim(),
           fullName: fullName.trim(),
           isNameLocked: true,
@@ -155,7 +208,6 @@ export default function LoginPage() {
           rollNumber: rollNumber.trim(),
           roll: rollNumber.trim(),
           phone: phone.trim(),
-          email: email.trim(),
           role:
             email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase()
               ? "admin"
@@ -196,6 +248,7 @@ export default function LoginPage() {
           return;
         }
 
+        await syncAndMergeProfileByEmail(cred.user.uid, cred.user.email);
         await redirectUserByTrack(cred.user.uid, cred.user.email);
       }
     } catch (err) {

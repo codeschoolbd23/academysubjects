@@ -76,7 +76,7 @@ export default function AcademicBooksPage() {
         ? bookClass.toLowerCase().includes("job") ||
           bookClass.includes("চাকরি") ||
           bookClass === userClass
-        : userClass !== "" && bookClass === userClass;
+        : userClass !== "" && (bookClass === "all" || bookClass === userClass);
 
     const matchCat = categoryTab === "all" || b.category === categoryTab;
     const matchSearch =

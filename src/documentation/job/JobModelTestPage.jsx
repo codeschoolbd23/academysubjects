@@ -10,16 +10,43 @@ import Footer from "../footer/Footer";
 
 const hasModelCatPermission = (sub, userData, allowedSet, allSubsList = []) => {
   if (allowedSet.has(sub.id)) return true;
-  const subCls = (Array.isArray(sub.targetClasses) ? sub.targetClasses.join(" ") : String(sub.targetClass || "")).toLowerCase();
-  const userTrack = `${userData?.studentClass || ""} ${(userData?.allowedCategories || []).join(" ")}`.toLowerCase();
-  const hasBcsPerm = userTrack.includes("bcs") || userTrack.includes("বিসিএস") || allSubsList.some((s) => {
-    const sc = (Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "")).toLowerCase();
-    return allowedSet.has(s.id) && (sc.includes("bcs") || sc.includes("বিসিএস"));
-  });
-  if (hasBcsPerm && (subCls.includes("bcs") || subCls.includes("বিসিএস"))) return true;
-  if ((userTrack.includes("bank") || userTrack.includes("ব্যাংক")) && (subCls.includes("bank") || subCls.includes("ব্যাংক"))) return true;
-  if ((userTrack.includes("primary") || userTrack.includes("প্রাইমারি")) && (subCls.includes("primary") || subCls.includes("প্রাইমারি"))) return true;
-  if ((userTrack.includes("ntrca") || userTrack.includes("নিবন্ধন")) && (subCls.includes("ntrca") || subCls.includes("নিবন্ধন"))) return true;
+  const subCls = (
+    Array.isArray(sub.targetClasses)
+      ? sub.targetClasses.join(" ")
+      : String(sub.targetClass || "")
+  ).toLowerCase();
+  const userTrack =
+    `${userData?.studentClass || ""} ${(userData?.allowedCategories || []).join(" ")}`.toLowerCase();
+  const hasBcsPerm =
+    userTrack.includes("bcs") ||
+    userTrack.includes("বিসিএস") ||
+    allSubsList.some((s) => {
+      const sc = (
+        Array.isArray(s.targetClasses)
+          ? s.targetClasses.join(" ")
+          : String(s.targetClass || "")
+      ).toLowerCase();
+      return (
+        allowedSet.has(s.id) && (sc.includes("bcs") || sc.includes("বিসিএস"))
+      );
+    });
+  if (hasBcsPerm && (subCls.includes("bcs") || subCls.includes("বিসিএস")))
+    return true;
+  if (
+    (userTrack.includes("bank") || userTrack.includes("ব্যাংক")) &&
+    (subCls.includes("bank") || subCls.includes("ব্যাংক"))
+  )
+    return true;
+  if (
+    (userTrack.includes("primary") || userTrack.includes("প্রাইমারি")) &&
+    (subCls.includes("primary") || subCls.includes("প্রাইমারি"))
+  )
+    return true;
+  if (
+    (userTrack.includes("ntrca") || userTrack.includes("নিবন্ধন")) &&
+    (subCls.includes("ntrca") || subCls.includes("নিবন্ধন"))
+  )
+    return true;
   return false;
 };
 
@@ -32,7 +59,7 @@ export default function JobModelTestPage() {
   const { category } = useParams();
 
   // কম্পোনেন্টের ভেতরে:
-    useEffect(() => {
+  useEffect(() => {
     let allSubjects = [];
     let allQuizzes = [];
     let currentAllowed = [];
@@ -44,11 +71,27 @@ export default function JobModelTestPage() {
       const allowedSet = new Set(currentAllowed);
       const subMap = new Map();
       allSubjects.forEach((s) => {
-        const cls = Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "");
+        const cls = Array.isArray(s.targetClasses)
+          ? s.targetClasses.join(" ")
+          : String(s.targetClass || "");
         const t = `${cls} ${s.title || ""}`.toLowerCase();
-        const isJob = t.includes("job") || t.includes("চাকরি") || t.includes("bcs");
-        const isBonusGk = t.includes("gk") || t.includes("সাধারণ জ্ঞান") || t.includes("সাম্প্রতিক");
-        if (isJob && (isAdm || hasModelCatPermission(s, currentUserData, allowedSet, allSubjects) || isBonusGk)) {
+        const isJob =
+          t.includes("job") || t.includes("চাকরি") || t.includes("bcs");
+        const isBonusGk =
+          t.includes("gk") ||
+          t.includes("সাধারণ জ্ঞান") ||
+          t.includes("সাম্প্রতিক");
+        if (
+          isJob &&
+          (isAdm ||
+            hasModelCatPermission(
+              s,
+              currentUserData,
+              allowedSet,
+              allSubjects,
+            ) ||
+            isBonusGk)
+        ) {
           subMap.set(s.id, s.title || "");
         }
       });
@@ -76,7 +119,9 @@ export default function JobModelTestPage() {
           if (snap.exists()) {
             const d = snap.data();
             currentUserData = d;
-            currentAllowed = Array.isArray(d.allowedSubjects) ? d.allowedSubjects : [];
+            currentAllowed = Array.isArray(d.allowedSubjects)
+              ? d.allowedSubjects
+              : [];
             updateJobPool();
           }
         });
@@ -130,7 +175,7 @@ export default function JobModelTestPage() {
               <button
                 type="button"
                 onClick={() => navigate("/books")}
-                className="rounded-2xl  border border-white/25 bg-white/10 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-yellow-400 hover:text-[#000080] sm:text-sm"
+                className="rounded-2xl border border-white/25 bg-white/10 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-yellow-400 hover:text-[#000080] sm:text-sm"
               >
                 📖 বই ও গাইড
               </button>

@@ -3,23 +3,63 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "../../firebase";
 
 const CATEGORY_META = {
-  bcs: { heading: "বিসিএস (BCS) বিষয়সমূহ", icon: "🏛️", keywords: ["bcs", "বিসিএস"] },
-  bank: { heading: "ব্যাংক জব (Bank) বিষয়সমূহ", icon: "🏦", keywords: ["bank", "ব্যাংক"] },
-  primary: { heading: "প্রাইমারি শিক্ষক বিষয়সমূহ", icon: "🏫", keywords: ["primary", "প্রাইমারি"] },
-  ntrca: { heading: "NTRCA নিবন্ধন বিষয়সমূহ", icon: "🎓", keywords: ["ntrca", "নিবন্ধন"] },
-  gk: { heading: "সাম্প্রতিক ও সাধারণ জ্ঞান বিষয়সমূহ", icon: "📰", keywords: ["gk", "সাধারণ জ্ঞান", "সাম্প্রতিক"] },
+  bcs: {
+    heading: "বিসিএস (BCS) বিষয়সমূহ",
+    icon: "🏛️",
+    keywords: ["bcs", "বিসিএস"],
+  },
+  bank: {
+    heading: "ব্যাংক জব (Bank) বিষয়সমূহ",
+    icon: "🏦",
+    keywords: ["bank", "ব্যাংক"],
+  },
+  primary: {
+    heading: "প্রাইমারি শিক্ষক বিষয়সমূহ",
+    icon: "🏫",
+    keywords: ["primary", "প্রাইমারি"],
+  },
+  ntrca: {
+    heading: "NTRCA নিবন্ধন বিষয়সমূহ",
+    icon: "🎓",
+    keywords: ["ntrca", "নিবন্ধন"],
+  },
+  gk: {
+    heading: "সাম্প্রতিক ও সাধারণ জ্ঞান বিষয়সমূহ",
+    icon: "📰",
+    keywords: ["gk", "সাধারণ জ্ঞান", "সাম্প্রতিক"],
+  },
 };
 
 const isBonusGkSub = (sub) => {
-  const cls = Array.isArray(sub?.targetClasses) ? sub.targetClasses.join(" ") : String(sub?.targetClass || "");
+  const cls = Array.isArray(sub?.targetClasses)
+    ? sub.targetClasses.join(" ")
+    : String(sub?.targetClass || "");
   const txt = `${cls} ${sub?.title || ""}`.toLowerCase();
-  return txt.includes("gk") || txt.includes("সাধারণ জ্ঞান") || txt.includes("সাম্প্রতিক");
+  return (
+    txt.includes("gk") ||
+    txt.includes("সাধারণ জ্ঞান") ||
+    txt.includes("সাম্প্রতিক")
+  );
 };
 
 function extractOrderNumber(item) {
   if (typeof item.order === "number") return item.order;
-  const bnToEn = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
-  const name = String(item.chapter || item.title || "").replace(/[০-৯]/g, (d) => bnToEn[d] || d);
+  const bnToEn = {
+    "০": "0",
+    "১": "1",
+    "২": "2",
+    "৩": "3",
+    "৪": "4",
+    "৫": "5",
+    "৬": "6",
+    "৭": "7",
+    "৮": "8",
+    "৯": "9",
+  };
+  const name = String(item.chapter || item.title || "").replace(
+    /[০-৯]/g,
+    (d) => bnToEn[d] || d,
+  );
   const m = name.match(/(\d+)/);
   return m ? parseInt(m[1], 10) : 999999;
 }
@@ -92,7 +132,7 @@ export default function JobCategorySubjects({
       joinedTarget.includes("ntrca");
     if (!isJob) return false;
     if (selectedCategory === "all") return true;
-    
+
     const meta = CATEGORY_META[selectedCategory];
     return meta ? meta.keywords.some((kw) => joinedTarget.includes(kw)) : true;
   });
@@ -167,7 +207,10 @@ export default function JobCategorySubjects({
               </div>
 
               <div
-                onClick={() => { setChapPage(1); setExpandedSubjectId(isOpen ? null : sub.id); }}
+                onClick={() => {
+                  setChapPage(1);
+                  setExpandedSubjectId(isOpen ? null : sub.id);
+                }}
                 className="flex cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 transition hover:bg-blue-50/50 sm:px-4 sm:py-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
@@ -236,12 +279,19 @@ export default function JobCategorySubjects({
                     <p className="py-4 text-center text-xs font-bold text-slate-500">
                       এই বিষয়ে এখনো আলাদা কোনো অধ্যায় যুক্ত করা হয়নি।
                     </p>
-                  ) : ((() => {
+                  ) : (
+                    (() => {
                       const chapsPerPage = 3;
-                      const totalChapPages = Math.max(1, Math.ceil(subjectChapters.length / chapsPerPage));
+                      const totalChapPages = Math.max(
+                        1,
+                        Math.ceil(subjectChapters.length / chapsPerPage),
+                      );
                       const safeChapPage = Math.min(chapPage, totalChapPages);
                       const startChapIdx = (safeChapPage - 1) * chapsPerPage;
-                      const paginatedChaps = subjectChapters.slice(startChapIdx, startChapIdx + chapsPerPage);
+                      const paginatedChaps = subjectChapters.slice(
+                        startChapIdx,
+                        startChapIdx + chapsPerPage,
+                      );
 
                       return (
                         <div className="space-y-2.5">
@@ -251,9 +301,12 @@ export default function JobCategorySubjects({
                               const chapQuestions = subjectQuestions.filter(
                                 (q) =>
                                   q.quizId === chap.id ||
-                                  (chap.chapter && q.chapter === chap.chapter)
+                                  (chap.chapter && q.chapter === chap.chapter),
                               );
-                              const chapTitle = chap.chapter || chap.title || `অধ্যায় ${realIdx + 1}`;
+                              const chapTitle =
+                                chap.chapter ||
+                                chap.title ||
+                                `অধ্যায় ${realIdx + 1}`;
 
                               return (
                                 <div
@@ -292,7 +345,9 @@ export default function JobCategorySubjects({
                                     }
                                     className="w-full cursor-pointer rounded-md border-b-2 border-yellow-400 bg-[#000080] px-2.5 py-1.5 text-[11px] font-black text-yellow-300 transition hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-400"
                                   >
-                                    {chapQuestions.length > 0 ? "▶ পরীক্ষা দিন" : "প্রশ্ন নেই"}
+                                    {chapQuestions.length > 0
+                                      ? "▶ পরীক্ষা দিন"
+                                      : "প্রশ্ন নেই"}
                                   </button>
                                 </div>
                               );
@@ -302,18 +357,24 @@ export default function JobCategorySubjects({
                           {totalChapPages > 1 && (
                             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-200 bg-white px-2.5 py-1.5">
                               <span className="text-[11px] font-black text-[#000080]">
-                                অধ্যায় পেজ {safeChapPage} / {totalChapPages} (মোট {subjectChapters.length}টি)
+                                অধ্যায় পেজ {safeChapPage} / {totalChapPages} (মোট{" "}
+                                {subjectChapters.length}টি)
                               </span>
                               <div className="flex items-center gap-1">
                                 <button
                                   type="button"
                                   disabled={safeChapPage === 1}
-                                  onClick={() => setChapPage((p) => Math.max(1, p - 1))}
+                                  onClick={() =>
+                                    setChapPage((p) => Math.max(1, p - 1))
+                                  }
                                   className="cursor-pointer rounded bg-slate-100 px-2 py-0.5 text-[11px] font-black text-[#000080] hover:bg-[#000080] hover:text-yellow-300 disabled:opacity-40"
                                 >
                                   ◀
                                 </button>
-                                {Array.from({ length: totalChapPages }, (_, idx) => idx + 1).map((pg) => (
+                                {Array.from(
+                                  { length: totalChapPages },
+                                  (_, idx) => idx + 1,
+                                ).map((pg) => (
                                   <button
                                     key={pg}
                                     type="button"
@@ -331,7 +392,11 @@ export default function JobCategorySubjects({
                                 <button
                                   type="button"
                                   disabled={safeChapPage === totalChapPages}
-                                  onClick={() => setChapPage((p) => Math.min(totalChapPages, p + 1))}
+                                  onClick={() =>
+                                    setChapPage((p) =>
+                                      Math.min(totalChapPages, p + 1),
+                                    )
+                                  }
                                   className="cursor-pointer rounded bg-slate-100 px-2 py-0.5 text-[11px] font-black text-[#000080] hover:bg-[#000080] hover:text-yellow-300 disabled:opacity-40"
                                 >
                                   ▶
@@ -341,7 +406,8 @@ export default function JobCategorySubjects({
                           )}
                         </div>
                       );
-                    })())}
+                    })()
+                  )}
                 </div>
               )}
             </div>

@@ -22,7 +22,9 @@ export default function StudentSubjectDashboard({
     return Date.now() - createdAt.toMillis() <= 3 * 24 * 60 * 60 * 1000;
   };
 
-  if (selectedSubject) { return ( <div className="w-full space-y-3">
+  if (selectedSubject) {
+    return (
+      <div className="w-full space-y-3">
         <div className="relative w-full overflow-hidden rounded-none border-2 border-[#000080] bg-gradient-to-r from-red-800 via-[#000080] to-amber-600 text-white shadow-none">
           <div className="flex h-1 w-full">
             <div className="flex-1 bg-blue-500" />
@@ -77,7 +79,12 @@ export default function StudentSubjectDashboard({
           >
             <span>🎯 অধ্যায়সমূহ ও কুইজ</span>
             <span className="rounded-none bg-red-600 px-1.5 py-0.5 text-[10px] font-black text-white">
-              {validQuizBanks.filter((qb) => qb.subjectId === selectedSubject.id).length}টি অধ্যায়
+              {
+                validQuizBanks.filter(
+                  (qb) => qb.subjectId === selectedSubject.id,
+                ).length
+              }
+              টি অধ্যায়
             </span>
           </button>
 
@@ -92,7 +99,12 @@ export default function StudentSubjectDashboard({
           >
             <span>📄 লেকচার শিট PDF</span>
             <span className="rounded-none bg-orange-500 px-1.5 py-0.5 text-[10px] font-black text-white">
-              {subjectPdfs.filter((pdf) => pdf.subjectId === selectedSubject.id).length}টি PDF
+              {
+                subjectPdfs.filter(
+                  (pdf) => pdf.subjectId === selectedSubject.id,
+                ).length
+              }
+              টি PDF
             </span>
           </button>
           <button
@@ -257,7 +269,10 @@ export default function StudentSubjectDashboard({
                 return (
                   <div
                     key={sub.id}
-                    onClick={() => { setSubjectSubPage("chapters"); onSelectSubject(sub); }}
+                    onClick={() => {
+                      setSubjectSubPage("chapters");
+                      onSelectSubject(sub);
+                    }}
                     className={`group relative cursor-pointer overflow-hidden rounded-none border border-l-4 px-2.5 py-1.5 text-left shadow-none transition-all ${isSelected ? "border-[#000080] border-l-red-600 bg-gradient-to-r from-blue-50 to-indigo-50/70" : "border-slate-200 border-l-[#000080] bg-gradient-to-r from-white to-slate-50/80 hover:border-[#000080]"}`}
                   >
                     <div className="flex items-center justify-between gap-2.5">
@@ -302,9 +317,8 @@ export default function StudentSubjectDashboard({
               })}
             </div>
           </div>
-</div>
+        </div>
       )}
     </div>
   );
 }
-  

@@ -1,3 +1,4 @@
+import { useState } from "react";
 export default function AdminSubjectSelector({
   filteredAdminSubjects = [],
   allQuestions = [],
@@ -10,6 +11,7 @@ export default function AdminSubjectSelector({
   handleUpdateSubjectClass,
   CLASS_OPTIONS = [],
 }) {
+  const [subjectPage, setSubjectPage] = useState(1);
   return (
     <div className="mb-6">
       {/* ১. স্মার্ট 3D হেডার বার ও + বিষয় যোগ করুন বাটন */}
@@ -39,8 +41,19 @@ export default function AdminSubjectSelector({
       </div>
 
       {/* ২. 3D শার্প-এজ বিষয় কার্ড গ্রিড (মোট MCQ ও PDF সংখ্যা সহ) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-        {filteredAdminSubjects.map((sub) => {
+      {(() => {
+        const perPage = 4;
+        const totalPgs = Math.max(1, Math.ceil(filteredAdminSubjects.length / perPage));
+        const safePg = Math.min(subjectPage, totalPgs);
+        const startIdx = (safePg - 1) * perPage;
+        const visibleSubjects = filteredAdminSubjects.slice(startIdx, startIdx + perPage);
+
+        return (
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+              {visibleSubjects.map((sub, subIdx) => {
+                const sIdx = startIdx + subIdx;
+                
           const mcqCount = allQuestions.filter(
             (q) => q.subjectId === sub.id,
           ).length;
@@ -160,8 +173,53 @@ export default function AdminSubjectSelector({
               </div>
             </div>
           );
-        })}
-      </div>
+        
+              })}
+            </div>
+
+            {totalPgs > 1 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border border-[#000080]/20 bg-slate-50 px-3 py-2">
+                <span className="text-xs font-black text-[#000080]">
+                  পেজ {safePg} / {totalPgs} (মোট {filteredAdminSubjects.length}টি বিষয়)
+                </span>
+                <div className="flex flex-wrap items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={safePg === 1}
+                    onClick={() => setSubjectPage((p) => Math.max(1, p - 1))}
+                    className="cursor-pointer border border-[#000080]/30 bg-white px-2.5 py-1 text-xs font-black text-[#000080] hover:bg-[#000080] hover:text-yellow-300 disabled:opacity-40"
+                  >
+                    ◀ পূর্ববর্তী
+                  </button>
+                  {Array.from({ length: totalPgs }, (_, i) => i + 1).map((pg) => (
+                    <button
+                      key={pg}
+                      type="button"
+                      onClick={() => setSubjectPage(pg)}
+                      className={
+                        "h-7 w-7 cursor-pointer text-xs font-black transition " +
+                        (safePg === pg
+                          ? "bg-red-600 text-yellow-300"
+                          : "border border-slate-200 bg-white text-[#000080] hover:bg-blue-50")
+                      }
+                    >
+                      {pg}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    disabled={safePg === totalPgs}
+                    onClick={() => setSubjectPage((p) => Math.min(totalPgs, p + 1))}
+                    className="cursor-pointer border border-[#000080]/30 bg-white px-2.5 py-1 text-xs font-black text-[#000080] hover:bg-[#000080] hover:text-yellow-300 disabled:opacity-40"
+                  >
+                    পরবর্তী ▶
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 }

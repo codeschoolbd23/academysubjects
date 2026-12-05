@@ -114,65 +114,67 @@ export default function ActiveQuizRunner({
           📘 {selectedSubject.title} • {selectedQuizBank.title}
         </div>
 
-      <div className="mb-6 h-1.5 w-full overflow-hidden rounded-none bg-gray-100">
-        <div
-          className={`h-full transition-all duration-1000 ${
-            timeLeft <= 10 ? "bg-red-500" : "bg-[#16697a]"
-          }`}
-          style={{ width: `${(timeLeft / timeLimit) * 100}%` }}
-        />
-      </div>
+        <div className="mb-6 h-1.5 w-full overflow-hidden rounded-none bg-gray-100">
+          <div
+            className={`h-full transition-all duration-1000 ${
+              timeLeft <= 10 ? "bg-red-500" : "bg-[#16697a]"
+            }`}
+            style={{ width: `${(timeLeft / timeLimit) * 100}%` }}
+          />
+        </div>
 
-      <h3 className="mb-5 text-lg leading-relaxed font-semibold text-gray-900">
-        {currentIndex + 1}. <MathText text={currentQuestion.question} />
-      </h3>
+        <h3 className="mb-5 text-lg leading-relaxed font-semibold text-gray-900">
+          {currentIndex + 1}. <MathText text={currentQuestion.question} />
+        </h3>
 
-      <div className="space-y-3">
-        {currentQuestion.options.map((option, idx) => {
-          const isSelected = selectedOption === idx;
-          return (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => setSelectedOption(idx)}
-              className={`flex w-full cursor-pointer items-center gap-3 rounded-none border-2 px-4 py-3 text-left text-sm font-bold transition-all ${isSelected ? "border-[#000080] bg-gradient-to-r from-[#000080] to-indigo-800 text-white shadow-sm" : "border-slate-200 bg-slate-50/80 text-slate-800 hover:border-[#000080]/50 hover:bg-blue-50/60"}`}
-            >
-              <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-none text-xs font-semibold ${
-                  isSelected ? "bg-amber-400 text-[#000080] font-black" : "border border-slate-300 bg-white text-[#000080] font-black"
-                }`}
+        <div className="space-y-3">
+          {currentQuestion.options.map((option, idx) => {
+            const isSelected = selectedOption === idx;
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setSelectedOption(idx)}
+                className={`flex w-full cursor-pointer items-center gap-3 rounded-none border-2 px-4 py-3 text-left text-sm font-bold transition-all ${isSelected ? "border-[#000080] bg-gradient-to-r from-[#000080] to-indigo-800 text-white shadow-sm" : "border-slate-200 bg-slate-50/80 text-slate-800 hover:border-[#000080]/50 hover:bg-blue-50/60"}`}
               >
-                {["ক", "খ", "গ", "ঘ"][idx]}
-              </span>
-              <span>
-                <MathText text={option} />
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-none text-xs font-semibold ${
+                    isSelected
+                      ? "bg-amber-400 font-black text-[#000080]"
+                      : "border border-slate-300 bg-white font-black text-[#000080]"
+                  }`}
+                >
+                  {["ক", "খ", "গ", "ঘ"][idx]}
+                </span>
+                <span>
+                  <MathText text={option} />
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-      <div className="mt-7 flex items-center justify-between border-t border-gray-100 pt-4">
-        <button
-          type="button"
-          onClick={onExitQuiz}
-          className="cursor-pointer rounded-none border border-slate-300 bg-slate-100 px-3.5 py-2 text-xs font-black text-[#000080] transition hover:bg-red-600 hover:text-white"
-        >
-          ← কুইজ সেটে ফিরুন
-        </button>
+        <div className="mt-7 flex items-center justify-between border-t border-gray-100 pt-4">
+          <button
+            type="button"
+            onClick={onExitQuiz}
+            className="cursor-pointer rounded-none border border-slate-300 bg-slate-100 px-3.5 py-2 text-xs font-black text-[#000080] transition hover:bg-red-600 hover:text-white"
+          >
+            ← কুইজ সেটে ফিরুন
+          </button>
 
-        <button
-          type="button"
-          disabled={selectedOption === null}
-          onClick={() => onNextQuestion(false)}
-          className="rounded-none bg-[#16697a] px-6 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#115361] disabled:cursor-not-allowed disabled:bg-gray-300"
-        >
-          {currentIndex + 1 === activeQuestions.length
-            ? "ফলাফল দেখুন"
-            : "পরবর্তী প্রশ্ন"}
-        </button>
+          <button
+            type="button"
+            disabled={selectedOption === null}
+            onClick={() => onNextQuestion(false)}
+            className="rounded-none bg-[#16697a] px-6 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#115361] disabled:cursor-not-allowed disabled:bg-gray-300"
+          >
+            {currentIndex + 1 === activeQuestions.length
+              ? "ফলাফল দেখুন"
+              : "পরবর্তী প্রশ্ন"}
+          </button>
+        </div>
       </div>
-      </div>
-</div>
+    </div>
   );
 }

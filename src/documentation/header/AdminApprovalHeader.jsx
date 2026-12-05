@@ -40,7 +40,7 @@ export default function AdminApprovalHeader() {
           <button
             type="button"
             onClick={() => navigate("/admin")}
-            className="group inline-flex rounded-2xl items-center gap-1.5 border-b-2 border-red-600 hover:bg-red-600 hover:text-white px-3 py-1.5 text-xs font-black whitespace-nowrap text-[#000080] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-yellow-300 sm:px-4 sm:py-2 sm:text-sm"
+            className="group inline-flex items-center gap-1.5 rounded-2xl border-b-2 border-red-600 px-3 py-1.5 text-xs font-black whitespace-nowrap text-[#000080] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-yellow-300 hover:bg-red-600 hover:text-white sm:px-4 sm:py-2 sm:text-sm"
           >
             <svg
               viewBox="0 0 24 24"

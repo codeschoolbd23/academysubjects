@@ -25,7 +25,7 @@ export default function LanguageSwitcher() {
             includedLanguages: "bn,en,ar,hi,ur,es,fr,de,ja,ko",
             autoDisplay: false,
           },
-          "google_translate_hidden_box"
+          "google_translate_hidden_box",
         );
       }
     };
@@ -33,7 +33,11 @@ export default function LanguageSwitcher() {
     if (!document.getElementById("google-translate-script")) {
       const script = document.createElement("script");
       script.id = "google-translate-script";
-      script.src = "https://" + "translate." + "googleapis.com" + "/translate_a/element.js?cb=googleTranslateElementInit";
+      script.src =
+        "https://" +
+        "translate." +
+        "googleapis.com" +
+        "/translate_a/element.js?cb=googleTranslateElementInit";
       script.async = true;
       document.body.appendChild(script);
     }
@@ -44,7 +48,8 @@ export default function LanguageSwitcher() {
     const domain = window.location.hostname;
 
     if (langCode === "bn") {
-      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      document.cookie =
+        "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
       document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain};`;
     } else {
       document.cookie = `googtrans=/bn/${langCode}; path=/;`;
@@ -79,7 +84,11 @@ export default function LanguageSwitcher() {
           className="cursor-pointer bg-[#000080] text-xs font-black text-white focus:outline-none"
         >
           {LANGUAGES.map((l) => (
-            <option key={l.code} value={l.code} className="bg-[#000080] text-white">
+            <option
+              key={l.code}
+              value={l.code}
+              className="bg-[#000080] text-white"
+            >
               {l.label}
             </option>
           ))}

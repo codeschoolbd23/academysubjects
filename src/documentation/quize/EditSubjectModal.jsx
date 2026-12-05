@@ -1,7 +1,11 @@
 import { useState, useEffect } from "react";
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../../firebase";
-import { ACADEMIC_CLASS_OPTIONS, ADMISSION_OPTIONS, JOB_OPTIONS } from "../constants/classes";
+import {
+  ACADEMIC_CLASS_OPTIONS,
+  ADMISSION_OPTIONS,
+  JOB_OPTIONS,
+} from "../constants/classes";
 const ALL_CLASS_AND_JOB_OPTIONS = [
   ...ACADEMIC_CLASS_OPTIONS,
   ...ADMISSION_OPTIONS,

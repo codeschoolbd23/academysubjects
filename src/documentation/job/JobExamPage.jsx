@@ -146,10 +146,7 @@ export default function JobExamPage() {
               target.includes("job") ||
               target.includes("চাকরি") ||
               target.includes("bcs");
-                        if (
-              isJob &&
-              (cat === "all" || target.includes(cat))
-            ) {
+            if (isJob && (cat === "all" || target.includes(cat))) {
               matchingSubjectIds.add(d.id);
             }
           });
@@ -498,4 +495,3 @@ export default function JobExamPage() {
     </div>
   );
 }
-  

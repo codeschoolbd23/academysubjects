@@ -105,16 +105,27 @@ export default function StudentVideosPage() {
 
   return (
     <div className="flex min-h-[100dvh] w-full max-w-full flex-col overflow-x-hidden bg-slate-50 font-sans">
-      <div style={{ marginTop: "0px", paddingTop: "6px" }} className="mx-auto w-full max-w-7xl flex-1 space-y-2 px-3 pb-8 sm:px-6">
+      <div
+        style={{ marginTop: "0px", paddingTop: "6px" }}
+        className="mx-auto w-full max-w-7xl flex-1 space-y-2 px-3 pb-8 sm:px-6"
+      >
         {validSubjects.length > 0 && (
-          <div style={{ padding: "5px 6px" }} className="border border-[#000080]/20 bg-white shadow-none">
+          <div
+            style={{ padding: "5px 6px" }}
+            className="border border-[#000080]/20 bg-white shadow-none"
+          >
             <div className="flex flex-wrap items-center gap-1">
               {validSubjects.map((sub) => (
                 <button
                   key={sub.id}
                   type="button"
                   onClick={() => setSelectedSubjectFilter(sub.id)}
-                  style={{ padding: "3px 8px", minHeight: "unset", lineHeight: "1.2" }} className={`cursor-pointer rounded-md border text-[11px] font-black transition ${
+                  style={{
+                    padding: "3px 8px",
+                    minHeight: "unset",
+                    lineHeight: "1.2",
+                  }}
+                  className={`cursor-pointer rounded-md border text-[11px] font-black transition ${
                     activeSubjectId === sub.id
                       ? "border-red-600 bg-red-600 text-white"
                       : "border-slate-200 bg-slate-50 text-[#000080] hover:border-[#000080]/40 hover:bg-blue-50"

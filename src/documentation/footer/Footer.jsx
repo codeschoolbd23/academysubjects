@@ -58,20 +58,36 @@ export default function Footer() {
             </div>
             <div className="grid grid-cols-2 gap-2 text-left">
               <div className="border border-white/15 bg-white/5 px-2.5 py-2">
-                <div className="text-xs font-black text-amber-300">🎓 একাডেমিক</div>
-                <div className="text-[11px] text-blue-100/80">ষষ্ঠ থেকে দ্বাদশ ও ভর্তি</div>
+                <div className="text-xs font-black text-amber-300">
+                  🎓 একাডেমিক
+                </div>
+                <div className="text-[11px] text-blue-100/80">
+                  ষষ্ঠ থেকে দ্বাদশ ও ভর্তি
+                </div>
               </div>
               <div className="border border-white/15 bg-white/5 px-2.5 py-2">
-                <div className="text-xs font-black text-emerald-300">💼 জব পোর্টাল</div>
-                <div className="text-[11px] text-blue-100/80">বিসিএস, ব্যাংক ও প্রাইমারি</div>
+                <div className="text-xs font-black text-emerald-300">
+                  💼 জব পোর্টাল
+                </div>
+                <div className="text-[11px] text-blue-100/80">
+                  বিসিএস, ব্যাংক ও প্রাইমারি
+                </div>
               </div>
               <div className="border border-white/15 bg-white/5 px-2.5 py-2">
-                <div className="text-xs font-black text-orange-300">🏅 সনদপত্র</div>
-                <div className="text-[11px] text-blue-100/80">তাৎক্ষণিক ডিজিটাল সনদ</div>
+                <div className="text-xs font-black text-orange-300">
+                  🏅 সনদপত্র
+                </div>
+                <div className="text-[11px] text-blue-100/80">
+                  তাৎক্ষণিক ডিজিটাল সনদ
+                </div>
               </div>
               <div className="border border-white/15 bg-white/5 px-2.5 py-2">
-                <div className="text-xs font-black text-sky-300">🎬 ভিডিও ও PDF</div>
-                <div className="text-[11px] text-blue-100/80">অধ্যায়ভিত্তিক লেকচার</div>
+                <div className="text-xs font-black text-sky-300">
+                  🎬 ভিডিও ও PDF
+                </div>
+                <div className="text-[11px] text-blue-100/80">
+                  অধ্যায়ভিত্তিক লেকচার
+                </div>
               </div>
             </div>
           </div>
@@ -133,7 +149,8 @@ export default function Footer() {
                 ⏰ অনলাইন সাপোর্ট ও পরীক্ষা
               </div>
               <p className="mt-1 text-[11px] leading-relaxed text-blue-100/90">
-                সপ্তাহে ৭ দিন ২৪ ঘণ্টা অনলাইন মডেল টেস্ট ও কুইজ সক্রিয় থাকে। যেকোনো টেকনিক্যাল সহায়তার জন্য সকাল ৯টা থেকে রাত ১০টা পর্যন্ত মেসেজ করুন।
+                সপ্তাহে ৭ দিন ২৪ ঘণ্টা অনলাইন মডেল টেস্ট ও কুইজ সক্রিয় থাকে। যেকোনো
+                টেকনিক্যাল সহায়তার জন্য সকাল ৯টা থেকে রাত ১০টা পর্যন্ত মেসেজ করুন।
               </p>
             </div>
           </div>

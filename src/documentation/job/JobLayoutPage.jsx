@@ -22,27 +22,67 @@ import PremiumPaymentModal from "../payment/PremiumPaymentModal";
 import Footer from "../footer/Footer";
 
 const isAcademicOnlySubject = (sub) => {
-  const cls = Array.isArray(sub.targetClasses) ? sub.targetClasses.join(" ") : String(sub.targetClass || "");
+  const cls = Array.isArray(sub.targetClasses)
+    ? sub.targetClasses.join(" ")
+    : String(sub.targetClass || "");
   const t = cls.toLowerCase();
-  const hasJob = t.includes("job") || t.includes("চাকরি") || t.includes("bcs") || t.includes("bank") || t.includes("primary") || t.includes("ntrca");
+  const hasJob =
+    t.includes("job") ||
+    t.includes("চাকরি") ||
+    t.includes("bcs") ||
+    t.includes("bank") ||
+    t.includes("primary") ||
+    t.includes("ntrca");
   return !hasJob;
 };
 
-const hasCategoryPermission = (sub, userData, allowedSet, allJobSubsList = []) => {
+const hasCategoryPermission = (
+  sub,
+  userData,
+  allowedSet,
+  allJobSubsList = [],
+) => {
   if (allowedSet.has(sub.id)) return true;
-  const subCls = (Array.isArray(sub.targetClasses) ? sub.targetClasses.join(" ") : String(sub.targetClass || "")).toLowerCase();
-  const userTrack = `${userData?.studentClass || ""} ${(userData?.allowedCategories || []).join(" ")}`.toLowerCase();
+  const subCls = (
+    Array.isArray(sub.targetClasses)
+      ? sub.targetClasses.join(" ")
+      : String(sub.targetClass || "")
+  ).toLowerCase();
+  const userTrack =
+    `${userData?.studentClass || ""} ${(userData?.allowedCategories || []).join(" ")}`.toLowerCase();
 
   // ইউজারের প্রোফাইলে BCS থাকলে অথবা অন্তত একটি BCS বিষয়ের অনুমতি থাকলে সব BCS/Job বিষয় আনলক হবে
-  const hasBcsPerm = userTrack.includes("bcs") || userTrack.includes("বিসিএস") || allJobSubsList.some((s) => {
-    const sc = (Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "")).toLowerCase();
-    return allowedSet.has(s.id) && (sc.includes("bcs") || sc.includes("বিসিএস"));
-  });
+  const hasBcsPerm =
+    userTrack.includes("bcs") ||
+    userTrack.includes("বিসিএস") ||
+    allJobSubsList.some((s) => {
+      const sc = (
+        Array.isArray(s.targetClasses)
+          ? s.targetClasses.join(" ")
+          : String(s.targetClass || "")
+      ).toLowerCase();
+      return (
+        allowedSet.has(s.id) && (sc.includes("bcs") || sc.includes("বিসিএস"))
+      );
+    });
 
-  if (hasBcsPerm && (subCls.includes("bcs") || subCls.includes("বিসিএস"))) return true;
-  if ((userTrack.includes("bank") || userTrack.includes("ব্যাংক")) && (subCls.includes("bank") || subCls.includes("ব্যাংক"))) return true;
-  if ((userTrack.includes("primary") || userTrack.includes("প্রাইমারি")) && (subCls.includes("primary") || subCls.includes("প্রাইমারি"))) return true;
-  if ((userTrack.includes("ntrca") || userTrack.includes("নিবন্ধন")) && (subCls.includes("ntrca") || subCls.includes("নিবন্ধন"))) return true;
+  if (hasBcsPerm && (subCls.includes("bcs") || subCls.includes("বিসিএস")))
+    return true;
+  if (
+    (userTrack.includes("bank") || userTrack.includes("ব্যাংক")) &&
+    (subCls.includes("bank") || subCls.includes("ব্যাংক"))
+  )
+    return true;
+  if (
+    (userTrack.includes("primary") || userTrack.includes("প্রাইমারি")) &&
+    (subCls.includes("primary") || subCls.includes("প্রাইমারি"))
+  )
+    return true;
+  if (
+    (userTrack.includes("ntrca") || userTrack.includes("নিবন্ধন")) &&
+    (subCls.includes("ntrca") || subCls.includes("নিবন্ধন"))
+  )
+    return true;
   return false;
 };
 
@@ -235,16 +275,32 @@ export default function JobLayoutPage() {
     let unsubUserDoc = null;
     let unsubUserEmail = null;
 
-            const rebuildJobState = () => {
+    const rebuildJobState = () => {
       const allowedSet = new Set(currentAllowed);
 
       const allJobSubs = allSubs.filter((s) => {
-        const classList = Array.isArray(s.targetClasses) ? s.targetClasses : [s.targetClass || ""];
+        const classList = Array.isArray(s.targetClasses)
+          ? s.targetClasses
+          : [s.targetClass || ""];
         const t = `${classList.join(" ")} ${s.title || ""}`.toLowerCase();
-        return t.includes("job") || t.includes("চাকরি") || t.includes("bcs") || t.includes("বিসিএস") || t.includes("bank") || t.includes("ব্যাংক") || t.includes("primary") || t.includes("প্রাইমারি") || t.includes("ntrca") || t.includes("নিবন্ধন") || t.includes("gk") || t.includes("সাধারণ জ্ঞান");
+        return (
+          t.includes("job") ||
+          t.includes("চাকরি") ||
+          t.includes("bcs") ||
+          t.includes("বিসিএস") ||
+          t.includes("bank") ||
+          t.includes("ব্যাংক") ||
+          t.includes("primary") ||
+          t.includes("প্রাইমারি") ||
+          t.includes("ntrca") ||
+          t.includes("নিবন্ধন") ||
+          t.includes("gk") ||
+          t.includes("সাধারণ জ্ঞান")
+        );
       });
 
-      const userTrackStr = `${currentUserData?.studentClass || ""} ${(currentUserData?.allowedCategories || []).join(" ")}`.toLowerCase();
+      const userTrackStr =
+        `${currentUserData?.studentClass || ""} ${(currentUserData?.allowedCategories || []).join(" ")}`.toLowerCase();
       const permittedCats = new Set(["all"]);
 
       JOB_CATEGORIES.forEach((jc) => {
@@ -254,7 +310,11 @@ export default function JobLayoutPage() {
         }
         const hasDirectCatSub = allJobSubs.some((s) => {
           if (!allowedSet.has(s.id)) return false;
-          const sc = (Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "")).toLowerCase();
+          const sc = (
+            Array.isArray(s.targetClasses)
+              ? s.targetClasses.join(" ")
+              : String(s.targetClass || "")
+          ).toLowerCase();
           return jc.keywords.some((kw) => sc.includes(kw));
         });
         if (hasDirectCatSub) permittedCats.add(jc.id);
@@ -267,18 +327,44 @@ export default function JobLayoutPage() {
       const hasAnyJobPerm = isAdm || permittedCats.size > 1;
       const isBonusGkSub = (sub) => {
         if (!hasAnyJobPerm) return false;
-        const cls = Array.isArray(sub.targetClasses) ? sub.targetClasses.join(" ") : String(sub.targetClass || "");
+        const cls = Array.isArray(sub.targetClasses)
+          ? sub.targetClasses.join(" ")
+          : String(sub.targetClass || "");
         const txt = `${cls} ${sub.title || ""}`.toLowerCase();
-        return txt.includes("gk") || txt.includes("সাধারণ জ্ঞান") || txt.includes("সাম্প্রতিক");
+        return (
+          txt.includes("gk") ||
+          txt.includes("সাধারণ জ্ঞান") ||
+          txt.includes("সাম্প্রতিক")
+        );
       };
 
       const filteredSubs = allJobSubs.filter((s) => {
         if (isAdm || allowedSet.has(s.id) || isBonusGkSub(s)) return true;
-        const sc = (Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "")).toLowerCase();
-        if (permittedCats.has("bcs") && (sc.includes("bcs") || sc.includes("বিসিএস"))) return true;
-        if (permittedCats.has("bank") && (sc.includes("bank") || sc.includes("ব্যাংক"))) return true;
-        if (permittedCats.has("primary") && (sc.includes("primary") || sc.includes("প্রাইমারি"))) return true;
-        if (permittedCats.has("ntrca") && (sc.includes("ntrca") || sc.includes("নিবন্ধন"))) return true;
+        const sc = (
+          Array.isArray(s.targetClasses)
+            ? s.targetClasses.join(" ")
+            : String(s.targetClass || "")
+        ).toLowerCase();
+        if (
+          permittedCats.has("bcs") &&
+          (sc.includes("bcs") || sc.includes("বিসিএস"))
+        )
+          return true;
+        if (
+          permittedCats.has("bank") &&
+          (sc.includes("bank") || sc.includes("ব্যাংক"))
+        )
+          return true;
+        if (
+          permittedCats.has("primary") &&
+          (sc.includes("primary") || sc.includes("প্রাইমারি"))
+        )
+          return true;
+        if (
+          permittedCats.has("ntrca") &&
+          (sc.includes("ntrca") || sc.includes("নিবন্ধন"))
+        )
+          return true;
         return false;
       });
 
@@ -288,7 +374,8 @@ export default function JobLayoutPage() {
       const permArr = Array.from(permittedCats);
       setUserPermittedCategories(permArr);
       setSelectedCategory((prev) => {
-        if (prev && prev !== "all" && (isAdm || permArr.includes(prev))) return prev;
+        if (prev && prev !== "all" && (isAdm || permArr.includes(prev)))
+          return prev;
         const primaryJob = permArr.find((id) => id !== "all" && id !== "gk");
         return primaryJob || (isAdm ? "bcs" : "gk");
       });
@@ -307,7 +394,7 @@ export default function JobLayoutPage() {
       );
     };
 
-        const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
+    const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
       if (!currentUser) {
         navigate("/", { replace: true });
         return;
@@ -322,11 +409,17 @@ export default function JobLayoutPage() {
       const applyUserData = (d) => {
         if (!d) return;
         currentUserData = { ...currentUserData, ...d };
-        if (d.isApproved === true || d.approved === true || d.status === "approved") {
+        if (
+          d.isApproved === true ||
+          d.approved === true ||
+          d.status === "approved"
+        ) {
           setIsApproved(true);
         }
         if (Array.isArray(d.allowedSubjects)) {
-          currentAllowed = Array.from(new Set([...currentAllowed, ...d.allowedSubjects]));
+          currentAllowed = Array.from(
+            new Set([...currentAllowed, ...d.allowedSubjects]),
+          );
         }
         rebuildJobState();
       };
@@ -337,7 +430,10 @@ export default function JobLayoutPage() {
       });
 
       if (currentUser.email) {
-        const qEmail = query(collection(db, "users"), where("email", "==", currentUser.email));
+        const qEmail = query(
+          collection(db, "users"),
+          where("email", "==", currentUser.email),
+        );
         unsubUserEmail = onSnapshot(qEmail, (qSnap) => {
           qSnap.docs.forEach((docSnap) => applyUserData(docSnap.data()));
         });
@@ -388,7 +484,6 @@ export default function JobLayoutPage() {
         : [s.targetClass || ""];
       const target = classList.join(" ").toLowerCase();
 
-      
       return kws.some((kw) => target.includes(kw));
     });
 

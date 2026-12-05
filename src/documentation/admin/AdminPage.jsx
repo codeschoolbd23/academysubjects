@@ -335,6 +335,24 @@ export default function AdminPage() {
                 count: null,
                 icon: "💳",
               },
+              {
+                id: "pdfs",
+                label: "PDF লেকচার",
+                count: pdfs.length,
+                icon: "📄",
+              },
+              {
+                id: "videos",
+                label: "ভিডিও লেকচার",
+                count: videos.length,
+                icon: "🎬",
+              },
+              {
+                id: "books",
+                label: "পাঠ্যবই ও গাইড",
+                count: books.length,
+                icon: "📚",
+              },
             ].map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -384,16 +402,7 @@ export default function AdminPage() {
               CLASS_OPTIONS={CLASS_OPTIONS}
             />
 
-            {activeSubject && (
-              <>
-                <AdminPdfSection activeSubject={activeSubject} pdfs={pdfs} />
-                <AdminVideoSection
-                  activeSubject={activeSubject}
-                  videos={videos}
-                />
-                <AdminBookSection books={books} />
-              </>
-            )}
+            
 
             <AdminQuizBankSection
               activeSubject={activeSubject}
@@ -438,6 +447,156 @@ export default function AdminPage() {
         {/* TAB 4: MESSAGES */}
         {activeTab === "messages" && <AdminChatInbox />}
         {activeTab === "payments" && <AdminPaymentsTab />}
+                {activeTab === "pdfs" && (
+          <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-100">
+            <div className="sticky top-0 z-40 border-b-2 border-amber-400 bg-gradient-to-r from-[#000070] via-[#000080] to-emerald-900 px-4 py-3 text-white shadow-md">
+              <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("quizzes")}
+                    className="cursor-pointer border-b-2 border-yellow-400 bg-red-600 px-3.5 py-1.5 text-xs font-black text-yellow-300 transition hover:bg-amber-400 hover:text-[#000080]"
+                  >
+                    ← প্রশ্ন ব্যাংকে ফিরুন
+                  </button>
+                  <h2 className="text-sm font-black tracking-tight sm:text-lg">
+                    📄 PDF লেকচার ম্যানেজমেন্ট প্যানেল
+                  </h2>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={adminClassFilter}
+                    onChange={(e) => setAdminClassFilter(e.target.value)}
+                    className="cursor-pointer border border-amber-400 bg-[#000060] px-2.5 py-1 text-xs font-black text-amber-300 focus:outline-none"
+                  >
+                    <option value="all">🎓 সকল শ্রেণি</option>
+                    {CLASS_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="border border-amber-400/50 bg-white/10 px-3 py-1 text-xs font-black text-amber-300">
+                    মোট PDF: {pdfs.length}টি
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
+              <AdminSubjectSelector
+                filteredAdminSubjects={filteredAdminSubjects}
+                questions={questions}
+                allQuestions={questions}
+                pdfs={pdfs}
+                selectedSubjectId={selectedSubjectId}
+                setSelectedSubjectId={setSelectedSubjectId}
+                setShowSubjectModal={setShowSubjectModal}
+                setEditingSubject={setEditingSubject}
+                handleDeleteSubject={handleDeleteSubject}
+                handleUpdateSubjectClass={handleUpdateSubjectClass}
+                CLASS_OPTIONS={CLASS_OPTIONS}
+              />
+
+              {activeSubject && (
+                <AdminPdfSection activeSubject={activeSubject} pdfs={pdfs} />
+              )}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "videos" && (
+          <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-100">
+            <div className="sticky top-0 z-40 border-b-2 border-amber-400 bg-gradient-to-r from-[#000070] via-[#000080] to-red-900 px-4 py-3 text-white shadow-md">
+              <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("quizzes")}
+                    className="cursor-pointer border-b-2 border-yellow-400 bg-red-600 px-3.5 py-1.5 text-xs font-black text-yellow-300 transition hover:bg-amber-400 hover:text-[#000080]"
+                  >
+                    ← প্রশ্ন ব্যাংকে ফিরুন
+                  </button>
+                  <h2 className="text-sm font-black tracking-tight sm:text-lg">
+                    🎬 ভিডিও লেকচার ম্যানেজমেন্ট প্যানেল
+                  </h2>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={adminClassFilter}
+                    onChange={(e) => setAdminClassFilter(e.target.value)}
+                    className="cursor-pointer border border-amber-400 bg-[#000060] px-2.5 py-1 text-xs font-black text-amber-300 focus:outline-none"
+                  >
+                    <option value="all">🎓 সকল শ্রেণি</option>
+                    {CLASS_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="border border-amber-400/50 bg-white/10 px-3 py-1 text-xs font-black text-amber-300">
+                    মোট ভিডিও: {videos.length}টি
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
+              <AdminSubjectSelector
+                filteredAdminSubjects={filteredAdminSubjects}
+                questions={questions}
+                allQuestions={questions}
+                pdfs={pdfs}
+                selectedSubjectId={selectedSubjectId}
+                setSelectedSubjectId={setSelectedSubjectId}
+                setShowSubjectModal={setShowSubjectModal}
+                setEditingSubject={setEditingSubject}
+                handleDeleteSubject={handleDeleteSubject}
+                handleUpdateSubjectClass={handleUpdateSubjectClass}
+                CLASS_OPTIONS={CLASS_OPTIONS}
+              />
+
+              {activeSubject && (
+                <AdminVideoSection
+                  activeSubject={activeSubject}
+                  videos={videos}
+                />
+              )}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "books" && (
+          <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-100">
+            <div className="sticky top-0 z-40 border-b-2 border-amber-400 bg-gradient-to-r from-[#000070] via-[#000080] to-amber-800 px-4 py-3 text-white shadow-md">
+              <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("quizzes")}
+                    className="cursor-pointer border-b-2 border-yellow-400 bg-red-600 px-3.5 py-1.5 text-xs font-black text-yellow-300 transition hover:bg-amber-400 hover:text-[#000080]"
+                  >
+                    ← প্রশ্ন ব্যাংকে ফিরুন
+                  </button>
+                  <h2 className="text-sm font-black tracking-tight sm:text-lg">
+                    📚 পাঠ্যবই ও গাইড বই লাইব্রেরি প্যানেল
+                  </h2>
+                </div>
+
+                <span className="border border-amber-400/50 bg-white/10 px-3 py-1 text-xs font-black text-amber-300">
+                  মোট বই: {books.length}টি
+                </span>
+              </div>
+            </div>
+
+            <div className="mx-auto max-w-7xl p-4 sm:p-6">
+              <AdminBookSection books={books} />
+            </div>
+          </div>
+        )}
+
         {activeTab === "circulars" && <AdminCircularsTab />}
       </main>
 

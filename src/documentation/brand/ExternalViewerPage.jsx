@@ -67,7 +67,7 @@ export default function ExternalViewerPage() {
             target="_blank"
             rel="noopener noreferrer"
             data-bypass-internal="true"
-            className="rounded-lg shrink-0 border border-white/25 bg-white/15 px-3 py-1.5 text-[11px] font-black text-yellow-300 transition hover:bg-yellow-400 hover:text-[#000080]"
+            className="shrink-0 rounded-lg border border-white/25 bg-white/15 px-3 py-1.5 text-[11px] font-black text-yellow-300 transition hover:bg-yellow-400 hover:text-[#000080]"
           >
             ব্রাউজারে খুলুন ↗
           </a>

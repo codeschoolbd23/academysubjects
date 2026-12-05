@@ -195,158 +195,174 @@ export default function TopicWiseQuizSelector({
         </div>
 
         {/* অধ্যায় ফিল্টার বাটনসমূহ */}
-        </div>
+      </div>
 
       <div className="w-full">
         {/* বাম পাশে: অধ্যায় কার্ড ও পেজিনেশন */}
         <div className="w-full">
           {/* ২. অধ্যায়ভিত্তিক র‍্যান্ডম কুইজ কার্ড গ্রিড */}
-      {displayedChapters.length === 0 ? (
-        <div className="border-2 border-slate-200 bg-white p-10 text-center shadow-xs">
-          <p className="text-sm font-bold text-slate-500">
-            এই বিষয়ে এখনো কোনো অধ্যায়ের কুইজ যুক্ত করা হয়নি।
-          </p>
-        </div>
-      ) : ((() => {
-        const perPage = 3;
-        const totalPgs = Math.max(1, Math.ceil(displayedChapters.length / perPage));
-        const safePg = Math.min(chapListPage, totalPgs);
-        const startIdx = (safePg - 1) * perPage;
-        const visibleItems = displayedChapters.slice(startIdx, startIdx + perPage);
-
-        return (
-          <div className="w-full space-y-3">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleItems.map((chap, subIdx) => {
-                const idx = startIdx + subIdx;
-                
-            const seqKey = `chapter_quiz_seq_${subjectTitle}_${chap.key}`;
-            const nextNum = Number(localStorage.getItem(seqKey) || 0) + 1;
-            const nextSetName = `Quiz-${String(nextNum).padStart(2, "0")}`;
-            const willTakeCount = Math.min(
-              chap.questions.length,
-              questionLimit,
-            );
-
-            // অব্যবহৃত নতুন প্রশ্ন কয়টি বাকি আছে তা গণনা
-            let seenIds = [];
-            try {
-              seenIds = JSON.parse(
-                localStorage.getItem(
-                  `seen_mcq_ids_${subjectTitle}_${chap.key}`,
-                ) || "[]",
-              );
-            } catch {
-              seenIds = [];
-            }
-            const remainingNew = Math.max(
-              0,
-              chap.questions.length - new Set(seenIds).size,
-            );
-
-            return (
-              <div
-                key={chap.key}
-                onClick={() => handleStartChapterQuiz(chap)}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-none border-2 border-[#000080]/20 bg-white text-left shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:border-red-600 hover:bg-gradient-to-br hover:from-blue-50 hover:via-yellow-50/80 hover:to-red-50/50 hover:shadow-[0_18px_40px_-10px_rgba(0,0,128,0.28)]"
-              >
-                <div className="flex h-1 w-full">
-                  <div className="flex-1 bg-[#000080]" />
-                  <div className="flex-1 bg-yellow-400" />
-                  <div className="flex-1 bg-red-600" />
-                </div>
-
-                <div className="p-3 sm:p-3.5">
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <span className="inline-block rounded-none border-b-2 border-yellow-400 bg-[#000080] px-3 py-1 text-xs font-extrabold text-yellow-300 transition-colors group-hover:bg-red-600">
-                      📘 অধ্যায় #{idx + 1}
-                    </span>
-
-                    <span className="inline-flex items-center gap-1 rounded-none border-l-4 border-yellow-300 bg-emerald-600 px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs">
-                      পরবর্তী: {nextSetName}
-                    </span>
-                  </div>
-
-                  <h3 className="line-clamp-2 text-xs leading-snug font-black text-[#000080] transition-colors group-hover:text-red-600 sm:text-sm">
-                    {chap.chapterTitle}
-                  </h3>
-
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                    <span className="rounded-none border border-l-4 border-blue-200 border-l-[#000080] bg-blue-50 px-2 py-0.5 text-[10px] font-extrabold text-[#000080] transition-colors group-hover:bg-white">
-                      ❓ মোট: {chap.questions.length} MCQ (নতুন বাকি:{" "}
-                      {remainingNew}টি)
-                    </span>
-                    <span className="rounded-none border border-l-4 border-yellow-300 border-l-yellow-500 bg-yellow-50 px-2 py-0.5 text-[10px] font-extrabold text-red-700 transition-colors group-hover:bg-white">
-                      📝 পরীক্ষা: {willTakeCount}টি • ⏱ {chap.timeLimit} সে.
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between border-t-2 border-yellow-400 bg-yellow-50 px-3 py-2 transition-colors duration-300 group-hover:border-red-600 group-hover:bg-[#000080]">
-                  <span className="text-xs font-extrabold text-[#000080] transition-colors group-hover:text-yellow-300 sm:text-sm">
-                    নতুন র‍্যান্ডম কুইজ শুরু করুন ({nextSetName})
-                  </span>
-                  <span className="flex h-7 w-7 items-center justify-center bg-red-600 text-white transition-colors group-hover:bg-yellow-400 group-hover:text-[#000080]">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      className="h-3.5 w-3.5"
-                    >
-                      <polygon points="5 3 19 12 5 21 5 3" />
-                    </svg>
-                  </span>
-                </div>
-              </div>
-            );
-          
-              })}
+          {displayedChapters.length === 0 ? (
+            <div className="border-2 border-slate-200 bg-white p-10 text-center shadow-xs">
+              <p className="text-sm font-bold text-slate-500">
+                এই বিষয়ে এখনো কোনো অধ্যায়ের কুইজ যুক্ত করা হয়নি।
+              </p>
             </div>
+          ) : (
+            (() => {
+              const perPage = 3;
+              const totalPgs = Math.max(
+                1,
+                Math.ceil(displayedChapters.length / perPage),
+              );
+              const safePg = Math.min(chapListPage, totalPgs);
+              const startIdx = (safePg - 1) * perPage;
+              const visibleItems = displayedChapters.slice(
+                startIdx,
+                startIdx + perPage,
+              );
 
-            {totalPgs > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-none border border-[#000080]/20 bg-white px-3 py-2">
-                <span className="text-[11px] font-black text-[#000080]">
-                  পেজ {safePg} / {totalPgs} (মোট {displayedChapters.length}টি অধ্যায়)
-                </span>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    disabled={safePg === 1}
-                    onClick={() => setChapListPage((p) => Math.max(1, p - 1))}
-                    className="cursor-pointer rounded-none border border-[#000080]/30 bg-slate-100 px-2.5 py-1 text-[11px] font-black text-[#000080] hover:bg-[#000080] hover:text-yellow-300 disabled:opacity-40"
-                  >
-                    ◀ পূর্ববর্তী
-                  </button>
-                  {Array.from({ length: totalPgs }, (_, i) => i + 1).map((pg) => (
-                    <button
-                      key={pg}
-                      type="button"
-                      onClick={() => setChapListPage(pg)}
-                      className={
-                        "h-6 w-6 cursor-pointer rounded-none text-[11px] font-black transition " +
-                        (safePg === pg
-                          ? "bg-red-600 text-yellow-300"
-                          : "bg-blue-50 text-[#000080] hover:bg-blue-100")
+              return (
+                <div className="w-full space-y-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {visibleItems.map((chap, subIdx) => {
+                      const idx = startIdx + subIdx;
+
+                      const seqKey = `chapter_quiz_seq_${subjectTitle}_${chap.key}`;
+                      const nextNum =
+                        Number(localStorage.getItem(seqKey) || 0) + 1;
+                      const nextSetName = `Quiz-${String(nextNum).padStart(2, "0")}`;
+                      const willTakeCount = Math.min(
+                        chap.questions.length,
+                        questionLimit,
+                      );
+
+                      // অব্যবহৃত নতুন প্রশ্ন কয়টি বাকি আছে তা গণনা
+                      let seenIds = [];
+                      try {
+                        seenIds = JSON.parse(
+                          localStorage.getItem(
+                            `seen_mcq_ids_${subjectTitle}_${chap.key}`,
+                          ) || "[]",
+                        );
+                      } catch {
+                        seenIds = [];
                       }
-                    >
-                      {pg}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    disabled={safePg === totalPgs}
-                    onClick={() => setChapListPage((p) => Math.min(totalPgs, p + 1))}
-                    className="cursor-pointer rounded-none border border-[#000080]/30 bg-slate-100 px-2.5 py-1 text-[11px] font-black text-[#000080] hover:bg-[#000080] hover:text-yellow-300 disabled:opacity-40"
-                  >
-                    পরবর্তী ▶
-                  </button>
+                      const remainingNew = Math.max(
+                        0,
+                        chap.questions.length - new Set(seenIds).size,
+                      );
+
+                      return (
+                        <div
+                          key={chap.key}
+                          onClick={() => handleStartChapterQuiz(chap)}
+                          className="group relative flex flex-col justify-between overflow-hidden rounded-none border-2 border-[#000080]/20 bg-white text-left shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:border-red-600 hover:bg-gradient-to-br hover:from-blue-50 hover:via-yellow-50/80 hover:to-red-50/50 hover:shadow-[0_18px_40px_-10px_rgba(0,0,128,0.28)]"
+                        >
+                          <div className="flex h-1 w-full">
+                            <div className="flex-1 bg-[#000080]" />
+                            <div className="flex-1 bg-yellow-400" />
+                            <div className="flex-1 bg-red-600" />
+                          </div>
+
+                          <div className="p-3 sm:p-3.5">
+                            <div className="mb-3 flex items-center justify-between gap-2">
+                              <span className="inline-block rounded-none border-b-2 border-yellow-400 bg-[#000080] px-3 py-1 text-xs font-extrabold text-yellow-300 transition-colors group-hover:bg-red-600">
+                                📘 অধ্যায় #{idx + 1}
+                              </span>
+
+                              <span className="inline-flex items-center gap-1 rounded-none border-l-4 border-yellow-300 bg-emerald-600 px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs">
+                                পরবর্তী: {nextSetName}
+                              </span>
+                            </div>
+
+                            <h3 className="line-clamp-2 text-xs leading-snug font-black text-[#000080] transition-colors group-hover:text-red-600 sm:text-sm">
+                              {chap.chapterTitle}
+                            </h3>
+
+                            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                              <span className="rounded-none border border-l-4 border-blue-200 border-l-[#000080] bg-blue-50 px-2 py-0.5 text-[10px] font-extrabold text-[#000080] transition-colors group-hover:bg-white">
+                                ❓ মোট: {chap.questions.length} MCQ (নতুন বাকি:{" "}
+                                {remainingNew}টি)
+                              </span>
+                              <span className="rounded-none border border-l-4 border-yellow-300 border-l-yellow-500 bg-yellow-50 px-2 py-0.5 text-[10px] font-extrabold text-red-700 transition-colors group-hover:bg-white">
+                                📝 পরীক্ষা: {willTakeCount}টি • ⏱{" "}
+                                {chap.timeLimit} সে.
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between border-t-2 border-yellow-400 bg-yellow-50 px-3 py-2 transition-colors duration-300 group-hover:border-red-600 group-hover:bg-[#000080]">
+                            <span className="text-xs font-extrabold text-[#000080] transition-colors group-hover:text-yellow-300 sm:text-sm">
+                              নতুন র‍্যান্ডম কুইজ শুরু করুন ({nextSetName})
+                            </span>
+                            <span className="flex h-7 w-7 items-center justify-center bg-red-600 text-white transition-colors group-hover:bg-yellow-400 group-hover:text-[#000080]">
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="currentColor"
+                                className="h-3.5 w-3.5"
+                              >
+                                <polygon points="5 3 19 12 5 21 5 3" />
+                              </svg>
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {totalPgs > 1 && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-none border border-[#000080]/20 bg-white px-3 py-2">
+                      <span className="text-[11px] font-black text-[#000080]">
+                        পেজ {safePg} / {totalPgs} (মোট{" "}
+                        {displayedChapters.length}টি অধ্যায়)
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={safePg === 1}
+                          onClick={() =>
+                            setChapListPage((p) => Math.max(1, p - 1))
+                          }
+                          className="cursor-pointer rounded-none border border-[#000080]/30 bg-slate-100 px-2.5 py-1 text-[11px] font-black text-[#000080] hover:bg-[#000080] hover:text-yellow-300 disabled:opacity-40"
+                        >
+                          ◀ পূর্ববর্তী
+                        </button>
+                        {Array.from({ length: totalPgs }, (_, i) => i + 1).map(
+                          (pg) => (
+                            <button
+                              key={pg}
+                              type="button"
+                              onClick={() => setChapListPage(pg)}
+                              className={
+                                "h-6 w-6 cursor-pointer rounded-none text-[11px] font-black transition " +
+                                (safePg === pg
+                                  ? "bg-red-600 text-yellow-300"
+                                  : "bg-blue-50 text-[#000080] hover:bg-blue-100")
+                              }
+                            >
+                              {pg}
+                            </button>
+                          ),
+                        )}
+                        <button
+                          type="button"
+                          disabled={safePg === totalPgs}
+                          onClick={() =>
+                            setChapListPage((p) => Math.min(totalPgs, p + 1))
+                          }
+                          className="cursor-pointer rounded-none border border-[#000080]/30 bg-slate-100 px-2.5 py-1 text-[11px] font-black text-[#000080] hover:bg-[#000080] hover:text-yellow-300 disabled:opacity-40"
+                        >
+                          পরবর্তী ▶
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
-          </div>
-        );
-      })())}
+              );
+            })()
+          )}
         </div>
-</div>
+      </div>
     </div>
   );
 }

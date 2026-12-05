@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   collection,
   doc,
+  deleteDoc,
   getDocs,
   query,
   serverTimestamp,
@@ -31,6 +32,144 @@ export default function AdminStudentsTab({ students, results, subjects }) {
   const [tempAllowedSubjects, setTempAllowedSubjects] = useState([]);
   const [savingAccess, setSavingAccess] = useState(false);
 
+  const [mergingProfiles, setMergingProfiles] = useState(false);
+
+  const handleMergeDuplicateProfiles = async () => {
+    const groups = [];
+    const visited = new Set();
+
+    const norm = (val) => String(val || "").trim().toLowerCase();
+    const normPhone = (val) => String(val || "").replace(/\D/g, "").slice(-11);
+
+    for (let i = 0; i < students.length; i++) {
+      const s1 = students[i];
+      if (visited.has(s1.id)) continue;
+
+      const group = [s1];
+      visited.add(s1.id);
+
+      const e1 = norm(s1.email);
+      const p1 = normPhone(s1.phone);
+      const n1 = norm(s1.name || s1.fullName || s1.displayName);
+
+      for (let j = i + 1; j < students.length; j++) {
+        const s2 = students[j];
+        if (visited.has(s2.id)) continue;
+
+        const e2 = norm(s2.email);
+        const p2 = normPhone(s2.phone);
+        const n2 = norm(s2.name || s2.fullName || s2.displayName);
+
+        const sameEmail = e1 && e2 && e1 === e2;
+        const samePhone = p1.length >= 10 && p2.length >= 10 && p1 === p2;
+        const sameName = n1 && n2 && n1 === n2 && n1 !== "নাম দেওয়া হয়নি";
+
+        if (sameEmail || samePhone || sameName) {
+          group.push(s2);
+          visited.add(s2.id);
+        }
+      }
+
+      if (group.length > 1) {
+        groups.push(group);
+      }
+    }
+
+    if (groups.length === 0) {
+      alert("ডাটাবেসে কোনো ডুপ্লিকেট শিক্ষার্থী প্রোফাইল পাওয়া যায়নি!");
+      return;
+    }
+
+    const totalDuplicates = groups.reduce((acc, g) => acc + (g.length - 1), 0);
+    if (
+      !window.confirm(
+        `মোট ${groups.length} জন শিক্ষার্থীর ${totalDuplicates}টি ডুপ্লিকেট প্রোফাইল পাওয়া গেছে।\nএগুলো মার্জ করে ১টি প্রোফাইলে রূপান্তর ও বাড়তি প্রোফাইল মুছে ফেলতে চান?`,
+      )
+    ) {
+      return;
+    }
+
+    setMergingProfiles(true);
+    try {
+      for (const grp of groups) {
+        grp.sort((a, b) => {
+          const scoreA =
+            (a.email ? 4 : 0) +
+            (a.studentClass ? 2 : 0) +
+            (Array.isArray(a.allowedSubjects) ? a.allowedSubjects.length : 0);
+          const scoreB =
+            (b.email ? 4 : 0) +
+            (b.studentClass ? 2 : 0) +
+            (Array.isArray(b.allowedSubjects) ? b.allowedSubjects.length : 0);
+          return scoreB - scoreA;
+        });
+
+        const primary = grp[0];
+        const duplicates = grp.slice(1);
+
+        let mergedAllowed = Array.isArray(primary.allowedSubjects)
+          ? [...primary.allowedSubjects]
+          : [];
+        let mergedName = primary.name || primary.fullName || primary.displayName || "";
+        let mergedEmail = primary.email || "";
+        let mergedPhone = primary.phone || "";
+        let mergedClass = primary.studentClass || "";
+        let mergedRoll = primary.rollNumber || primary.roll || "";
+        let mergedInstitution = primary.institution || "";
+        let mergedApproved = Boolean(primary.isApproved);
+
+        for (const dup of duplicates) {
+          if (Array.isArray(dup.allowedSubjects)) {
+            mergedAllowed = Array.from(
+              new Set([...mergedAllowed, ...dup.allowedSubjects]),
+            );
+          }
+          if (!mergedName) mergedName = dup.name || dup.fullName || dup.displayName || "";
+          if (!mergedEmail && dup.email) mergedEmail = dup.email;
+          if (!mergedPhone && dup.phone) mergedPhone = dup.phone;
+          if (!mergedClass && dup.studentClass) mergedClass = dup.studentClass;
+          if (!mergedRoll) mergedRoll = dup.rollNumber || dup.roll || "";
+          if (!mergedInstitution && dup.institution) mergedInstitution = dup.institution;
+          if (dup.isApproved) mergedApproved = true;
+
+          // ডুপ্লিকেট আইডির রেজাল্টগুলো মূল প্রোফাইলে নেওয়ার চেষ্টা (পারমিশন থাকলে)
+          const dupResults = results.filter((r) => r.userId === dup.id);
+          for (const rItem of dupResults) {
+            try {
+              await updateDoc(doc(db, "results", rItem.id), { userId: primary.id });
+            } catch (resErr) {
+              console.warn("Result transfer skipped:", resErr.message);
+            }
+          }
+
+          await deleteDoc(doc(db, "users", dup.id));
+        }
+
+        await updateDoc(doc(db, "users", primary.id), {
+          name: mergedName,
+          fullName: mergedName,
+          email: mergedEmail,
+          phone: mergedPhone,
+          studentClass: mergedClass,
+          rollNumber: mergedRoll,
+          roll: mergedRoll,
+          institution: mergedInstitution,
+          allowedSubjects: mergedAllowed,
+          isApproved: mergedApproved,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      alert(
+        `সফলভাবে ${totalDuplicates}টি ডুপ্লিকেট প্রোফাইল মার্জ করে ${groups.length}টি মূল প্রোফাইলে একত্রিত করা হয়েছে!`,
+      );
+    } catch (err) {
+      console.error("Merge error:", err);
+      alert("প্রোফাইল মার্জ করতে সমস্যা হয়েছে: " + err.message);
+    } finally {
+      setMergingProfiles(false);
+    }
+  };
+
   const getFilteredAccessSubjects = (allSubsList, activeSt) => {
     const uniqueCats = Array.from(
       new Set(
@@ -40,11 +179,11 @@ export default function AdminStudentsTab({ students, results, subjects }) {
               ? s.targetClasses
               : s.targetClass
                 ? [s.targetClass]
-                : []
+                : [],
           )
           .map((x) => String(x || "").trim())
-          .filter((x) => x && x.toLowerCase() !== "all")
-      )
+          .filter((x) => x && x.toLowerCase() !== "all"),
+      ),
     );
 
     const effectiveFilter =
@@ -59,9 +198,15 @@ export default function AdminStudentsTab({ students, results, subjects }) {
       const matchesClass =
         effectiveFilter === "all" ||
         targets.some((t) => {
-          const tl = String(t || "").trim().toLowerCase();
-          const fl = String(effectiveFilter || "").trim().toLowerCase();
-          return tl === "all" || tl === fl || tl.includes(fl) || fl.includes(tl);
+          const tl = String(t || "")
+            .trim()
+            .toLowerCase();
+          const fl = String(effectiveFilter || "")
+            .trim()
+            .toLowerCase();
+          return (
+            tl === "all" || tl === fl || tl.includes(fl) || fl.includes(tl)
+          );
         });
 
       const matchesSearch =
@@ -77,7 +222,9 @@ export default function AdminStudentsTab({ students, results, subjects }) {
   };
   const handleOpenSubjectAccess = (studentObj) => {
     setAccessStudent(studentObj);
-    setAccessClassFilter(studentObj?.studentClass ? studentObj.studentClass : "all");
+    setAccessClassFilter(
+      studentObj?.studentClass ? studentObj.studentClass : "all",
+    );
     setAccessSubSearch("");
     setTempAllowedSubjects(
       Array.isArray(studentObj.allowedSubjects)
@@ -105,8 +252,8 @@ export default function AdminStudentsTab({ students, results, subjects }) {
         `"${accessStudent.name || "শিক্ষার্থী"}"-এর বিষয় অ্যাক্সেস আপডেট হয়েছে!`,
       );
       setAccessStudent(null);
-    setAccessClassFilter(null?.studentClass ? null.studentClass : "all");
-    setAccessSubSearch("");
+      setAccessClassFilter(null?.studentClass ? null.studentClass : "all");
+      setAccessSubSearch("");
     } catch (err) {
       alert("অ্যাক্সেস সেভ করতে সমস্যা হয়েছে: " + err.message);
     } finally {
@@ -166,15 +313,14 @@ export default function AdminStudentsTab({ students, results, subjects }) {
       return;
 
     try {
-      const batch = writeBatch(db);
-      batch.delete(doc(db, "users", studentId));
-
       const resSnap = await getDocs(
         query(collection(db, "results"), where("userId", "==", studentId)),
       );
-      resSnap.forEach((docItem) => batch.delete(docItem.ref));
-
+      const batch = writeBatch(db);
+      resSnap.forEach((rDoc) => batch.delete(rDoc.ref));
+      batch.delete(doc(db, "users", studentId));
       await batch.commit();
+      alert(`"${studentName}"-এর প্রোফাইল সফলভাবে মুছে ফেলা হয়েছে।`);
     } catch (err) {
       alert("শিক্ষার্থীর তথ্য মুছে ফেলতে সমস্যা হয়েছে: " + err.message);
     }
@@ -183,7 +329,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
   const filteredStudents = students.filter((st) => {
     const q = studentSearch.toLowerCase();
 
-  return (
+    return (
       (st.fullName || "").toLowerCase().includes(q) ||
       (st.name || "").toLowerCase().includes(q) ||
       (st.email || "").toLowerCase().includes(q) ||
@@ -236,14 +382,25 @@ export default function AdminStudentsTab({ students, results, subjects }) {
               </div>
             </div>
 
-            <div className="relative w-full md:w-80">
-              <input
-                type="text"
-                value={studentSearch}
-                onChange={(e) => setStudentSearch(e.target.value)}
-                placeholder="🔍 নাম, ইমেইল, রোল বা প্রতিষ্ঠান খুঁজুন..."
-                className="w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-[#000080] transition hover:bg-white focus:border-[#000080] focus:bg-white focus:outline-none sm:text-sm"
-              />
+            <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
+              <button
+                type="button"
+                disabled={mergingProfiles}
+                onClick={handleMergeDuplicateProfiles}
+                className="cursor-pointer border-b-2 border-yellow-400 bg-red-600 px-3.5 py-2 text-xs font-black whitespace-nowrap text-yellow-300 shadow-xs transition hover:bg-[#000080] disabled:opacity-50"
+              >
+                {mergingProfiles ? "মার্জ হচ্ছে..." : "🔗 ডুপ্লিকেট প্রোফাইল মার্জ"}
+              </button>
+
+              <div className="relative flex-1 md:w-72">
+                <input
+                  type="text"
+                  value={studentSearch}
+                  onChange={(e) => setStudentSearch(e.target.value)}
+                  placeholder="🔍 নাম, ইমেইল, রোল বা প্রতিষ্ঠান খুঁজুন..."
+                  className="w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-[#000080] transition hover:bg-white focus:border-[#000080] focus:bg-white focus:outline-none sm:text-sm"
+                />
+              </div>
             </div>
           </div>
           {filteredStudents.length === 0 ? (
@@ -272,8 +429,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                         (r.userPhone === st.phone || r.userEmail === st.phone)),
                   ).length;
 
-
-  return (
+                  return (
                     <div
                       key={st.id}
                       className="space-y-2.5 border-2 border-l-4 border-[#000080]/15 border-l-[#000080] bg-slate-50/70 p-3.5"
@@ -388,7 +544,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                               r.userEmail === st.phone)),
                       ).length;
 
-  return (
+                      return (
                         <tr
                           key={st.id}
                           className="group border-l-3 border-l-transparent transition-colors hover:border-l-red-600 hover:bg-blue-50/60"
@@ -683,7 +839,8 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                   </div>
                   <div className="flex max-h-64 flex-col gap-1 overflow-y-auto pr-1">
                     {(() => {
-                      const { uniqueCats, effectiveFilter } = getFilteredAccessSubjects(subjects, accessStudent);
+                      const { uniqueCats, effectiveFilter } =
+                        getFilteredAccessSubjects(subjects, accessStudent);
                       return (
                         <>
                           <button
@@ -699,7 +856,9 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                             🌐 সব শ্রেণি ও জব ({subjects.length})
                           </button>
                           {uniqueCats.map((catName) => {
-                            const isAct = effectiveFilter.toLowerCase() === catName.toLowerCase();
+                            const isAct =
+                              effectiveFilter.toLowerCase() ===
+                              catName.toLowerCase();
                             return (
                               <button
                                 key={catName}
@@ -727,7 +886,12 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                 <div className="flex flex-col space-y-2 md:col-span-8">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] font-black text-[#000080]">
-                      📚 নির্বাচিত সেকশনের বিষয়সমূহ ({getFilteredAccessSubjects(subjects, accessStudent).filtered.length}টি):
+                      📚 নির্বাচিত সেকশনের বিষয়সমূহ (
+                      {
+                        getFilteredAccessSubjects(subjects, accessStudent)
+                          .filtered.length
+                      }
+                      টি):
                     </span>
                     <input
                       type="text"
@@ -738,39 +902,42 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                     />
                   </div>
                   <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
-                {getFilteredAccessSubjects(subjects, accessStudent).filtered.map((sub) => {
-                  const isChecked = tempAllowedSubjects.includes(sub.id);
+                    {getFilteredAccessSubjects(
+                      subjects,
+                      accessStudent,
+                    ).filtered.map((sub) => {
+                      const isChecked = tempAllowedSubjects.includes(sub.id);
 
-  return (
-                    <button
-                      key={sub.id}
-                      type="button"
-                      onClick={() => toggleStudentSubjectAccess(sub.id)}
-                      className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 text-left transition ${
-                        isChecked
-                          ? "border-[#000080] bg-[#000080] text-yellow-300"
-                          : "border-slate-200 bg-white text-[#000080] hover:bg-blue-50"
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <span className="block truncate text-xs font-black">
-                          {sub.title}
-                        </span>
-                        <span
-                          className={`block truncate text-[10px] ${
-                            isChecked ? "text-blue-200" : "text-slate-500"
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => toggleStudentSubjectAccess(sub.id)}
+                          className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 text-left transition ${
+                            isChecked
+                              ? "border-[#000080] bg-[#000080] text-yellow-300"
+                              : "border-slate-200 bg-white text-[#000080] hover:bg-blue-50"
                           }`}
                         >
-                          {sub.targetClass || "সকল"}
-                        </span>
-                      </div>
-                      <span className="shrink-0 text-xs font-black">
-                        {isChecked ? "✓" : "+"}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                          <div className="min-w-0">
+                            <span className="block truncate text-xs font-black">
+                              {sub.title}
+                            </span>
+                            <span
+                              className={`block truncate text-[10px] ${
+                                isChecked ? "text-blue-200" : "text-slate-500"
+                              }`}
+                            >
+                              {sub.targetClass || "সকল"}
+                            </span>
+                          </div>
+                          <span className="shrink-0 text-xs font-black">
+                            {isChecked ? "✓" : "+"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 

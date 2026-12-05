@@ -40,7 +40,7 @@ export default function AdminQuizBankSection({
   const [savingBulk, setSavingBulk] = useState(false);
   const [chapterSearch, setChapterSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const CHAPTERS_PER_PAGE = 6; // প্রতি পেজে ৬টি অধ্যায় দেখাবে
+  const CHAPTERS_PER_PAGE = 4; // প্রতি পেজে ৬টি অধ্যায় দেখাবে
 
   // বিষয় পরিবর্তন বা সার্চ করলে ১ নম্বর পেজে রিসেট হবে
   useEffect(() => {
@@ -330,7 +330,7 @@ export default function AdminQuizBankSection({
             )}
 
             {/* প্রতি পেজে ৪টি করে অধ্যায়ের কার্ড গ্রিড */}
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
               {paginatedChapters.map((group, idx) => {
                 const isGroupActive = group.banks.some(
                   (b) => b.id === selectedQuizId,
@@ -355,7 +355,7 @@ export default function AdminQuizBankSection({
                       <div className="flex-1 bg-red-600" />
                     </div>
 
-                    <div className="space-y-4 p-5">
+                    <div className="space-y-2 p-2.5 sm:p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span
                           className={`border-b-2 px-3 py-1 text-xs font-black ${
@@ -378,7 +378,7 @@ export default function AdminQuizBankSection({
                                 : "border-emerald-200 bg-emerald-50 text-emerald-800"
                             }`}
                           >
-                            ✅ মোট: {group.totalQuestions}টি MCQ
+                            ✅ {group.totalQuestions} MCQ
                           </span>
 
                           {primaryBank && setEditingQuizBank && (
@@ -389,7 +389,7 @@ export default function AdminQuizBankSection({
                                 setEditingQuizBank(primaryBank);
                               }}
                               title="অধ্যায় এডিট করুন"
-                              className="flex h-7 w-7 items-center justify-center bg-amber-400 text-xs font-black text-[#000080] transition hover:bg-amber-300"
+                              className="flex h-6 w-6 cursor-pointer items-center justify-center bg-amber-400 text-xs font-black text-[#000080] transition hover:bg-amber-300"
                             >
                               ✎
                             </button>
@@ -403,7 +403,7 @@ export default function AdminQuizBankSection({
                                 handleDeleteQuizBank(primaryBank.id);
                               }}
                               title="অধ্যায় মুছুন"
-                              className="flex h-7 w-7 items-center justify-center bg-red-600 text-xs font-black text-white transition hover:bg-red-500"
+                              className="flex h-6 w-6 cursor-pointer items-center justify-center bg-red-600 text-xs font-black text-white transition hover:bg-red-500"
                             >
                               ✕
                             </button>
@@ -413,7 +413,7 @@ export default function AdminQuizBankSection({
 
                       <div>
                         <h4
-                          className={`text-base leading-snug font-black sm:text-lg ${
+                          className={`line-clamp-1 text-xs leading-snug font-black sm:text-sm ${
                             isGroupActive ? "text-white" : "text-[#000080]"
                           }`}
                         >
@@ -422,14 +422,14 @@ export default function AdminQuizBankSection({
                       </div>
 
                       <div
-                        className={`flex items-center justify-between border-t pt-3 text-xs font-bold ${
+                        className={`flex items-center justify-between border-t pt-1.5 text-[11px] font-bold ${
                           isGroupActive
                             ? "border-white/15 text-blue-200"
                             : "border-slate-100 text-slate-600"
                         }`}
                       >
-                        <span>❓ {group.totalQuestions}টি প্রশ্ন সংরক্ষিত</span>
-                        <span>⏱ {group.timeLimit} সেকেন্ড/প্রশ্ন</span>
+                        <span>❓ {group.totalQuestions}টি</span>
+                        <span>⏱ {group.timeLimit}s</span>
                       </div>
                     </div>
                   </div>

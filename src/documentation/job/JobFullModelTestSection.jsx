@@ -221,14 +221,19 @@ export default function JobFullModelTestSection({
   const activePattern = visiblePatterns[0] || FULL_MODEL_PATTERNS[0];
 
   const handleLaunchFullTest = (patternObj) => {
-    const ratioList = calculateRatioCounts(getDynamicDistribution(patternObj, allQuestions), selectedMarks);
+    const ratioList = calculateRatioCounts(
+      getDynamicDistribution(patternObj, allQuestions),
+      selectedMarks,
+    );
     let selectedPool = [];
     const usedIds = new Set();
 
     ratioList.forEach((slot) => {
       const matchingQs = allQuestions.filter((q) => {
         if (usedIds.has(q.id)) return false;
-        if (slot.subjectId && q.subjectId === slot.subjectId) return true; const meta = `${q.subjectTitle || ""} ${q.chapter || ""} ${q.topic || ""} ${q.category || ""}`.toLowerCase();
+        if (slot.subjectId && q.subjectId === slot.subjectId) return true;
+        const meta =
+          `${q.subjectTitle || ""} ${q.chapter || ""} ${q.topic || ""} ${q.category || ""}`.toLowerCase();
         return slot.keywords.some((kw) => meta.includes(kw.toLowerCase()));
       });
 
@@ -338,7 +343,10 @@ export default function JobFullModelTestSection({
         }`}
       >
         {visiblePatterns.map((pattern) => {
-          const ratioItems = calculateRatioCounts(getDynamicDistribution(pattern, allQuestions), selectedMarks);
+          const ratioItems = calculateRatioCounts(
+            getDynamicDistribution(pattern, allQuestions),
+            selectedMarks,
+          );
           return (
             <div
               key={pattern.id}
