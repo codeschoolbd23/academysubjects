@@ -111,7 +111,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
       if (!existingScript) {
         const tag = document.createElement("script");
         tag.id = "youtube-iframe-api";
-        tag.src = "https://youtube.com";
+        tag.src = "https://youtube.comiframe_api";
         document.body.appendChild(tag);
       }
       window.onYouTubeIframeAPIReady = () => initPlayer();

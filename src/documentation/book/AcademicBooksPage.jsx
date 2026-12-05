@@ -147,7 +147,7 @@ export default function AcademicBooksPage() {
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="মেনু খুলুন"
-            className="shrink-0 rounded-none border border-white/20 bg-white/10 p-2 text-amber-300 transition hover:bg-white/20 sm:hidden"
+            className="shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-amber-300 transition hover:bg-white/20 sm:hidden"
           >
             {mobileMenuOpen ? (
               <svg
@@ -188,7 +188,7 @@ export default function AcademicBooksPage() {
                 setMobileMenuOpen(false);
                 navigate("/profile");
               }}
-              className="flex w-full items-center gap-2 rounded-none bg-white/10 px-3.5 py-2.5 text-left text-xs font-bold text-white hover:bg-white/20"
+              className="flex w-full items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-left text-xs font-bold text-white hover:bg-white/20"
             >
               <span>👤</span>
               <span>শিক্ষার্থী প্রোফাইল</span>
@@ -200,7 +200,7 @@ export default function AcademicBooksPage() {
                 setMobileMenuOpen(false);
                 navigate(isJobTrack ? "/job" : "/home");
               }}
-              className="flex w-full items-center gap-2 rounded-none bg-amber-400 px-3.5 py-2.5 text-left text-xs font-extrabold text-gray-950"
+              className="flex w-full items-center gap-2 rounded-lg bg-amber-400 px-3.5 py-2.5 text-left text-xs font-extrabold text-gray-950"
             >
               <span>{isJobTrack ? "💼" : "✔"}</span>
               <span>{isJobTrack ? "জব পাতা" : "হোম পেইজ"}</span>

@@ -11,7 +11,7 @@ export const BCS_200_QUOTA = [
   },
   {
     subject: "আন্তর্জাতিক বিষয়াবলি",
-    base200: 20,
+    base200: 200,
     keywords: ["আন্তর্জাতিক", "intl"],
   },
   {
@@ -117,6 +117,23 @@ const FULL_MODEL_PATTERNS = [
     ],
   },
 ];
+function getDynamicDistribution(pattern, questionsPool) {
+  const uniqueSubsMap = new Map();
+  (questionsPool || []).forEach((q) => {
+    const subKey = q.subjectId || q.subjectTitle;
+    const subName = String(q.subjectTitle || "").trim();
+    if (subKey && subName && !uniqueSubsMap.has(subKey)) {
+      uniqueSubsMap.set(subKey, {
+        subjectId: q.subjectId || "",
+        subject: subName,
+        base200: 200,
+        keywords: [subName.toLowerCase()],
+      });
+    }
+  });
+  return Array.from(uniqueSubsMap.values());
+}
+
 function shuffleList(arr) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -204,18 +221,14 @@ export default function JobFullModelTestSection({
   const activePattern = visiblePatterns[0] || FULL_MODEL_PATTERNS[0];
 
   const handleLaunchFullTest = (patternObj) => {
-    const ratioList = calculateRatioCounts(
-      patternObj.distribution,
-      selectedMarks,
-    );
+    const ratioList = calculateRatioCounts(getDynamicDistribution(patternObj, allQuestions), selectedMarks);
     let selectedPool = [];
     const usedIds = new Set();
 
     ratioList.forEach((slot) => {
       const matchingQs = allQuestions.filter((q) => {
         if (usedIds.has(q.id)) return false;
-        const meta =
-          `${q.subjectTitle || ""} ${q.chapter || ""} ${q.topic || ""} ${q.category || ""}`.toLowerCase();
+        if (slot.subjectId && q.subjectId === slot.subjectId) return true; const meta = `${q.subjectTitle || ""} ${q.chapter || ""} ${q.topic || ""} ${q.category || ""}`.toLowerCase();
         return slot.keywords.some((kw) => meta.includes(kw.toLowerCase()));
       });
 
@@ -325,10 +338,7 @@ export default function JobFullModelTestSection({
         }`}
       >
         {visiblePatterns.map((pattern) => {
-          const ratioItems = calculateRatioCounts(
-            pattern.distribution,
-            selectedMarks,
-          );
+          const ratioItems = calculateRatioCounts(getDynamicDistribution(pattern, allQuestions), selectedMarks);
           return (
             <div
               key={pattern.id}
@@ -362,7 +372,7 @@ export default function JobFullModelTestSection({
                     {pattern.title}
                   </h3>
                   <p className="mt-1 text-xs font-medium text-slate-500 transition-colors group-hover:text-blue-200">
-                    {pattern.subtitle}
+                    {`${getDynamicDistribution(pattern, allQuestions).length}টি যুক্ত বিষয় থেকে সমন্বিত পূর্ণাঙ্গ মডেল পরীক্ষা`}
                   </p>
                 </div>
 

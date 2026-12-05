@@ -169,3 +169,13 @@ body {
 .animate-float-slow {
   animation: floatSlow 3s ease-in-out infinite;
 }
+
+/* Google Translate ডিফল্ট টপ ব্যানার হাইড করা */
+.goog-te-banner-frame.skiptranslate,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+#goog-gt-tt {
+  display: none !important;
+}
+body {
+  top: 0px !important;
+}

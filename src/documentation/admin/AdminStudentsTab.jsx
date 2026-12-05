@@ -13,6 +13,8 @@ import { db } from "../../firebase";
 import { CLASS_OPTIONS } from "../constants/classes";
 
 export default function AdminStudentsTab({ students, results, subjects }) {
+  const [accessClassFilter, setAccessClassFilter] = useState("auto");
+  const [accessSubSearch, setAccessSubSearch] = useState("");
   const [studentSearch, setStudentSearch] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -29,8 +31,54 @@ export default function AdminStudentsTab({ students, results, subjects }) {
   const [tempAllowedSubjects, setTempAllowedSubjects] = useState([]);
   const [savingAccess, setSavingAccess] = useState(false);
 
+  const getFilteredAccessSubjects = (allSubsList, activeSt) => {
+    const uniqueCats = Array.from(
+      new Set(
+        (allSubsList || [])
+          .flatMap((s) =>
+            Array.isArray(s.targetClasses)
+              ? s.targetClasses
+              : s.targetClass
+                ? [s.targetClass]
+                : []
+          )
+          .map((x) => String(x || "").trim())
+          .filter((x) => x && x.toLowerCase() !== "all")
+      )
+    );
+
+    const effectiveFilter =
+      accessClassFilter === "auto"
+        ? activeSt?.studentClass || "all"
+        : accessClassFilter;
+
+    const filtered = (allSubsList || []).filter((sub) => {
+      const targets = Array.isArray(sub.targetClasses)
+        ? sub.targetClasses
+        : [sub.targetClass || ""];
+      const matchesClass =
+        effectiveFilter === "all" ||
+        targets.some((t) => {
+          const tl = String(t || "").trim().toLowerCase();
+          const fl = String(effectiveFilter || "").trim().toLowerCase();
+          return tl === "all" || tl === fl || tl.includes(fl) || fl.includes(tl);
+        });
+
+      const matchesSearch =
+        !accessSubSearch.trim() ||
+        String(sub.title || "")
+          .toLowerCase()
+          .includes(accessSubSearch.trim().toLowerCase());
+
+      return matchesClass && matchesSearch;
+    });
+
+    return { uniqueCats, effectiveFilter, filtered };
+  };
   const handleOpenSubjectAccess = (studentObj) => {
     setAccessStudent(studentObj);
+    setAccessClassFilter(studentObj?.studentClass ? studentObj.studentClass : "all");
+    setAccessSubSearch("");
     setTempAllowedSubjects(
       Array.isArray(studentObj.allowedSubjects)
         ? studentObj.allowedSubjects
@@ -57,6 +105,8 @@ export default function AdminStudentsTab({ students, results, subjects }) {
         `"${accessStudent.name || "শিক্ষার্থী"}"-এর বিষয় অ্যাক্সেস আপডেট হয়েছে!`,
       );
       setAccessStudent(null);
+    setAccessClassFilter(null?.studentClass ? null.studentClass : "all");
+    setAccessSubSearch("");
     } catch (err) {
       alert("অ্যাক্সেস সেভ করতে সমস্যা হয়েছে: " + err.message);
     } finally {
@@ -132,7 +182,8 @@ export default function AdminStudentsTab({ students, results, subjects }) {
 
   const filteredStudents = students.filter((st) => {
     const q = studentSearch.toLowerCase();
-    return (
+
+  return (
       (st.fullName || "").toLowerCase().includes(q) ||
       (st.name || "").toLowerCase().includes(q) ||
       (st.email || "").toLowerCase().includes(q) ||
@@ -141,6 +192,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
       (st.rollNumber || "").toLowerCase().includes(q)
     );
   });
+
   return (
     <>
       <div className="overflow-hidden border-2 border-[#000080]/15 bg-white text-left shadow-sm">
@@ -220,7 +272,8 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                         (r.userPhone === st.phone || r.userEmail === st.phone)),
                   ).length;
 
-                  return (
+
+  return (
                     <div
                       key={st.id}
                       className="space-y-2.5 border-2 border-l-4 border-[#000080]/15 border-l-[#000080] bg-slate-50/70 p-3.5"
@@ -335,7 +388,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                               r.userEmail === st.phone)),
                       ).length;
 
-                      return (
+  return (
                         <tr
                           key={st.id}
                           className="group border-l-3 border-l-transparent transition-colors hover:border-l-red-600 hover:bg-blue-50/60"
@@ -466,7 +519,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
       {/* MODAL: শিক্ষার্থীর তথ্য এডিট (Red - Blue - Yellow Smart Look) */}
       {editingStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 text-left backdrop-blur-xs sm:p-4">
-          <div className="w-full max-w-md overflow-hidden rounded-none border-2 border-b-4 border-[#000080] border-b-red-600 bg-white shadow-2xl">
+          <div className="w-full max-w-4xl overflow-hidden rounded-none border-2 border-b-4 border-[#000080] border-b-red-600 bg-white shadow-2xl">
             {/* উপরের ত্রি-রঙা স্ট্রাইপ (Blue - Red - Yellow) */}
             <div className="flex h-1.5 w-full">
               <div className="flex-1 bg-[#000080]" />
@@ -597,7 +650,7 @@ export default function AdminStudentsTab({ students, results, subjects }) {
       {/* MODAL: বিষয় অ্যাক্সেস নিয়ন্ত্রণ */}
       {accessStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 text-left backdrop-blur-xs">
-          <div className="w-full max-w-xl overflow-hidden rounded-2xl border-2 border-[#000080] bg-white shadow-2xl">
+          <div className="w-full max-w-4xl overflow-hidden rounded-2xl border-2 border-[#000080] bg-white shadow-2xl">
             <div className="flex items-center justify-between bg-[#000080] px-5 py-3.5 text-white">
               <div>
                 <h3 className="text-base font-black">
@@ -622,10 +675,73 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                 দেখতে ও পরীক্ষা দিতে পারবে।
               </p>
 
-              <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
-                {subjects.map((sub) => {
+              <div className="mt-3 grid grid-cols-1 gap-3 border-t border-slate-200 pt-3 text-left md:grid-cols-12">
+                {/* বাম পাশে: Class / Job Section Sidebar */}
+                <div className="space-y-1.5 rounded-xl border border-blue-200 bg-slate-50 p-2.5 md:col-span-4">
+                  <div className="border-b border-blue-200 pb-1.5 text-[11px] font-black text-[#000080]">
+                    📂 শ্রেণি / জব সেকশন
+                  </div>
+                  <div className="flex max-h-64 flex-col gap-1 overflow-y-auto pr-1">
+                    {(() => {
+                      const { uniqueCats, effectiveFilter } = getFilteredAccessSubjects(subjects, accessStudent);
+                      return (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setAccessClassFilter("all")}
+                            className={
+                              "w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[11px] font-black transition " +
+                              (effectiveFilter === "all"
+                                ? "bg-[#000080] text-yellow-300 shadow-2xs"
+                                : "bg-white text-[#000080] hover:bg-blue-100")
+                            }
+                          >
+                            🌐 সব শ্রেণি ও জব ({subjects.length})
+                          </button>
+                          {uniqueCats.map((catName) => {
+                            const isAct = effectiveFilter.toLowerCase() === catName.toLowerCase();
+                            return (
+                              <button
+                                key={catName}
+                                type="button"
+                                onClick={() => setAccessClassFilter(catName)}
+                                className={
+                                  "w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[11px] font-black transition " +
+                                  (isAct
+                                    ? "bg-red-600 text-yellow-300 shadow-2xs"
+                                    : "bg-white text-[#000080] hover:bg-blue-100")
+                                }
+                              >
+                                {isAct ? "▶ " : "• "}
+                                {catName}
+                              </button>
+                            );
+                          })}
+                        </>
+                      );
+                    })()}
+                  </div>
+                </div>
+
+                {/* ডান পাশে: সার্চ ও নির্বাচিত সেকশনের বিষয়সমূহ */}
+                <div className="flex flex-col space-y-2 md:col-span-8">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-black text-[#000080]">
+                      📚 নির্বাচিত সেকশনের বিষয়সমূহ ({getFilteredAccessSubjects(subjects, accessStudent).filtered.length}টি):
+                    </span>
+                    <input
+                      type="text"
+                      value={accessSubSearch}
+                      onChange={(e) => setAccessSubSearch(e.target.value)}
+                      placeholder="🔍 বিষয় খুঁজুন..."
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-[#000080] focus:border-[#000080] focus:outline-none sm:w-48"
+                    />
+                  </div>
+                  <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
+                {getFilteredAccessSubjects(subjects, accessStudent).filtered.map((sub) => {
                   const isChecked = tempAllowedSubjects.includes(sub.id);
-                  return (
+
+  return (
                     <button
                       key={sub.id}
                       type="button"
@@ -654,6 +770,8 @@ export default function AdminStudentsTab({ students, results, subjects }) {
                     </button>
                   );
                 })}
+              </div>
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-2">

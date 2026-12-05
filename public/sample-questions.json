@@ -1,0 +1,20 @@
+[
+  {
+    "question": "বলের SI একক কোনটি?",
+    "questionEn": "What is the SI unit of Force?",
+    "options": ["জুল", "নিউটন", "প্যাসকেল", "ওয়াট"],
+    "optionsEn": ["Joule", "Newton", "Pascal", "Watt"],
+    "answer": 1,
+    "explanation": "বলের আন্তর্জাতিক একক নিউটন (N)।",
+    "explanationEn": "The SI unit of force is Newton (N)."
+  },
+  {
+    "question": "$\\int_{0}^{1} 3x^2 \\, dx$ এর মান কত?",
+    "questionEn": "What is the value of $\\int_{0}^{1} 3x^2 \\, dx$?",
+    "options": ["$0$", "$1$", "$3$", "$\\frac{1}{3}$"],
+    "optionsEn": ["$0$", "$1$", "$3$", "$\\frac{1}{3}$"],
+    "answer": 1,
+    "explanation": "$[x^3]_0^1 = 1^3 - 0^3 = 1$",
+    "explanationEn": "$[x^3]_0^1 = 1^3 - 0^3 = 1$"
+  }
+]

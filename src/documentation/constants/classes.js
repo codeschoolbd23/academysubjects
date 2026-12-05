@@ -26,7 +26,6 @@ export const ADMISSION_OPTIONS = [
 
 // ৩. শুধুমাত্র চাকরির প্রস্তুতি (Job)
 export const JOB_OPTIONS = [
-  "Job / চাকরির প্রস্তুতি",
   "Job — বিসিএস (BCS)",
   "Job — ব্যাংক জব (Bank)",
   "Job — প্রাইমারি শিক্ষক (Primary)",

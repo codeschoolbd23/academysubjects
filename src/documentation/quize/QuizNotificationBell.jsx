@@ -74,7 +74,7 @@ export default function QuizNotificationBell({
 
       {/* ৩ডি শার্প-এজ নোটিফিকেশন ড্রপডাউন তালিকা (Red-Yellow-Blue-Orange থিম) */}
       {isOpen && (
-        <div className="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-none border-2 border-b-4 border-[#000080] border-b-red-600 bg-white text-left shadow-[0_22px_50px_-10px_rgba(0,0,128,0.45)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2.5 sm:w-96">
+        <div className="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-lg border-2 border-b-4 border-[#000080] border-b-red-600 bg-white text-left shadow-[0_22px_50px_-10px_rgba(0,0,128,0.45)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2.5 sm:w-96">
           {/* একদম ওপরে ৪ রঙের (Red-Yellow-Blue-Orange) স্মার্ট স্ট্রিপ */}
           <div className="flex h-1.5 w-full">
             <div className="flex-1 bg-red-600" />
@@ -91,7 +91,7 @@ export default function QuizNotificationBell({
                 নতুন আপডেট নোটিফিকেশন
               </span>
             </div>
-            <span className="rounded-none border-b-2 border-yellow-300 bg-orange-500 px-2.5 py-0.5 text-xs font-black text-white shadow-xs">
+            <span className="rounded-lg border-b-2 border-yellow-300 bg-orange-500 px-2.5 py-0.5 text-xs font-black text-white shadow-xs">
               {allNotifications.length}টি নতুন
             </span>
           </div>
@@ -123,12 +123,12 @@ export default function QuizNotificationBell({
                     <div className="min-w-0 flex-1 space-y-1.5">
                       {/* ওপরের সারি: বিষয়ের নাম ও নতুন কুইজ/PDF ব্যাজ */}
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="truncate rounded-none border-l-3 border-l-orange-500 bg-yellow-100 px-2 py-0.5 text-[10px] font-extrabold text-[#000080] sm:text-[11px]">
+                        <span className="truncate rounded-lg border-l-3 border-l-orange-500 bg-yellow-100 px-2 py-0.5 text-[10px] font-extrabold text-[#000080] sm:text-[11px]">
                           {sub?.title || "বিষয়"}
                         </span>
 
                         <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-none px-2 py-0.5 text-[10px] font-extrabold text-white ${
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-extrabold text-white ${
                             isPdf ? "bg-[#000080]" : "bg-red-600"
                           }`}
                         >
@@ -151,7 +151,7 @@ export default function QuizNotificationBell({
                     </div>
 
                     {/* ডানপাশের স্মার্ট Chevron SVG আইকন */}
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-none bg-blue-50 text-[#000080] transition-all group-hover:scale-110 group-hover:bg-red-600 group-hover:text-yellow-300">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#000080] transition-all group-hover:scale-110 group-hover:bg-red-600 group-hover:text-yellow-300">
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"

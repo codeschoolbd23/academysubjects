@@ -1,3 +1,4 @@
+import LanguageSwitcher from "./documentation/brand/LanguageSwitcher";
 import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
@@ -48,6 +49,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <LanguageSwitcher />
       <OfflinePage />
       <ExternalLinkInterceptor />
       <GlobalBrandWrapper>

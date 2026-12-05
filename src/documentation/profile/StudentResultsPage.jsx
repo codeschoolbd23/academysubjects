@@ -81,15 +81,14 @@ export default function StudentResultsPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-100 font-sans">
-      {/* শার্প (rounded-none) ও fixed টপ নেভবার */}
-      <header className="fixed top-0 right-0 left-0 z-50 w-full border-b-3 border-orange-500 bg-linear-to-r from-[#000070] via-[#000080] to-red-900 text-white shadow-lg">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6">
+      <header className="sticky top-0 z-50 w-full border-b-3 border-orange-500 bg-linear-to-r from-[#000070] via-[#000080] to-red-900 text-white shadow-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2 sm:px-6">
           <div
             onClick={() => {
               setMobileMenuOpen(false);
               navigate(isJobTrack ? "/job" : "/home");
             }}
-            className="group flex min-w-0 items-center gap-2.5"
+            className="group flex min-w-0 cursor-pointer items-center gap-2.5"
           >
             <MedhaPulseLogo
               subtitle="স্মার্ট লার্নিং পোর্টাল"
@@ -101,155 +100,98 @@ export default function StudentResultsPage() {
             <button
               type="button"
               onClick={() => navigate(isJobTrack ? "/job" : "/home")}
-              className="inline-flex items-center gap-2 rounded-none border-b-2 border-yellow-300 bg-orange-500 px-4 py-2 text-xs font-black text-white transition hover:bg-red-600"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border-b-2 border-yellow-300 bg-orange-500 px-4 py-1.5 text-xs font-black text-white transition hover:bg-red-600"
             >
-              <span>{isJobTrack ? "জব পাতা" : "হোম পেইজ"}</span>
+              <span>{isJobTrack ? "💼 জব পাতা" : "🏠 হোম পেইজ"}</span>
             </button>
 
             <button
               type="button"
               onClick={() => navigate("/profile")}
               title="আমার প্রোফাইল"
-              className="flex h-9 w-9 items-center justify-center rounded-none border border-white/25 bg-white/10 text-yellow-300 transition hover:bg-orange-500 hover:text-white"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-yellow-300 transition hover:bg-orange-500 hover:text-white"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                className="h-4.5 w-4.5"
-              >
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg>
+              👤
             </button>
 
             <button
               type="button"
               onClick={handleLogout}
               title="লগআউট"
-              className="flex h-9 w-9 items-center justify-center rounded-none border border-yellow-300/60 bg-red-600 font-black text-white transition hover:bg-red-700"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-amber-400 bg-amber-400 text-xs font-black text-[#000080] transition hover:bg-red-600 hover:text-white"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                className="h-4.5 w-4.5"
-              >
-                <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
-                <line x1="12" y1="2" x2="12" y2="12" />
-              </svg>
+              ⏻
             </button>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 md:hidden">
-            <button
-              type="button"
-              onClick={() => navigate(isJobTrack ? "/job" : "/home")}
-              className="inline-flex items-center gap-1 rounded-none border-b-2 border-yellow-300 bg-orange-500 px-3 py-1.5 text-xs font-black text-white transition hover:bg-red-600"
-            >
-              <span>{isJobTrack ? "জব" : "কুইজ"}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label="মেনু"
-              className="flex h-9 w-9 items-center justify-center rounded-none border border-white/25 bg-white/15 font-black text-yellow-300 hover:bg-orange-500 hover:text-white"
-            >
-              {mobileMenuOpen ? "✕" : "☰"}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-sm font-black text-yellow-300 md:hidden"
+          >
+            ⋮
+          </button>
         </div>
 
         {mobileMenuOpen && (
-          <div className="space-y-2 border-t border-white/15 bg-[#000060] px-3.5 py-3 text-left shadow-xl md:hidden">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-white/15 bg-[#000060] px-4 py-2 md:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                navigate(isJobTrack ? "/job" : "/home");
+              }}
+              className="rounded-full bg-orange-500 px-3 py-1 text-xs font-black text-white"
+            >
+              {isJobTrack ? "💼 জব পাতা" : "🏠 হোম পেইজ"}
+            </button>
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 navigate("/profile");
               }}
-              className="flex w-full items-center gap-2 rounded-none border-l-4 border-orange-500 bg-white/10 px-3.5 py-2.5 text-xs font-black text-yellow-300 hover:bg-orange-500 hover:text-white"
+              className="rounded-full bg-white/15 px-3 py-1 text-xs font-black text-yellow-300"
             >
-              <span>আমার প্রোফাইল</span>
+              👤 প্রোফাইল
             </button>
-
             <button
               type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                handleLogout();
-              }}
-              className="flex w-full items-center justify-center gap-2 rounded-none border-b-2 border-yellow-300 bg-red-600 px-3.5 py-2.5 text-xs font-black text-white hover:bg-red-700"
+              onClick={handleLogout}
+              className="rounded-full bg-red-600 px-3 py-1 text-xs font-black text-white"
             >
-              <span>লগআউট করুন</span>
+              🚪 লগআউট
             </button>
           </div>
         )}
       </header>
-      {/* মূল ফলাফল তালিকা (সাদা ফাঁকা জায়গা নেই, সম্পূর্ণ rounded-none) */}
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-3.5 pt-20 pb-10 text-left sm:px-6">
-        {/* স্মার্ট Blue-Red-Orange হিরো ব্যানার কার্ড */}
-        <div className="overflow-hidden rounded-none border-2 border-b-4 border-[#000080]/25 border-b-red-600 bg-white shadow-md">
-          <div className="flex h-1.5 w-full">
-            <div className="flex-1 bg-[#000080]" />
+      <div className="mx-auto w-full max-w-6xl flex-1 space-y-3 px-3.5 py-3 sm:px-6">
+        <div className="relative overflow-hidden rounded-none border-2 border-[#000080] bg-gradient-to-r from-[#000070] via-[#1e1b4b] to-red-900 text-white shadow-none">
+          <div className="flex h-1 w-full">
+            <div className="flex-1 bg-blue-500" />
+            <div className="flex-1 bg-amber-400" />
             <div className="flex-1 bg-red-600" />
-            <div className="flex-1 bg-orange-500" />
+            <div className="flex-1 bg-emerald-500" />
           </div>
 
-          <div className="flex flex-col justify-between gap-3.5 bg-linear-to-r from-[#000080] via-blue-950 to-red-900 p-4 text-white sm:flex-row sm:items-center sm:p-5">
-            <div className="flex items-start gap-3">
-              {/* কাস্টম ট্রফি ভেক্টর আইকন */}
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border-2 border-yellow-300 bg-gradient-to-br from-orange-500 to-red-600 text-white shadow-md">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.3"
-                  className="h-6 w-6"
-                >
-                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-                  <path d="M4 22h16" />
-                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-                </svg>
+          <div className="flex items-center justify-between gap-2 px-3 py-2.5 sm:px-5 sm:py-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-amber-400/60 bg-red-600 text-sm sm:h-9 sm:w-9 sm:text-base">
+                🏆
               </div>
-
-              <div>
-                <span className="inline-block rounded-none bg-orange-500 px-2 py-0.5 text-[10px] font-black tracking-wider text-white uppercase">
-                  RESULT & CERTIFICATE
-                </span>
-                <h1 className="mt-1 text-base leading-snug font-black text-white sm:text-xl">
-                  আমার পরীক্ষার ফলাফল ও সনদপত্র
-                </h1>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-blue-100 sm:text-xs">
-                  যেসব পরীক্ষায়{" "}
-                  <strong className="text-yellow-300">৪০% বা তার বেশি</strong>{" "}
-                  নম্বর পেয়েছেন, সেগুলোর সনদপত্র ডাউনলোড করতে পারবেন।
-                </p>
-              </div>
+              <h1 className="truncate bg-gradient-to-r from-yellow-300 via-amber-200 to-white bg-clip-text text-sm font-black tracking-tight text-transparent sm:text-xl md:text-2xl">
+                পরীক্ষার ফলাফল ও সনদপত্র
+              </h1>
             </div>
 
-            <div className="shrink-0 self-start sm:self-center">
-              <div className="inline-flex items-center gap-2 rounded-none border border-yellow-300 bg-gradient-to-r from-red-600 to-orange-500 px-4 py-2 text-xs font-black text-white shadow-sm sm:text-sm">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  className="h-4 w-4 text-yellow-300"
-                >
-                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-                </svg>
-                <span>মোট পরীক্ষা: {results.length}টি</span>
+            <div className="shrink-0">
+              <div className="inline-flex items-center gap-1 rounded-none border border-yellow-300/80 bg-gradient-to-r from-red-600 to-orange-500 px-2.5 py-1 text-[11px] font-black text-white sm:px-3.5 sm:py-1.5 sm:text-xs">
+                <span>⚡ মোট: {results.length}টি</span>
               </div>
             </div>
           </div>
         </div>
+
         {loading ? (
           <MedhaPulseLoader fullScreen={false} text="আপনার ফলাফল লোড হচ্ছে..." />
         ) : results.length === 0 ? (
@@ -266,7 +208,7 @@ export default function StudentResultsPage() {
             </button>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {results.map((r) => {
               const score = Number(r.score) || 0;
               const total = Number(r.total) || 1;
@@ -276,9 +218,9 @@ export default function StudentResultsPage() {
               return (
                 <div
                   key={r.id}
-                  className="group flex flex-col justify-between gap-4 rounded-none border-2 border-l-4 border-[#000080]/20 border-l-orange-500 bg-white p-4 shadow-sm transition-all hover:border-[#000080] hover:border-l-red-600 hover:shadow-md sm:flex-row sm:items-center sm:p-5"
+                  className="group flex flex-col justify-between gap-3 rounded-none border-2 border-l-4 border-[#000080]/20 border-l-orange-500 bg-white p-3.5 shadow-2xs transition-all hover:border-[#000080] hover:border-l-red-600 sm:flex-row sm:items-center sm:p-4"
                 >
-                  <div className="min-w-0 space-y-1.5">
+                  <div className="min-w-0 space-y-1 text-left">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 rounded-none bg-[#000080] px-2.5 py-0.5 text-[11px] font-black text-yellow-300">
                         <span>{r.subjectTitle || "সাধারণ বিষয়"}</span>
@@ -295,17 +237,18 @@ export default function StudentResultsPage() {
                       )}
                     </div>
 
-                    <h2 className="truncate text-sm font-black text-[#000080] transition-colors group-hover:text-red-600 sm:text-lg">
+                    <h3 className="truncate text-base font-black text-[#000080] sm:text-lg">
                       {r.quizTitle || "মডেল টেস্ট"}
-                    </h2>
+                    </h3>
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600">
                       <span>
                         প্রাপ্ত নম্বর:{" "}
-                        <strong className="text-[#000080]">
+                        <strong className="font-black text-red-600">
                           {score} / {total}
                         </strong>
                       </span>
+                      <span>•</span>
                       <span>
                         {r.submittedAt?.toDate
                           ? r.submittedAt.toDate().toLocaleString("bn-BD")
@@ -314,45 +257,22 @@ export default function StudentResultsPage() {
                     </div>
                   </div>
 
-                  {/* অ্যাকশন বাটনসমূহ: শার্প rounded-none ও SVG আইকন */}
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setSelectedResultForReview(r)}
-                      className="inline-flex items-center gap-1.5 rounded-none border-b-2 border-orange-500 bg-[#000080] px-3.5 py-2 text-xs font-black text-white transition hover:bg-blue-900"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-none border-b-2 border-orange-500 bg-[#000080] px-3.5 py-2 text-xs font-black text-white transition hover:bg-blue-900"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.3"
-                        className="h-3.5 w-3.5 text-yellow-300"
-                      >
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14 2 14 8 20 8" />
-                        <line x1="16" y1="13" x2="8" y2="13" />
-                        <line x1="16" y1="17" x2="8" y2="17" />
-                      </svg>
-                      <span>উত্তরপত্র দেখুন</span>
+                      📄 উত্তরপত্র দেখুন
                     </button>
 
                     {isPassed && (
                       <button
                         type="button"
                         onClick={() => setCertResult(r)}
-                        className="inline-flex items-center gap-1.5 rounded-none border-b-2 border-[#000080] bg-gradient-to-r from-red-600 to-orange-500 px-3.5 py-2 text-xs font-black text-white shadow-xs transition hover:from-orange-500 hover:to-red-600"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-none border-b-2 border-[#000080] bg-gradient-to-r from-red-600 to-orange-500 px-3.5 py-2 text-xs font-black text-white shadow-xs transition hover:from-orange-500 hover:to-red-600"
                       >
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.3"
-                          className="h-3.5 w-3.5 text-yellow-200"
-                        >
-                          <circle cx="12" cy="8" r="7" />
-                          <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
-                        </svg>
-                        <span>সনদপত্র</span>
+                        🏅 সনদপত্র
                       </button>
                     )}
                   </div>
@@ -361,7 +281,7 @@ export default function StudentResultsPage() {
             })}
           </div>
         )}
-      </main>
+      </div>
 
       <AnswerReviewModal
         result={selectedResultForReview}

@@ -22,6 +22,49 @@ import StudentQuizNavbar from "./StudentQuizNavbar";
 import StudentSubjectDashboard from "./StudentSubjectDashboard";
 import ActiveQuizRunner from "./ActiveQuizRunner";
 import MedhaPulseLoader from "../brand/MedhaPulseLoader";
+const isPureJobSubject = (sub) => {
+  const targets = Array.isArray(sub?.targetClasses)
+    ? sub.targetClasses
+    : [sub?.targetClass || ""];
+  const joined = targets.join(" ").toLowerCase();
+  const titleLower = String(sub?.title || "").toLowerCase();
+
+  const hasJobTag =
+    joined.includes("bcs") ||
+    joined.includes("বিসিএস") ||
+    joined.includes("bank") ||
+    joined.includes("ব্যাংক") ||
+    joined.includes("primary") ||
+    joined.includes("প্রাইমারি") ||
+    joined.includes("ntrca") ||
+    joined.includes("নিবন্ধন") ||
+    joined.includes("job") ||
+    joined.includes("চাকরি") ||
+    joined.includes("gk") ||
+    joined.includes("সাধারণ জ্ঞান") ||
+    titleLower.includes("বাংলাদেশ বিষয়াবলি") ||
+    titleLower.includes("আন্তর্জাতিক বিষয়াবলি") ||
+    titleLower.includes("মানসিক দক্ষতা") ||
+    titleLower.includes("নৈতিকতা") ||
+    titleLower === "সাধারণ বিজ্ঞান";
+
+  const hasAcademicTag =
+    joined.includes("ষষ্ঠ") ||
+    joined.includes("সপ্তম") ||
+    joined.includes("অষ্টম") ||
+    joined.includes("নবম") ||
+    joined.includes("দশম") ||
+    joined.includes("একাদশ") ||
+    joined.includes("দ্বাদশ") ||
+    joined.includes("class") ||
+    joined.includes("ssc") ||
+    joined.includes("hsc") ||
+    joined.includes("admission") ||
+    joined.includes("ভর্তি");
+
+  return hasJobTag && !hasAcademicTag;
+};
+
 export default function QuizPage() {
   const [subjects, setSubjects] = useState([]);
   const [quizBanks, setQuizBanks] = useState([]);

@@ -1,3 +1,4 @@
+import { ADMIN_EMAIL } from "../../config";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { onAuthStateChanged, signOut } from "firebase/auth";
@@ -19,6 +20,31 @@ import {
 import MedhaPulseLogo from "../brand/MedhaPulseLogo";
 import PremiumPaymentModal from "../payment/PremiumPaymentModal";
 import Footer from "../footer/Footer";
+
+const isAcademicOnlySubject = (sub) => {
+  const cls = Array.isArray(sub.targetClasses) ? sub.targetClasses.join(" ") : String(sub.targetClass || "");
+  const t = cls.toLowerCase();
+  const hasJob = t.includes("job") || t.includes("চাকরি") || t.includes("bcs") || t.includes("bank") || t.includes("primary") || t.includes("ntrca");
+  return !hasJob;
+};
+
+const hasCategoryPermission = (sub, userData, allowedSet, allJobSubsList = []) => {
+  if (allowedSet.has(sub.id)) return true;
+  const subCls = (Array.isArray(sub.targetClasses) ? sub.targetClasses.join(" ") : String(sub.targetClass || "")).toLowerCase();
+  const userTrack = `${userData?.studentClass || ""} ${(userData?.allowedCategories || []).join(" ")}`.toLowerCase();
+
+  // ইউজারের প্রোফাইলে BCS থাকলে অথবা অন্তত একটি BCS বিষয়ের অনুমতি থাকলে সব BCS/Job বিষয় আনলক হবে
+  const hasBcsPerm = userTrack.includes("bcs") || userTrack.includes("বিসিএস") || allJobSubsList.some((s) => {
+    const sc = (Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "")).toLowerCase();
+    return allowedSet.has(s.id) && (sc.includes("bcs") || sc.includes("বিসিএস"));
+  });
+
+  if (hasBcsPerm && (subCls.includes("bcs") || subCls.includes("বিসিএস"))) return true;
+  if ((userTrack.includes("bank") || userTrack.includes("ব্যাংক")) && (subCls.includes("bank") || subCls.includes("ব্যাংক"))) return true;
+  if ((userTrack.includes("primary") || userTrack.includes("প্রাইমারি")) && (subCls.includes("primary") || subCls.includes("প্রাইমারি"))) return true;
+  if ((userTrack.includes("ntrca") || userTrack.includes("নিবন্ধন")) && (subCls.includes("ntrca") || subCls.includes("নিবন্ধন"))) return true;
+  return false;
+};
 
 const JOB_CATEGORIES = [
   {
@@ -86,7 +112,7 @@ const DEFAULT_JOB_TRACKS = [
   {
     id: "gk_combined",
     category: "gk",
-    badge: "GK COMBINED",
+    badge: "BONUS MODULE • FREE",
     title: "সাম্প্রতিক ও সাধারণ জ্ঞান কম্বাইন্ড",
     fallbackSubtitle: "অ্যাডমিন প্যানেল থেকে যুক্ত সাধারণ জ্ঞান বিষয় ও টপিকসমূহ",
     timePerQ: 25,
@@ -182,7 +208,7 @@ export default function JobLayoutPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState("bcs");
   const [activeSection, setActiveSection] = useState(
     location.state?.defaultSection || "exams",
   );
@@ -191,6 +217,7 @@ export default function JobLayoutPage() {
   const [jobQuestions, setJobQuestions] = useState([]);
   const [jobSubjects, setJobSubjects] = useState([]);
   const [allowedSubjects, setAllowedSubjects] = useState([]);
+  const [userPermittedCategories, setUserPermittedCategories] = useState([]);
   const [isAdminUser, setIsAdminUser] = useState(false);
   const [isApproved, setIsApproved] = useState(null);
 
@@ -203,26 +230,69 @@ export default function JobLayoutPage() {
     let allSubs = [];
     let allQs = [];
     let currentAllowed = [];
+    let currentUserData = {};
     let isAdm = false;
     let unsubUserDoc = null;
     let unsubUserEmail = null;
 
-    const rebuildJobState = () => {
+            const rebuildJobState = () => {
       const allowedSet = new Set(currentAllowed);
-      const filteredSubs = allSubs.filter((s) => {
-        if (!isAdm && !allowedSet.has(s.id)) return false;
 
-        const classList = Array.isArray(s.targetClasses)
-          ? s.targetClasses
-          : [s.targetClass || ""];
-        const t = classList.join(" ").toLowerCase();
-        return t.includes("job") || t.includes("চাকরি") || t.includes("bcs");
+      const allJobSubs = allSubs.filter((s) => {
+        const classList = Array.isArray(s.targetClasses) ? s.targetClasses : [s.targetClass || ""];
+        const t = `${classList.join(" ")} ${s.title || ""}`.toLowerCase();
+        return t.includes("job") || t.includes("চাকরি") || t.includes("bcs") || t.includes("বিসিএস") || t.includes("bank") || t.includes("ব্যাংক") || t.includes("primary") || t.includes("প্রাইমারি") || t.includes("ntrca") || t.includes("নিবন্ধন") || t.includes("gk") || t.includes("সাধারণ জ্ঞান");
+      });
+
+      const userTrackStr = `${currentUserData?.studentClass || ""} ${(currentUserData?.allowedCategories || []).join(" ")}`.toLowerCase();
+      const permittedCats = new Set(["all"]);
+
+      JOB_CATEGORIES.forEach((jc) => {
+        if (jc.id === "all" || jc.id === "gk") return;
+        if (jc.keywords.some((kw) => userTrackStr.includes(kw))) {
+          permittedCats.add(jc.id);
+        }
+        const hasDirectCatSub = allJobSubs.some((s) => {
+          if (!allowedSet.has(s.id)) return false;
+          const sc = (Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "")).toLowerCase();
+          return jc.keywords.some((kw) => sc.includes(kw));
+        });
+        if (hasDirectCatSub) permittedCats.add(jc.id);
+      });
+
+      if (permittedCats.size > 1 || currentAllowed.length > 0) {
+        permittedCats.add("gk");
+      }
+
+      const hasAnyJobPerm = isAdm || permittedCats.size > 1;
+      const isBonusGkSub = (sub) => {
+        if (!hasAnyJobPerm) return false;
+        const cls = Array.isArray(sub.targetClasses) ? sub.targetClasses.join(" ") : String(sub.targetClass || "");
+        const txt = `${cls} ${sub.title || ""}`.toLowerCase();
+        return txt.includes("gk") || txt.includes("সাধারণ জ্ঞান") || txt.includes("সাম্প্রতিক");
+      };
+
+      const filteredSubs = allJobSubs.filter((s) => {
+        if (isAdm || allowedSet.has(s.id) || isBonusGkSub(s)) return true;
+        const sc = (Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "")).toLowerCase();
+        if (permittedCats.has("bcs") && (sc.includes("bcs") || sc.includes("বিসিএস"))) return true;
+        if (permittedCats.has("bank") && (sc.includes("bank") || sc.includes("ব্যাংক"))) return true;
+        if (permittedCats.has("primary") && (sc.includes("primary") || sc.includes("প্রাইমারি"))) return true;
+        if (permittedCats.has("ntrca") && (sc.includes("ntrca") || sc.includes("নিবন্ধন"))) return true;
+        return false;
       });
 
       const subIds = new Set(filteredSubs.map((s) => s.id));
       const filteredQs = allQs.filter((q) => subIds.has(q.subjectId));
 
-      setAllowedSubjects([...currentAllowed]);
+      const permArr = Array.from(permittedCats);
+      setUserPermittedCategories(permArr);
+      setSelectedCategory((prev) => {
+        if (prev && prev !== "all" && (isAdm || permArr.includes(prev))) return prev;
+        const primaryJob = permArr.find((id) => id !== "all" && id !== "gk");
+        return primaryJob || (isAdm ? "bcs" : "gk");
+      });
+      setAllowedSubjects(filteredSubs.map((s) => s.id));
       setIsAdminUser(isAdm);
       setJobSubjects(filteredSubs);
       setJobQuestions(filteredQs);
@@ -237,49 +307,39 @@ export default function JobLayoutPage() {
       );
     };
 
-    const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
+        const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
       if (!currentUser) {
         navigate("/", { replace: true });
         return;
       }
 
-      isAdm = (currentUser.email || "").toLowerCase().includes("admin");
+      isAdm =
+        currentUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase() ||
+        (currentUser.email || "").toLowerCase().includes("admin");
       if (isAdm) setIsApproved(true);
       rebuildJobState();
 
-      unsubUserDoc = onSnapshot(doc(db, "users", currentUser.uid), (snap) => {
-        if (snap.exists()) {
-          const d = snap.data();
-          setIsApproved(checkUserApproval(d));
-          if (Array.isArray(d.allowedSubjects)) {
-            currentAllowed = Array.from(
-              new Set([...currentAllowed, ...d.allowedSubjects]),
-            );
-            rebuildJobState();
-          }
-        } else if (!isAdm) {
-          setIsApproved(false);
+      const applyUserData = (d) => {
+        if (!d) return;
+        currentUserData = { ...currentUserData, ...d };
+        if (d.isApproved === true || d.approved === true || d.status === "approved") {
+          setIsApproved(true);
         }
+        if (Array.isArray(d.allowedSubjects)) {
+          currentAllowed = Array.from(new Set([...currentAllowed, ...d.allowedSubjects]));
+        }
+        rebuildJobState();
+      };
+
+      unsubUserDoc = onSnapshot(doc(db, "users", currentUser.uid), (snap) => {
+        if (snap.exists()) applyUserData(snap.data());
+        else if (!isAdm) setIsApproved(false);
       });
 
       if (currentUser.email) {
-        const qUser = query(
-          collection(db, "users"),
-          where("email", "==", currentUser.email),
-        );
-        unsubUserEmail = onSnapshot(qUser, (qSnap) => {
-          if (!qSnap.empty) {
-            qSnap.docs.forEach((d) => {
-              const data = d.data();
-              if (checkUserApproval(data)) setIsApproved(true);
-              if (Array.isArray(data.allowedSubjects)) {
-                currentAllowed = Array.from(
-                  new Set([...currentAllowed, ...data.allowedSubjects]),
-                );
-              }
-            });
-            rebuildJobState();
-          }
+        const qEmail = query(collection(db, "users"), where("email", "==", currentUser.email));
+        unsubUserEmail = onSnapshot(qEmail, (qSnap) => {
+          qSnap.docs.forEach((docSnap) => applyUserData(docSnap.data()));
         });
       }
     });
@@ -312,7 +372,7 @@ export default function JobLayoutPage() {
     return () => {
       unsubAuth();
       if (unsubUserDoc) unsubUserDoc();
-      if (unsubUserEmail) unsubUserEmail();
+      if (typeof unsubUserEmail === "function") unsubUserEmail();
       unsubCirc();
       unsubSub();
       unsubQ();
@@ -328,9 +388,7 @@ export default function JobLayoutPage() {
         : [s.targetClass || ""];
       const target = classList.join(" ").toLowerCase();
 
-      if (classList.some((c) => c.trim() === "Job / চাকরির প্রস্তুতি")) {
-        return true;
-      }
+      
       return kws.some((kw) => target.includes(kw));
     });
 
@@ -508,7 +566,7 @@ export default function JobLayoutPage() {
             <button
               type="button"
               onClick={() => setActiveSection("exams")}
-              className={`border-b-2 px-3.5 py-2 text-xs font-black whitespace-nowrap transition ${
+              className={`rounded-2xl border-b-2 px-3.5 py-2 text-xs font-black whitespace-nowrap transition ${
                 activeSection === "exams"
                   ? "border-red-600 bg-yellow-400 text-[#000080] shadow-sm"
                   : "border-transparent bg-white/10 text-white hover:bg-white/20"
@@ -524,7 +582,7 @@ export default function JobLayoutPage() {
                   setModelMenuOpen((prev) => !prev);
                   setThreeDotOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 bg-white/10 px-3.5 py-2 text-xs font-black whitespace-nowrap text-yellow-300 transition hover:bg-white/20"
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-white/10 px-3.5 py-2 text-xs font-black whitespace-nowrap text-yellow-300 transition hover:bg-white/20"
               >
                 <span>🏆 পূর্ণাঙ্গ মডেল (১০০/২০০)</span>
                 <span className="text-[10px]">▼</span>
@@ -532,7 +590,10 @@ export default function JobLayoutPage() {
 
               {modelMenuOpen && (
                 <div className="absolute right-0 z-50 mt-2 w-72 divide-y divide-slate-100 border-2 border-b-4 border-[#000080] border-b-red-600 bg-white text-left shadow-2xl">
-                  {MODEL_TEST_MENU.map((cat) => (
+                  {MODEL_TEST_MENU.filter((cat) => {
+                    if (isAdminUser) return true;
+                    return userPermittedCategories.includes(cat.id);
+                  }).map((cat) => (
                     <button
                       key={cat.id}
                       type="button"
@@ -542,7 +603,7 @@ export default function JobLayoutPage() {
                           state: { category: cat.id },
                         });
                       }}
-                      className="w-full cursor-pointer px-4 py-2.5 text-left text-[#000080] transition hover:bg-amber-50"
+                      className="inline-flex items-center gap-1.5 rounded-2xl bg-white/10 px-3.5 py-2 text-xs font-black whitespace-nowrap text-yellow-300 transition hover:bg-white/20"
                     >
                       <span className="block text-xs font-black">
                         {cat.icon} {cat.title}
@@ -559,7 +620,7 @@ export default function JobLayoutPage() {
             <button
               type="button"
               onClick={() => setActiveSection("circulars")}
-              className={`border-b-2 px-3.5 py-2 text-xs font-black whitespace-nowrap transition ${
+              className={`rounded-2xl border-b-2 px-3.5 py-2 text-xs font-black whitespace-nowrap transition ${
                 activeSection === "circulars"
                   ? "border-red-600 bg-yellow-400 text-[#000080]"
                   : "border-transparent bg-white/10 text-white hover:bg-white/20"
@@ -571,7 +632,7 @@ export default function JobLayoutPage() {
             <button
               type="button"
               onClick={() => navigate("/results")}
-              className="bg-white/10 px-3.5 py-2 text-xs font-black whitespace-nowrap text-white transition hover:bg-white/20"
+              className="rounded-2xl bg-white/10 px-3.5 py-2 text-xs font-black whitespace-nowrap text-white transition hover:bg-white/20"
             >
               📊 আমার ফলাফল
             </button>
@@ -584,14 +645,14 @@ export default function JobLayoutPage() {
                 }}
                 title="আরও অপশন"
                 aria-label="আরও অপশন"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-white/25 bg-white/15 text-lg font-black text-yellow-300 transition hover:bg-yellow-400 hover:text-[#000080]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/15 text-lg font-black text-yellow-300 transition hover:bg-yellow-400 hover:text-[#000080]"
               >
                 ⋮
               </button>
 
               {threeDotOpen && (
                 <div className="absolute right-0 z-50 mt-2 w-56 divide-y divide-slate-100 overflow-hidden border-2 border-b-4 border-[#000080] border-b-red-600 bg-white text-left shadow-2xl">
-                  <div className="flex h-1 w-full">
+                  <div className="flex h-1 w-full rounded-full!">
                     <div className="flex-1 bg-[#000080]" />
                     <div className="flex-1 bg-red-600" />
                     <div className="flex-1 bg-orange-500" />
@@ -666,7 +727,7 @@ export default function JobLayoutPage() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-white/25 bg-white/15 font-black text-yellow-300 hover:bg-yellow-400 hover:text-[#000080] lg:hidden"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/15 font-black text-yellow-300 hover:bg-yellow-400 hover:text-[#000080] lg:hidden"
           >
             {mobileMenuOpen ? "✕" : "☰"}
           </button>
@@ -792,17 +853,26 @@ export default function JobLayoutPage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 border border-slate-200 bg-white p-2.5 shadow-xs">
-              {JOB_CATEGORIES.map((cat) => {
+              <span className="inline-flex items-center gap-1.5 rounded-lg border-b-2 border-yellow-400 bg-[#000080] px-3 py-1.5 text-[11px] font-black text-yellow-300 select-none sm:px-3.5 sm:py-2 sm:text-xs">
+                <span>🌐</span>
+                <span>অনুমোদিত জব ক্যাটাগরি:</span>
+              </span>
+
+              {JOB_CATEGORIES.filter((cat) => {
+                if (cat.id === "all") return false;
+                if (isAdminUser) return true;
+                return userPermittedCategories.includes(cat.id);
+              }).map((cat) => {
                 const isSelected = selectedCategory === cat.id;
                 return (
                   <button
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`flex items-center gap-1.5 border-b-2 px-3.5 py-2 text-xs font-black transition ${
+                    className={`flex cursor-pointer items-center gap-1.5 rounded-lg border-b-2 px-3 py-1.5 text-[11px] font-black transition sm:px-3.5 sm:py-2 sm:text-xs ${
                       isSelected
                         ? "border-yellow-400 bg-red-600 text-white shadow-xs"
-                        : "border-transparent bg-slate-50 text-[#000080] hover:bg-blue-50"
+                        : "border-transparent bg-slate-100 text-[#000080] hover:bg-blue-50"
                     }`}
                   >
                     <span>{cat.icon}</span>
@@ -812,82 +882,93 @@ export default function JobLayoutPage() {
               })}
             </div>
 
-            <div className="grid grid-cols-1 gap-5 text-left md:grid-cols-2 lg:grid-cols-3">
-              {filteredTracks.map((track) => {
-                const { matchedSubs, matchedQs } =
-                  getCategorySubjectsAndQuestions(track.category);
+            <div className="grid grid-cols-1 items-stretch gap-5 px-2.5 text-left sm:px-0 lg:grid-cols-12">
+              <div className="flex flex-col lg:col-span-5">
+                <div className="grid flex-1 grid-cols-1 gap-5 text-left">
+                  {filteredTracks.map((track) => {
+                    const trackCheck = getCategorySubjectsAndQuestions(
+                      track.category,
+                    );
+                    if (
+                      trackCheck.matchedSubs.length === 0 &&
+                      trackCheck.matchedQs.length === 0
+                    )
+                      return null;
+                    const { matchedSubs, matchedQs } =
+                      getCategorySubjectsAndQuestions(track.category);
 
-                return (
-                  <div
-                    key={track.id}
-                    className="flex flex-col justify-between border-2 border-b-4 border-[#000080]/20 border-b-[#000080] bg-white shadow-sm transition hover:border-[#000080] hover:shadow-lg"
-                  >
-                    <div>
-                      <div className="flex h-1.5 w-full">
-                        <div className="flex-1 bg-[#000080]" />
-                        <div className="flex-1 bg-yellow-400" />
-                        <div className="flex-1 bg-red-600" />
-                      </div>
-
-                      <div className="space-y-3 p-5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="bg-[#000080] px-2.5 py-0.5 text-[10px] font-black text-yellow-300">
-                            {track.badge}
-                          </span>
-                          <span className="border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-black text-emerald-800">
-                            {matchedQs.length}টি প্রশ্ন ব্যাংক
-                          </span>
-                        </div>
-
-                        <h3 className="text-base font-black text-[#000080] sm:text-lg">
-                          {track.title}
-                        </h3>
-
-                        {matchedSubs.length > 0 ? (
-                          <div className="flex flex-wrap gap-1.5">
-                            {matchedSubs.map((ms) => (
-                              <span
-                                key={ms.id}
-                                className="border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-extrabold text-[#000080]"
-                              >
-                                • {ms.title}
-                              </span>
-                            ))}
+                    return (
+                      <div
+                        key={track.id}
+                        className="flex flex-col justify-between border-2 border-b-4 border-[#000080]/20 border-b-[#000080] bg-white shadow-sm transition hover:border-[#000080] hover:shadow-lg"
+                      >
+                        <div>
+                          <div className="flex h-1.5 w-full">
+                            <div className="flex-1 bg-[#000080]" />
+                            <div className="flex-1 bg-yellow-400" />
+                            <div className="flex-1 bg-red-600" />
                           </div>
-                        ) : (
-                          <p className="text-xs text-slate-500">
-                            {track.fallbackSubtitle}
-                          </p>
-                        )}
 
-                        <div className="flex items-center gap-3 border-t border-slate-100 pt-2 text-xs font-extrabold text-slate-600">
-                          <span>📝 কম্বাইন্ড: {questionCount}টি র‍্যান্ডম MCQ</span>
-                          <span>⏱ {track.timePerQ} সেকেন্ড/প্রশ্ন</span>
+                          <div className="space-y-3 p-5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="bg-[#000080] px-2.5 py-0.5 text-[10px] font-black text-yellow-300">
+                                {track.badge}
+                              </span>
+                              <span className="border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-black text-emerald-800">
+                                {matchedQs.length}টি প্রশ্ন ব্যাংক
+                              </span>
+                            </div>
+
+                            <h3 className="text-base font-black text-[#000080] sm:text-lg">
+                              {track.title}
+                            </h3>
+
+                            <button
+                              type="button"
+                              onClick={() => handleStartJobExam(track)}
+                              className="my-2.5 flex w-full cursor-pointer items-center justify-between rounded-xl border-b-2 border-yellow-400 bg-[#000080] px-3.5 py-2 text-white shadow-xs transition hover:bg-red-600"
+                            >
+                              <span className="text-xs font-black text-yellow-300">
+                                সব টপিক থেকে কম্বাইন্ড পরীক্ষা শুরু করুন
+                              </span>
+                              <span className="flex h-6 w-6 items-center justify-center rounded bg-red-600 text-[10px] font-black text-yellow-300 group-hover:bg-[#000080]">
+                                ▶
+                              </span>
+                            </button>
+
+                            {matchedSubs.length > 0 ? (
+                              <div className="flex flex-wrap gap-1.5">
+                                {matchedSubs.map((ms) => (
+                                  <span
+                                    key={ms.id}
+                                    className="border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-extrabold text-[#000080]"
+                                  >
+                                    • {ms.title}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="text-xs text-slate-500">
+                                {track.fallbackSubtitle}
+                              </p>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleStartJobExam(track)}
-                      className="flex w-full items-center justify-between border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs font-black text-[#000080] transition hover:bg-[#000080] hover:text-yellow-300"
-                    >
-                      <span>সব টপিক থেকে কম্বাইন্ড পরীক্ষা শুরু করুন</span>
-                      <span className="flex h-6 w-6 items-center justify-center bg-red-600 text-white">
-                        ▶
-                      </span>
-                    </button>
-                  </div>
-                );
-              })}
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="flex flex-col lg:col-span-7">
+                <JobCategorySubjects
+                  selectedCategory={selectedCategory}
+                  questionCount={questionCount}
+                  onSelectSubjectExam={handleStartJobExam}
+                  allowedSubjects={jobSubjects.map((s) => s.id)}
+                  isAdmin={isAdminUser}
+                />
+              </div>
             </div>
-            <JobCategorySubjects
-              selectedCategory={selectedCategory}
-              questionCount={questionCount}
-              onSelectSubjectExam={handleStartJobExam}
-              allowedSubjects={allowedSubjects}
-              isAdmin={isAdminUser}
-            />
           </>
         ) : (
           <div className="space-y-4 border-2 border-b-4 border-[#000080]/20 border-b-red-600 bg-white p-4 text-left shadow-md sm:p-6">

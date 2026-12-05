@@ -51,6 +51,29 @@ export default function Footer() {
               গাইড লাইব্রেরি এবং মানসম্মত লেকচার শিট PDF-এর মাধ্যমে স্মার্ট ও আধুনিক
               শিক্ষার একটি বিশ্বস্ত ডিজিটাল প্ল্যাটফর্ম।
             </p>
+
+            <div className="mt-4 mb-2 flex items-center gap-1.5 border-b border-white/15 pb-1 text-left text-xs font-black tracking-wide text-amber-300">
+              <span>⚡</span>
+              <span>আমাদের সেবাসমূহ</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-left">
+              <div className="border border-white/15 bg-white/5 px-2.5 py-2">
+                <div className="text-xs font-black text-amber-300">🎓 একাডেমিক</div>
+                <div className="text-[11px] text-blue-100/80">ষষ্ঠ থেকে দ্বাদশ ও ভর্তি</div>
+              </div>
+              <div className="border border-white/15 bg-white/5 px-2.5 py-2">
+                <div className="text-xs font-black text-emerald-300">💼 জব পোর্টাল</div>
+                <div className="text-[11px] text-blue-100/80">বিসিএস, ব্যাংক ও প্রাইমারি</div>
+              </div>
+              <div className="border border-white/15 bg-white/5 px-2.5 py-2">
+                <div className="text-xs font-black text-orange-300">🏅 সনদপত্র</div>
+                <div className="text-[11px] text-blue-100/80">তাৎক্ষণিক ডিজিটাল সনদ</div>
+              </div>
+              <div className="border border-white/15 bg-white/5 px-2.5 py-2">
+                <div className="text-xs font-black text-sky-300">🎬 ভিডিও ও PDF</div>
+                <div className="text-[11px] text-blue-100/80">অধ্যায়ভিত্তিক লেকচার</div>
+              </div>
+            </div>
           </div>
           {/* ২. মাঝের কলাম: মোবাইলে লুকানো থাকবে (hidden md:block), ডেস্কটপে দেখাবে */}
           <div className="hidden space-y-3 md:col-span-3 md:block">
@@ -104,6 +127,15 @@ export default function Footer() {
                 </Link>
               </li>
             </ul>
+
+            <div className="mt-4 border-l-4 border-amber-400 bg-white/10 p-3 text-left">
+              <div className="text-xs font-black text-amber-300">
+                ⏰ অনলাইন সাপোর্ট ও পরীক্ষা
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-blue-100/90">
+                সপ্তাহে ৭ দিন ২৪ ঘণ্টা অনলাইন মডেল টেস্ট ও কুইজ সক্রিয় থাকে। যেকোনো টেকনিক্যাল সহায়তার জন্য সকাল ৯টা থেকে রাত ১০টা পর্যন্ত মেসেজ করুন।
+              </p>
+            </div>
           </div>
 
           {/* ৩. ডান কলাম: স্মার্ট SVG আইকনসহ যোগাযোগ ও সহায়তা */}

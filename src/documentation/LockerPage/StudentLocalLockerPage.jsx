@@ -225,7 +225,7 @@ export default function StudentLocalLockerPage() {
               type="button"
               onClick={handleLogout}
               title="লগআউট"
-              className="group flex h-9 w-9 items-center justify-center rounded-full border-2 border-white/40 bg-gradient-to-br from-amber-400 to-orange-500 text-gray-950 shadow-md transition-all duration-200 hover:scale-105 hover:border-white hover:from-red-500 hover:to-rose-600 hover:text-white sm:h-10 sm:w-10"
+              className="group flex h-9 w-9 items-center justify-center rounded-xl border-2 border-white/40 bg-gradient-to-br from-amber-400 to-orange-500 text-gray-950 shadow-md transition-all duration-200 hover:scale-105 hover:border-white hover:from-red-500 hover:to-rose-600 hover:text-white sm:h-10 sm:w-10"
             >
               <svg
                 viewBox="0 0 24 24"

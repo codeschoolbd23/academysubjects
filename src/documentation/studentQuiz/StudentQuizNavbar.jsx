@@ -3,6 +3,49 @@ import { useNavigate } from "react-router-dom";
 import QuizNotificationBell from "../quize/QuizNotificationBell";
 import MedhaPulseLogo from "../brand/MedhaPulseLogo";
 
+const isPureJobSubject = (sub) => {
+  const targets = Array.isArray(sub?.targetClasses)
+    ? sub.targetClasses
+    : [sub?.targetClass || ""];
+  const joined = targets.join(" ").toLowerCase();
+  const titleLower = String(sub?.title || "").toLowerCase();
+
+  const hasJobTag =
+    joined.includes("bcs") ||
+    joined.includes("বিসিএস") ||
+    joined.includes("bank") ||
+    joined.includes("ব্যাংক") ||
+    joined.includes("primary") ||
+    joined.includes("প্রাইমারি") ||
+    joined.includes("ntrca") ||
+    joined.includes("নিবন্ধন") ||
+    joined.includes("job") ||
+    joined.includes("চাকরি") ||
+    joined.includes("gk") ||
+    joined.includes("সাধারণ জ্ঞান") ||
+    titleLower.includes("বাংলাদেশ বিষয়াবলি") ||
+    titleLower.includes("আন্তর্জাতিক বিষয়াবলি") ||
+    titleLower.includes("মানসিক দক্ষতা") ||
+    titleLower.includes("নৈতিকতা") ||
+    titleLower === "সাধারণ বিজ্ঞান";
+
+  const hasAcademicTag =
+    joined.includes("ষষ্ঠ") ||
+    joined.includes("সপ্তম") ||
+    joined.includes("অষ্টম") ||
+    joined.includes("নবম") ||
+    joined.includes("দশম") ||
+    joined.includes("একাদশ") ||
+    joined.includes("দ্বাদশ") ||
+    joined.includes("class") ||
+    joined.includes("ssc") ||
+    joined.includes("hsc") ||
+    joined.includes("admission") ||
+    joined.includes("ভর্তি");
+
+  return hasJobTag && !hasAcademicTag;
+};
+
 export default function StudentQuizNavbar({
   userClass,
   isAdmin,
@@ -78,7 +121,7 @@ export default function StudentQuizNavbar({
             </button>
 
             {subjectDropdownOpen && (
-              <div className="absolute right-0 z-50 mt-2 w-76 overflow-hidden rounded-none border-2 border-b-4 border-[#000080] border-b-red-600 bg-white text-left shadow-[0_22px_50px_-10px_rgba(0,0,128,0.45)] sm:w-84">
+              <div className="absolute right-0 z-50 mt-2 w-76 overflow-hidden rounded-lg border-2 border-b-4 border-[#000080] border-b-red-600 bg-white text-left shadow-[0_22px_50px_-10px_rgba(0,0,128,0.45)] sm:w-84">
                 <div className="flex h-1.5 w-full">
                   <div className="flex-1 bg-red-600" />
                   <div className="flex-1 bg-yellow-400" />

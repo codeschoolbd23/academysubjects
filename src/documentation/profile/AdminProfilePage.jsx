@@ -180,7 +180,7 @@ export default function AdminProfilePage() {
               onClick={handleLogout}
               title="লগআউট"
               aria-label="লগআউট"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-linear-to-r from-amber-400 to-orange-500 text-gray-950 shadow-md transition hover:from-amber-300 hover:to-orange-400 sm:h-10 sm:w-10"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-gray-950 shadow-md transition hover:from-amber-300 hover:to-orange-400 sm:h-10 sm:w-10"
             >
               <svg
                 xmlns="http://w3.org"

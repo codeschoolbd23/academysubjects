@@ -103,7 +103,7 @@ export default function JobCircularDetailsPage() {
             onClick={() =>
               navigate("/job", { state: { defaultSection: "circulars" } })
             }
-            className="shrink-0 cursor-pointer border-b-2 border-red-600 bg-yellow-400 px-3.5 py-2 text-xs font-black text-[#000080] transition hover:bg-red-600 hover:text-white"
+            className="shrink-0 rounded-2xl border-b-2 border-red-600 hover:bg-red-600 hover:text-white px-3.5 py-2 text-xs font-black text-[#000080] transition"
           >
             ← সব বিজ্ঞপ্তিতে ফিরুন
           </button>

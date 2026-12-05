@@ -19,6 +19,7 @@ export default function StudentProfilePage() {
   const [studentClass, setStudentClass] = useState("");
   const [rollNumber, setRollNumber] = useState("");
   const [institution, setInstitution] = useState("");
+  const [studyVersion, setStudyVersion] = useState("bn");
   const [phone, setPhone] = useState("");
 
   const [isNameLocked, setIsNameLocked] = useState(false);
@@ -60,6 +61,7 @@ export default function StudentProfilePage() {
             setStudentClass(cls);
             setRollNumber(data.rollNumber || data.roll || "");
             setInstitution(data.institution || "");
+        setStudyVersion((typeof data !== "undefined" ? (data.version || data.medium) : "") || "bn");
             setPhone(data.phone || currentUser.phoneNumber || "");
 
             setIsNameLocked(Boolean(data.isNameLocked));
@@ -103,6 +105,8 @@ export default function StudentProfilePage() {
         rollNumber: rollNumber.trim(),
         roll: rollNumber.trim(),
         institution: institution.trim(),
+        version: studyVersion,
+        medium: studyVersion === "en" ? "English Version" : "Bangla Version",
         phone: phone.trim(),
         email: user.email || "",
         updatedAt: serverTimestamp(),
@@ -256,7 +260,7 @@ export default function StudentProfilePage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="border-b-2 border-yellow-400 bg-red-600 px-4 py-2 text-xs font-black text-white transition hover:bg-red-700"
+              className="rounded-xl border-b-2 border-yellow-400 bg-red-600 px-4 py-2 text-xs font-black text-white transition hover:bg-red-700"
             >
               ⏻ লগআউট
             </button>
@@ -486,7 +490,7 @@ export default function StudentProfilePage() {
           <div className="space-y-4 lg:col-span-8">
             {/* ১. অ্যাকাউন্ট সেটিংস কার্ড */}
             <div className="space-y-4 border-2 border-t-4 border-[#000080]/20 border-t-yellow-400 bg-white p-4 shadow-sm sm:p-5">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 flex-col sm:items-center">
                 <div>
                   <h2 className="flex items-center gap-2 text-base font-black text-[#000080] sm:text-lg">
                     <span className="text-yellow-500">⚙️</span>
@@ -627,7 +631,20 @@ export default function StudentProfilePage() {
                     >
                       বাতিল
                     </button>
-                    <button
+                                  <div>
+                <label className="mb-1 block text-xs font-black text-[#000080]">
+                  পড়াশোনার মাধ্যম (Version)
+                </label>
+                <select
+                  value={studyVersion}
+                  onChange={(e) => setStudyVersion(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-xs font-bold text-[#000080] focus:border-[#000080] focus:outline-none"
+                >
+                  <option value="bn">🇧🇩 বাংলা ভার্সন (Bangla Version)</option>
+                  <option value="en">🇬🇧 ইংরেজি ভার্সন (English Version)</option>
+                </select>
+              </div>
+              <button
                       type="submit"
                       disabled={saving}
                       className="border-b-2 border-red-600 bg-gradient-to-r from-[#000080] to-emerald-600 px-5 py-2 text-xs font-black text-yellow-300"

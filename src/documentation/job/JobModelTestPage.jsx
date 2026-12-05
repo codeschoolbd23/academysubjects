@@ -1,11 +1,27 @@
 import { useState, useEffect } from "react";
-import { collection, onSnapshot } from "firebase/firestore";
+import { collection, doc, onSnapshot } from "firebase/firestore";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth, db } from "../../firebase";
+import { ADMIN_EMAIL } from "../../config";
 import JobFullModelTestSection from "./JobFullModelTestSection";
 import { useParams, useNavigate } from "react-router-dom";
 import MedhaPulseLogo from "../brand/MedhaPulseLogo";
 import Footer from "../footer/Footer";
+
+const hasModelCatPermission = (sub, userData, allowedSet, allSubsList = []) => {
+  if (allowedSet.has(sub.id)) return true;
+  const subCls = (Array.isArray(sub.targetClasses) ? sub.targetClasses.join(" ") : String(sub.targetClass || "")).toLowerCase();
+  const userTrack = `${userData?.studentClass || ""} ${(userData?.allowedCategories || []).join(" ")}`.toLowerCase();
+  const hasBcsPerm = userTrack.includes("bcs") || userTrack.includes("বিসিএস") || allSubsList.some((s) => {
+    const sc = (Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "")).toLowerCase();
+    return allowedSet.has(s.id) && (sc.includes("bcs") || sc.includes("বিসিএস"));
+  });
+  if (hasBcsPerm && (subCls.includes("bcs") || subCls.includes("বিসিএস"))) return true;
+  if ((userTrack.includes("bank") || userTrack.includes("ব্যাংক")) && (subCls.includes("bank") || subCls.includes("ব্যাংক"))) return true;
+  if ((userTrack.includes("primary") || userTrack.includes("প্রাইমারি")) && (subCls.includes("primary") || subCls.includes("প্রাইমারি"))) return true;
+  if ((userTrack.includes("ntrca") || userTrack.includes("নিবন্ধন")) && (subCls.includes("ntrca") || subCls.includes("নিবন্ধন"))) return true;
+  return false;
+};
 
 export default function JobModelTestPage() {
   const navigate = useNavigate();
@@ -16,35 +32,56 @@ export default function JobModelTestPage() {
   const { category } = useParams();
 
   // কম্পোনেন্টের ভেতরে:
-  useEffect(() => {
-    const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
-      if (!currentUser) {
-        navigate("/", { replace: true }); // আপনার লগইন পেজের রাউট "/login" হলে "/" বদলে "/login" দিন
-      }
-    });
-    return () => unsubAuth();
-  }, [navigate]);
-  // অ্যাডমিনের যোগ করা জব বিষয় ও কুইজ প্রশ্ন লোড করা
-  useEffect(() => {
+    useEffect(() => {
     let allSubjects = [];
     let allQuizzes = [];
+    let currentAllowed = [];
+    let currentUserData = {};
+    let isAdm = false;
+    let unsubUserDoc = null;
 
     const updateJobPool = () => {
-      const jobSubIds = new Set(
-        allSubjects
-          .filter((s) => {
-            const t = String(s.targetClass || "").toLowerCase();
-            return (
-              t.includes("job") || t.includes("চাকরি") || t.includes("bcs")
-            );
-          })
-          .map((s) => s.id),
-      );
+      const allowedSet = new Set(currentAllowed);
+      const subMap = new Map();
+      allSubjects.forEach((s) => {
+        const cls = Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "");
+        const t = `${cls} ${s.title || ""}`.toLowerCase();
+        const isJob = t.includes("job") || t.includes("চাকরি") || t.includes("bcs");
+        const isBonusGk = t.includes("gk") || t.includes("সাধারণ জ্ঞান") || t.includes("সাম্প্রতিক");
+        if (isJob && (isAdm || hasModelCatPermission(s, currentUserData, allowedSet, allSubjects) || isBonusGk)) {
+          subMap.set(s.id, s.title || "");
+        }
+      });
 
-      setJobQuestions(
-        allQuizzes.filter((q) => jobSubIds.has(q.subjectId) || q.isJobExam),
-      );
+      const enriched = allQuizzes
+        .filter((q) => subMap.has(q.subjectId))
+        .map((q) => ({
+          ...q,
+          subjectTitle: q.subjectTitle || subMap.get(q.subjectId) || "",
+        }));
+
+      setJobQuestions(enriched);
     };
+
+    const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
+      if (!currentUser) {
+        navigate("/", { replace: true });
+        return;
+      }
+      isAdm = currentUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      updateJobPool();
+
+      if (!isAdm) {
+        unsubUserDoc = onSnapshot(doc(db, "users", currentUser.uid), (snap) => {
+          if (snap.exists()) {
+            const d = snap.data();
+            currentUserData = d;
+            currentAllowed = Array.isArray(d.allowedSubjects) ? d.allowedSubjects : [];
+            updateJobPool();
+          }
+        });
+      }
+    });
 
     const unsubSub = onSnapshot(collection(db, "subjects"), (snap) => {
       allSubjects = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -57,10 +94,12 @@ export default function JobModelTestPage() {
     });
 
     return () => {
+      unsubAuth();
+      if (unsubUserDoc) unsubUserDoc();
       unsubSub();
       unsubQ();
     };
-  }, []);
+  }, [navigate]);
 
   return (
     <div className="min-h-screen bg-slate-50 pb-12 text-left font-sans">
@@ -80,7 +119,7 @@ export default function JobModelTestPage() {
             <button
               type="button"
               onClick={() => navigate("/job")}
-              className="rounded-2xl border-b-2 border-red-600 bg-yellow-400 px-3 py-1.5 text-xs font-black whitespace-nowrap text-[#000080] shadow-sm transition-all hover:border-yellow-300 hover:bg-red-600 hover:text-yellow-300 sm:px-3.5 sm:py-2 sm:text-sm"
+              className="rounded-2xl border-b-2 border-red-600 px-3 py-1.5 text-xs font-black whitespace-nowrap text-[#000080] shadow-sm transition-all hover:border-yellow-300 hover:bg-red-600 hover:text-yellow-300 sm:px-3.5 sm:py-2 sm:text-sm"
             >
               💼 <span className="hidden sm:inline">জব হোম</span>
               <span className="sm:hidden">হোম</span>
@@ -91,7 +130,7 @@ export default function JobModelTestPage() {
               <button
                 type="button"
                 onClick={() => navigate("/books")}
-                className="border border-white/25 bg-white/10 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-yellow-400 hover:text-[#000080] sm:text-sm"
+                className="rounded-2xl  border border-white/25 bg-white/10 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-yellow-400 hover:text-[#000080] sm:text-sm"
               >
                 📖 বই ও গাইড
               </button>
@@ -117,7 +156,7 @@ export default function JobModelTestPage() {
                 }}
                 title="লগআউট"
                 aria-label="লগআউট"
-                className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white/40 bg-gradient-to-br from-amber-400 to-orange-500 font-black text-gray-950 transition hover:from-red-600 hover:to-rose-700 hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white/40 bg-linear-to-br from-amber-400 to-orange-500 font-black text-gray-950 transition hover:from-red-600 hover:to-rose-700 hover:text-white"
               >
                 ⏻
               </button>
