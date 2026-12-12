@@ -1,33 +1,81 @@
-import LanguageSwitcher from "./documentation/brand/LanguageSwitcher";
+import ThemeModeToggle from "./components/shared/ThemeModeToggle";
+import StudentAnswerSheetPage from "./pages/profile/StudentAnswerSheetPage";
+import PublicFreeHeader from "./components/shared/PublicFreeHeader";
+import PublicDefaultHomePage from "./pages/public/PublicDefaultHomePage";
+import JobRouteGuard from "./shared/utils/JobRouteGuard";
+import MedhaSirPrefaceHomePage from "./shared/pages/MedhaSirPrefaceHomePage";
+import StudentClassCatalogPage from "./sections/student/pages/StudentClassCatalogPage";
+import StudentQuizPracticePage from "./sections/student/pages/StudentQuizPracticePage";
+import StudentBooksGuidePage from "./sections/student/pages/StudentBooksGuidePage";
+import SectionAdmissionPortalPage from "./sections/admission/pages/AdmissionPortalPage";
+import JobPortalHomePage from "./sections/job/pages/JobPortalHomePage";
+import SectionJobModelTestPage from "./sections/job/pages/JobModelTestPage";
+import JobCircularListPage from "./sections/job/pages/JobCircularListPage";
+import AdminMultiPermissionPage from "./sections/admin/pages/AdminMultiPermissionPage";
+import PortalOverviewPage from "./shared/components/PortalOverviewPage";
+import StudentSectionLayout from "./sections/student/layouts/StudentSectionLayout";
+import AdmissionSectionLayout from "./sections/admission/layouts/AdmissionSectionLayout";
+import JobSectionLayout from "./sections/job/layouts/JobSectionLayout";
+import AdminSectionLayout from "./sections/admin/layouts/AdminSectionLayout";
+import PermissionGuard from "./components/shared/PermissionGuard";
 import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "./firebase";
 import { ADMIN_EMAIL } from "./config";
-import LoginPage from "./documentation/account/LoginPage";
-import AdminPage from "./documentation/admin/AdminPage";
-import AdminProfilePage from "./documentation/profile/AdminProfilePage";
-import StudentProfilePage from "./documentation/profile/StudentProfilePage";
-import StudentResultsPage from "./documentation/profile/StudentResultsPage";
-import AdminStudentApproval from "./documentation/account/AdminApprovalPage";
-import StudentVideosPage from "./documentation/youtube/StudentVideosPage";
-import AcademicBooksPage from "./documentation/book/AcademicBooksPage";
-import StudentLocalLockerPage from "./documentation/LockerPage/StudentLocalLockerPage";
-import AdminReturnSwitch from "./documentation/account/AdminReturnSwitch";
-import JobLayoutPage from "./documentation/job/JobLayoutPage";
-import JobExamPage from "./documentation/job/JobExamPage";
-import JobModelTestPage from "./documentation/job/JobModelTestPage";
-import LeaderboardPage from "./documentation/leaderboard/LeaderboardPage";
-import GlobalBrandWrapper from "./documentation/brand/GlobalBrandWrapper";
-import QuizPage from "./documentation/studentQuiz/QuizPage";
-import InstallAppBanner from "./documentation/brand/InstallAppBanner";
-import MedhaPulseLoader from "./documentation/brand/MedhaPulseLoader";
-import NotFoundPage from "./documentation/brand/NotFoundPage";
-import OfflinePage from "./documentation/brand/OfflinePage";
-import ExternalLinkInterceptor from "./documentation/brand/ExternalLinkInterceptor";
-import ExternalViewerPage from "./documentation/brand/ExternalViewerPage";
-import JobCircularDetailsPage from "./documentation/job/JobCircularDetailsPage";
-import AuthActionPage from "./documentation/account/AuthActionPage";
+
+// ============================================================================
+// ১. গ্লোবাল ব্র্যান্ড ও ইউটিলিটি কম্পোনেন্টসমূহ
+// ============================================================================
+import LanguageSwitcher from "./components/shared/LanguageSwitcher";
+import GlobalBrandWrapper from "./components/shared/GlobalBrandWrapper";
+import InstallAppBanner from "./components/shared/InstallAppBanner";
+import MedhaPulseLoader from "./components/shared/MedhaPulseLoader";
+import OfflinePage from "./components/shared/OfflinePage";
+import NotFoundPage from "./components/shared/NotFoundPage";
+import ExternalLinkInterceptor from "./components/shared/ExternalLinkInterceptor";
+import ExternalViewerPage from "./pages/auth/ExternalViewerPage";
+
+// ============================================================================
+// ২. অথেনটিকেশন ও অ্যাকাউন্ট পেজসমূহ
+// ============================================================================
+import LoginPage from "./pages/auth/LoginPage";
+import AuthActionPage from "./pages/auth/AuthActionPage";
+import AdminStudentApproval from "./pages/admin/AdminApprovalPage";
+import AdminReturnSwitch from "./components/shared/AdminReturnSwitch";
+
+// ============================================================================
+// ৩. অ্যাডমিন ও প্রোফাইল পেজসমূহ
+// ============================================================================
+import AdminPage from "./pages/admin/AdminPage";
+import AdminProfilePage from "./pages/profile/AdminProfilePage";
+import StudentProfilePage from "./pages/profile/StudentProfilePage";
+import StudentResultsPage from "./pages/profile/StudentResultsPage";
+
+// ============================================================================
+// ৪. একাডেমিক কুইজ, রিসোর্স ও অ্যাডমিশন পোর্টাল
+// ============================================================================
+import QuizPage from "./pages/student/QuizPage";
+import SmartHomePage from "./pages/student/SmartHomePage";
+import AdmissionPortalPage from "./pages/student/AdmissionPortalPage";
+import StudentVideosPage from "./pages/student/StudentVideosPage";
+import AcademicBooksPage from "./pages/student/AcademicBooksPage";
+import StudentLocalLockerPage from "./pages/student/StudentLocalLockerPage";
+import LeaderboardPage from "./pages/student/LeaderboardPage";
+import VideoStudioPage from "./pages/admin/VideoStudioPage";
+import AdminAnimatedVideosPage from "./pages/admin/AdminAnimatedVideosPage";
+import AnimatedLecturesPage from "./pages/student/AnimatedLecturesPage";
+
+// ============================================================================
+// ৫. জব পোর্টাল ও মডেল টেস্ট পেজসমূহ
+// ============================================================================
+import JobLayoutPage from "./pages/job/JobLayoutPage";
+import JobCircularDetailsPage from "./pages/job/JobCircularDetailsPage";
+import JobCircularsPage from "./pages/job/JobCircularsPage";
+import JobLecturesPage from "./pages/job/JobLecturesPage";
+import JobPremiumPage from "./pages/job/JobPremiumPage";
+import JobModelTestPage from "./pages/job/JobModelTestPage";
+import JobExamPage from "./pages/job/JobExamPage";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -47,64 +95,105 @@ export default function App() {
 
   const isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
+  const AdminGuard = ({ children }) => {
+    if (!user) return <Navigate to="/" replace />;
+    if (!isAdmin) return <Navigate to="/home" replace />;
+    return children;
+  };
+
+  const AuthGuard = ({ children }) => {
+    if (!user) return <Navigate to="/" replace />;
+    return children;
+  };
+
   return (
     <BrowserRouter>
       <LanguageSwitcher />
       <OfflinePage />
       <ExternalLinkInterceptor />
-      <GlobalBrandWrapper>
-        <Routes>
-          {/* লগইন পেজ */}
-          <Route
-            path="/"
-            element={
-              user ? (
-                <Navigate to={isAdmin ? "/admin" : "/home"} replace />
-              ) : (
-                <LoginPage />
-              )
-            }
-          />
 
-          {/* স্টুডেন্ট কুইজ পেজ (/home এবং /quiz উভয় রাউট সাপোর্ট) */}
+      <GlobalBrandWrapper>
+        <PublicFreeHeader />
+        <Routes>
+          {/* ১. পাবলিক ও লগইন রাউট */}
           <Route
-            path="/home"
-            element={user ? <QuizPage /> : <Navigate to="/" replace />}
-          />
+          path="/"
+          element={
+            user ? (
+              <Navigate to={isAdmin ? "/admin/quizzes" : "/home"} replace />
+            ) : (
+              <PublicDefaultHomePage />
+            )
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            user ? (
+              <Navigate to={isAdmin ? "/admin/quizzes" : "/home"} replace />
+            ) : (
+              <LoginPage />
+            )
+          }
+        />
+          <Route path="/auth-action" element={<AuthActionPage />} />
+          <Route path="/external" element={<ExternalViewerPage />} />
+
+          {/* ২. শিক্ষার্থী ড্যাশবোর্ড, কুইজ ও ভর্তি পোর্টাল */}
+          <Route path="/home" element={<AuthGuard><SmartHomePage /></AuthGuard>} />
+          <Route path="/quiz/subject/:subjectId" element={<QuizPage />} />
           <Route
             path="/quiz"
-            element={user ? <QuizPage /> : <Navigate to="/" replace />}
-          />
-
-          {/* অ্যাডমিন ড্যাশবোর্ড */}
-          <Route
-            path="/admin"
             element={
-              !user ? (
-                <Navigate to="/" replace />
-              ) : isAdmin ? (
-                <AdminPage />
-              ) : (
-                <Navigate to="/home" replace />
-              )
+              <AuthGuard>
+                <QuizPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/admission"
+            element={
+              <AuthGuard>
+                <AdmissionPortalPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/leaderboard"
+            element={
+              <AuthGuard>
+                <LeaderboardPage />
+              </AuthGuard>
             }
           />
 
-          {/* অ্যাডমিন প্রোফাইল (শুধুমাত্র অ্যাডমিনের জন্য সুরক্ষিত) */}
+          {/* ৩. একাডেমিক বই, ভিডিও ক্লাস ও স্টাডি লকার */}
           <Route
-            path="/admin/profile"
+            path="/books"
+            element={<AcademicBooksPage />}
+          />
+          <Route
+            path="/videos"
             element={
-              !user ? (
-                <Navigate to="/" replace />
-              ) : isAdmin ? (
-                <AdminProfilePage />
-              ) : (
-                <Navigate to="/profile" replace />
-              )
+              
+                <StudentVideosPage />
+              
             }
           />
+          <Route
+            path="/animated-lectures"
+            element={
+              <AuthGuard>
+                <AnimatedLecturesPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/locker"
+            element={<StudentLocalLockerPage />}
+          />
 
-          {/* স্টুডেন্ট প্রোফাইল */}
+          {/* ৪. প্রোফাইল ও ফলাফল রাউটসমূহ (মোডাল পেজসহ) */}
           <Route
             path="/profile"
             element={
@@ -117,96 +206,304 @@ export default function App() {
               )
             }
           />
-
+          <Route
+            path="/profile/payment"
+            element={
+              <AuthGuard>
+                <StudentProfilePage />
+              </AuthGuard>
+            }
+          />
           <Route
             path="/results"
             element={
-              user ? <StudentResultsPage /> : <Navigate to="/" replace />
+              <AuthGuard>
+                <StudentResultsPage />
+              </AuthGuard>
             }
           />
           <Route
-            path="/admin/approval"
+            path="/results/answer-review"
             element={
-              isAdmin ? <AdminStudentApproval /> : <Navigate to="/" replace />
+              <AuthGuard>
+                <StudentResultsPage />
+              </AuthGuard>
             }
           />
           <Route
-            path="/videos"
-            element={user ? <StudentVideosPage /> : <Navigate to="/" replace />}
-          />
-          <Route
-            path="/books"
-            element={user ? <AcademicBooksPage /> : <Navigate to="/" replace />}
-          />
-          <Route
-            path="/locker"
+            path="/results/certificate"
             element={
-              user ? <StudentLocalLockerPage /> : <Navigate to="/" replace />
+              <AuthGuard>
+                <StudentResultsPage />
+              </AuthGuard>
             }
           />
 
-          {/* জব পোর্টাল ও পূর্ণাঙ্গ মডেল টেস্ট */}
+          {/* ৫. জব পোর্টাল, নিয়োগ বিজ্ঞপ্তি ও মডেল টেস্ট */}
           <Route
             path="/job"
-            element={user ? <JobLayoutPage /> : <Navigate to="/" replace />}
+            element={
+              <AuthGuard>
+                <JobLayoutPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/job/lectures"
+            element={
+              <AuthGuard>
+                <JobLecturesPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/job/circulars"
+            element={<JobCircularsPage />}
+          />
+          <Route
+            path="/payment"
+            element={
+              <AuthGuard>
+                <JobPremiumPage />
+              </AuthGuard>
+            }
           />
           <Route
             path="/job/circular"
             element={
-              user ? <JobCircularDetailsPage /> : <Navigate to="/" replace />
+              <AuthGuard>
+                <JobCircularDetailsPage />
+              </AuthGuard>
             }
           />
           <Route
             path="/job/circular/:id"
             element={
-              user ? <JobCircularDetailsPage /> : <Navigate to="/" replace />
+              <AuthGuard>
+                <JobCircularDetailsPage />
+              </AuthGuard>
             }
           />
-
           <Route
             path="/job/model-test"
-            element={user ? <JobModelTestPage /> : <Navigate to="/" replace />}
+            element={
+              <AuthGuard>
+                <JobModelTestPage />
+              </AuthGuard>
+            }
           />
           <Route
             path="/job/model-test/:category"
-            element={user ? <JobModelTestPage /> : <Navigate to="/" replace />}
+            element={
+              <AuthGuard>
+                <JobModelTestPage />
+              </AuthGuard>
+            }
           />
           <Route
             path="/job/full-model"
-            element={user ? <JobModelTestPage /> : <Navigate to="/" replace />}
+            element={
+              <AuthGuard>
+                <JobModelTestPage />
+              </AuthGuard>
+            }
           />
           <Route
             path="/job/exam"
-            element={user ? <JobExamPage /> : <Navigate to="/" replace />}
-          />
-
-          <Route
-            path="/leaderboard"
-            element={user ? <LeaderboardPage /> : <Navigate to="/" replace />}
-          />
-
-          {/* অজানা যেকোনো রাউটে গেলে নিরাপদে হোম বা লগইনে ফেরত */}
-          <Route
-            path="*"
             element={
-              <Navigate
-                to={user ? (isAdmin ? "/admin" : "/home") : "/"}
-                replace
-              />
+              <AuthGuard>
+                <JobExamPage />
+              </AuthGuard>
+            }
+          />
+
+          {/* ৬. অ্যাডমিন ড্যাশবোর্ড ও সব সাব-রাউট */}
+          <Route
+            path="/admin"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
             }
           />
           <Route
-            path="*"
+            path="/admin/quizzes"
             element={
-              <NotFoundPage isAdmin={isAdmin} isLoggedIn={Boolean(user)} />
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
             }
           />
-          <Route path="/external" element={<ExternalViewerPage />} />
-          <Route path="/auth-action" element={<AuthActionPage />} />
+          <Route
+            path="/admin/circulars"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/results"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/students"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/messages"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/payments"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/pdfs"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/videos"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/books"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+
+          {/* অ্যাডমিন মোডাল পেজ রাউটসমূহ */}
+          <Route
+            path="/admin/add-subject"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/add-chapter"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/edit-subject"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/edit-chapter"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/answer-review"
+            element={
+              <AdminGuard>
+                <AdminPage />
+              </AdminGuard>
+            }
+          />
+
+          {/* অ্যাডমিন স্টুডিও, অ্যানিমেটেড ভিডিও, প্রোফাইল ও অনুমোদন */}
+          <Route
+            path="/admin/video-studio"
+            element={
+              <AdminGuard>
+                <VideoStudioPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/animated-videos"
+            element={
+              <AdminGuard>
+                <AdminAnimatedVideosPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/profile"
+            element={
+              !user ? (
+                <Navigate to="/" replace />
+              ) : isAdmin ? (
+                <AdminProfilePage />
+              ) : (
+                <Navigate to="/profile" replace />
+              )
+            }
+          />
+          <Route
+            path="/admin/approval"
+            element={
+              <AdminGuard>
+                <AdminStudentApproval />
+              </AdminGuard>
+            }
+          />
+
+          {/* ৭. ৪০০/৪০৪ ফলব্যাক */}
+                    <Route path="/lecture-pdfs" element={<AuthGuard><QuizPage defaultTab="pdf" /></AuthGuard>} />
+                    <Route path="/portal" element={<PortalOverviewPage />} />
+          <Route path="/section/student" element={<StudentSectionLayout />} />
+          <Route path="/section/admission" element={<AdmissionSectionLayout />} />
+          <Route path="/section/job" element={<JobSectionLayout />} />
+          <Route path="/section/admin" element={<AdminSectionLayout />} />
+                    {/* Semantic Section Routes (Student, Admission, Job, Admin) */}
+          <Route path="/preface" element={<MedhaSirPrefaceHomePage />} />
+          <Route path="/student/classes" element={<StudentClassCatalogPage />} />
+          <Route path="/student/quiz" element={<StudentQuizPracticePage />} />
+          <Route path="/student/books" element={<StudentBooksGuidePage />} />
+          <Route path="/admission/portal" element={<SectionAdmissionPortalPage />} />
+          <Route path="/job/portal" element={<JobRouteGuard><JobPortalHomePage /></JobRouteGuard>} />
+          <Route path="/job/practice" element={<JobRouteGuard><SectionJobModelTestPage /></JobRouteGuard>} />
+          <Route path="/job/circular-list" element={<JobRouteGuard><JobCircularListPage /></JobRouteGuard>} />
+          <Route path="/admin/multi-permission" element={<AdminMultiPermissionPage />} />
+          <Route path="/results/answer-sheet/:resultId" element={<AuthGuard><StudentAnswerSheetPage /></AuthGuard>} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </GlobalBrandWrapper>
+
       <AdminReturnSwitch />
       <InstallAppBanner />
+          <ThemeModeToggle />
     </BrowserRouter>
   );
 }

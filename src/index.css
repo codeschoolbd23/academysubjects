@@ -1,181 +1,937 @@
 @import "tailwindcss";
+
+/* ?. ??? ????????????? ? ???? ????????? */
 html,
 body,
 #root {
-  margin: 0;
-  padding: 0;
-  width: 100%;
   min-height: 100vh;
-  overflow-x: hidden;
-  box-sizing: border-box;
-}
-
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
-  --heading: system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 45%, #f5f3ff 100%) !important;
+  color: #1e293b !important;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  overflow-x: clip;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+main,
+section,
+article,
+aside,
+div {
+  background-color: transparent;
 }
 
+/* ?. ?????? ????? (Royal Navy -> Magenta) */
+header {
+  position: sticky !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 950 !important;
+  background: linear-gradient(90deg, #000080 0%, #4c1d95 50%, #d611d0 100%) !important;
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 128, 0.22) !important;
+}
+
+header > div > div > span,
+header > div > div > a,
+header nav > button,
+header > div > div > button:not(:has(img)):not(:has(svg)) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-radius: 9999px !important;
+  transition: all 0.2s ease !important;
+}
+
+header > div > div > button:not(:has(img)):not(:has(svg)):hover {
+  background: rgba(255, 255, 255, 0.3) !important;
+  color: #fef08a !important;
+  -webkit-text-fill-color: #fef08a !important;
+  transform: translateY(-1px) !important;
+}
+
+/* ?. ???????? ????? ???? ?????? ??? ???? */
+header button:has(img),
+header > div > div > button:last-child:has(svg) {
+  width: 2.35rem !important;
+  height: 2.35rem !important;
+  min-width: 2.35rem !important;
+  min-height: 2.35rem !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+
+header button:has(img) img {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 9999px !important;
+  object-fit: cover !important;
+}
+
+/* ?. ????? ???????? (???????? ? ???? ????) ???????? ????? + ??? ????-???? ???? */
+header div[class*="absolute"],
+header div[class*="z-[990]"],
+header div[class*="z-[995]"],
+header div[class*="z-[999]"] {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  border: 1px solid rgba(0, 0, 128, 0.14) !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 14px 34px -6px rgba(0, 0, 128, 0.22) !important;
+}
+
+header div[class*="absolute"] *,
+header div[class*="z-[990]"] *,
+header div[class*="z-[995]"] *,
+header div[class*="z-[999]"] * {
+  color: #000080 !important;
+  -webkit-text-fill-color: #000080 !important;
+}
+
+header div[class*="absolute"] button,
+header div[class*="z-[990]"] button,
+header div[class*="z-[995]"] button {
+  background: rgba(255, 255, 255, 0.75) !important;
+  border-radius: 9999px !important;
+  transition: all 0.2s ease !important;
+}
+
+header div[class*="absolute"] button:hover,
+header div[class*="z-[990]"] button:hover,
+header div[class*="z-[995]"] button:hover {
+  background: linear-gradient(90deg, #d611d0 0%, #ff4500 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  transform: translateX(3px) !important;
+}
+
+header div[class*="absolute"] button:hover *,
+header div[class*="z-[990]"] button:hover *,
+header div[class*="z-[995]"] button:hover * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ?. ???? ???? ????? (Rounded-full + Red, Green, Blue + Light-Yellow ??????) */
+.subject-rgb-badge,
+header div[class*="absolute"] button:nth-of-type(n+2) > span:first-child {
+  border-radius: 9999px !important;
+  width: 2rem !important;
+  height: 2rem !important;
+  min-width: 2rem !important;
+  min-height: 2rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #fef08a !important;
+  -webkit-text-fill-color: #fef08a !important;
+  font-weight: 900 !important;
+}
+
+.subject-rgb-red,
+header div[class*="absolute"] button:nth-of-type(3n+2) > span:first-child {
+  background: #dc2626 !important;
+}
+
+.subject-rgb-green,
+header div[class*="absolute"] button:nth-of-type(3n+3) > span:first-child {
+  background: #16a34a !important;
+}
+
+.subject-rgb-blue,
+header div[class*="absolute"] button:nth-of-type(3n+4) > span:first-child {
+  background: #2563eb !important;
+}
+
+/* ?. ????? ?????? ? ???????? ????? ????? */
+main div[class*="rounded-2xl"],
+main div[class*="rounded-xl"],
+section div[class*="rounded-2xl"],
+main div[class*="grid"] > div,
+section div[class*="grid"] > div,
+div[class*="grid"] > button {
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 128, 0.08) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+/* ?. ?????? ?????? ????? (Text Color) */
+main div[class*="font-black"],
+main div[class*="font-bold"],
+main div[class*="font-semibold"],
+section div[class*="font-black"],
+section div[class*="font-bold"],
+main strong,
+section strong {
+  color: #000080 !important;
+  -webkit-text-fill-color: #000080 !important;
+}
+
+main p,
+section p,
+main label,
+section label,
+main span:not(.subject-rgb-badge):not(button span),
+section span:not(.subject-rgb-badge):not(button span) {
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b !important;
+}
+
+/* ?. ?? ???? ? ???? ????? ????? (Button Hover Color: Magenta #D611D0 -> Orange-Red #FF4500) */
+button:not([class*="grid"] > button):not(header button):not(footer button):not(.approval-pill-green):not(.approval-pill-red):not(.delete-btn-red),
+a[role="button"] {
+  background: linear-gradient(135deg, #000080 0%, #312e81 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-radius: 9999px !important;
+  cursor: pointer !important;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+button:not([class*="grid"] > button):not(header button):not(footer button):not(.approval-pill-green):not(.approval-pill-red):not(.delete-btn-red) *,
+a[role="button"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+button:not([class*="grid"] > button):not(header button):not(footer button):not(.approval-pill-green):not(.approval-pill-red):not(.delete-btn-red):not(:disabled):hover,
+a[role="button"]:hover {
+  background: linear-gradient(135deg, #d611d0 0%, #ff4500 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px -4px rgba(214, 17, 208, 0.45) !important;
+}
+
+/* ?. ????? ??? */
+footer {
+  background: linear-gradient(135deg, #000080 0%, #312e81 55%, #9d174d 100%) !important;
+  color: #ffffff !important;
+  margin-top: 3.5rem !important;
+  box-shadow: 0 -4px 16px -2px rgba(0, 0, 128, 0.22) !important;
+}
+
+footer div,
+footer p,
+footer li,
+footer span,
+footer a {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  line-height: 1.55 !important;
+}
+
+footer a:hover,
+footer a:hover * {
+  color: #fde047 !important;
+  -webkit-text-fill-color: #fde047 !important;
+}
+
+footer a.footer-card {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-radius: 0.85rem !important;
+}
+
+/* ??. ????? ? ???? ?????? */
+input,
+textarea,
+select {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  border: 1px solid rgba(0, 0, 128, 0.22) !important;
+  border-radius: 0.75rem !important;
+}
+
+div[class*="fixed"][class*="inset-0"] {
+  background: rgba(15, 23, 42, 0.35) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+main {
+  padding-bottom: 4.5rem !important;
+}
+
+.uppercase,
+button,
+[role="heading"] {
+  text-transform: uppercase !important;
+  letter-spacing: 0.02em;
+}
+
+/* HEADER_CONTRAST_FIX */
+/* ?. ??????? MEDHAPULSE ????? ???? ???? ? ????????? ??????? ?????? ???? */
+header .medhapulse-brand-logo div:first-child {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+header .medhapulse-brand-logo div:last-child {
+  color: #fde047 !important;
+  -webkit-text-fill-color: #fde047 !important;
+}
+
+/* ?. ??????? ?? ??? ???? (???????? ????, ????????) ???? ????? ?????? ???? */
+header > div > div > button:not(:has(img)):not(:last-child),
+header > div > div > div[class*="relative"] > button {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-radius: 9999px !important;
+}
+
+header > div > div > button:not(:has(img)):not(:last-child) > *,
+header > div > div > div[class*="relative"] > button * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+header > div > div > button:not(:has(img)):not(:last-child):hover,
+header > div > div > div[class*="relative"] > button:hover {
+  background: rgba(255, 255, 255, 0.3) !important;
+  color: #fde047 !important;
+  -webkit-text-fill-color: #fde047 !important;
+}
+/* END_HEADER_CONTRAST_FIX */
+
+/* PROFILE_CLEAN_NO_BORDER */
+main div,
+section div {
+  border: none !important;
+}
+
+div[class*="fixed"][class*="bottom-"] {
+  bottom: 0.4rem !important;
+  left: 0.4rem !important;
+  z-index: 900 !important;
+  transform: scale(0.82) !important;
+  transform-origin: bottom left !important;
+}
+/* END_PROFILE_CLEAN_NO_BORDER */
+
+/* DROPDOWN_ALL_TEXT_COLOR_FIX */
+header div[class*="absolute"] button,
+header div[class*="absolute"] button *,
+header div[class*="z-[990]"] button,
+header div[class*="z-[990]"] button *,
+header div[class*="z-[995]"] button,
+header div[class*="z-[995]"] button *,
+header div[class*="z-[999]"] button,
+header div[class*="z-[999]"] button *,
+header div[class*="absolute"] a,
+header div[class*="absolute"] a * {
+  color: #000080 !important;
+  -webkit-text-fill-color: #000080 !important;
+  opacity: 1 !important;
+}
+
+header div[class*="absolute"] button:hover,
+header div[class*="absolute"] button:hover *,
+header div[class*="z-[990]"] button:hover,
+header div[class*="z-[990]"] button:hover *,
+header div[class*="z-[995]"] button:hover,
+header div[class*="z-[995]"] button:hover *,
+header div[class*="z-[999]"] button:hover,
+header div[class*="z-[999]"] button:hover *,
+header div[class*="absolute"] a:hover,
+header div[class*="absolute"] a:hover * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+/* END_DROPDOWN_ALL_TEXT_COLOR_FIX */
+
+/* FINAL_DROPDOWN_TEXT_RESTORE */
+header div[class*="absolute"] button,
+header div[class*="absolute"] button > span:not(.subject-rgb-badge),
+header div[class*="z-[990]"] button,
+header div[class*="z-[990]"] button > span:not(.subject-rgb-badge),
+header div[class*="z-[995]"] button,
+header div[class*="z-[995]"] button > span:not(.subject-rgb-badge),
+header div[class*="z-[999]"] button,
+header div[class*="z-[999]"] button > span:not(.subject-rgb-badge) {
+  color: #000080 !important;
+  -webkit-text-fill-color: #000080 !important;
+}
+
+/* ???? ???? ??????? ?????? ???? (??, MA, EN, GK, AA, IC) Light-Yellow (#FEF08A) ???????? ???? */
+header div[class*="absolute"] button:nth-of-type(n+2) > span:first-child,
+.subject-rgb-badge {
+  color: #fef08a !important;
+  -webkit-text-fill-color: #fef08a !important;
+}
+
+/* ???? ???? (Hover) ???????? ??????? ???? ???? ? ????????????? ???? ??? */
+header div[class*="absolute"] button:hover,
+header div[class*="absolute"] button:hover > span:not(:first-child),
+header div[class*="z-[990]"] button:hover,
+header div[class*="z-[990]"] button:hover > span,
+header div[class*="z-[995]"] button:hover,
+header div[class*="z-[995]"] button:hover > span {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+/* END_FINAL_DROPDOWN_TEXT_RESTORE */
+
+/* FIXED_PROFILE_MENU_TEXT_FIX */
+header div[class*="fixed"] button,
+header div[class*="fixed"] button *,
+header div[class*="z-[990]"] button,
+header div[class*="z-[990]"] button * {
+  color: #000080 !important;
+  -webkit-text-fill-color: #000080 !important;
+  background: rgba(255, 255, 255, 0.75) !important;
+}
+
+/* ???? ???? ??????? ???? Light-Yellow (#FEF08A) ???? ???? */
+header div[class*="absolute"] button:nth-of-type(n+2) > span:first-child,
+.subject-rgb-badge {
+  color: #fef08a !important;
+  -webkit-text-fill-color: #fef08a !important;
+}
+
+header div[class*="fixed"] button:hover,
+header div[class*="fixed"] button:hover *,
+header div[class*="z-[990]"] button:hover,
+header div[class*="z-[990]"] button:hover * {
+  background: linear-gradient(90deg, #d611d0 0%, #ff4500 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  transform: translateX(3px) !important;
+}
+/* END_FIXED_PROFILE_MENU_TEXT_FIX */
+
+/* STRICT_DROPDOWN_BUTTON_COLORS */
+header div[class*="fixed"] button,
+header div[class*="fixed"] button *,
+header div[class*="absolute"] button,
+header div[class*="absolute"] button > span:not(.subject-rgb-badge),
+header div[class*="z-[990]"] button,
+header div[class*="z-[990]"] button > span:not(.subject-rgb-badge) {
+  color: #000080 !important;
+  -webkit-text-fill-color: #000080 !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+
+header div[class*="fixed"] button:hover,
+header div[class*="fixed"] button:hover *,
+header div[class*="absolute"] button:hover,
+header div[class*="absolute"] button:hover > span:not(.subject-rgb-badge),
+header div[class*="z-[990]"] button:hover,
+header div[class*="z-[990]"] button:hover > span:not(.subject-rgb-badge) {
+  background: linear-gradient(90deg, #d611d0 0%, #ff4500 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+/* END_STRICT_DROPDOWN_BUTTON_COLORS */
+
+/* SMART_LEADERBOARD_CARDS */
+.leaderboard-podium-wrap > div {
+  background: rgba(255, 255, 255, 0.94) !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(24px) !important;
+  border-radius: 1.5rem !important;
+  padding: 2rem 2.5rem !important;
+  min-width: 260px !important;
+  box-shadow: 0 16px 38px -8px rgba(0, 0, 128, 0.16), 0 0 0 1px rgba(214, 17, 208, 0.14) !important;
+  text-align: center !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.leaderboard-podium-wrap > div:hover {
+  transform: translateY(-5px) !important;
+  box-shadow: 0 22px 44px -8px rgba(214, 17, 208, 0.26) !important;
+}
+
+.leaderboard-podium-wrap > div img {
+  width: 5rem !important;
+  height: 5rem !important;
+  border-radius: 9999px !important;
+  margin: 0.85rem auto !important;
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.65) !important;
+}
+/* END_SMART_LEADERBOARD_CARDS */
+
+/* SMART_SPINNER_RING */
+@keyframes medhaSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.animate-spin {
+  animation: medhaSpin 0.85s linear infinite !important;
+  border-style: solid !important;
+  border-width: 4px !important;
+  border-color: rgba(0, 0, 128, 0.16) !important;
+  border-top-color: #d611d0 !important;
+  border-right-color: #ff4500 !important;
+  border-radius: 9999px !important;
+}
+/* END_SMART_SPINNER_RING */
+
+/* QUIZ_OPTION_CARDS_FIX */
+/* ?. ?????? ???? ?????????? (?, ?, ?, ?) ????????? ???? ???????? ????? ? ??? ????-???? ????? ???????? ??? */
+main button[class*="text-left"][class*="w-full"],
+section button[class*="text-left"][class*="w-full"] {
+  background: rgba(255, 255, 255, 0.92) !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  color: #000080 !important;
+  -webkit-text-fill-color: #000080 !important;
+  border-radius: 1rem !important;
+  padding: 0.85rem 1.15rem !important;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 128, 0.1) !important;
+  text-transform: none !important;
+}
+
+main button[class*="text-left"][class*="w-full"] *,
+section button[class*="text-left"][class*="w-full"] * {
+  color: #000080 !important;
+  -webkit-text-fill-color: #000080 !important;
+}
+
+main button[class*="text-left"][class*="w-full"]:not(:disabled):hover,
+section button[class*="text-left"][class*="w-full"]:not(:disabled):hover {
+  background: linear-gradient(90deg, rgba(0, 0, 128, 0.08) 0%, rgba(214, 17, 208, 0.12) 100%) !important;
+  transform: translateX(4px) !important;
+  box-shadow: 0 8px 20px -6px rgba(214, 17, 208, 0.22) !important;
+}
+
+/* ?. ???? ????? (????) ? ??? ??????? (???) ??????? ?? ???? ???? */
+main button[class*="emerald"],
+main button[class*="green"],
+section button[class*="emerald"],
+section button[class*="green"] {
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+main button[class*="emerald"] *,
+main button[class*="green"] *,
+section button[class*="emerald"] *,
+section button[class*="green"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+main button[class*="rose"],
+main button[class*="red"],
+section button[class*="rose"],
+section button[class*="red"] {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+main button[class*="rose"] *,
+main button[class*="red"] *,
+section button[class*="rose"] *,
+section button[class*="red"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+/* END_QUIZ_OPTION_CARDS_FIX */
+
+/* INSTANT_QUIZ_SELECT */
+main button[class*="text-left"][class*="w-full"],
+main button[class*="text-left"][class*="w-full"] * {
+  transition: none !important;
+}
+/* END_INSTANT_QUIZ_SELECT */
+
+/* OPTION_CIRCLE_SELECTED_TEXT */
+main button[class*="text-left"][class*="w-full"] .option-circle-selected {
+  background-color: #000080 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+/* END_OPTION_CIRCLE_SELECTED_TEXT */
+
+/* RESULTS_NO_BORDER_SMART */
+main *,
+section * {
+  border: none !important;
+  outline: none !important;
+}
+
+main input,
+main textarea,
+main select {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 128, 0.2) !important;
+}
+
+main div[class*="space-y"] > div {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(20px) !important;
+  border-radius: 1.25rem !important;
+  box-shadow: 0 6px 20px -6px rgba(0, 0, 128, 0.1) !important;
+}
+
+main span[class*="rounded"] {
+  background: rgba(0, 0, 128, 0.07) !important;
+  border-radius: 9999px !important;
+  padding: 0.2rem 0.65rem !important;
+}
+/* END_RESULTS_NO_BORDER_SMART */
+
+/* NO_OPTION_SHADOW_FIX */
+html body main div.answer-opt-neutral,
+html body main div.answer-opt-correct,
+html body main div.answer-opt-wrong,
+html body main div.answer-opt-neutral:hover,
+html body main div.answer-opt-correct:hover,
+html body main div.answer-opt-wrong:hover {
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+/* END_NO_OPTION_SHADOW_FIX */
+
+/* GLOBAL_FLAT_NO_SHADOW_CARDS */
+/* ?. ????????? ????? ? ?????????????? ?? shadow ??? rounded ???? ??? ????? (???? button-? ??? ?? ????) */
+html body main div:not(.subject-rgb-badge):not(.answer-opt-letter):not(.option-circle-badge),
+html body section div:not(.subject-rgb-badge):not(.answer-opt-letter):not(.option-circle-badge),
+html body article,
+html body aside {
+  box-shadow: none !important;
+  border-radius: 0px !important;
+}
+
+/* ?. ??????? ??? ???? ????? (Hover) ??? ???? shadow ?? ??? */
+html body main div:hover,
+html body section div:hover {
+  box-shadow: none !important;
+}
+/* END_GLOBAL_FLAT_NO_SHADOW_CARDS */
+
+/* ANSWER_SHEET_PAPER_STYLE */
+html body main.answer-sheet-paper .answer-opt-letter {
+  border-radius: 9999px !important;
+  width: 1.35rem !important;
+  height: 1.35rem !important;
+  min-width: 1.35rem !important;
+  min-height: 1.35rem !important;
+  margin-right: 0.45rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: inset 0 0 0 1px currentColor !important;
+  background: transparent !important;
+}
+
+html body main div.answer-opt-neutral {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b !important;
+}
+
+html body main div.answer-opt-correct {
+  background: #dcfce7 !important;
+  background-color: #dcfce7 !important;
+  color: #166534 !important;
+  -webkit-text-fill-color: #166534 !important;
+}
+
+html body main div.answer-opt-correct * {
+  color: #166534 !important;
+  -webkit-text-fill-color: #166534 !important;
+}
+
+html body main div.answer-opt-wrong {
+  background: #fee2e2 !important;
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  -webkit-text-fill-color: #991b1b !important;
+}
+
+html body main div.answer-opt-wrong * {
+  color: #991b1b !important;
+  -webkit-text-fill-color: #991b1b !important;
+}
+/* END_ANSWER_SHEET_PAPER_STYLE */
+
+/* FOCUS_AS_HOVER_BG */
+/* ?. ??? ? ????? ????? Focus, Focus-Visible, Active ?? Selected ??????? Hover ????????????? ????? */
+button:not([class*="grid"] > button):not(header button):not(footer button):not(.approval-pill-green):not(.approval-pill-red):not(.delete-btn-red):not(:disabled):focus,
+button:not([class*="grid"] > button):not(header button):not(footer button):not(.approval-pill-green):not(.approval-pill-red):not(.delete-btn-red):not(:disabled):focus-visible,
+button:not([class*="grid"] > button):not(header button):not(footer button):not(.approval-pill-green):not(.approval-pill-red):not(.delete-btn-red):not(:disabled):active,
+button[data-active="true"]:not(:disabled),
+a[role="button"]:focus,
+a[role="button"]:focus-visible,
+a[role="button"]:active {
+  background: linear-gradient(135deg, #d611d0 0%, #ff4500 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px -4px rgba(214, 17, 208, 0.45) !important;
+  outline: none !important;
+}
+
+button:not([class*="grid"] > button):not(header button):not(footer button):not(.approval-pill-green):not(.approval-pill-red):not(.delete-btn-red):not(:disabled):focus *,
+button:not([class*="grid"] > button):not(header button):not(footer button):not(.approval-pill-green):not(.approval-pill-red):not(.delete-btn-red):not(:disabled):focus-visible *,
+button:not([class*="grid"] > button):not(header button):not(footer button):not(.approval-pill-green):not(.approval-pill-red):not(.delete-btn-red):not(:disabled):active *,
+button[data-active="true"]:not(:disabled) *,
+a[role="button"]:focus *,
+a[role="button"]:focus-visible *,
+a[role="button"]:active * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ?. ????? ????? Focus ??????? Hover ????????????? */
+header > div > div > button:not(:has(img)):not(:last-child):focus,
+header > div > div > div[class*="relative"] > button:focus {
+  background: rgba(255, 255, 255, 0.3) !important;
+  color: #fef08a !important;
+  -webkit-text-fill-color: #fef08a !important;
+  outline: none !important;
+}
+/* END_FOCUS_AS_HOVER_BG */
+
+/* ADMIN_HEADER_AND_SPACE_FIX */
+header div,
+header nav {
+  background: transparent !important;
+}
+
+header div[class*="fixed"],
+header div[class*="absolute"],
+header div[class*="z-[990]"] {
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+
+header button:not(:has(img)):not(div[class*="fixed"] button):not(div[class*="absolute"] button),
+header button:not(:has(img)):not(div[class*="fixed"] button):not(div[class*="absolute"] button) * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+main {
+  padding-top: 0.75rem !important;
+}
+/* END_ADMIN_HEADER_AND_SPACE_FIX */
+
+/* APPROVAL_PILL_GREEN_RED */
+html body main button.approval-pill-green,
+html body section button.approval-pill-green {
+  background: #16a34a !important;
+  background-color: #16a34a !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body main button.approval-pill-green:hover,
+html body section button.approval-pill-green:hover {
+  background: #15803d !important;
+  background-color: #15803d !important;
+}
+
+html body main button.approval-pill-red,
+html body section button.approval-pill-red {
+  background: #dc2626 !important;
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body main button.approval-pill-red:hover,
+html body section button.approval-pill-red:hover {
+  background: #b91c1c !important;
+  background-color: #b91c1c !important;
+}
+/* END_APPROVAL_PILL_GREEN_RED */
+
+/* GLOBAL_DELETE_BTN_RED */
+html body button.delete-btn-red,
+html body main button.delete-btn-red,
+html body section button.delete-btn-red {
+  background: #dc2626 !important;
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body button.delete-btn-red *,
+html body main button.delete-btn-red *,
+html body section button.delete-btn-red * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body button.delete-btn-red:not(:disabled):hover,
+html body button.delete-btn-red:not(:disabled):focus,
+html body main button.delete-btn-red:not(:disabled):hover,
+html body section button.delete-btn-red:not(:disabled):hover {
+  background: #b91c1c !important;
+  background-color: #b91c1c !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 6px 16px -4px rgba(220, 38, 38, 0.45) !important;
+}
+/* END_GLOBAL_DELETE_BTN_RED */
+
+/* SLIM_SMART_SCROLLBAR */
+* {
+  scrollbar-width: thin !important;
+  scrollbar-color: #d611d0 rgba(0, 0, 128, 0.06) !important;
+}
+
+::-webkit-scrollbar {
+  width: 5px !important;
+  height: 5px !important;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 128, 0.04) !important;
+  border-radius: 9999px !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #000080 0%, #d611d0 55%, #ff4500 100%) !important;
+  border-radius: 9999px !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #d611d0 0%, #ff4500 100%) !important;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
+/* END_SLIM_SMART_SCROLLBAR */
+
+/* SMART_DASHBOARD_CARDS_ACCENT */
+html body main button.smart-home-card,
+html body main div.grid > button,
+html body section div.grid > button {
+  background: rgba(255, 255, 255, 0.94) !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  color: #000080 !important;
+  -webkit-text-fill-color: #000080 !important;
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease !important;
+}
+
+html body main button.smart-home-card svg,
+html body main div.grid > button svg {
+  color: #d611d0 !important;
+}
+
+html body main button.smart-home-card:hover,
+html body main div.grid > button:hover,
+html body section div.grid > button:hover {
+  background: linear-gradient(135deg, #000080 0%, #4c1d95 52%, #d611d0 100%) !important;
+  background-color: #000080 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  transform: translateY(-3px) !important;
+}
+
+html body main button.smart-home-card:hover *,
+html body main div.grid > button:hover *,
+html body section div.grid > button:hover * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body main button.smart-home-card:hover svg,
+html body main div.grid > button:hover svg {
+  color: #fef08a !important;
+}
+/* END_SMART_DASHBOARD_CARDS_ACCENT */
+
+/* NATURAL_FLOW_FOOTER */
+html,
 body {
-  margin: 0;
+  background-color: transparent !important;
 }
 
-#root {
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  /* border-inline: 1px solid var(--border); */
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+footer {
+  position: static !important;
+  margin-top: 2.5rem !important;
+  margin-bottom: 0px !important;
+  width: 100% !important;
+  clear: both !important;
+}
+/* END_NATURAL_FLOW_FOOTER */
+
+/* MEDHAPULSE_DARK_MODE */
+html.dark,
+html.dark body {
+  background: #0b1120 !important;
+  background-color: #0b1120 !important;
+  color: #f8fafc !important;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  /* color: var(--text-h); */
+html.dark main,
+html.dark section {
+  color: #f1f5f9 !important;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+html.dark main div:not(.scenery-banner-slider):not(.scenery-banner-slider *):not(.answer-opt-correct):not(.answer-opt-wrong):not(.subject-rgb-badge),
+html.dark section div:not(.scenery-banner-slider):not(.scenery-banner-slider *):not(.answer-opt-correct):not(.answer-opt-wrong):not(.subject-rgb-badge),
+html.dark aside > div,
+html.dark article {
+  background-color: rgba(30, 41, 59, 0.92) !important;
+  color: #f8fafc !important;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+html.dark main h1,
+html.dark main h2,
+html.dark main h3,
+html.dark main p,
+html.dark main span:not(.answer-opt-correct *):not(.answer-opt-wrong *):not(button *),
+html.dark main label,
+html.dark main td,
+html.dark main th {
+  color: #f1f5f9 !important;
+  -webkit-text-fill-color: #f1f5f9 !important;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+html.dark main button.smart-home-card,
+html.dark main div.grid > button,
+html.dark section div.grid > button {
+  background: #1e293b !important;
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+html.dark main button.smart-home-card *,
+html.dark main div.grid > button * {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  background-color: #f8fafc;
+html.dark main button.smart-home-card:hover,
+html.dark main div.grid > button:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #7e22ce 55%, #d611d0 100%) !important;
 }
 
-@keyframes fadeSlideUp {
-  0% {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.35) !important;
 }
 
-@keyframes floatSlow {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
+html.dark table,
+html.dark thead,
+html.dark tbody,
+html.dark tr {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
 }
-
-.animate-slide-up {
-  animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-slide-up-delay-1 {
-  animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-}
-
-.animate-slide-up-delay-2 {
-  animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-}
-
-.animate-float-slow {
-  animation: floatSlow 3s ease-in-out infinite;
-}
-
-/* Google Translate ডিফল্ট টপ ব্যানার হাইড করা */
-.goog-te-banner-frame.skiptranslate,
-.VIpgJd-ZVi9od-ORHb-OEVmcd,
-#goog-gt-tt {
-  display: none !important;
-}
-body {
-  top: 0px !important;
-}
+/* END_MEDHAPULSE_DARK_MODE */

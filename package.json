@@ -10,7 +10,8 @@
     "clean": "oxlint --fix && prettier --write . && knip --fix --allow-remove-files",
     "prebuild": "npm run clean",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "desktop": "concurrently -k \"npm run dev\" \"wait-on http://localhost:5173 && electron .\""
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -25,10 +26,15 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "concurrently": "^10.1.0",
+    "electron": "^45.7.0",
     "knip": "^6.50.0",
     "oxlint": "^1.90.0",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "vite": "^8.3.6"
-  }
+    "vite": "^8.3.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "wait-on": "^9.5.1"
+  },
+  "main": "electron/main.cjs"
 }
