@@ -1,3 +1,4 @@
+import StudentGlobalHeader from "../../components/shared/StudentGlobalHeader.jsx";
 import { useNavigate } from "react-router-dom";
 import MathText from "./MathText";
 
@@ -25,6 +26,7 @@ export default function ActiveQuizRunner({
   if (isFinished) {
     return (
       <div className="mx-auto w-full max-w-md rounded-2xl p-6 text-center shadow-lg" style={{ background: "rgba(255, 255, 255, 0.94)", backdropFilter: "blur(24px)" }}>
+      <StudentGlobalHeader />
         <div className="mb-2 flex h-12 w-full items-center justify-center">
           <span className="text-xl font-black uppercase" style={{ color: "#000080" }}>
             🎉 কুইজ সম্পন্ন হয়েছে!
@@ -79,7 +81,7 @@ export default function ActiveQuizRunner({
   return (
     <div className="mx-auto w-full max-w-2xl rounded-2xl p-4 text-left sm:p-6" style={{ background: "rgba(255, 255, 255, 0.88)", backdropFilter: "blur(24px)", boxShadow: "0 12px 32px -6px rgba(0, 0, 128, 0.14)" }}>
       {/* ????? ???????? ? ?????? ??? */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div style={{ background: "linear-gradient(90deg, #000080 0%, #4c1d95 55%, #d611d0 100%)", color: "#ffffff" }} className="mp-reader-topbar mb-3 flex flex-wrap items-center justify-between gap-2 flex items-center justify-between px-3 py-2 shadow-md">
         <button
           type="button"
           onClick={onExitQuiz}

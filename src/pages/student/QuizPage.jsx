@@ -79,6 +79,7 @@ export default function QuizPage({ defaultTab = null }) {
   const [allQuestions, setAllQuestions] = useState([]);
   const [subjectPdfs, setSubjectPdfs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loaderDone, setLoaderDone] = useState(false);
 
   const { subjectId } = useParams();
   const navigate = useNavigate();
@@ -209,17 +210,14 @@ export default function QuizPage({ defaultTab = null }) {
   }, [navigate]);
   // বিষয়, কুইজ সেট, PDF এবং প্রশ্ন লোড
   useEffect(() => {
-    const fallbackTimer = setTimeout(() => setLoading(false), 4000);
     const unsubSub = onSnapshot(
       query(collection(db, "subjects"), orderBy("createdAt", "asc")),
       (snap) => {
-        clearTimeout(fallbackTimer);
         setSubjects(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
         setLoading(false);
       },
       (err) => {
         console.error("Subjects load error:", err);
-        clearTimeout(fallbackTimer);
         setLoading(false);
       },
     );
@@ -239,7 +237,6 @@ export default function QuizPage({ defaultTab = null }) {
     );
 
     return () => {
-      clearTimeout(fallbackTimer);
       unsubSub();
       unsubBanks();
       unsubPdfs();
@@ -438,9 +435,7 @@ export default function QuizPage({ defaultTab = null }) {
       <main className="flex w-full max-w-full flex-1 flex-col items-center sm: m-0 p-0 pt-0 bg-transparent">
         {checkingApproval ? (
           <div className="w-full max-w-md -200 p-2.5 text-center -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-            <p className="text-sm font-semibold ">
-              অ্যাকাউন্টের অনুমতি যাচাই হচ্ছে...
-            </p>
+            <MedhaPulseLoader />
           </div>
         ) : !isApproved && !isAdmin ? (
           <div className="w-full max-w-lg space-y-0.5.5 -4 -[#000080] -red-600 p-2.5 text-center sm:p-2.5 -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">

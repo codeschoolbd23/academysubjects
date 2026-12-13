@@ -1,44 +1,45 @@
 import { useState, useEffect } from "react";
 
 export default function ThemeModeToggle() {
-  const [isDark, setIsDark] = useState(() => {
-    try {
-      return localStorage.getItem("mp_theme_mode") === "dark";
-    } catch {
-      return false;
-    }
+  const [dark, setDark] = useState(() => {
+    if (typeof document === "undefined") return false;
+    return document.documentElement.classList.contains("dark");
   });
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (isDark) {
-      root.classList.add("dark");
-      try { localStorage.setItem("mp_theme_mode", "dark"); } catch {}
-    } else {
-      root.classList.remove("dark");
-      try { localStorage.setItem("mp_theme_mode", "default"); } catch {}
-    }
-  }, [isDark]);
+    const sync = () => {
+      setDark(document.documentElement.classList.contains("dark"));
+    };
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+
+  const handleToggle = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("theme", next ? "dark" : "light");
+    } catch (_) {}
+  };
 
   return (
     <button
       type="button"
-      onClick={() => setIsDark((prev) => !prev)}
-      aria-label="Toggle Dark or Default Mode"
+      onClick={handleToggle}
+      title={dark ? "Light Mode" : "Dark Mode"}
+      aria-label="Toggle Theme"
       style={{
-        position: "fixed",
-        bottom: "14px",
-        right: "14px",
-        zIndex: 980,
-        background: isDark ? "#facc15" : "#000080",
-        color: isDark ? "#000080" : "#ffffff",
-        WebkitTextFillColor: isDark ? "#000080" : "#ffffff",
-        boxShadow: "0 6px 18px rgba(0, 0, 0, 0.28)",
+        backgroundColor: dark ? "#facc15" : "rgba(255, 255, 255, 0.22)",
+        color: dark ? "#000080" : "#ffffff",
+        WebkitTextFillColor: dark ? "#000080" : "#ffffff",
+        border: "1.5px solid rgba(255, 255, 255, 0.65)",
+        borderRadius: "9999px",
       }}
-      className="!rounded-full inline-flex h-8 items-center gap-1.5 px-3.5 text-[11px] font-black tracking-wide uppercase transition-transform duration-200 hover:scale-105"
+      className="mp-theme-toggle-btn flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-xs font-black shadow-sm transition-transform duration-200 hover:scale-110"
     >
-      <span>{isDark ? "☀️" : "🌙"}</span>
-      <span>{isDark ? "Default" : "Dark"}</span>
+      {dark ? "☀️" : "🌙"}
     </button>
   );
 }

@@ -1,3 +1,4 @@
+import AdminBannerSlider from "../../components/shared/AdminBannerSlider.jsx";
 import AdminHeaderBar from "../../components/shared/AdminHeaderBar";
 import MedhaPulseLogo from "../../components/shared/MedhaPulseLogo";
 import React, { useState, useEffect } from "react";
@@ -378,7 +379,8 @@ export default function AdminAnimatedVideosPage() {
 
   return (
     <div className="min-h-screen pb-12 bg-transparent">
-      <AdminHeaderBar CLASS_OPTIONS={CLASS_OPTIONS} />
+      <div className="w-full mt-2"><AdminBannerSlider /></div>
+        <AdminHeaderBar CLASS_OPTIONS={CLASS_OPTIONS} />
 
       <main className="max-w-full w-full space-y-2 m-0 p-0.5 pt-[60px] bg-transparent">
         <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-none border-2 -4 border-l-8 -[#000080] border-l-red-600 bg-gradient- px-2.5 py-2 shadow-xs bg-transparent">

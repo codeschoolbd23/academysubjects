@@ -93,7 +93,7 @@ export default function SceneryBannerSlider({ actionLabel, actionPath }) {
 
   return (
     <div
-      className="scenery-banner-slider relative mx-0 mb-3 w-[calc(100%+1.5rem)] overflow-hidden sm:mx-0 sm:mb-4 sm:w-full"
+      className="scenery-banner-slider relative mx-0 mb-3 h-[164px] w-[calc(100%+1.5rem)] overflow-hidden sm:mx-0 sm:mb-4 sm:h-[224px] sm:w-full"
       style={{ background: current.gradient }}
     >
       {/* ???????? ????? (Slanted) ???: ??????? w-[36%] ???? ???????? ???? ????? ???? ?? ??? */}
@@ -147,7 +147,7 @@ export default function SceneryBannerSlider({ actionLabel, actionPath }) {
       </div>
 
       {/* ???????? ???? ? ????????: ??????? w-[64%] ? ???????? ????? ?????? */}
-      <div className="relative z-10 flex w-[66%] flex-col justify-between gap-2 py-2.5 pr-2 pl-1 text-left sm:min-h-[230px] sm:w-[54%] sm:gap-3 sm:px-6 sm:py-5">
+      <div className="relative z-10 flex h-full w-[66%] flex-col justify-between py-2.5 pr-2 pl-2 text-left sm:w-[54%] sm:px-6 sm:py-4">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
             <span
@@ -165,15 +165,15 @@ export default function SceneryBannerSlider({ actionLabel, actionPath }) {
           </div>
 
           <div
-            className="mt-1.5 text-[11px] font-black leading-snug break-words sm:mt-2 sm:min-h-[3.8rem] sm:text-xl md:text-2xl"
-            style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff" }}
-          >
-            {typedText}
-            <span className="ml-0.5 inline-block animate-pulse" style={{ color: "#facc15", WebkitTextFillColor: "#facc15" }}>|</span>
-          </div>
+          className="mt-1.5 h-[32px] overflow-hidden text-[11px] font-black leading-snug break-words sm:mt-2 sm:h-[60px] sm:text-xl md:text-2xl"
+          style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff" }}
+        >
+          <span>{typedText}</span>
+          <span className="ml-0.5 inline-block animate-pulse" style={{ color: "#facc15", WebkitTextFillColor: "#facc15" }}>|</span>
+        </div>
 
           <p
-            className="mt-1 text-[9.5px] leading-snug font-semibold break-words sm:mt-1.5 sm:text-xs md:text-sm"
+            className="mt-1 line-clamp-2 h-[26px] text-[9.5px] leading-snug font-semibold break-words sm:mt-1.5 sm:h-[38px] sm:text-xs md:text-sm"
             style={{ color: "#f1f5f9", WebkitTextFillColor: "#f1f5f9" }}
           >
             {current.subtitle}
@@ -230,16 +230,19 @@ export default function SceneryBannerSlider({ actionLabel, actionPath }) {
         </div>
       </div>
 
-      {/* ????? ?? ??????? ???? ????????? ??? */}
-      <div className="relative z-20 h-1 w-full" style={{ backgroundColor: "rgba(255,255,255,0.15)" }}>
-        <div
-          className="h-full transition-all duration-100"
-          style={{
-            width: `${progress}%`,
-            background: "linear-gradient(90deg, #facc15 0%, #d611d0 50%, #ff4500 100%)",
-          }}
-        />
-      </div>
+      <div
+      style={{ backgroundColor: "rgba(255, 255, 255, 0.22)", zIndex: 30 }}
+      className="pointer-events-none absolute right-0 bottom-0 left-0 h-1 w-full overflow-hidden"
+    >
+      <div
+        style={{
+          width: `${progress}%`,
+          background: "linear-gradient(90deg, #facc15 0%, #d611d0 50%, #ff4500 100%)",
+          transition: "width 0.1s linear",
+        }}
+        className="h-full"
+      />
     </div>
-  );
+  </div>
+);
 }

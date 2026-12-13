@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../../firebase";
 import { shuffleArray } from "./topicQuizGenerator";
 
 function normalizeChapterName(rawTitle, subjectTitle = "") {
@@ -24,6 +26,7 @@ function normalizeChapterName(rawTitle, subjectTitle = "") {
 export default function TopicWiseQuizSelector({
   pdfCount = 0,
   onOpenPdfTab,
+  userClass = "",
   subjectTitle,
   questionsPool = [],
   quizBanks = [],
@@ -37,6 +40,57 @@ export default function TopicWiseQuizSelector({
   const [chapListPage, setChapListPage] = useState(1);
   const [questionLimit, setQuestionLimit] = useState(20);
   const [activeChapterFilter, setActiveChapterFilter] = useState("all");
+  const [subjectBook, setSubjectBook] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!subjectTitle) {
+      setSubjectBook(null);
+      return;
+    }
+    getDocs(collection(db, "academicBooks"))
+      .then((snap) => {
+        if (!active) return;
+        const allBooks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const clean = (s) =>
+          String(s || "")
+            .replace(/\([^)]*\)/g, " ")
+            .replace(/[\u2013\u2014\-:|,]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim()
+            .toLowerCase();
+
+        const rawSub = String(subjectTitle || "").trim().toLowerCase();
+        const baseSub = clean(subjectTitle);
+        const firstWord = baseSub.split(" ")[0] || baseSub;
+        const cls = String(userClass || "").trim().toLowerCase();
+
+        const classMatches = (b) => {
+          const tc = String(b.targetClass || "all").trim().toLowerCase();
+          return !cls || cls === "all" || tc === "all" || tc === cls || tc.includes(cls) || cls.includes(tc);
+        };
+
+        const titleMatches = (b, mode) => {
+          const hay = `${b.title || ""} ${b.subjectName || ""}`.toLowerCase();
+          const cleanHay = clean(hay);
+          if (mode === "exact") return hay.includes(rawSub) || (baseSub && cleanHay.includes(baseSub));
+          return firstWord.length >= 2 && cleanHay.includes(firstWord);
+        };
+
+        const matched =
+          allBooks.find((b) => classMatches(b) && titleMatches(b, "exact")) ||
+          allBooks.find((b) => titleMatches(b, "exact")) ||
+          allBooks.find((b) => classMatches(b) && titleMatches(b, "partial")) ||
+          allBooks.find((b) => titleMatches(b, "partial")) ||
+          null;
+
+        setSubjectBook(matched);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [subjectTitle, userClass]);
 
   // ১. অধ্যায় অনুযায়ী ৩০০+ প্রশ্ন একত্রিত করা
   const chapterMap = new Map();
@@ -178,19 +232,6 @@ export default function TopicWiseQuizSelector({
           </div>
 
           {/* ১০, ১৫, ২০, ২৫, ৩০টি প্রশ্ন নির্বাচনের স্লিম এক-লাইনের বাটন */}
-          {onOpenPdfTab && (
-            <button
-              type="button"
-              onClick={onOpenPdfTab}
-              className="flex cursor-pointer items-center gap-0.5.5 -200 px-3 py-1.5 font-semibold  transition -200/80 transition-all duration-200 ! hover:-translate-y-0.5     shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
-            >
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 " fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span>লেকচার শিট</span>
-              <span className="rounded  px-1.5 py-0.5 text-[10px] font-semibold ">
-                {pdfCount}টি
-              </span>
-            </button>
-          )}
           <div className="flex items-center gap-0.5 flex-wrap rounded-none shadow-none border-0 bg-transparent">
             <span className="shrink-0 text-[11px] font-semibold whitespace-nowrap ">
               প্রশ্ন সংখ্যা:
@@ -218,14 +259,121 @@ export default function TopicWiseQuizSelector({
         <div className="w-full rounded-none shadow-none border-0 bg-transparent">
           {/* ২. র‍্যান্ডম কুইজ কার্ড গ্রিড */}
           {displayedChapters.length === 0 ? (
-            <div className="-200 p-2.5 text-center -200/60 rounded-none transition- duration-200 shadow-none border-0 bg-transparent">
-              <p className="text-sm font-bold ">
-                এই বিষয়ে এখনো কোনো অধ্যায়ের কুইজ যুক্ত করা হয়নি।
-              </p>
-            </div>
+            <div className="mp-smart-empty-card mx-auto mt-2.5 mb-4 max-w-lg rounded-2xl border border-indigo-900/20 bg-white/95 p-4 text-center shadow-md sm:p-5">
+          {(() => {
+          const rawDocUrl = String(subjectBook?.pdfUrl || subjectBook?.url || "");
+          const dMatch =
+            rawDocUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
+            rawDocUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+          const fileId = subjectBook?.driveFileId || (dMatch && dMatch[1]) || "";
+          const driveThumb = fileId ? `https://drive.google.com/thumbnail?id=${fileId}&sz=w800` : "";
+          const driveAltThumb = fileId ? `https://lh3.googleusercontent.com/d/${fileId}=w800` : "";
+          const displayTitle = String(subjectBook?.title || subjectTitle || "NCTB Textbook");
+          const displayClass = String(subjectBook?.targetClass || userClass || "NCTB");
+
+          const fallbackBookSvg =
+            "data:image/svg+xml;utf8," +
+            encodeURIComponent(
+              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420">
+                <defs>
+                  <linearGradient id="tpBkBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#000080"/>
+                    <stop offset="58%" stop-color="#1d4ed8"/>
+                    <stop offset="100%" stop-color="#0284c7"/>
+                  </linearGradient>
+                </defs>
+                <rect width="320" height="420" rx="16" fill="url(#tpBkBg)"/>
+                <rect x="0" y="0" width="22" height="420" fill="#000000" fill-opacity="0.34"/>
+                <line x1="22" y1="0" x2="22" y2="420" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5"/>
+                <circle cx="265" cy="65" r="78" fill="#facc15" fill-opacity="0.2"/>
+                <rect x="44" y="34" width="124" height="24" rx="12" fill="#facc15"/>
+                <text x="106" y="50" font-family="sans-serif" font-size="11" font-weight="900" fill="#000080" text-anchor="middle">NCTB TEXTBOOK</text>
+                <rect x="44" y="88" width="232" height="182" rx="16" fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5"/>
+                <circle cx="160" cy="148" r="34" fill="#facc15" fill-opacity="0.24" stroke="#facc15" stroke-width="2"/>
+                <path d="M144 139 L160 132 L176 139 L176 160 L160 167 L144 160 Z" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+                <text x="160" y="212" font-family="sans-serif" font-size="16.5" font-weight="900" fill="#ffffff" text-anchor="middle">${displayTitle.slice(0, 24)}</text>
+                <text x="160" y="238" font-family="sans-serif" font-size="12" font-weight="800" fill="#fde047" text-anchor="middle">${displayClass.slice(0, 26)}</text>
+                <rect x="44" y="352" width="232" height="32" rx="10" fill="#000000" fill-opacity="0.36"/>
+                <text x="160" y="372" font-family="sans-serif" font-size="10.5" font-weight="900" fill="#fde047" text-anchor="middle">MEDHAPULSE DIGITAL LIBRARY</text>
+              </svg>`
+            );
+
+          const coverImg =
+            subjectBook?.coverUrl ||
+            subjectBook?.coverImage ||
+            subjectBook?.imageUrl ||
+            subjectBook?.thumbnail ||
+            subjectBook?.photoUrl ||
+            driveThumb ||
+            fallbackBookSvg;
+
+          return (
+            <a
+              href={subjectBook?.pdfUrl || subjectBook?.url || `/books?subject=${encodeURIComponent(subjectTitle || "")}&tab=textbook`}
+              target={subjectBook ? "_blank" : undefined}
+              rel={subjectBook ? "noreferrer" : undefined}
+              style={{ aspectRatio: "3 / 4", background: "linear-gradient(135deg, #000080 0%, #1d4ed8 58%, #0284c7 100%)" }}
+              className="group relative mx-auto mb-3 block w-32 overflow-hidden rounded-xl border-2 border-amber-300/80 shadow-md transition hover:scale-105 sm:w-36"
+            >
+              <img
+                src={coverImg}
+                alt={displayTitle}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                data-step="0"
+                onError={(e) => {
+                  const step = e.currentTarget.getAttribute("data-step");
+                  if (step === "0" && driveAltThumb && e.currentTarget.src !== driveAltThumb) {
+                    e.currentTarget.setAttribute("data-step", "1");
+                    e.currentTarget.src = driveAltThumb;
+                  } else if (e.currentTarget.src !== fallbackBookSvg) {
+                    e.currentTarget.setAttribute("data-step", "2");
+                    e.currentTarget.src = fallbackBookSvg;
+                  }
+                }}
+                className="relative z-10 h-full w-full object-cover object-top transition duration-300 group-hover:scale-105"
+              />
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-2.5 text-center">
+                  <span
+                    style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff" }}
+                    className="line-clamp-3 text-xs font-black leading-snug"
+                  >
+                    {subjectBook?.title || subjectTitle}
+                  </span>
+                </div>
+                <span
+                  style={{ backgroundColor: "#facc15", color: "#000080", WebkitTextFillColor: "#000080" }}
+                  className="pointer-events-none absolute top-1.5 left-1.5 z-20 rounded-full px-2 py-0.5 text-[8.5px] font-black shadow-xs"
+                >
+                  NCTB বই
+                </span>
+              </a>
+            );
+          })()}
+          <span className="inline-block rounded-full bg-amber-300/30 px-3 py-1 text-[11px] font-black tracking-wide text-[#000080]">
+            ✨ শীঘ্রই আসছে • স্মার্ট কুইজ ব্যাংক
+          </span>
+          <h3 className="mt-2 text-sm font-black text-[#000080] sm:text-base">
+            এই বিষয়ের অধ্যায়ভিত্তিক কুইজ দ্রুতই যুক্ত হচ্ছে!
+          </h3>
+          <p className="mx-auto mt-1.5 max-w-md text-[11px] font-bold leading-snug text-slate-600 sm:text-xs">
+            আপনার সেরা প্রস্তুতির জন্য বোর্ড মানসম্মত অধ্যায়ভিত্তিক MCQ ও মডেল টেস্ট তৈরির কাজ চলছে। এই সময়ে অন্য বিষয়ের কুইজ, পাঠ্যবই ও ভিডিও লেকচার থেকে অনুশীলন চালিয়ে যান!
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <a
+              href={`/books?subject=${encodeURIComponent(subjectTitle || "")}&tab=textbook`} style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff" }} className="mp-empty-action-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-black shadow-sm transition-all duration-200"><span style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff" }}>{subjectTitle ? `📘 ${subjectTitle} পাঠ্যবই` : "📘 পাঠ্যবই ও সহায়ক বই"}</span>
+            </a>
+            <a
+              href="/videos"
+              style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff" }} className="mp-empty-action-btn-alt inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-black shadow-sm transition-all duration-200"
+            >
+              <span style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff" }}>▶ ভিডিও লেকচার দেখুন</span>
+            </a>
+          </div>
+        </div>
           ) : (
             (() => {
-              const perPage = 3;
+              const perPage = 4;
               const totalPgs = Math.max(
                 1,
                 Math.ceil(displayedChapters.length / perPage),
@@ -239,7 +387,7 @@ export default function TopicWiseQuizSelector({
 
               return (
                 <div className="w-full space-y-0.5.5 rounded-none shadow-none border-0 bg-transparent">
-                  <div className="grid grid-cols-1 gap-0.5.5 sm:grid-cols-2 lg:grid-cols-3 rounded-none shadow-none border-0 bg-transparent">
+                  <div className="mp-chapter-grid grid grid-cols-1 gap-3.5 md:grid-cols-2">
                     {visibleItems.map((chap, subIdx) => {
                       const idx = startIdx + subIdx;
 
@@ -272,7 +420,7 @@ export default function TopicWiseQuizSelector({
                         <div
                           key={chap.key}
                           onClick={() => handleStartChapterQuiz(chap)}
-                          className="group relative flex flex-col justify-between overflow-hidden rounded-none -[#000080]/20  text-left shadow-none transition-all duration-300 hover:-translate-y-1.5 -600  hover: hover: hover: shadow-none-[0_18px_40px_-10px_transparent]"
+                          style={{ border: "1.5px solid rgba(0, 0, 128, 0.25)", borderRadius: "12px" }} className="mp-chapter-card group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-indigo-900/25 bg-white/95 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
                         >
                           <div className="flex h-1 w-full rounded-none shadow-none border-0 bg-transparent">
                             <div className="flex-1  rounded-none shadow-none border-0 bg-transparent" />
@@ -281,13 +429,25 @@ export default function TopicWiseQuizSelector({
                           </div>
 
                           <div className="p-3 sm:p-3.5 rounded-none shadow-none border-0 bg-transparent">
-                            <div className="mb-1.5 flex items-center justify-between gap-0.5 rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
-                              
+                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-none shadow-none border-0 bg-transparent">
+                            <span className="inline-flex items-center gap-0.5 rounded-full px-2.5 py-1 text-[11px] font-semibold">
+                              পরবর্তী: {nextSetName}
+                            </span>
 
-                              <span className="inline-flex items-center gap-0.5 rounded-none -[1.5px] -300  px-2.5 py-1 text-[11px] font-medium  shadow-none">
-                                পরবর্তী: {nextSetName}
-                              </span>
-                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleStartChapterQuiz(chap);
+                              }}
+                              className="mp-random-quiz-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-black shadow-sm transition-all duration-200 sm:text-xs"
+                            >
+                              <svg viewBox="0 0 24 24" fill="currentColor" className="h-3 w-3 shrink-0">
+                                <polygon points="5 3 19 12 5 21 5 3" />
+                              </svg>
+                              <span>নতুন র‍্যান্ডম কুইজ শুরু করুন ({nextSetName})</span>
+                            </button>
+                          </div>
 
                             <h3 className="line-clamp-2 text-xs leading-snug font-semibold  transition-colors  sm:text-sm">
                               {chap.chapterTitle}
@@ -305,21 +465,7 @@ export default function TopicWiseQuizSelector({
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between  px-3 py-2 transition-colors duration-300 group-hover:-600 group- rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
-                            <span className="text-xs font-medium  transition-colors  sm:text-sm">
-                              নতুন র‍্যান্ডম কুইজ শুরু করুন ({nextSetName})
-                            </span>
-                            <span className="flex h-7 w-7 items-center justify-center   -200   transition-colors group-  ">
-                              <svg
-                                viewBox="0 0 24 24"
-                                fill="currentColor"
-                                className="h-3.5 w-3.5"
-                              >
-                                <polygon points="5 3 19 12 5 21 5 3" />
-                              </svg>
-                            </span>
                           </div>
-                        </div>
                       );
                     })}
                   </div>

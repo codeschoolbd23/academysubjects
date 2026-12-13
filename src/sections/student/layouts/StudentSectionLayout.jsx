@@ -37,7 +37,7 @@ export default function StudentSectionLayout() {
           <span className="text-xs font-bold">🎁 ফ্রি ফিচার: বোর্ড বই ও সিলেবাস প্রিভিউ</span>
           <div className="flex gap-2">
             <button type="button" onClick={() => navigate("/books")}>NCTB ??</button>
-            <button type="button" onClick={() => navigate("/quiz")}>??????????</button>
+            <button type="button" onClick={() => navigate("/")}>??????????</button>
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -54,7 +54,7 @@ export default function StudentSectionLayout() {
                   <p className="mt-1 text-[11px]">অধ্যায়ভিত্তিক MCQ, লেকচার ও ভিডিও।</p>
                 </div>
                 {unlocked ? (
-                  <button type="button" onClick={() => navigate("/quiz")} className="w-full">▶ ?????? ?????? ????</button>
+                  <button type="button" onClick={() => navigate("/")} className="w-full">▶ ?????? ?????? ????</button>
                 ) : (
                   <button type="button" onClick={() => navigate(`/profile/payment?section=student&item=${cls.id}&price=${cls.price}`)} className="w-full">🛒 ????? Buy ???? (৳{cls.price})</button>
                 )}

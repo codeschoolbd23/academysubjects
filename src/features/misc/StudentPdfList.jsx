@@ -89,7 +89,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
           </div>
 
           {/* শার্প-এজ PDF তালিকা */}
-          <div className="grid grid-cols-1 gap-0.5.5 sm:gap-0.5.5 md:grid-cols-2 rounded-none shadow-none border-0 bg-transparent">
+          <div className="grid gap-0.5.5 sm:gap-0.5.5 rounded-none shadow-none border-0 bg-transparent grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4">
             {filteredPdfs.map((pdf, idx) => {
               const isEven = idx % 2 === 0;
               const isReading = activePdf?.id === pdf.id;

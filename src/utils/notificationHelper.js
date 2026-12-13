@@ -31,10 +31,10 @@ export async function fetchUserNotifications(userCls, isJobUser, permittedSet = 
       if (permittedSet && permittedSet.size > 0 && data.subjectId && !permittedSet.has(String(data.subjectId).toLowerCase())) return;
       items.push({
         id: "quiz_" + d.id,
-        type: "নতুন কুইজ",
+        type: "NEW",
         badgeColor: " ",
         title: data.title || data.chapterName || "নতুন কুইজ যুক্ত হয়েছে",
-        path: isJobUser ? "/job/model-test" : (data.subjectId ? `/quiz?subjectId=${data.subjectId}` : "/quiz"),
+        path: isJobUser ? "/job/model-test" : (data.subjectId ? `/quiz?subjectId=${data.subjectId}` : "/"),
         time: toMs(data.createdAt || data.updatedAt),
       });
     });
@@ -46,7 +46,7 @@ export async function fetchUserNotifications(userCls, isJobUser, permittedSet = 
       if (!matchesUserScope(data, userCls, isJobUser)) return;
       items.push({
         id: "pdf_" + d.id,
-        type: "লেকচার শিট PDF",
+        type: "লেকচার শিট পিডিএফ",
         badgeColor: " ",
         title: data.title || data.fileName || "নতুন লেকচার শিট আপলোড হয়েছে",
         path: isJobUser ? "/job/lectures" : "/lecture-pdfs",

@@ -1,3 +1,4 @@
+import AdminBannerSlider from "../../components/shared/AdminBannerSlider.jsx";
 import AdminHeaderBar from "../../components/shared/AdminHeaderBar";
 import {
   collection,
@@ -3096,7 +3097,8 @@ export default function VideoStudioPage() {
 
   return (
     <div className="min-h-screen pb-12 bg-transparent">
-      <AdminHeaderBar CLASS_OPTIONS={CLASS_OPTIONS} />
+      <div className="w-full mt-2"><AdminBannerSlider /></div>
+        <AdminHeaderBar CLASS_OPTIONS={CLASS_OPTIONS} />
 
       <main className="max-w-full w-full space-y-2 m-0 p-0.5 pt-[60px] bg-transparent">
         <div className="mb-1.5 flex flex-wrap items-center gap-2 rounded-lg border-2  p-3 shadow-md bg-transparent">

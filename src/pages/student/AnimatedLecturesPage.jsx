@@ -718,31 +718,31 @@ export default function AnimatedLecturesPage() {
     } catch (e) {}
 
     // Fallback High-Detail Classroom with Live Whiteboard Typing
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#e2e8f0";
     ctx.fillRect(0, 0, 1280, 720);
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#bae6fd";
     ctx.fillRect(1145, 75, 115, 525);
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#000080";
     ctx.lineWidth = 5;
     ctx.strokeRect(1145, 75, 115, 525);
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#ffffff";
     ctx.beginPath();
     ctx.roundRect(22, 18, 1110, 582, 14);
     ctx.fill();
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#000080";
     ctx.lineWidth = 6;
     ctx.stroke();
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#d611d0";
     ctx.fillRect(26, 22, ((sIdx + 1) / Math.max(1, total)) * 1102, 6);
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#000080";
     ctx.beginPath();
     ctx.roundRect(44, 38, 460, 34, 7);
     ctx.fill();
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#facc15";
     ctx.font = "bold 16px sans-serif";
     ctx.fillText(
       String(displaySlide.badge || "MedhaPulse Smart Class").slice(0, 46),
@@ -750,15 +750,15 @@ export default function AnimatedLecturesPage() {
       61,
     );
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#d611d0";
     ctx.beginPath();
     ctx.roundRect(895, 38, 215, 34, 7);
     ctx.fill();
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#ffffff";
     ctx.font = "900 17px sans-serif";
     ctx.fillText("MEDHAPULSE", 930, 61);
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#000080";
     ctx.font = "900 28px sans-serif";
     ctx.fillText(String(displaySlide.title || "").slice(0, 52), 44, 114);
 
@@ -770,13 +770,13 @@ export default function AnimatedLecturesPage() {
 
     boardItems.slice(0, 4).forEach((pt, i) => {
       const y = 142 + i * 96;
-      ctx.fillStyle = i % 2 === 0 ? "" : "";
+      ctx.fillStyle = i % 2 === 0 ? "#f8fafc" : "#f1f5f9";
       ctx.beginPath();
       ctx.roundRect(44, y, 815, 82, 10);
       ctx.fill();
-      ctx.fillStyle = i % 2 === 0 ? "" : "";
+      ctx.fillStyle = i % 2 === 0 ? "#000080" : "#d611d0";
       ctx.fillRect(44, y, 8, 82);
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#0f172a";
       ctx.font = "bold 20px sans-serif";
       const isLastTyping = speaking && i === boardItems.length - 1;
       ctx.fillText(
@@ -788,19 +788,19 @@ export default function AnimatedLecturesPage() {
 
     const mx = 1005,
       my = 262;
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e1b4b";
     ctx.beginPath();
     ctx.arc(mx + 38, my - 56, 25, 0, Math.PI * 2);
     ctx.arc(mx, my - 54, 41, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#fde68a";
     ctx.beginPath();
     ctx.ellipse(mx, my - 44, 31, 37, 0, 0, Math.PI * 2);
     ctx.fill();
 
     if (window._mpEyeBlink) {
-      ctx.strokeStyle = "";
+      ctx.strokeStyle = "#000080";
       ctx.lineWidth = 2.6;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -811,7 +811,7 @@ export default function AnimatedLecturesPage() {
       ctx.stroke();
     } else {
       const gazeShift = speaking ? -1.4 : 0;
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#000080";
       ctx.beginPath();
       ctx.arc(mx - 11 + gazeShift, my - 49, 3.5, 0, Math.PI * 2);
       ctx.arc(mx + 11 + gazeShift, my - 49, 3.5, 0, Math.PI * 2);
@@ -819,16 +819,16 @@ export default function AnimatedLecturesPage() {
     }
 
     if (speaking) {
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#000080";
       ctx.beginPath();
       ctx.ellipse(mx, my - 25, 7.5, 4.2, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#000080";
       ctx.beginPath();
       ctx.ellipse(mx, my - 23.5, 4.5, 1.6, 0, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      ctx.strokeStyle = "";
+      ctx.strokeStyle = "#000080";
       ctx.lineWidth = 2.4;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -836,7 +836,7 @@ export default function AnimatedLecturesPage() {
       ctx.stroke();
     }
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#d611d0";
     ctx.beginPath();
     ctx.moveTo(mx - 56, my + 5);
     ctx.lineTo(mx + 56, my + 5);
@@ -845,7 +845,7 @@ export default function AnimatedLecturesPage() {
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#000080";
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(mx - 44, my + 58);
@@ -863,9 +863,9 @@ export default function AnimatedLecturesPage() {
       ctx.fill();
     });
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#000080";
     ctx.fillRect(0, 612, 1280, 108);
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#ffffff";
     ctx.font = "bold 22px sans-serif";
     const activeCaption =
       boardItems[boardItems.length - 1] || displaySlide.title || "";
@@ -1430,7 +1430,7 @@ export default function AnimatedLecturesPage() {
 
               {/* Sound Volume Bar + Player Controls (Shown for Interactive Canvas Classes; Theater button only for Drive videos) */}
               {!currentVideo.videoUrl && (
-                <div className="  select-none rounded-none shadow-none border-0 bg-transparent">
+                <div style={{ backgroundColor: "#0f172a", color: "#ffffff", WebkitTextFillColor: "#ffffff" }} className="mp-virtual-bar select-none rounded-b-lg border-t border-sky-400/30">
                   {/* YouTube Red Progress Bar */}
                   <div className="h-1 w-full /20 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
                     <div

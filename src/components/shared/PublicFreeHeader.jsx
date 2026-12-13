@@ -1,3 +1,5 @@
+import MedhaPulseLogo from "./MedhaPulseLogo";
+import ThemeModeToggle from "./ThemeModeToggle.jsx";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
@@ -24,13 +26,12 @@ export default function PublicFreeHeader() {
 
   return (
     <header className="sticky top-0 z-[950] w-full px-3 py-2 sm:px-4">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
-        <div onClick={() => go("/")} className="shrink-0 cursor-pointer">
-          <div className="text-sm font-black tracking-wide uppercase sm:text-base">MEDHAPULSE</div>
-          <div className="hidden text-[10px] opacity-80 sm:block">স্মার্ট লার্নিং পোর্টাল</div>
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2">
+        <div onClick={() => go("/")} className="mr-auto flex shrink-0 cursor-pointer items-center">
+          <MedhaPulseLogo size="sm" />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <div className="hidden items-center gap-2 md:flex">
             <button type="button" onClick={() => go("/")} className="!rounded-full h-9 !px-3.5 text-xs font-black uppercase">
               🏠 হোম
@@ -45,6 +46,8 @@ export default function PublicFreeHeader() {
               📚 NCTB
             </button>
           </div>
+
+          <ThemeModeToggle />
 
           <button
             type="button"

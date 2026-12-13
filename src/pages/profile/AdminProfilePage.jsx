@@ -1,3 +1,4 @@
+import AdminBannerSlider from "../../components/shared/AdminBannerSlider.jsx";
 import { DEFAULT_HUMAN_AVATAR, OFFLINE_HUMAN_AVATAR } from "../../utils/avatarHelper";
 import AdminHeaderBar from "../../components/shared/AdminHeaderBar";
 import { useState, useEffect } from "react";
@@ -147,7 +148,8 @@ export default function AdminProfilePage() {
   };
   return (
     <div className="flex min-h-screen flex-col font-sans bg-transparent">
-      <AdminHeaderBar />
+      <div className="w-full mt-2"><AdminBannerSlider /></div>
+        <AdminHeaderBar />
 
       <main className="w-full max-w-full flex-1 space-y-2 sm: m-0 p-0.5 ] pt-[94px] bg-transparent">
         <div className="grid grid-cols-2 gap-1.5.5 sm:grid-cols-4 bg-transparent">

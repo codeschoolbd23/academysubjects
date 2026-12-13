@@ -106,9 +106,9 @@ export default function StudentProfilePage() {
       }
       await setDoc(doc(db, "users", user.uid), payload, { merge: true });
       setActivePanel("none");
-      alert("আপনার প্রোফাইল সফলভাবে আপডেট হয়েছে!");
+      alert("আপনার প্রোফাইল সফলভাবে আপডেট হয়েছে!");
     } catch (err) {
-      alert("প্রোফাইল সেভ করতে সমস্যা হয়েছে: " + err.message);
+      alert("প্রোফাইল সেভ করতে সমস্যা হয়েছে: " + err.message);
     } finally {
       setSaving(false);
     }
@@ -121,7 +121,7 @@ export default function StudentProfilePage() {
       setSmartMsg({
         open: true,
         title: "ইমেইল পাওয়া যায়নি",
-        message: "পাসওয়ার্ড রিসেটের জন্য আপনার অ্যাকাউন্টে ইমেইল যুক্ত থাকতে হবে।",
+        message: "পাসওয়ার্ড রিসেটের জন্য আপনার অ্যাকাউন্টে ইমেইল যুক্ত থাকতে হবে।",
         email: "",
         type: "error",
       });
@@ -134,8 +134,8 @@ export default function StudentProfilePage() {
       });
       setSmartMsg({
         open: true,
-        title: "পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে",
-        message: "আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।",
+        title: "পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে",
+        message: "আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।",
         email: user.email,
         type: "success",
       });
@@ -150,127 +150,305 @@ export default function StudentProfilePage() {
     }
   };
 
+  const quickLinks = [
+    {
+      icon: "📚",
+      title: "পাঠ্যবই ও গাইড বই",
+      desc: "সকল শ্রেণির একাডেমিক বই ও গাইড PDF পড়ুন।",
+      btn: "বই দেখুন →",
+      path: "/books",
+      accent: "linear-gradient(135deg, #000080 0%, #2563eb 100%)",
+    },
+    {
+      icon: "▶️",
+      title: "ক্লাস ভিডিও লেকচার",
+      desc: "YouTube থিয়েটার মোডে রেকর্ডেড ক্লাস ভিডিও দেখুন।",
+      btn: "দেখুন →",
+      path: "/videos",
+      accent: "linear-gradient(135deg, #b91c1c 0%, #ef4444 100%)",
+    },
+    {
+      icon: "📄",
+      title: "লেকচার শিট ও PDF",
+      desc: "PDF নোটস পড়ুন ও ডাউনলোড করুন।",
+      btn: "পড়ুন →",
+      path: "/lecture-pdfs",
+      accent: "linear-gradient(135deg, #6d28d9 0%, #d611d0 100%)",
+    },
+    {
+      icon: "📊",
+      title: "কুইজ ফলাফল ও চার্ট",
+      desc: "বার চার্ট এবং সঠিক উত্তরসহ উত্তরপত্র দেখুন।",
+      btn: "ফলাফল →",
+      path: "/results",
+      accent: "linear-gradient(135deg, #047857 0%, #10b981 100%)",
+    },
+  ];
+
+  const infoItems = [
+    { icon: "👤", label: "পূর্ণ নাম", value: name || user?.displayName || "দেওয়া হয়নি", upper: true },
+    { icon: "✉️", label: "ইমেইল ঠিকানা", value: user?.email || "দেওয়া হয়নি", upper: false },
+    { icon: "🏛️", label: "কলেজ / শিক্ষাপ্রতিষ্ঠান", value: institution || "দেওয়া হয়নি", upper: true },
+    { icon: "📞", label: "মোবাইল নম্বর", value: phone || "দেওয়া হয়নি", upper: false },
+  ];
+
   return (
     <div className="flex min-h-screen flex-col font-sans bg-transparent">
       {!paymentModalOpen && (
         <main className="mx-auto w-full max-w-7xl flex-1 px-3 pt-6 pb-20 text-left bg-transparent">
-          <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-12 bg-transparent">
-            {/* ??? ????: ???????? ??????? ? ???? ????????? (? ????) */}
-            <div className="overflow-hidden rounded-2xl p-3 shadow-sm lg:col-span-4">
-              <div className="flex items-center gap-2.5 px-1 py-2">
-                {user?.photoURL ? (
-                  <img src={user.photoURL} alt={name || "Profile"} referrerPolicy="no-referrer" className="h-12 w-12 shrink-0 rounded-full object-cover" />
-                ) : (
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full">
-                    <span className="text-lg font-black">👤</span>
-                  </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate text-lg font-black tracking-wide uppercase">{name || user?.displayName || "নাম সেট করা হয়নি"}</span>
-                    <span title="ভেরিফাইড" className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-black">✓</span>
-                  </div>
-                  <div className="mt-1 flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] leading-none font-black">
-                      <span>🎓</span>
-                      <span>{studentClass || "শ্রেণি নির্ধারিত নয়"}</span>
-                    </span>
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 bg-transparent">
+            {/* ??? ????: ???????? ????? */}
+            <div
+              style={{ border: "1.5px solid rgba(0, 0, 128, 0.16)", borderRadius: "20px" }}
+              className="overflow-hidden rounded-2xl bg-white/95 shadow-md backdrop-blur-md lg:col-span-4"
+            >
+              <div
+                style={{ background: "linear-gradient(90deg, #000080 0%, #6d28d9 50%, #d611d0 100%)" }}
+                className="h-1.5 w-full"
+              />
+
+              <div className="p-4">
+                <div className="flex items-center gap-3 pb-3 border-b border-indigo-900/10">
+                  {user?.photoURL ? (
+                    <img
+                      src={user.photoURL}
+                      alt={name || "Profile"}
+                      referrerPolicy="no-referrer"
+                      style={{ border: "2px solid #d611d0" }}
+                      className="h-14 w-14 shrink-0 rounded-full object-cover shadow-sm"
+                    />
+                  ) : (
+                    <div
+                      style={{ background: "linear-gradient(135deg, #000080, #6d28d9)", color: "#ffffff" }}
+                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full shadow-sm"
+                    >
+                      <span className="text-xl font-black">👤</span>
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        style={{ color: "#000080", WebkitTextFillColor: "#000080" }}
+                        className="truncate text-base font-black tracking-wide uppercase sm:text-lg"
+                      >
+                        {name || user?.displayName || "নাম সেট করা হয়নি"}
+                      </span>
+                      <span
+                        title="ভেরিফাইড"
+                        style={{ backgroundColor: "#10b981", color: "#ffffff" }}
+                        className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-black"
+                      >
+                        ✓
+                      </span>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <span
+                        style={{
+                          background: "linear-gradient(135deg, #000080 0%, #581c87 100%)",
+                          color: "#ffffff",
+                          WebkitTextFillColor: "#ffffff",
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] leading-none font-black shadow-2xs"
+                      >
+                        <span>🎓</span>
+                        <span>{studentClass || "শ্রেণি নির্ধারিত নয়"}</span>
+                      </span>
+                      {isPremium && (
+                        <span
+                          style={{ backgroundColor: "#fef08a", color: "#78350f" }}
+                          className="rounded-full px-2.5 py-0.5 text-[10px] font-black"
+                        >
+                          ⭐ PRO
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="mt-2 space-y-2">
-                <div className="flex items-center gap-2 rounded-xl p-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center text-sm font-black">👤</span>
-                  <div className="min-w-0">
-                    <span className="block text-[10px] font-extrabold opacity-75">পূর্ণ নাম</span>
-                    <span className="block truncate text-sm font-black uppercase">{name || user?.displayName || "দেওয়া হয়নি"}</span>
-                  </div>
-                </div>
+                <div className="mt-3 space-y-2.5">
+                  {infoItems.slice(0, 2).map((item, idx) => (
+                    <div
+                      key={idx}
+                      style={{ border: "1px solid rgba(0, 0, 128, 0.1)", backgroundColor: "#f8faff" }}
+                      className="flex items-center gap-2.5 rounded-xl p-2.5"
+                    >
+                      <span
+                        style={{ backgroundColor: "rgba(0, 0, 128, 0.08)", color: "#000080" }}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-black"
+                      >
+                        {item.icon}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <span
+                          style={{ color: "#475569", WebkitTextFillColor: "#475569" }}
+                          className="block text-[10px] font-extrabold"
+                        >
+                          {item.label}
+                        </span>
+                        <span
+                          style={{ color: "#000080", WebkitTextFillColor: "#000080" }}
+                          className={`block truncate text-xs font-black sm:text-sm ${item.upper ? "uppercase" : ""}`}
+                        >
+                          {item.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
 
-                <div className="flex items-center gap-2 rounded-xl p-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center text-sm font-black">✉️</span>
-                  <div className="min-w-0">
-                    <span className="block text-[10px] font-extrabold opacity-75">ইমেইল ঠিকানা</span>
-                    <span className="block truncate text-xs font-black sm:text-sm">{user?.email || "দেওয়া হয়নি"}</span>
-                  </div>
-                </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div
+                      style={{ border: "1px solid rgba(0, 0, 128, 0.1)", backgroundColor: "#f8faff" }}
+                      className="flex items-center gap-2 rounded-xl p-2.5"
+                    >
+                      <span
+                        style={{ backgroundColor: "rgba(0, 0, 128, 0.08)", color: "#000080" }}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-black"
+                      >
+                        🎓
+                      </span>
+                      <div className="min-w-0">
+                        <span style={{ color: "#475569", WebkitTextFillColor: "#475569" }} className="block text-[10px] font-extrabold">
+                          শ্রেণি / বিভাগ
+                        </span>
+                        <span style={{ color: "#000080", WebkitTextFillColor: "#000080" }} className="block truncate text-xs font-black">
+                          {studentClass || "দেওয়া হয়নি"}
+                        </span>
+                      </div>
+                    </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="flex items-center gap-1.5 rounded-xl p-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center text-sm font-black">🎓</span>
-                    <div className="min-w-0">
-                      <span className="block text-[10px] font-extrabold opacity-75">শ্রেণি / বিভাগ</span>
-                      <span className="block truncate text-xs font-black">{studentClass || "দেওয়া হয়নি"}</span>
+                    <div
+                      style={{ border: "1px solid rgba(0, 0, 128, 0.1)", backgroundColor: "#f8faff" }}
+                      className="flex items-center gap-2 rounded-xl p-2.5"
+                    >
+                      <span
+                        style={{ backgroundColor: "rgba(0, 0, 128, 0.08)", color: "#000080" }}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-black"
+                      >
+                        🆔
+                      </span>
+                      <div className="min-w-0">
+                        <span style={{ color: "#475569", WebkitTextFillColor: "#475569" }} className="block text-[10px] font-extrabold">
+                          রোল নম্বর
+                        </span>
+                        <span style={{ color: "#000080", WebkitTextFillColor: "#000080" }} className="block truncate text-xs font-black">
+                          {rollNumber || "দেওয়া হয়নি"}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 rounded-xl p-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center text-sm font-black">🆔</span>
-                    <div className="min-w-0">
-                      <span className="block text-[10px] font-extrabold opacity-75">রোল নম্বর</span>
-                      <span className="block truncate text-xs font-black">{rollNumber || "দেওয়া হয়নি"}</span>
+                  {infoItems.slice(2).map((item, idx) => (
+                    <div
+                      key={idx}
+                      style={{ border: "1px solid rgba(0, 0, 128, 0.1)", backgroundColor: "#f8faff" }}
+                      className="flex items-center gap-2.5 rounded-xl p-2.5"
+                    >
+                      <span
+                        style={{ backgroundColor: "rgba(0, 0, 128, 0.08)", color: "#000080" }}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-black"
+                      >
+                        {item.icon}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <span
+                          style={{ color: "#475569", WebkitTextFillColor: "#475569" }}
+                          className="block text-[10px] font-extrabold"
+                        >
+                          {item.label}
+                        </span>
+                        <span
+                          style={{ color: "#000080", WebkitTextFillColor: "#000080" }}
+                          className={`block truncate text-xs font-black sm:text-sm ${item.upper ? "uppercase" : ""}`}
+                        >
+                          {item.value}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 rounded-xl p-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center text-sm font-black">🏛️</span>
-                  <div className="min-w-0">
-                    <span className="block text-[10px] font-extrabold opacity-75">কলেজ / শিক্ষাপ্রতিষ্ঠান</span>
-                    <span className="block truncate text-sm font-black uppercase">{institution || "দেওয়া হয়নি"}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 rounded-xl p-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center text-sm font-black">📞</span>
-                  <div className="min-w-0">
-                    <span className="block text-[10px] font-extrabold opacity-75">মোবাইল নম্বর</span>
-                    <span className="block truncate text-sm font-black">{phone || "দেওয়া হয়নি"}</span>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* ??? ????: ?????????? ?????? ? ?????? ??????? ????????? (? ????) */}
-            <div className="space-y-2.5 lg:col-span-8">
-              <div className="space-y-2 rounded-2xl p-3 shadow-sm">
-                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            {/* ??? ????: ?????????? ?????? ? ??????? ????-??????? ????????? */}
+            <div className="space-y-3 lg:col-span-8">
+              <div
+                style={{ border: "1.5px solid rgba(0, 0, 128, 0.16)", borderRadius: "20px" }}
+                className="space-y-3 rounded-2xl bg-white/95 p-4 shadow-md backdrop-blur-md"
+              >
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
-                    <div className="flex items-center gap-2 text-base font-black uppercase sm:text-lg">
+                    <div
+                      style={{ color: "#000080", WebkitTextFillColor: "#000080" }}
+                      className="flex items-center gap-2 text-base font-black uppercase sm:text-lg"
+                    >
                       <span>⚙️</span>
                       <span>অ্যাকাউন্ট সেটিংস</span>
                     </div>
-                    <p className="mt-0.5 text-xs opacity-80">প্রোফাইল তথ্য বা পাসওয়ার্ড আপডেট করতে বাটনে ক্লিক করুন</p>
+                    <p style={{ color: "#475569", WebkitTextFillColor: "#475569" }} className="mt-0.5 text-xs font-semibold">
+                      প্রোফাইল তথ্য বা পাসওয়ার্ড আপডেট করতে বাটনে ক্লিক করুন
+                    </p>
                   </div>
 
                   <div className="flex flex-wrap shrink-0 items-center gap-2">
                     {!isPremium ? (
-                      <button type="button" onClick={() => navigate("/profile/payment")} className="!rounded-full uppercase h-9 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-black">
+                      <button
+                        type="button"
+                        onClick={() => navigate("/profile/payment")}
+                        style={{
+                          background: "linear-gradient(135deg, #7e22ce 0%, #d611d0 55%, #ff4500 100%)",
+                          color: "#ffffff",
+                          WebkitTextFillColor: "#ffffff",
+                          border: "1px solid rgba(250, 204, 21, 0.7)",
+                        }}
+                        className="!rounded-full uppercase h-9 min-w-[144px] inline-flex cursor-pointer items-center justify-center gap-1.5 px-4 text-xs font-black shadow-sm transition hover:scale-105"
+                      >
                         💳 প্রিমিয়াম আনলক (৳২৯৯)
                       </button>
                     ) : (
-                      <span className="rounded-full px-3.5 py-1.5 text-xs font-black">⭐ প্রিমিয়াম সদস্য</span>
+                      <span
+                        style={{ background: "linear-gradient(135deg, #facc15, #f59e0b)", color: "#000080" }}
+                        className="rounded-full px-3.5 py-1.5 text-xs font-black shadow-2xs"
+                      >
+                        ⭐ প্রিমিয়াম সদস্য
+                      </span>
                     )}
-                    <button type="button" onClick={() => setActivePanel(activePanel === "edit" ? "none" : "edit")} className="!rounded-full uppercase h-9 min-w-[132px] inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-black">
+                    <button
+                      type="button"
+                      onClick={() => setActivePanel(activePanel === "edit" ? "none" : "edit")}
+                      style={{
+                        background: "linear-gradient(135deg, #000080 0%, #4338ca 100%)",
+                        color: "#ffffff",
+                        WebkitTextFillColor: "#ffffff",
+                      }}
+                      className="!rounded-full uppercase h-9 min-w-[132px] inline-flex cursor-pointer items-center justify-center gap-1.5 px-3.5 text-xs font-black shadow-sm transition hover:scale-105"
+                    >
                       {activePanel === "edit" ? "✕ বন্ধ করুন" : "✎ প্রোফাইল এডিট"}
                     </button>
-                    <button type="button" onClick={handlePasswordReset} className="!rounded-full uppercase h-9 min-w-[132px] inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-black">
-                      🔒 পাসওয়ার্ড
+                    <button
+                      type="button"
+                      onClick={handlePasswordReset}
+                      style={{
+                        background: "linear-gradient(135deg, #1e1b4b 0%, #581c87 100%)",
+                        color: "#ffffff",
+                        WebkitTextFillColor: "#ffffff",
+                      }}
+                      className="!rounded-full uppercase h-9 min-w-[132px] inline-flex cursor-pointer items-center justify-center gap-1.5 px-3.5 text-xs font-black shadow-sm transition hover:scale-105"
+                    >
+                      🔒 পাসওয়ার্ড
                     </button>
                   </div>
                 </div>
 
                 {activePanel === "edit" && (
-                  <form onSubmit={handleSaveProfile} className="space-y-2.5 pt-2">
+                  <form onSubmit={handleSaveProfile} className="space-y-2.5 border-t border-indigo-900/10 pt-3">
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-black">পূর্ণ নাম *</label>
-                        <input type="text" value={name} onChange={(e) => setName(e.target.value)} disabled={isNameLocked} required className="w-full rounded-xl p-2.5 text-sm font-bold" />
+                        <label style={{ color: "#000080" }} className="mb-1 block text-xs font-black">পূর্ণ নাম *</label>
+                        <input type="text" value={name} onChange={(e) => setName(e.target.value)} disabled={isNameLocked} required style={{ border: "1.5px solid rgba(0,0,128,0.2)" }} className="w-full rounded-xl bg-white p-2.5 text-sm font-bold text-slate-800" />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-black">শ্রেণি / বিভাগ *</label>
-                        <select value={studentClass} onChange={(e) => setStudentClass(e.target.value)} disabled={isClassLocked} required className="w-full rounded-xl p-2.5 text-sm font-bold">
+                        <label style={{ color: "#000080" }} className="mb-1 block text-xs font-black">শ্রেণি / বিভাগ *</label>
+                        <select value={studentClass} onChange={(e) => setStudentClass(e.target.value)} disabled={isClassLocked} required style={{ border: "1.5px solid rgba(0,0,128,0.2)" }} className="w-full rounded-xl bg-white p-2.5 text-sm font-bold text-slate-800">
                           <option value="">শ্রেণি নির্বাচন করুন</option>
                           {CLASS_OPTIONS.map((cls) => (<option key={cls} value={cls}>{cls}</option>))}
                           {studentClass && !CLASS_OPTIONS.includes(studentClass) && (<option value={studentClass}>{studentClass}</option>)}
@@ -278,73 +456,71 @@ export default function StudentProfilePage() {
                       </div>
                     </div>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      <input type="text" value={rollNumber} onChange={(e) => setRollNumber(e.target.value)} placeholder="রোল নম্বর" className="w-full rounded-xl p-2.5 text-sm font-bold" />
-                      <input type="text" value={institution} onChange={(e) => setInstitution(e.target.value)} placeholder="শিক্ষাপ্রতিষ্ঠানের নাম" className="w-full rounded-xl p-2.5 text-sm font-bold" />
-                      <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="মোবাইল নম্বর" className="w-full rounded-xl p-2.5 text-sm font-bold" />
+                      <input type="text" value={rollNumber} onChange={(e) => setRollNumber(e.target.value)} placeholder="রোল নম্বর" style={{ border: "1.5px solid rgba(0,0,128,0.2)" }} className="w-full rounded-xl bg-white p-2.5 text-sm font-bold text-slate-800" />
+                      <input type="text" value={institution} onChange={(e) => setInstitution(e.target.value)} placeholder="শিক্ষাপ্রতিষ্ঠানের নাম" style={{ border: "1.5px solid rgba(0,0,128,0.2)" }} className="w-full rounded-xl bg-white p-2.5 text-sm font-bold text-slate-800" />
+                      <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="মোবাইল নম্বর" style={{ border: "1.5px solid rgba(0,0,128,0.2)" }} className="w-full rounded-xl bg-white p-2.5 text-sm font-bold text-slate-800" />
                     </div>
                     <div className="flex flex-wrap items-end justify-between gap-2">
                       <div>
-                        <label className="mb-1 block text-xs font-black">পড়াশোনার মাধ্যম</label>
-                        <select value={studyVersion} onChange={(e) => setStudyVersion(e.target.value)} className="rounded-xl p-2 text-xs font-bold">
+                        <label style={{ color: "#000080" }} className="mb-1 block text-xs font-black">পড়াশোনার মাধ্যম</label>
+                        <select value={studyVersion} onChange={(e) => setStudyVersion(e.target.value)} style={{ border: "1.5px solid rgba(0,0,128,0.2)" }} className="rounded-xl bg-white p-2 text-xs font-bold text-slate-800">
                           <option value="bn">বাংলা ভার্সন</option>
                           <option value="en">ইংরেজি ভার্সন</option>
                         </select>
                       </div>
                       <div className="flex items-center gap-2">
-                        <button type="button" onClick={() => setActivePanel("none")} className="!rounded-full uppercase h-9 min-w-[110px] inline-flex items-center justify-center px-3 text-xs font-black">বাতিল</button>
-                        <button type="submit" disabled={saving} className="!rounded-full uppercase h-9 min-w-[140px] inline-flex items-center justify-center px-3.5 text-xs font-black">{saving ? "সেভ হচ্ছে..." : "💾 আপডেট সেভ করুন"}</button>
+                        <button type="button" onClick={() => setActivePanel("none")} style={{ backgroundColor: "#e2e8f0", color: "#1e293b", WebkitTextFillColor: "#1e293b" }} className="!rounded-full uppercase h-9 min-w-[110px] inline-flex cursor-pointer items-center justify-center px-3 text-xs font-black">বাতিল</button>
+                        <button type="submit" disabled={saving} style={{ background: "linear-gradient(135deg, #047857, #10b981)", color: "#ffffff", WebkitTextFillColor: "#ffffff" }} className="!rounded-full uppercase h-9 min-w-[140px] inline-flex cursor-pointer items-center justify-center px-3.5 text-xs font-black shadow-sm">{saving ? "সেভ হচ্ছে..." : "💾 আপডেট সেভ করুন"}</button>
                       </div>
                     </div>
                   </form>
                 )}
               </div>
 
-              {/* ??????? ? ???? ?? */}
-              <div className="flex flex-col justify-between gap-2 rounded-2xl p-3 shadow-sm sm:flex-row sm:items-center">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center text-xl font-black">📚</div>
-                  <div>
-                    <div className="text-base font-black uppercase">পাঠ্যবই ও গাইড বই</div>
-                    <p className="text-xs opacity-80">সকল শ্রেণির একাডেমিক বই ও গাইড PDF পড়ুন।</p>
-                  </div>
-                </div>
-                <button type="button" onClick={() => navigate("/books")} className="!rounded-full uppercase h-9 w-36 shrink-0 inline-flex items-center justify-center text-xs font-black">বই দেখুন →</button>
-              </div>
+              {/* ??? ??????? ????? ??????? ????? */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {quickLinks.map((item, idx) => (
+                  <div
+                    key={idx}
+                    style={{ border: "1.5px solid rgba(0, 0, 128, 0.14)", borderRadius: "18px" }}
+                    className="group flex flex-col justify-between gap-3 rounded-2xl bg-white/95 p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div
+                        style={{ background: item.accent, color: "#ffffff" }}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xl shadow-xs"
+                      >
+                        {item.icon}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div
+                          style={{ color: "#000080", WebkitTextFillColor: "#000080" }}
+                          className="text-sm font-black uppercase sm:text-base"
+                        >
+                          {item.title}
+                        </div>
+                        <p style={{ color: "#475569", WebkitTextFillColor: "#475569" }} className="mt-1 text-xs font-semibold leading-snug">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </div>
 
-              {/* ????? ????? ?????? */}
-              <div className="flex flex-col justify-between gap-2 rounded-2xl p-3 shadow-sm sm:flex-row sm:items-center">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center text-xl font-black">▶️</div>
-                  <div>
-                    <div className="text-base font-black uppercase">ক্লাস ভিডিও লেকচার</div>
-                    <p className="text-xs opacity-80">YouTube থিয়েটার মোডে রেকর্ডেড ক্লাস ভিডিও দেখুন।</p>
+                    <div className="flex justify-end pt-1">
+                      <button
+                        type="button"
+                        onClick={() => navigate(item.path)}
+                        style={{
+                          background: item.accent,
+                          color: "#ffffff",
+                          WebkitTextFillColor: "#ffffff",
+                        }}
+                        className="!rounded-full uppercase h-8 px-4 inline-flex cursor-pointer items-center justify-center text-xs font-black shadow-xs transition group-hover:scale-105"
+                      >
+                        {item.btn}
+                      </button>
+                    </div>
                   </div>
-                </div>
-                <button type="button" onClick={() => navigate("/videos")} className="!rounded-full uppercase h-9 w-36 shrink-0 inline-flex items-center justify-center text-xs font-black">দেখুন →</button>
-              </div>
-
-              {/* ?????? ??? ? PDF */}
-              <div className="flex flex-col justify-between gap-2 rounded-2xl p-3 shadow-sm sm:flex-row sm:items-center">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center text-xl font-black">📄</div>
-                  <div>
-                    <div className="text-base font-black uppercase">লেকচার শিট ও PDF</div>
-                    <p className="text-xs opacity-80">PDF নোটস পড়ুন ও ডাউনলোড করুন।</p>
-                  </div>
-                </div>
-                <button type="button" onClick={() => navigate("/lecture-pdfs")} className="!rounded-full uppercase h-9 w-36 shrink-0 inline-flex items-center justify-center text-xs font-black">পড়ুন →</button>
-              </div>
-
-              {/* ???? ????? ? ????? */}
-              <div className="flex flex-col justify-between gap-2 rounded-2xl p-3 shadow-sm sm:flex-row sm:items-center">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center text-xl font-black">📊</div>
-                  <div>
-                    <div className="text-base font-black uppercase">কুইজ ফলাফল ও চার্ট</div>
-                    <p className="text-xs opacity-80">বার চার্ট এবং সঠিক উত্তরসহ উত্তরপত্র দেখুন।</p>
-                  </div>
-                </div>
-                <button type="button" onClick={() => navigate("/results")} className="!rounded-full uppercase h-9 w-36 shrink-0 inline-flex items-center justify-center text-xs font-black">ফলাফল →</button>
+                ))}
               </div>
             </div>
           </div>

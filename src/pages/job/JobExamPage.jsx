@@ -1,3 +1,4 @@
+import StudentGlobalHeader from "../../components/shared/StudentGlobalHeader.jsx";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -281,6 +282,7 @@ export default function JobExamPage() {
     examVersion === "en" ? ["A", "B", "C", "D"] : ["ক", "খ", "গ", "ঘ"];
   return (
     <div className="flex min-h-screen flex-col text-left font-sans rounded-none shadow-none border-0 bg-transparent">
+      <StudentGlobalHeader />
       <div className="fixed top-0 right-0 left-0 z-50 w-full bg-linear- ]  rounded-none shadow-none border-0 bg-transparent">
         <div className="mx-auto flex max-w-full w-full items-center justify-between gap-0.5 px-3.5 py-2 sm:px-2.5 rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
           <MedhaPulseLogo
@@ -386,7 +388,7 @@ export default function JobExamPage() {
               </div>
             </div>
 
-            <div className="pt-0 mt-0 rounded-none shadow-none border-0 bg-transparent">
+            <div style={{ background: "linear-gradient(90deg, #000080 0%, #4c1d95 55%, #d611d0 100%)", color: "#ffffff" }} className="mp-reader-topbar pt-0 mt-0 rounded-none shadow-none border-0 bg-transparent flex items-center justify-between px-3 py-2 shadow-md">
               <button
                 type="button"
                 onClick={() => (window.location.pathname.startsWith("/quiz/subject/") ? null : navigate("/job"))}

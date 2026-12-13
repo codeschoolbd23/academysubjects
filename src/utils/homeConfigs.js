@@ -12,11 +12,11 @@ export const HOME_CONFIGS = {
     title: "একাডেমিক প্রস্তুতি কেন্দ্র",
     bannerBg: "  ",
     cards: [
-      { title: "একাডেমিক কুইজ", desc: "অধ্যায়ভিত্তিক মডেল কুইজ ও ফলাফল", path: "/quiz", accent: "", tag: "পরীক্ষা" },
+      { title: "একাডেমিক কুইজ", desc: "অধ্যায়ভিত্তিক মডেল কুইজ ও ফলাফল", path: "/", accent: "", tag: "পরীক্ষা" },
       { title: "পাঠ্যবই ও গাইড", desc: "বোর্ড বই ও স্পেশাল গাইড পড়ুন", path: "/books", accent: "", tag: "বই" },
       { title: "ভিডিও লেকচার", desc: "অভিজ্ঞ শিক্ষকদের ভিডিও ক্লাস", path: "/videos", accent: "", tag: "ক্লাস" },
       { title: "অ্যানিমেটেড ক্লাস", desc: "অ্যানিমেশনে জটিল বিষয় বুঝুন", path: "/animated-lectures", accent: "", tag: "অ্যানিমেশন" },
-      { title: "লেকচার শিট PDF", desc: "বিষয়ভিত্তিক লেকচার শিট ও নোটস পড়ুন", path: "/lecture-pdfs", accent: "", tag: "শিট" },
+      { title: "লেকচার শিট পিডিএফ", desc: "বিষয়ভিত্তিক লেকচার শিট ও নোটস পড়ুন", path: "/lecture-pdfs", accent: "", tag: "শিট" },
       { title: "শ্রেণি লিডারবোর্ড", desc: "নিজ শ্রেণির মেধাতালিকা দেখুন", path: "/leaderboard", accent: "", tag: "র‍্যাংকিং" },
     ],
   },
@@ -26,7 +26,7 @@ export const HOME_CONFIGS = {
     bannerBg: "  ",
     cards: [
       { title: "ভর্তি পরীক্ষা মডেল টেস্ট", desc: "ভার্সিটি ও মেডিকেল মডেল পরীক্ষা", path: "/admission", accent: "", tag: "ভর্তি" },
-      { title: "বিষয়ভিত্তিক কুইজ", desc: "একাদশ-দ্বাদশ ও অ্যাডমিশন কুইজ", path: "/quiz", accent: "", tag: "কুইজ" },
+      { title: "বিষয়ভিত্তিক কুইজ", desc: "একাদশ-দ্বাদশ ও অ্যাডমিশন কুইজ", path: "/", accent: "", tag: "কুইজ" },
       { title: "স্পেশাল লেকচার শিট", desc: "শর্টকাট টেকনিক ও সাজেশন শিট", path: "/lecture-pdfs", accent: "", tag: "শিট" },
       { title: "ভর্তি লিডারবোর্ড", desc: "ভর্তি পরীক্ষার্থীদের মেধাতালিকা", path: "/leaderboard", accent: "", tag: "র‍্যাংকিং" },
       { title: "ভিডিও লেকচার", desc: "কনসেপ্ট ক্লিয়ার ভিডিও ক্লাস", path: "/videos", accent: "", tag: "ক্লাস" },

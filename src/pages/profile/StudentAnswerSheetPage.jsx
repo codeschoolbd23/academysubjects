@@ -1,3 +1,4 @@
+import StudentGlobalHeader from "../../components/shared/StudentGlobalHeader.jsx";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { doc, getDoc } from "firebase/firestore";
@@ -79,10 +80,11 @@ export default function StudentAnswerSheetPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-transparent">
+      <StudentGlobalHeader />
       <main className="answer-sheet-paper mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-20 text-left">
         {/* ???????????? ????? ??????? ??? */}
         <div className="p-4 sm:p-5" style={{ background: "#ffffff" }}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div style={{ background: "linear-gradient(90deg, #000080 0%, #4c1d95 55%, #d611d0 100%)", color: "#ffffff" }} className="mp-reader-topbar flex flex-wrap items-center justify-between gap-2 flex items-center justify-between px-3 py-2 shadow-md">
             <button
               type="button"
               onClick={() => navigate("/results")}

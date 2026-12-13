@@ -347,7 +347,7 @@ export default function AdminBookSection({ books = [] }) {
                 পাঠ্যবই ও গাইড বই লাইব্রেরি ব্যবস্থাপনা
               </h3>
               <p className="mt-0.5 text-xs font-medium ">
-                Google Drive ফোল্ডার লিংক দিয়ে এক ক্লিকে সব{((book?.targetClass || book?.category || "").toLowerCase().includes("job") || (book?.targetClass || "").includes("চাকরি") || (book?.targetClass || "").toLowerCase().includes("bcs") || (book?.targetClass || "").toLowerCase().includes("bank")) ? "মেধা বুক" : "NCTB বই"}ইমপোর্ট করুন
+                Google Drive ফোল্ডার লিংক দিয়ে এক ক্লিকে সব NCTB বই ইমপোর্ট করুন
                 অথবা একক বই যোগ করুন।
               </p>
             </div>
@@ -397,7 +397,7 @@ export default function AdminBookSection({ books = [] }) {
         >
           <div className="flex flex-wrap items-center justify-between gap-2 bg-transparent">
             <span className="text-xs font-black  sm:text-sm">
-              📂 Google Drive ফোল্ডার থেকে এক ক্লিকে সব{((book?.targetClass || book?.category || "").toLowerCase().includes("job") || (book?.targetClass || "").includes("চাকরি") || (book?.targetClass || "").toLowerCase().includes("bcs") || (book?.targetClass || "").toLowerCase().includes("bank")) ? "মেধা বুক" : "NCTB বই"}ইমপোর্ট করুন
+              📂 Google Drive ফোল্ডার থেকে এক ক্লিকে সব NCTB বই ইমপোর্ট করুন
             </span>
             <select
               value={folderCategory}

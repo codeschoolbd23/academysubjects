@@ -1,3 +1,4 @@
+import AdminBannerSlider from "../../components/shared/AdminBannerSlider.jsx";
 import { useAdminRouteSync } from "../../features/admin/useAdminRouteSync";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -304,8 +305,8 @@ export default function AdminPage() {
           }
         }}
       />
-
-      <main className="w-full max-w-full m-0 p-0 pt-[88px] bg-transparent">
+      <main className="w-full max-w-full m-0 p-0 pt-[102px] sm:pt-[98px] bg-transparent">
+        <div className="w-full mb-5"><AdminBannerSlider /></div>
         {/* স্মার্ট ট্যাব বার (মোবাইলে ২ কলাম ও ডেস্কটপে ৫ কলাম — সব বাটন স্পষ্ট দেখাবে) */}
         
 

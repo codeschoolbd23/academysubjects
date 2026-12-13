@@ -305,7 +305,7 @@ export default function AdminQuestionManagerSection({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 items-start bg-transparent">
             {filteredQuestions.length === 0 ? (
-              <div className="border-2 border-dashed  p-2.5 text-center text-xs font-bold  sm:text-sm bg-transparent">
+              <div style={{ maxHeight: "72vh", overflowY: "auto" }} className="border-2 border-dashed  p-2.5 text-center text-xs font-bold  sm:text-sm bg-transparent max-h-[72vh] overflow-y-auto pr-1.5">
                 এই সেটে এখনো কোনো প্রশ্ন যুক্ত করা হয়নি।
               </div>
             ) : (
@@ -366,11 +366,7 @@ export default function AdminQuestionManagerSection({
                         return (
                           <div
                             key={optIdx}
-                            className={`flex items-center gap-2 border px-3 py-2 text-xs font-bold ${
-                              isCorrect
-                                ? "  font-black "
-                                : "  "
-                            }`}
+                            style={isCorrect ? { backgroundColor: "#dcfce7", color: "#166534", WebkitTextFillColor: "#166534" } : undefined} className={`flex items-center justify-start gap-2 px-3 py-2 text-xs font-bold ${isCorrect ? "answer-opt-correct font-black" : "answer-opt-neutral"}`}
                           >
                             <span
                               className={`flex h-5 w-5 shrink-0 items-center justify-center text-[10px] font-black ${
@@ -385,6 +381,7 @@ export default function AdminQuestionManagerSection({
                               <MathText text={opt} />
                               {optEn ? ` / ${optEn}` : ""}
                             </span>
+                            {isCorrect && <span className="admin-correct-mark ml-auto shrink-0 text-[11px] font-black">✓ সঠিক</span>}
                           </div>
                         );
                       })}

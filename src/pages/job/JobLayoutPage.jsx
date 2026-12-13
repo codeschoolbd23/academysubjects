@@ -23,6 +23,15 @@ function GovtLogo() {
   );
 }
 
+const resolveCircularApplyUrl = (it) => {
+  const direct = String(it?.link || it?.applyLink || it?.url || it?.website || "").trim();
+  if (direct) return direct.startsWith("http") ? direct : "https://" + direct;
+  const blob = String(it?.description || "") + " " + String(it?.details || "") + " " + String(it?.body || "");
+  const rx = new RegExp("https?://[^\\s\"'<>)]+", "i");
+  const m = blob.match(rx);
+  return m ? m[0].replace(/[.,;]+$/, "") : "";
+};
+
 export default function JobCircularsPage() {
   const [circulars, setCirculars] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -67,7 +76,7 @@ export default function JobCircularsPage() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 p-4" style={{ background: "rgba(255,255,255,0.92)" }}>
           <div className="flex items-center gap-2">
             <span className="text-2xl">📢</span>
-            <div className="text-lg font-black uppercase sm:text-xl" style={{ color: "#000080" }}>
+            <div className="text-lg font-black uppercase sm:text-xl" style={{ color: "#000080", WebkitTextFillColor: "#000080" }}>
               সাম্প্রতিক চাকরির সার্কুলার ({filtered.length}টি)
             </div>
           </div>
@@ -155,11 +164,29 @@ export default function JobCircularsPage() {
                       <button type="button" onClick={() => setSelectedCircular(item)} className="!rounded-full h-9 px-4 text-xs font-black uppercase">
                         • বিস্তারিত পড়ুন
                       </button>
-                      {(item.link || item.applyLink || item.url) && (
-                        <a href={item.link || item.applyLink || item.url} target="_blank" rel="noopener noreferrer" role="button" className="!rounded-full inline-flex h-9 items-center gap-1.5 px-5 text-xs font-black uppercase">
-                          🌐 আবেদন / লিংক →
+                      {(() => {
+                      const applyHref = resolveCircularApplyUrl(item);
+                      if (!applyHref) return null;
+                      return (
+                        <a
+                          href={applyHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          role="button"
+                          style={{
+                            background: "linear-gradient(135deg, #059669 0%, #047857 100%)",
+                            color: "#ffffff",
+                            WebkitTextFillColor: "#ffffff",
+                            border: "1.5px solid #fde047",
+                            boxShadow: "0 6px 16px -4px rgba(5, 150, 105, 0.45)",
+                          }}
+                          className="!rounded-full inline-flex h-9 items-center gap-1.5 px-5 text-xs font-black uppercase transition hover:scale-[1.03]"
+                        >
+                          <span>🌐</span>
+                          <span>আবেদন করুন →</span>
                         </a>
-                      )}
+                      );
+                    })()}
                     </div>
                   </div>
                 );

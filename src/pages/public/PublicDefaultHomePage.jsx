@@ -7,13 +7,8 @@ import Footer from "../../components/shared/Footer";
 
 const TRACK_DATA = {
   class: {
-    label: "🎓 একাডেমিক (CLASS 1-12)",
+    label: "🎓 একাডেমিক (CLASS 6-12)",
     items: [
-      { id: "c1", name: "প্রথম শ্রেণি (CLASS 1)", match: "প্রথম", fee: "৳১৯৯" },
-      { id: "c2", name: "দ্বিতীয় শ্রেণি (CLASS 2)", match: "দ্বিতীয়", fee: "৳১৯৯" },
-      { id: "c3", name: "তৃতীয় শ্রেণি (CLASS 3)", match: "তৃতীয়", fee: "৳১৯৯" },
-      { id: "c4", name: "চতুর্থ শ্রেণি (CLASS 4)", match: "চতুর্থ", fee: "৳১৯৯" },
-      { id: "c5", name: "পঞ্চম শ্রেণি (CLASS 5)", match: "পঞ্চম", fee: "৳১৯৯" },
       { id: "c6", name: "ষষ্ঠ শ্রেণি (CLASS 6)", match: "ষষ্ঠ", fee: "৳২৪৯" },
       { id: "c7", name: "সপ্তম শ্রেণি (CLASS 7)", match: "সপ্তম", fee: "৳২৪৯" },
       { id: "c8", name: "অষ্টম শ্রেণি (CLASS 8)", match: "অষ্টম", fee: "৳২৪৯" },
@@ -26,7 +21,7 @@ const TRACK_DATA = {
     ],
     features: [
       { icon: "📝", title: "অধ্যায়ভিত্তিক MCQ কুইজ", desc: "প্রতিটি বিষয়ের অধ্যায়ভিত্তিক মডেল টেস্ট ও ব্যাখ্যাসহ উত্তরপত্র।" },
-      { icon: "📄", title: "স্মার্ট লেকচার শিট PDF", desc: "সহজ ভাষায় সাজানো পিডিএফ হ্যান্ডনোট ও সাজেশন।" },
+      { icon: "📄", title: "স্মার্ট লেকচার শিট পিডিএফ", desc: "সহজ ভাষায় সাজানো পিডিএফ হ্যান্ডনোট ও সাজেশন।" },
       { icon: "▶️", title: "ভিডিও ও অ্যানিমেটেড ক্লাস", desc: "জটিল টপিক বোঝার জন্য রেকর্ডেড ও অ্যানিমেশন ক্লাস।" },
       { icon: "🏆", title: "লিডারবোর্ড ও সনদপত্র", desc: "নিজ শ্রেণির মেধাতালিকা ও তাৎক্ষণিক ডিজিটাল সার্টিফিকেট।" }
     ]
@@ -61,6 +56,189 @@ const TRACK_DATA = {
     ]
   }
 };
+
+function getFreeCardMotionImage(idx) {
+  const makeSvg = (bg1, bg2, bg3, accent, inner) =>
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 165">
+        <defs>
+          <linearGradient id="fBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="55%" stop-color="${bg2}"/>
+            <stop offset="100%" stop-color="${bg3}"/>
+          </linearGradient>
+          <linearGradient id="fGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="50%" stop-color="#facc15"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+        </defs>
+        <rect width="420" height="165" fill="url(#fBg)"/>
+        <circle cx="368" cy="26" r="65" fill="${accent}" fill-opacity="0.16"/>
+        ${inner}
+      </svg>`
+    );
+
+  if (idx === 0) {
+    return makeSvg(
+      "#09192f",
+      "#1e3a8a",
+      "#0284c7",
+      "#38bdf8",
+      `<g>
+        <!-- ??????? ?????? ? ???????? ?????? ????????? ????? -->
+        <g transform="translate(46, 18)">
+          <rect x="0" y="0" width="170" height="128" rx="16" fill="#ffffff" stroke="#38bdf8" stroke-width="2.2"/>
+          <rect x="14" y="13" width="98" height="14" rx="7" fill="#000080"/>
+          <text x="63" y="23" font-family="sans-serif" font-size="8" font-weight="900" fill="#fde047" text-anchor="middle">JOB CIRCULAR</text>
+          <rect x="120" y="13" width="36" height="14" rx="7" fill="#dc2626">
+            <animate attributeName="opacity" values="1;0.45;1" dur="1.3s" repeatCount="indefinite"/>
+          </rect>
+          <text x="138" y="23" font-family="sans-serif" font-size="7.5" font-weight="900" fill="#ffffff" text-anchor="middle">NEW</text>
+
+          <rect x="14" y="37" width="138" height="8" rx="4" fill="#334155"/>
+          <rect x="14" y="52" width="118" height="7" rx="3.5" fill="#64748b"/>
+          <rect x="14" y="66" width="128" height="7" rx="3.5" fill="#94a3b8"/>
+
+          <rect x="14" y="88" width="142" height="24" rx="12" fill="#000080"/>
+          <text x="85" y="103" font-family="sans-serif" font-size="8.5" font-weight="900" fill="#fde047" text-anchor="middle">GOVT &amp; BANK CIRCULAR</text>
+        </g>
+
+        <!-- ??????? ??????? ?????? ??????? ? ???? ????????? ????????? -->
+        <g transform="translate(232, 20)">
+          <rect x="0" y="0" width="142" height="124" rx="18" fill="#0f294a" stroke="#facc15" stroke-width="2"/>
+          <g transform="translate(66, 52)">
+            <g>
+              <animateTransform attributeName="transform" type="rotate" values="-10 0 0; 10 0 0; -10 0 0" dur="1.8s" repeatCount="indefinite"/>
+              <polygon points="-22,-8 8,-22 8,22 -22,8" fill="url(#fGold)" stroke="#ffffff" stroke-width="1.2"/>
+              <rect x="-29" y="-6" width="8" height="14" rx="3" fill="#ffffff"/>
+              <path d="M15 -11 Q25 0 15 11" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+              <path d="M22 -17 Q35 0 22 17" fill="none" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+          </g>
+          <rect x="18" y="92" width="106" height="20" rx="10" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1"/>
+          <text x="71" y="105" font-family="sans-serif" font-size="8.5" font-weight="900" fill="#ffffff" text-anchor="middle">LIVE CIRCULAR</text>
+        </g>
+      </g>`
+    );
+  }
+
+  if (idx === 1) {
+    return makeSvg(
+      "#1e0936",
+      "#4c1d95",
+      "#86198f",
+      "#f472b6",
+      `<g>
+        <g transform="translate(64, 18)">
+          <rect x="0" y="0" width="142" height="126" rx="18" fill="#130426" stroke="#facc15" stroke-width="2.2"/>
+          <circle cx="71" cy="54" r="30" fill="none" stroke="#facc15" stroke-width="3.5" stroke-dasharray="18 8">
+            <animateTransform attributeName="transform" type="rotate" from="0 71 54" to="360 71 54" dur="7s" repeatCount="indefinite"/>
+          </circle>
+          <rect x="55" y="48" width="32" height="24" rx="6" fill="url(#fGold)"/>
+          <path d="M62 48 V41 A9 9 0 0 1 80 41 V48" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          <text x="71" y="108" font-family="sans-serif" font-size="8.5" font-weight="900" fill="#fde047" text-anchor="middle">SECURE STUDY LOCKER</text>
+        </g>
+        <g transform="translate(226, 22)">
+          <animateTransform attributeName="transform" type="translate" values="226,24; 226,18; 226,24" dur="2.6s" repeatCount="indefinite"/>
+          <rect x="0" y="0" width="132" height="118" rx="16" fill="#ffffff"/>
+          <rect x="16" y="16" width="76" height="9" rx="4.5" fill="#4c1d95"/>
+          <rect x="16" y="34" width="98" height="7" rx="3.5" fill="#94a3b8"/>
+          <rect x="16" y="49" width="86" height="7" rx="3.5" fill="#cbd5e1"/>
+          <rect x="16" y="78" width="100" height="22" rx="11" fill="#d611d0"/>
+          <text x="66" y="92" font-family="sans-serif" font-size="8" font-weight="900" fill="#ffffff" text-anchor="middle">PDF &amp; NOTES VAULT</text>
+        </g>
+      </g>`
+    );
+  }
+
+  return makeSvg(
+    "#06283d",
+    "#0c4a6e",
+    "#0284c7",
+    "#38bdf8",
+    `<g>
+      <g transform="translate(112, 16)">
+      <!-- ????? ??? ????-??? ????????? -->
+      <rect x="0" y="2" width="196" height="126" rx="14" fill="#091534" stroke="#38bdf8" stroke-width="2.2"/>
+      <!-- ????? ????? ???? (Page Stack) -->
+      <rect x="8" y="8" width="180" height="114" rx="9" fill="#cbd5e1"/>
+
+      <!-- ??? ????? ???? -->
+      <rect x="10" y="7" width="87" height="112" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+      <rect x="20" y="20" width="54" height="7" rx="3.5" fill="#0284c7"/>
+      <rect x="20" y="34" width="66" height="5.5" rx="2.7" fill="#94a3b8"/>
+      <rect x="20" y="46" width="60" height="5.5" rx="2.7" fill="#94a3b8"/>
+      <rect x="20" y="58" width="64" height="5.5" rx="2.7" fill="#cbd5e1"/>
+      <rect x="20" y="74" width="58" height="30" rx="6" fill="#e0f2fe"/>
+      <text x="49" y="92" font-family="sans-serif" font-size="8.5" font-weight="900" fill="#0369a1" text-anchor="middle">CLASS 6-12</text>
+
+      <!-- ??? ????? ???? -->
+      <rect x="99" y="7" width="87" height="112" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <rect x="109" y="20" width="54" height="7" rx="3.5" fill="#d97706"/>
+      <rect x="109" y="34" width="66" height="5.5" rx="2.7" fill="#94a3b8"/>
+      <rect x="109" y="46" width="58" height="5.5" rx="2.7" fill="#cbd5e1"/>
+      <circle cx="142" cy="84" r="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+      <text x="142" y="88" font-family="sans-serif" font-size="9" font-weight="900" fill="#b45309" text-anchor="middle">NCTB</text>
+
+      <!-- ???? ?: ????? ?????? (x=98) ????? ???? ??? (scaleX=1) ???? ???? (scaleX=-1) ??????? -->
+      <g transform="translate(98, 7)">
+        <g>
+          <animateTransform
+            attributeName="transform"
+            type="scale"
+            values="1,1; 0.04,1; -1,1; -1,1"
+            keyTimes="0; 0.25; 0.5; 1"
+            dur="3s"
+            repeatCount="indefinite"
+          />
+          <animate
+            attributeName="opacity"
+            values="1; 0.92; 0.98; 0"
+            keyTimes="0; 0.25; 0.54; 0.64"
+            dur="3s"
+            repeatCount="indefinite"
+          />
+          <path d="M0,0 Q43,-6 87,0 L87,112 Q43,106 0,112 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+          <rect x="12" y="16" width="52" height="6.5" rx="3.2" fill="#2563eb"/>
+          <rect x="12" y="30" width="62" height="5" rx="2.5" fill="#94a3b8"/>
+          <rect x="12" y="42" width="56" height="5" rx="2.5" fill="#cbd5e1"/>
+          <rect x="12" y="54" width="60" height="5" rx="2.5" fill="#cbd5e1"/>
+        </g>
+      </g>
+
+      <!-- ???? ?: ??????? ?????? ???? ???? ??? (scaleX=1) ???? ???? (scaleX=-1) ??????? -->
+      <g transform="translate(98, 7)">
+        <g opacity="0">
+          <animateTransform
+            attributeName="transform"
+            type="scale"
+            values="1,1; 1,1; 0.04,1; -1,1"
+            keyTimes="0; 0.45; 0.72; 0.98"
+            dur="3s"
+            repeatCount="indefinite"
+          />
+          <animate
+            attributeName="opacity"
+            values="0; 1; 0.92; 0"
+            keyTimes="0; 0.45; 0.72; 0.99"
+            dur="3s"
+            repeatCount="indefinite"
+          />
+          <path d="M0,0 Q43,-6 87,0 L87,112 Q43,106 0,112 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+          <rect x="12" y="16" width="48" height="6.5" rx="3.2" fill="#d97706"/>
+          <rect x="12" y="30" width="60" height="5" rx="2.5" fill="#94a3b8"/>
+          <rect x="12" y="42" width="52" height="5" rx="2.5" fill="#cbd5e1"/>
+        </g>
+      </g>
+
+      <!-- ????? ????? ?????? ???? (Center Spine) -->
+      <line x1="98" y1="6" x2="98" y2="120" stroke="#475569" stroke-width="2.6"/>
+    </g>
+  </g>`
+);
+}
 
 export default function PublicDefaultHomePage() {
   const navigate = useNavigate();
@@ -97,6 +275,11 @@ export default function PublicDefaultHomePage() {
   };
 
   const currentTrackObj = TRACK_DATA[activeTrack];
+  const selLabelLower = String(selectedItem?.name || selectedItem?.match || "").normalize("NFC").toLowerCase();
+  const isClass6To10 =
+    activeTrack === "class" &&
+    /(class\s*(6|7|8|9|10)\b|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম)/.test(selLabelLower) &&
+    !/(11|12|একাদশ|দ্বাদশ)/.test(selLabelLower);
   const matchedSubjects = subjects.filter((s) => {
     const sc = (Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "")).toLowerCase();
     return sc.includes(String(selectedItem?.match || "").toLowerCase());
@@ -105,7 +288,7 @@ export default function PublicDefaultHomePage() {
   const freeResources = [
     { icon: "📢", title: "নিয়োগ বিজ্ঞপ্তি", desc: "সরকারি ও বেসরকারি চাকরির সর্বশেষ সার্কুলার", path: "/job/circulars" },
     { icon: "🗄️", title: "স্টাডি লকার", desc: "নোটস, PDF ও শিট সংরক্ষণ করুন", path: "/locker" },
-    { icon: "📚", title: "NCTB পাঠ্যবই", desc: "১ম থেকে দ্বাদশ শ্রেণির বোর্ড বই PDF", path: "/books" }
+    { icon: "📚", title: "NCTB পাঠ্যবই", desc: "ষষ্ঠ থেকে দ্বাদশ শ্রেণির বোর্ড বই PDF", path: "/books" }
   ];
 
   return (
@@ -123,10 +306,15 @@ export default function PublicDefaultHomePage() {
           {freeResources.map((item, idx) => (
             <div key={idx} className="rounded-2xl p-5 flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-2xl">{item.icon}</span>
-                  <span className="text-[11px] font-black uppercase opacity-80">FREE</span>
-                </div>
+                <div className="relative mb-3 h-32 w-full overflow-hidden rounded-xl border border-indigo-900/15 shadow-xs">
+                <img src={getFreeCardMotionImage(idx)} alt={item.title} className="h-full w-full object-cover" />
+                <span
+                  style={{ backgroundColor: "#059669", color: "#ffffff", WebkitTextFillColor: "#ffffff" }}
+                  className="absolute top-2 right-2 rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase shadow-sm"
+                >
+                  FREE
+                </span>
+              </div>
                 <div className="mt-2.5 text-base font-black uppercase">{item.title}</div>
                 <p className="mt-1 text-xs opacity-80">{item.desc}</p>
               </div>
@@ -182,6 +370,7 @@ export default function PublicDefaultHomePage() {
                 <div className="text-xs font-black uppercase opacity-75">SELECTED COURSE / CLASS FEATURES</div>
                 <div className="mt-1 text-lg font-black uppercase">{selectedItem?.name}</div>
               </div>
+              {!isClass6To10 && (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-black uppercase px-3 py-1.5">কোর্স ফি: {selectedItem?.fee}</span>
                 <button
@@ -192,6 +381,7 @@ export default function PublicDefaultHomePage() {
                   🎓 এই কোর্সে ENROLL করুন →
                 </button>
               </div>
+            )}
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -206,16 +396,16 @@ export default function PublicDefaultHomePage() {
 
             {matchedSubjects.length > 0 && (
               <div className="mt-6">
-                <div className="mb-2.5 text-xs font-black uppercase">📖 অন্তর্ভুক্ত বিষয়সমূহ (১ম বিষয় DEFAULT FREE, বাকি PREMIUM)</div>
+                <div className="mb-2.5 text-xs font-black uppercase">{isClass6To10 ? "📖 অন্তর্ভুক্ত বিষয়সমূহ (সকল বিষয় সম্পূর্ণ FREE)" : "📖 অন্তর্ভুক্ত বিষয়সমূহ (১ম বিষয় DEFAULT FREE, বাকি PREMIUM)"}</div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {matchedSubjects.map((sub, idx) => {
-                    const isFree = idx === 0;
+                    const isFree = isClass6To10 || idx === 0;
                     return (
                       <div key={sub.id} className="rounded-xl p-3.5 flex flex-col justify-between">
                         <div>
                           <div className="flex items-center justify-between">
                             <span>{isFree ? "✅" : "🔒"}</span>
-                            <span className="text-[10px] font-black uppercase">{isFree ? "DEFAULT FREE" : "PREMIUM"}</span>
+                            <span className="text-[10px] font-black uppercase">{isClass6To10 ? "FREE ACCESS" : isFree ? "DEFAULT FREE" : "PREMIUM"}</span>
                           </div>
                           <div className="mt-1.5 text-xs font-black uppercase">{sub.title || sub.name}</div>
                         </div>
@@ -259,7 +449,6 @@ export default function PublicDefaultHomePage() {
                   }}
                   className="w-full rounded-xl p-2.5 text-xs font-black uppercase"
                 >
-                  <option value="class">একাডেমিক শ্রেণি (CLASS 1 - 12)</option>
                   <option value="admission">ভর্তি পরীক্ষা (UNIVERSITY / MEDICAL / ENGINEERING)</option>
                   <option value="job">চাকরি প্রস্তুতি (BCS / BANK / PRIMARY / NTRCA)</option>
                 </select>

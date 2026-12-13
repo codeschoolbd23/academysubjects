@@ -1,4 +1,4 @@
-import ThemeModeToggle from "./components/shared/ThemeModeToggle";
+import StudentSupportChat from "./features/chat/StudentSupportChat";
 import StudentAnswerSheetPage from "./pages/profile/StudentAnswerSheetPage";
 import PublicFreeHeader from "./components/shared/PublicFreeHeader";
 import PublicDefaultHomePage from "./pages/public/PublicDefaultHomePage";
@@ -115,6 +115,7 @@ export default function App() {
       <GlobalBrandWrapper>
         <PublicFreeHeader />
         <Routes>
+        <Route path="/dashboard" element={<Navigate to="/" replace />} />
           {/* ১. পাবলিক ও লগইন রাউট */}
           <Route
           path="/"
@@ -256,10 +257,11 @@ export default function App() {
               </AuthGuard>
             }
           />
-          <Route
-            path="/job/circulars"
-            element={<JobCircularsPage />}
-          />
+          <Route path="/job/circulars" element={
+              <AuthGuard>
+                <JobLayoutPage />
+              </AuthGuard>
+            } />
           <Route
             path="/payment"
             element={
@@ -503,7 +505,7 @@ export default function App() {
 
       <AdminReturnSwitch />
       <InstallAppBanner />
-          <ThemeModeToggle />
+      <StudentSupportChat />
     </BrowserRouter>
   );
 }

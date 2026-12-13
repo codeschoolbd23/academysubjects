@@ -1,10 +1,13 @@
+import AdminBannerSlider from "./AdminBannerSlider.jsx";
 import AdminHeaderBar from "./AdminHeaderBar";
 
 export default function AdminApprovalHeader() {
   return (
     <>
       <AdminHeaderBar />
-      <div className="approval-header-spacer h-[52px] w-full shrink-0" aria-hidden="true" />
+      <div className="w-full pt-[24px] bg-amber-200 sm:pt-[20px]">
+        <AdminBannerSlider />
+      </div>
     </>
   );
 }

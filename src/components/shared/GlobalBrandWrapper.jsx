@@ -1,3 +1,4 @@
+import ThemeModeToggle from "./ThemeModeToggle.jsx";
 import { useRef } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "../../firebase";
@@ -15,7 +16,7 @@ import MedhaPulseLogo from "./MedhaPulseLogo";
 // ৬ নম্বর লাইনটি এভাবে আপডেট করুন:
 const CUSTOM_HEADER_PATHS = [
   "/home",
-  "/quiz",
+  "/",
   "/job",
   "/admin",
   "/results",
@@ -114,8 +115,9 @@ export default function GlobalBrandWrapper({ children }) {
               >
                 ← ফিরে যান
               </button>
-            </div>
-          </header>
+</div>
+            <div className="flex shrink-0 items-center pr-1.5"><ThemeModeToggle /></div>
+    </header>
           <div className="h-[58px] sm:h-[64px] bg-transparent" />
         </>
       )}

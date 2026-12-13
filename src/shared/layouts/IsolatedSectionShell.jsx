@@ -1,3 +1,4 @@
+import ThemeModeToggle from "../../components/shared/ThemeModeToggle.jsx";
 import { useNavigate, useLocation } from "react-router-dom";
 import MedhaPulseLogo from "../../components/shared/MedhaPulseLogo";
 
@@ -40,8 +41,9 @@ export default function IsolatedSectionShell({ title, subtitle, badge, permissio
               👤 ???????? ? ???????? ?????
             </button>
           </nav>
-        </div>
-      </header>
+</div>
+        <div className="flex shrink-0 items-center pr-1.5"><ThemeModeToggle /></div>
+    </header>
 
       <div className="mx-auto w-full max-w-7xl px-2 sm:px-4 pt-3">
         <div className="rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">

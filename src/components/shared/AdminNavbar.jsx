@@ -1,3 +1,4 @@
+import ThemeModeToggle from "./ThemeModeToggle.jsx";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../firebase";
@@ -390,7 +391,7 @@ export default function AdminNavbar({
               <span>লগআউট</span>
             </button>
           )}
-        </div>
+</div>
       )}
     </header>
   );

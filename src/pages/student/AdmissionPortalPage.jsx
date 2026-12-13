@@ -189,14 +189,26 @@ const navigate = useNavigate();
 
   const [questionCount, setQuestionCount] = useState(currentTrack.totalMarks);
 
-  useEffect(() => {
+    useEffect(() => {
     const t = searchParams.get("track");
     if (t && ADMISSION_TRACKS.some((x) => x.id === t)) {
       const found = ADMISSION_TRACKS.find((x) => x.id === t);
       setSelectedTrackId(t);
       if (found) setQuestionCount(found.totalMarks);
+      return;
     }
-  }, [searchParams]);
+    if (Array.isArray(permittedAdmissionIds) && permittedAdmissionIds.length > 0) {
+      const matchedTrack =
+        ADMISSION_TRACKS.find((trk) => permittedAdmissionIds.includes(trk.id)) ||
+        (permittedAdmissionIds.includes("university")
+          ? ADMISSION_TRACKS.find((trk) => trk.id.includes("unit") || trk.id.includes("-a") || trk.id === "university")
+          : null);
+      if (matchedTrack && matchedTrack.id !== selectedTrackId) {
+        setSelectedTrackId(matchedTrack.id);
+        setQuestionCount(matchedTrack.totalMarks);
+      }
+    }
+  }, [searchParams, permittedAdmissionIds]);
 
   useEffect(() => {
     const unsubAuth = onAuthStateChanged(auth, (u) => {
@@ -389,24 +401,8 @@ const unsubSub = onSnapshot(
           })}
 
           <div className="ml-auto flex items-center gap-2.5 rounded-none shadow-none border-0 bg-transparent">
-            <button
-              type="button"
-              onClick={() =>
-                navigate(`/animated-lectures?track=${selectedTrackId}`)
-              }
-              className="cursor-pointer -600/40  px-3 py-1.5 text-xs font-semibold  transition  "
-            >
-              {
-                "\uD83C\uDFAC \u0985\u09CD\u09AF\u09BE\u09A8\u09BF\u09AE\u09C7\u099F\u09C7\u09A1 \u0995\u09CD\u09B2\u09BE\u09B8"
-              }
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/results")}
-              className="cursor-pointer -[#000080]/30  px-3 py-1.5 text-xs font-semibold  transition  "
-            >
-              📊 ফলাফল
-            </button>
+            
+            
           </div>
         </div>
 

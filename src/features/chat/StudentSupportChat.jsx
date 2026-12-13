@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import {
   collection,
@@ -15,6 +16,10 @@ import { auth, db } from "../../firebase";
 import ChatMessageBubble from "./ChatMessageBubble";
 
 export default function StudentSupportChat() {
+  const _chatLoc = useLocation();
+  const _p = _chatLoc.pathname.toLowerCase();
+  if (_p.includes("/") || _p.includes("/practice") || _p.includes("/exam") || _p.includes("/model-test")) return null;
+  const _loc = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -156,10 +161,10 @@ export default function StudentSupportChat() {
     }
   };
 
-  if (!user) return null;
+  
 
   return (
-    <div className="fixed right-1 bottom-1 z-50 font-sans bg-transparent">
+    <div style={{ background: "transparent", backgroundColor: "transparent", boxShadow: "none", border: "none", padding: 0 }} className="mp-live-chat-widget fixed right-2.5 bottom-2.5 z-[975] font-sans !bg-transparent">
       {isOpen && (
         <div className="mb-1.5 flex w-80 flex-col overflow-hidden rounded-2xl border  shadow-2xl sm:w-96 bg-transparent">
           {/* Header */}

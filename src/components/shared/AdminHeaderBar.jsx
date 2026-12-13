@@ -41,7 +41,9 @@ export default function AdminHeaderBar({
         adminSector={adminSector}
         setAdminSector={setAdminSector || (() => navigate("/admin/quizzes"))}
         adminClassFilter={adminClassFilter}
-        setAdminClassFilter={setAdminClassFilter || (() => navigate("/admin/quizzes"))}
+        setAdminClassFilter={
+          setAdminClassFilter || (() => navigate("/admin/quizzes"))
+        }
         CLASS_OPTIONS={normalizedClasses}
         pendingCount={pendingCount}
         onOpenProfile={() => navigate("/admin/profile")}
@@ -49,12 +51,14 @@ export default function AdminHeaderBar({
         onLogout={handleLogout}
       />
 
-      <div className="fixed top-[56px] left-0 right-0 z-40 border-b  p-0 shadow-xs bg-transparent">
-        <div className="flex w-full max-w-none mx-0 left-0 right-0 items-center justify-between gap-px p-0 bg-transparent">
+      <div className="fixed top-[56px] right-0 left-0 z-40 p-0 pb-2 shadow-xs">
+        <div className="right-0 left-0 mx-0 flex w-full max-w-none items-center justify-between gap-px">
           {ADMIN_TABS.map((t) => {
             const isActive =
               location.pathname === t.path ||
-              (t.id === "quizzes" && (location.pathname === "/admin" || location.pathname === "/admin/quizzes"));
+              (t.id === "quizzes" &&
+                (location.pathname === "/admin" ||
+                  location.pathname === "/admin/quizzes"));
             const badgeCount = counts[t.id];
 
             return (
@@ -65,16 +69,16 @@ export default function AdminHeaderBar({
                   if (onTabSelect) onTabSelect(t.id);
                   navigate(t.path);
                 }}
-                className={`group flex flex-auto items-center justify-center gap-0.5 rounded-md border-2 px-[3px] py-1 text-[9.5px] lg:text-[10.5px] xl:text-[11px] font-black tracking-tighter whitespace-nowrap cursor-pointer transition ${
-                  isActive
-                    ? "   border   "
-                    : "   "
+                className={`group flex flex-auto cursor-pointer items-center justify-center gap-0.5 rounded-md border-2 px-[3px] py-1 text-[9.5px] font-black tracking-tighter whitespace-nowrap transition lg:text-[10.5px] xl:text-[11px] ${
+                  isActive ? "border" : " "
                 }`}
               >
                 <span>{t.icon}</span>
                 <span>{t.label}</span>
                 {typeof badgeCount === "number" && (
-                  <span className={`ml-0.5 rounded px-0 py-0 text-[9px] font-black ${isActive ? " " : " "}`}>
+                  <span
+                    className={`ml-0.5 rounded px-0 py-0 text-[9px] font-black ${isActive ? " " : " "}`}
+                  >
                     {badgeCount}
                   </span>
                 )}

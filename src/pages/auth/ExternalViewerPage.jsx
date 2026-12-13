@@ -1,3 +1,4 @@
+import StudentGlobalHeader from "../../components/shared/StudentGlobalHeader.jsx";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 
@@ -58,7 +59,8 @@ export default function ExternalViewerPage() {
   if (!targetUrl) {
     return (
       <div className="min-h-screen flex items-center justify-center p-2 text-center bg-transparent">
-        <div className="border-2  p-2.5 max-w-md w-full space-y-1.5 bg-transparent">
+      <StudentGlobalHeader />
+<div className="border-2  p-2.5 max-w-md w-full space-y-1.5 bg-transparent">
           <p className="text-sm font-black ">
             কোনো বৈধ ওয়েবসাইট লিংক পাওয়া যায়নি।
           </p>
@@ -83,7 +85,7 @@ export default function ExternalViewerPage() {
           <div className="flex-1  bg-transparent" />
         </div>
         <div className="max-w-full w-full mx-auto px-3 sm:px-2.5 py-2.5 flex items-center justify-between gap-2 bg-transparent">
-          <div className="flex items-center gap-2.5 min-w-0 bg-transparent">
+          <div style={{ background: "linear-gradient(90deg, #000080 0%, #4c1d95 55%, #d611d0 100%)", color: "#ffffff" }} className="mp-reader-topbar flex items-center gap-2.5 min-w-0 bg-transparent flex items-center justify-between px-3 py-2 shadow-md">
             <button
               type="button"
               onClick={() => navigate(-1)}
@@ -97,8 +99,10 @@ export default function ExternalViewerPage() {
               </span>
             </div>
           </div>
-        </div>
-      </header>
+</div>
+        <div className="flex shrink-0 items-center pr-1.5">
+</div>
+    </header>
       <div className="relative flex-1 w-full bg-transparent">
         {iframeLoading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center z-10 p-2 bg-transparent pointer-events-none">

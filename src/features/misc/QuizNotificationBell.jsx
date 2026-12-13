@@ -74,7 +74,7 @@ export default function QuizNotificationBell({
 
       {/* ৩ডি শার্প-এজ নোটিফিকেশন ড্রপডাউন তালিকা (Red-Yellow-Blue-Orange থিম) */}
       {isOpen && (
-        <div className="fixed inset-x-3 top-16 z-50 overflow-hidden -4 -[#000080] -red-600 text-left -10px_transparent] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2.5 sm:w-96 -200/60 rounded-none transition- duration-200 shadow-none border-0 bg-transparent pointer-events-none">
+        <div style={{ backgroundColor: "#ffffff" }} className="mp-notif-dropdown pointer-events-auto fixed inset-x-3 top-16 z-50 overflow-hidden rounded-xl border border-indigo-900/20 bg-white text-left shadow-xl sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2.5 sm:w-96">
           {/* একদম ওপরে ৪ রঙের (Red-Yellow-Blue-Orange) স্মার্ট স্ট্রিপ */}
           <div className="flex h-1.5 w-full rounded-none shadow-none border-0 bg-transparent">
             <div className="flex-1 rounded-none shadow-none border-0 bg-transparent" />
@@ -118,7 +118,7 @@ export default function QuizNotificationBell({
                         onSelectQuiz(sub, item);
                       }
                     }}
-                    className="group flex items-center justify-between gap-0.5.5 -[1.5px] -transparent  p-3.5 text-left transition-all duration-200 -red-600 hover:bg-linear-to-r hover: hover: hover: sm:p-2"
+                    style={{ borderRadius: "10px" }} className="mp-notif-card group mx-2 my-1.5 flex cursor-pointer items-center justify-between gap-2.5 rounded-xl border border-indigo-900/15 bg-slate-50/90 p-2.5 text-left transition-all duration-200 hover:border-fuchsia-500/40 hover:bg-indigo-50/70"
                   >
                     <div className="min-w-0 flex-1 space-y-0.5.5 rounded-none shadow-none border-0 bg-transparent">
                       {/* ওপরের সারি: বিষয়ের নাম ও নতুন কুইজ/PDF ব্যাজ */}
@@ -127,14 +127,7 @@ export default function QuizNotificationBell({
                           {sub?.title || "বিষয়"}
                         </span>
 
-                        <span
-                          className={`inline-flex shrink-0 items-center gap-0.5 rounded-lg px-2 py-0.5 text-[10px] font-medium  ${
-                            isPdf ? "" : ""
-                          }`}
-                        >
-                          <span>{isPdf ? "📄" : "📝"}</span>
-                          <span>{isPdf ? "নতুন PDF" : "নতুন কুইজ"}</span>
-                        </span>
+                        <span className="mp-new-badge"><span>{isPdf ? "PDF NEW" : "NEW"}</span></span>
                       </div>
 
                       {/* শিরোনাম */}

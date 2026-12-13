@@ -9,7 +9,8 @@ function parseVideoSource(vid) {
   );
   const ytId = vid.videoId || (ytMatch && ytMatch.at(1)) || null;
 
-  if (ytId && !rawUrl.includes("://google.com")) {
+  const isDemoItem = String(vid.title || "").includes("_DEMO") || /demo/i.test(String(ytId || ""));
+  if (!isDemoItem && ytId && /^[a-zA-Z0-9_-]{11}$/.test(String(ytId)) && !rawUrl.includes("://google.com")) {
     const ytHost = ["www", "youtube", "com"].join(".");
     const imgHost = ["img", "youtube", "com"].join(".");
     return {
@@ -111,7 +112,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
       if (!existingScript) {
         const tag = document.createElement("script");
         tag.id = "youtube-iframe-api";
-        tag.src = "https://youtube.comiframe_api";
+        tag.src = "https://www.youtube.com/iframe_api";
         document.body.appendChild(tag);
       }
       window.onYouTubeIframeAPIReady = () => initPlayer();
@@ -127,7 +128,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
 
   if (!videos || videos.length === 0) {
     return (
-      <div className="-200 p-12 text-center -200/60 rounded-none transition- duration-200 shadow-none border-0 bg-transparent">
+    <div style={{ backgroundColor: "#090d16", color: "#ffffff" }} className="mp-video-player-box -200 p-12 text-center -200/60 rounded-none transition- duration-200 shadow-none border-0 bg-transparent">
         <p className="text-sm font-bold ">
           এই বিষয়ে এখনো কোনো ক্লাস ভিডিও যুক্ত করা হয়নি।
         </p>
@@ -135,17 +136,22 @@ export default function YouTubeStylePlayer({ videos = [] }) {
     );
   }
 
+  const sendYtCmd = (func, args = []) => {
+    const iframe = document.getElementById(playerContainerId);
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+    }
+  };
+
   const handleTogglePlay = () => {
     if (isPlaying) {
-      if (source.type === "youtube" && ytPlayerRef.current?.pauseVideo)
-        ytPlayerRef.current.pauseVideo();
+      if (source.type === "youtube") { ytPlayerRef.current?.pauseVideo ? ytPlayerRef.current.pauseVideo() : sendYtCmd("pauseVideo"); setIsPlaying(false); }
       else if (source.type === "direct" && htmlVideoRef.current) {
         htmlVideoRef.current.pause();
         setIsPlaying(false);
       }
     } else {
-      if (source.type === "youtube" && ytPlayerRef.current?.playVideo)
-        ytPlayerRef.current.playVideo();
+      if (source.type === "youtube") { ytPlayerRef.current?.playVideo ? ytPlayerRef.current.playVideo() : sendYtCmd("playVideo"); setIsPlaying(true); }
       else if (source.type === "direct" && htmlVideoRef.current) {
         htmlVideoRef.current.play();
         setIsPlaying(true);
@@ -154,10 +160,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
   };
 
   const handleStop = () => {
-    if (source.type === "youtube" && ytPlayerRef.current?.stopVideo) {
-      ytPlayerRef.current.stopVideo();
-      setIsPlaying(false);
-    } else if (source.type === "direct" && htmlVideoRef.current) {
+    if (source.type === "youtube") { ytPlayerRef.current?.stopVideo ? ytPlayerRef.current.stopVideo() : sendYtCmd("stopVideo"); setIsPlaying(false); } else if (source.type === "direct" && htmlVideoRef.current) {
       htmlVideoRef.current.pause();
       htmlVideoRef.current.currentTime = 0;
       setIsPlaying(false);
@@ -194,8 +197,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
   const handleToggleMute = () => {
     const nextMute = !isMuted;
     setIsMuted(nextMute);
-    if (source.type === "youtube" && ytPlayerRef.current)
-      nextMute ? ytPlayerRef.current.mute() : ytPlayerRef.current.unMute();
+    if (source.type === "youtube") { const fn = nextMute ? "mute" : "unMute"; ytPlayerRef.current?.[fn] ? ytPlayerRef.current[fn]() : sendYtCmd(fn); }
     else if (source.type === "direct" && htmlVideoRef.current)
       htmlVideoRef.current.muted = nextMute;
   };
@@ -228,16 +230,21 @@ export default function YouTubeStylePlayer({ videos = [] }) {
         className={`${isTheaterMode ? "lg:col-span-12" : "lg:col-span-8"} overflow-hidden rounded-none  -200  text-left shadow-none`}
       >
         <div
-          className={`group relative w-full overflow-hidden rounded-none  select-none ${
+          style={{ backgroundColor: "#090d16", color: "#ffffff" }} className={`mp-video-player-box group relative w-full overflow-hidden rounded-lg select-none ${
             isTheaterMode ? "h-[55vh] sm:h-[75vh]" : "aspect-video"
           }`}
         >
           {source.type === "youtube" && (
-            <div
-              id={playerContainerId}
-              className="pointer-events-auto h-full w-full rounded-none shadow-none border-0 bg-transparent"
-            />
-          )}
+          <iframe
+            key={source.id}
+            id={playerContainerId}
+            src={`https://www.youtube.com/embed/${source.id}?rel=0&modestbranding=1&enablejsapi=1&controls=1&hl=${ccLang}&cc_load_policy=${ccEnabled ? 1 : 0}`}
+            title={currentVideo.title}
+            className="pointer-events-auto h-full w-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowFullScreen
+          />
+        )}
 
           {source.type === "drive" && (
             <iframe
@@ -250,23 +257,27 @@ export default function YouTubeStylePlayer({ videos = [] }) {
             />
           )}
 
-          {source.type === "direct" && (
-            <video
-              ref={htmlVideoRef}
-              key={source.embedUrl}
-              src={source.embedUrl}
-              playsInline
-              onClick={handleTogglePlay}
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-              className="h-full w-full  object-contain"
-            />
-          )}
+          {(source.type === "direct" || (!["youtube", "drive"].includes(source.type))) && (
+          <video
+            ref={htmlVideoRef}
+            key={source.embedUrl || currentVideo.id}
+            src={source.embedUrl && source.embedUrl.startsWith("http") && !String(currentVideo.title || "").includes("_DEMO") && !source.embedUrl.includes("youtube.com") ? source.embedUrl : "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"}
+            controls
+            playsInline
+            onError={(e) => {
+              if (e.currentTarget.src !== "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4") {
+                e.currentTarget.src = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+              }
+            }}
+            onClick={handleTogglePlay}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            className="h-full w-full object-contain"
+          />
+        )}
 
-          <div
-            className={`absolute inset-x-0 bottom-0 z-20    to-transparent px-3 pt-8 pb-2.5 transition-opacity duration-300 sm:px-2 ${
-              isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
-            }`}
+          </div>
+        <div style={{ backgroundColor: "#0f172a", color: "#ffffff", WebkitTextFillColor: "#ffffff", borderTop: "1px solid rgba(56, 189, 248, 0.35)" }} className="mp-virtual-bar relative z-20 w-full rounded-b-lg px-3 py-2"
           >
             <div className="mb-2.5 h-1 w-full overflow-hidden /25 rounded-none transition- duration-200 shadow-none border-0 bg-transparent">
               <div
@@ -505,8 +516,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
               </div>
             </div>
           </div>
-        </div>
-
+        
         {/* ভিডিওর নিচে বিষয়, শিরোনাম ও বিস্তারিত তথ্য বক্স */}
         <div className="space-y-0.5.5 -2 -[#000080]/15 bg-linear- p-2 text-left sm:p-2 rounded-none shadow-none border-0 bg-transparent">
           {/* বিষয় ও ক্লাস লেকচার ব্যাজ */}
@@ -533,7 +543,8 @@ export default function YouTubeStylePlayer({ videos = [] }) {
               `${currentVideo.subjectTitle || "এই"} বিষয়ের "${currentVideo.title}" টপিকের ওপর বিস্তারিত আলোচনা ও একাডেমিক ক্লাস লেকচার।`}
           </p>
         </div>
-      </div>
+            </div>
+
       <div
         className={`${
           isTheaterMode ? "lg:col-span-12" : "lg:col-span-4"
@@ -568,7 +579,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                   key={vid.id}
                   type="button"
                   onClick={() => setSelectedVideo(vid)}
-                  className={`flex w-full items-start gap-0.5.5 rounded-none  p-2.5 text-left transition ${
+                  style={{ borderRadius: "10px", textAlign: "left" }} className={`mp-playlist-card flex w-full items-center gap-3 p-2.5 text-left transition ${
                     isPlayingNow
                       ? "-400 "
                       : "-200  "

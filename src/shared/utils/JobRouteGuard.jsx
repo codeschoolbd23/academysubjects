@@ -79,7 +79,7 @@ export default function JobRouteGuard({ children }) {
   }
 
   if (status === "denied") {
-    return <Navigate to="/quiz" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return children;

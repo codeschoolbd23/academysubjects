@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 export default function SmartMessageModal({
   isOpen,
   onClose,
@@ -13,7 +14,7 @@ export default function SmartMessageModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[9999] flex items-center justify-center  p-2 text-left font-sans backdrop-blur-xs bg-transparent"
+      className="mp-live-chat-widget fixed inset-0 z-[9999] flex items-center justify-center  p-2 text-left font-sans backdrop-blur-xs bg-transparent"
     >
       <div
         onClick={(e) => e.stopPropagation()}

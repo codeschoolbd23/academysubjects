@@ -1,3 +1,4 @@
+import StudentGlobalHeader from "./StudentGlobalHeader.jsx";
 ﻿import { useNavigate, useLocation } from "react-router-dom";
 
 export default function NotFoundPage({ isAdmin = false, isLoggedIn = false }) {
@@ -16,6 +17,7 @@ export default function NotFoundPage({ isAdmin = false, isLoggedIn = false }) {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-2 font-sans select-none bg-transparent">
+      <StudentGlobalHeader />
       <div className="max-w-md w-full border-2  -4 -red-600 shadow-2xl overflow-hidden text-center bg-transparent">
         <div className="w-full h-1.5 flex bg-transparent">
           <div className="flex-1  bg-transparent" />
@@ -33,7 +35,7 @@ export default function NotFoundPage({ isAdmin = false, isLoggedIn = false }) {
             দুঃখিত! আপনি যে পেজটি খুঁজছেন তা পাওয়া যায়নি।
           </p>
         </div>
-        <div className="p-2.5 space-y-1.5 bg-transparent">
+        <div style={{ background: "linear-gradient(90deg, #000080 0%, #4c1d95 55%, #d611d0 100%)", color: "#ffffff" }} className="mp-reader-topbar p-2.5 space-y-1.5 bg-transparent flex items-center justify-between px-3 py-2 shadow-md">
           <p className="text-xs sm:text-sm  font-medium leading-relaxed">
             লিংকটি ভুল হতে পারে অথবা পেজটি সরিয়ে ফেলা হয়েছে। নিচের বাটনে ক্লিক করে আপনার মূল পোর্টালে ফিরে যান।
           </p>
