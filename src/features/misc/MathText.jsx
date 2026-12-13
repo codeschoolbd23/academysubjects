@@ -1,6 +1,7 @@
+import { memo } from "react";
 import katex from "katex";
 
-export default function MathText({ text }) {
+function MathTextBase({ text }) {
   if (!text) return null;
   const content = String(text);
 
@@ -52,3 +53,6 @@ export default function MathText({ text }) {
     </span>
   );
 }
+
+const MathText = memo(MathTextBase);
+export default MathText;

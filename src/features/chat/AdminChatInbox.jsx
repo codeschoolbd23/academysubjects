@@ -26,39 +26,35 @@ export default function AdminChatInbox() {
   const [replyText, setReplyText] = useState("");
   const [sending, setSending] = useState(false);
 
-  // ১. সব নিবন্ধিত শিক্ষার্থী লোড করা
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, "users"), (snapshot) => {
       const usersList = snapshot.docs
         .map((d) => ({ id: d.id, ...d.data() }))
-        .filter((u) => u.email !== ADMIN_EMAIL);
+        .filter((usr) => usr.email !== ADMIN_EMAIL);
       setAllUsers(usersList);
     });
     return () => unsubscribe();
   }, []);
 
-  // ২. সব চ্যাট মেসেজ লোড করা
   useEffect(() => {
     const q = query(
       collection(db, "supportMessages"),
       orderBy("createdAt", "asc"),
     );
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-      setAllMessages(list);
+      setAllMessages(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
     });
     return () => unsubscribe();
   }, []);
 
-  // ৩. শিক্ষার্থী ও মেসেজ একত্রিত করা
   const studentMap = {};
-  allUsers.forEach((u) => {
-    studentMap[u.id] = {
-      studentId: u.id,
-      studentName: u.name || u.fullName || "শিক্ষার্থী",
-      studentRoll: u.rollNumber || u.roll || "",
-      studentClass: u.studentClass || "",
-      studentContact: u.email || u.phone || "",
+  allUsers.forEach((usr) => {
+    studentMap[usr.id] = {
+      studentId: usr.id,
+      studentName: usr.name || usr.fullName || "শিক্ষার্থী",
+      studentRoll: usr.rollNumber || usr.roll || "",
+      studentClass: usr.studentClass || "",
+      studentContact: usr.email || usr.phone || "",
       lastMessage: "",
       lastSender: "",
       lastTime: 0,
@@ -111,11 +107,9 @@ export default function AdminChatInbox() {
     conversations.find((c) => c.studentId === selectedStudentId) ||
     studentMap[selectedStudentId];
 
-  // নতুন মেসেজ পাঠানো
   const handleSendReply = async (e) => {
     e.preventDefault();
     if (!replyText.trim() || !selectedStudentId) return;
-
     setSending(true);
     try {
       await addDoc(collection(db, "supportMessages"), {
@@ -129,13 +123,12 @@ export default function AdminChatInbox() {
       });
       setReplyText("");
     } catch (err) {
-      alert("মেসেজ পাঠাতে সমস্যা হয়েছে: " + err.message);
+      alert("মেসেজ পাঠাতে সমস্যা হয়েছে: " + err.message);
     } finally {
       setSending(false);
     }
   };
 
-  // মেসেজ আপডেট করা
   const handleUpdateMsg = async (msgId, newText) => {
     try {
       await updateDoc(doc(db, "supportMessages", msgId), {
@@ -144,25 +137,20 @@ export default function AdminChatInbox() {
         updatedAt: serverTimestamp(),
       });
     } catch (err) {
-      alert("মেসেজ আপডেট করতে সমস্যা হয়েছে: " + err.message);
+      alert("মেসেজ আপডেট করতে সমস্যা হয়েছে: " + err.message);
     }
   };
 
-  // একক মেসেজ ডিলিট করা
-  // একক মেসেজ ডেটাবেজ থেকে স্থায়ীভাবে ডিলিট করা
   const handleDeleteMsg = async (msgId) => {
-    if (!window.confirm("এই মেসেজটি ডেটাবেজ থেকে স্থায়ীভাবে মুছে ফেলতে চান?")) {
+    if (!window.confirm("এই মেসেজটি ডেটাবেজ থেকে স্থায়ীভাবে মুছে ফেলতে চান?"))
       return;
-    }
     try {
       await deleteDoc(doc(db, "supportMessages", msgId));
     } catch (err) {
-      console.error("Admin delete message error:", err);
-      alert("ডেটাবেজ থেকে মুছতে সমস্যা হয়েছে: " + err.message);
+      alert("ডেটাবেজ থেকে মুছতে সমস্যা হয়েছে: " + err.message);
     }
   };
 
-  // সম্পূর্ণ চ্যাট ডিলিট করা
   const handleDeleteConversation = async (stId) => {
     if (!window.confirm("এই শিক্ষার্থীর সম্পূর্ণ চ্যাট মুছে ফেলতে চান?")) return;
     try {
@@ -176,13 +164,12 @@ export default function AdminChatInbox() {
       snap.forEach((d) => batch.delete(d.ref));
       await batch.commit();
     } catch (err) {
-      alert("মুছতে সমস্যা হয়েছে: " + err.message);
+      alert("মুছতে সমস্যা হয়েছে: " + err.message);
     }
   };
 
   return (
-    <div className="grid min-h-[520px] grid-cols-1 overflow-hidden rounded-2xl border  shadow-2xs md:grid-cols-12 bg-transparent">
-      {/* বামপাশ: সকল শিক্ষার্থীর তালিকা */}
+    <div className="card border-primary/15 bg-base-100 grid min-h-[520px] grid-cols-1 overflow-hidden rounded-2xl border shadow-lg md:grid-cols-12">
       <AdminChatStudentList
         conversations={conversations}
         searchQuery={searchQuery}
@@ -191,23 +178,28 @@ export default function AdminChatInbox() {
         onSelectStudent={(id) => setSelectedStudentId(id)}
       />
 
-      {/* ডানপাশ: চ্যাট উইন্ডো */}
-      <div className="flex flex-col md:col-span-8 bg-transparent">
+      <div className="bg-base-100 flex flex-col md:col-span-8">
         {!selectedStudentId ? (
-          <div className="flex flex-1 items-center justify-center text-sm  bg-transparent">
+          <div className="text-base-content/60 flex flex-1 items-center justify-center text-sm font-bold">
             বামপাশ থেকে একজন শিক্ষার্থী নির্বাচন করুন
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between p-2 text-left bg-transparent">
+            <div
+              style={{
+                background:
+                  "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+              }}
+              className="flex items-center justify-between px-4 py-2.5 text-left text-white shadow-xs"
+            >
               <div>
-                <h3 className="text-sm font-bold ">
+                <h3 className="text-sm font-black">
                   {activeStudent?.studentName}{" "}
                   {activeStudent?.studentRoll
                     ? `(রোল: ${activeStudent.studentRoll})`
                     : ""}
                 </h3>
-                <p className="text-xs ">
+                <p className="text-[11px] font-semibold text-amber-200">
                   {activeStudent?.studentClass
                     ? `${activeStudent.studentClass} • `
                     : ""}
@@ -219,20 +211,25 @@ export default function AdminChatInbox() {
                 <button
                   type="button"
                   onClick={() => handleDeleteConversation(selectedStudentId)}
-                  className="rounded-lg  px-3 py-1.5 text-xs font-semibold   delete-btn-red"
+                  style={{
+                    backgroundColor: "#dc2626",
+                    borderColor: "#991b1b",
+                    color: "#ffffff",
+                  }}
+                  className="btn btn-xs btn-error rounded-lg font-black text-white shadow-xs"
                 >
                   সম্পূর্ণ চ্যাট ডিলিট
                 </button>
               )}
             </div>
 
-            <div className="max-h-[360px] flex-1 space-y-1.5 overflow-y-auto p-2 bg-transparent">
+            <div className="bg-base-200/40 max-h-[360px] flex-1 space-y-2 overflow-y-auto p-3">
               {activeThread.length === 0 ? (
-                <div className="space-y-1 py-14 text-center bg-transparent">
-                  <p className="text-sm font-semibold ">
-                    {activeStudent?.studentName}-এর সাথে এখনো কোনো কথা হয়নি।
+                <div className="space-y-1 py-16 text-center">
+                  <p className="text-primary text-sm font-black">
+                    {activeStudent?.studentName}-এর সাথে এখনো কোনো কথা হয়নি।
                   </p>
-                  <p className="text-xs ">
+                  <p className="text-base-content/60 text-xs font-medium">
                     নিচের বক্সে লিখে সরাসরি মেসেজ পাঠান।
                   </p>
                 </div>
@@ -257,19 +254,19 @@ export default function AdminChatInbox() {
 
             <form
               onSubmit={handleSendReply}
-              className="flex gap-2  p-3"
+              className="border-base-300 bg-base-100 flex items-center gap-2 border-t p-3"
             >
               <input
                 type="text"
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder={`${activeStudent?.studentName || "শিক্ষার্থী"}-কে মেসেজ লিখুন...`}
-                className="flex-1 rounded-xl  px-2 py-2.5 text-sm focus:ring-2  focus:outline-none"
+                className="input input-bordered input-sm sm:input-md border-primary/25 focus:border-primary flex-1 rounded-xl font-bold"
               />
               <button
                 type="submit"
                 disabled={sending}
-                className="shrink-0 px-2.5 py-2.5 font-bold transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+                className="btn btn-sm sm:btn-md btn-primary rounded-xl px-5 font-black text-white"
               >
                 {sending ? "..." : "পাঠান"}
               </button>

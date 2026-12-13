@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../../firebase";
+import {
+  STUDENT_CLASSES,
+  ADMISSION_TRACKS,
+  JOB_SECTORS,
+} from "../../core/platformCatalog";
 
 const PAYMENT_METHODS = [
   {
@@ -8,41 +13,101 @@ const PAYMENT_METHODS = [
     name: "বিকাশ (bKash)",
     number: "01302265408",
     type: "Personal (Send Money)",
-    badgeBg: " ",
+    activeClass: "bg-[#e2136e] text-white border-[#e2136e]",
   },
   {
     id: "nagad",
     name: "নগদ (Nagad)",
     number: "01302265408",
     type: "Personal (Send Money)",
-    badgeBg: " ",
+    activeClass: "bg-[#f6921e] text-white border-[#f6921e]",
   },
   {
     id: "rocket",
     name: "রকেট (Rocket)",
     number: "013022654089",
     type: "Personal (Send Money)",
-    badgeBg: " ",
+    activeClass: "bg-[#8c3494] text-white border-[#8c3494]",
   },
 ];
+
+const SECTOR_COURSES = {
+  academic: STUDENT_CLASSES.map((c) => ({
+    id: c.id,
+    category: "academic",
+    title: c.title,
+    price: c.price || 399,
+  })),
+  admission: ADMISSION_TRACKS.map((a) => ({
+    id: a.id,
+    category: "admission",
+    title: a.title,
+    price: a.price || 799,
+  })),
+  job: JOB_SECTORS.map((j) => ({
+    id: j.id,
+    category: "job",
+    title: j.title,
+    price: j.price || 499,
+  })),
+};
 
 export default function PremiumPaymentModal({
   isOpen,
   onClose,
-  courseTitle = "সকল প্রিমিয়াম কোর্স ও মডেল টেস্ট (All-Access)",
-  courseAmount = 299,
+  courseTitle = "",
+  courseAmount = 0,
   subjectIds = [],
   studentProfile = {},
 }) {
+  const [selectedSector, setSelectedSector] = useState("academic");
+  const [selectedCourseId, setSelectedCourseId] = useState(
+    SECTOR_COURSES.academic[0]?.id || "",
+  );
   const [selectedMethod, setSelectedMethod] = useState("bkash");
   const [senderNumber, setSenderNumber] = useState("");
   const [trxId, setTrxId] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const preTitle = String(courseTitle || studentProfile?.studentClass || "")
+      .trim()
+      .toLowerCase();
+    if (preTitle) {
+      for (const [secKey, list] of Object.entries(SECTOR_COURSES)) {
+        const matched = list.find(
+          (opt) =>
+            opt.title.toLowerCase().includes(preTitle) ||
+            opt.id.toLowerCase().includes(preTitle),
+        );
+        if (matched) {
+          setSelectedSector(secKey);
+          setSelectedCourseId(matched.id);
+          return;
+        }
+      }
+    }
+  }, [isOpen, courseTitle, studentProfile]);
+
   if (!isOpen) return null;
 
+  const currentList = SECTOR_COURSES[selectedSector] || SECTOR_COURSES.academic;
+  const activeCourse =
+    currentList.find((opt) => opt.id === selectedCourseId) || currentList[0];
+  const displayTitle = activeCourse?.title || courseTitle || "প্রিমিয়াম কোর্স";
+  const displayAmount =
+    Number(courseAmount) > 0 && courseTitle === displayTitle
+      ? Number(courseAmount)
+      : Number(activeCourse?.price || 399);
   const activeMethodObj =
     PAYMENT_METHODS.find((m) => m.id === selectedMethod) || PAYMENT_METHODS[0];
+
+  const handleSectorChange = (nextSector) => {
+    setSelectedSector(nextSector);
+    const nextList = SECTOR_COURSES[nextSector] || [];
+    setSelectedCourseId(nextList[0]?.id || "");
+  };
 
   const handleCopyNumber = () => {
     navigator.clipboard?.writeText(activeMethodObj.number.replace("-", ""));
@@ -71,9 +136,14 @@ export default function PremiumPaymentModal({
           studentProfile.fullName ||
           user.displayName ||
           "শিক্ষার্থী",
-        studentClass: studentProfile.studentClass || "",
-        courseTitle,
-        amount: Number(courseAmount) || 0,
+        studentClass:
+          selectedSector === "academic"
+            ? activeCourse.id
+            : studentProfile.studentClass || activeCourse?.title || "",
+        courseId: activeCourse?.id || "",
+        courseCategory: selectedSector,
+        courseTitle: displayTitle,
+        amount: displayAmount,
         subjectIds: Array.isArray(subjectIds) ? subjectIds : [],
         method: activeMethodObj.name,
         senderNumber: senderNumber.trim(),
@@ -81,9 +151,8 @@ export default function PremiumPaymentModal({
         status: "pending",
         createdAt: serverTimestamp(),
       });
-
       alert(
-        "আপনার পেমেন্ট তথ্য সফলভাবে জমা হয়েছে! অ্যাডমিন যাচাই করার সাথে সাথেই আপনার প্রিমিয়াম কোর্স চালু হয়ে যাবে।",
+        "✅ আপনার পেমেন্ট তথ্য সফলভাবে জমা হয়েছে! অ্যাডমিন যাচাই করার সাথে সাথেই আপনার কোর্স ও সব বিষয় অটো-চালু হয়ে যাবে।",
       );
       setSenderNumber("");
       setTrxId("");
@@ -96,60 +165,100 @@ export default function PremiumPaymentModal({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-2 py-3 bg-transparent">
-      <div className="my-auto w-full max-w-lg overflow-hidden border-2 -4  -red-600 shadow-2xl bg-transparent">
-        <div className="flex h-1.5 w-full bg-transparent">
-          <div className="flex-1  bg-transparent" />
-          <div className="flex-1  bg-transparent" />
-          <div className="flex-1  bg-transparent" />
+    <div className="mx-auto w-full max-w-4xl px-2 py-3">
+      <div className="card border-primary/25 bg-base-100 mx-auto w-full max-w-lg overflow-hidden rounded-3xl border-2 text-left shadow-2xl">
+        <div className="flex h-1.5 w-full">
+          <div className="bg-primary flex-1" />
+          <div className="bg-secondary flex-1" />
+          <div className="bg-accent flex-1" />
         </div>
 
-        {/* হেডার */}
-        <div className="flex items-center justify-between bg-gradient- ] px-2.5 py-2  bg-transparent">
+        <div
+          style={{
+            background:
+              "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+          }}
+          className="flex items-center justify-between px-4 py-3 text-white"
+        >
           <div>
-            <span className="inline-block  px-2 py-0.5 text-[10px] font-black  uppercase">
-              PREMIUM COURSE ENROLLMENT
+            <span className="badge badge-warning badge-xs text-neutral font-black uppercase">
+              SMART COURSE ENROLLMENT
             </span>
-            <h3 className="mt-0.5 text-base font-black  sm:text-lg">
+            <h3 className="mt-1 text-base font-black sm:text-lg">
               প্রিমিয়াম কোর্স পেমেন্ট
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer px-2 font-black transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+            className="btn btn-xs btn-circle btn-ghost text-white"
           >
             ✕
           </button>
         </div>
 
-        <div className="space-y-1.5 p-2 sm:p-2 bg-transparent">
-          {/* কোর্স ও ফি সারসংক্ষেপ */}
-          <div className="flex items-center justify-between gap-1.5 border  p-3.5 bg-transparent">
-            <div>
-              <span className="block text-[11px] font-bold ">
-                নির্বাচিত প্যাকেজ / কোর্স:
+        <div className="space-y-3.5 p-4 sm:p-5">
+          {/* ?. ?????? ??? ????? ???? ????? ???????? */}
+          <div className="border-primary/15 bg-base-200/80 space-y-2.5 rounded-2xl border p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-primary text-xs font-black">
+                ১. সেক্টর ও কোর্স নির্বাচন করুন *
               </span>
-              <span className="block text-xs font-black  sm:text-sm">
-                {courseTitle}
-              </span>
-            </div>
-            <div className="shrink-0 text-right bg-transparent">
-              <span className="block text-[10px] font-bold ">
-                কোর্স ফি
-              </span>
-              <span className="text-lg font-black  sm:text-xl">
-                ৳{courseAmount}
+              <span className="badge badge-secondary badge-md font-black text-white">
+                কোর্স ফি: ৳{displayAmount}
               </span>
             </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div>
+                <label className="text-base-content/75 mb-1 block text-[11px] font-extrabold">
+                  সেক্টর (Academic / Admission / Job)
+                </label>
+                <select
+                  value={selectedSector}
+                  onChange={(e) => handleSectorChange(e.target.value)}
+                  className="select select-bordered select-sm border-primary/30 bg-base-100 text-primary focus:border-primary w-full rounded-xl text-xs font-black"
+                >
+                  <option value="academic">🎓 একাডেমিক (ষষ্ঠ - দ্বাদশ)</option>
+                  <option value="admission">🏛️ ভর্তি প্রস্তুতি (Admission)</option>
+                  <option value="job">💼 চাকরি প্রস্তুতি (Job Prep)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-base-content/75 mb-1 block text-[11px] font-extrabold">
+                  {selectedSector === "academic"
+                    ? "শ্রেণি নির্বাচন করুন"
+                    : selectedSector === "admission"
+                      ? "ভর্তি প্রস্তুতি ট্র্যাক নির্বাচন"
+                      : "চাকরির কোর্স নির্বাচন করুন"}
+                </label>
+                <select
+                  value={selectedCourseId}
+                  onChange={(e) => setSelectedCourseId(e.target.value)}
+                  className="select select-bordered select-sm border-primary/30 bg-base-100 text-primary focus:border-primary w-full rounded-xl text-xs font-black"
+                >
+                  {currentList.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.title} (৳{item.price})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <p className="text-base-content/75 text-[11px] font-bold">
+              ✓ অ্যাডমিন পেমেন্ট গ্রহণ করা মাত্রই <strong>{displayTitle}</strong>{" "}
+              কোর্স ও সব বিষয় স্বয়ংক্রিয়ভাবে চালু হয়ে যাবে।
+            </p>
           </div>
 
-          {/* পেমেন্ট মেথড নির্বাচন */}
+          {/* ?. ??????? ?????? */}
           <div>
-            <label className="mb-1.5 block text-xs font-black ">
-              ১. পেমেন্ট মাধ্যম নির্বাচন করুন:
+            <label className="text-primary mb-1.5 block text-xs font-black">
+              ২. পেমেন্ট মাধ্যম নির্বাচন করুন:
             </label>
-            <div className="grid grid-cols-3 gap-2 bg-transparent">
+            <div className="grid grid-cols-3 gap-2">
               {PAYMENT_METHODS.map((m) => {
                 const isSelected = selectedMethod === m.id;
                 return (
@@ -157,11 +266,7 @@ export default function PremiumPaymentModal({
                     key={m.id}
                     type="button"
                     onClick={() => setSelectedMethod(m.id)}
-                    className={`cursor-pointer border-2 px-2 py-2 text-xs font-black transition ${
-                      isSelected
-                        ? `${m.badgeBg}  shadow-sm`
-                        : "   "
-                    }`}
+                    className={`btn btn-sm rounded-xl border-2 text-xs font-black ${isSelected ? m.activeClass : "btn-outline border-base-300 bg-base-100 text-primary"}`}
                   >
                     {m.name}
                   </button>
@@ -170,72 +275,76 @@ export default function PremiumPaymentModal({
             </div>
           </div>
 
-          {/* নম্বর ও নির্দেশনা বক্স */}
-          <div className="space-y-1.5 border  p-3.5 bg-transparent">
-            <div className="flex items-center justify-between gap-2 bg-transparent">
-              <span className="text-xs font-extrabold ">
+          {/* ?. Send Money ????? */}
+          <div className="space-y-1.5 rounded-2xl border border-amber-400/60 bg-amber-50/60 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-primary text-xs font-extrabold">
                 {activeMethodObj.name} নম্বর ({activeMethodObj.type}):
               </span>
               <button
                 type="button"
                 onClick={handleCopyNumber}
-                className="cursor-pointer  px-2.5 py-1 text-[10px] font-black transition-all duration-200 -300 hover: active:scale-[0.99] !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+                className="btn btn-xs btn-warning text-neutral rounded-full font-black"
               >
                 📋 নম্বর কপি করুন
               </button>
             </div>
-            <div className="text-base font-black tracking-wider  sm:text-lg bg-transparent">
+            <div className="text-secondary text-base font-black tracking-wider sm:text-lg">
               {activeMethodObj.number}
             </div>
-            <p className="text-[11px] font-semibold ">
-              ওপরের নম্বরে <strong>৳{courseAmount}</strong> Send Money করে নিচের
+            <p className="text-base-content/80 text-[11px] font-semibold">
+              ওপরের নম্বরে <strong>৳{displayAmount}</strong> Send Money করে নিচের
               ফর্মে আপনার নম্বর এবং Transaction ID (TrxID) লিখুন।
             </p>
           </div>
 
-          {/* পেমেন্ট ভেরিফিকেশন ফর্ম */}
-          <form onSubmit={handleSubmitPayment} className="space-y-1.5">
-            <div>
-              <label className="mb-1 block text-xs font-black ">
-                ২. যে নম্বর থেকে টাকা পাঠিয়েছেন *
-              </label>
-              <input
-                type="tel"
-                value={senderNumber}
-                onChange={(e) => setSenderNumber(e.target.value)}
-                placeholder="যেমন: 017XXXXXXXX"
-                required
-                className="w-full border   p-2.5 text-xs font-bold   focus:outline-none sm:text-sm"
-              />
+          <form onSubmit={handleSubmitPayment} className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="text-primary mb-1 block text-xs font-black">
+                  ৩. যে নম্বর থেকে টাকা পাঠিয়েছেন *
+                </label>
+                <input
+                  type="tel"
+                  value={senderNumber}
+                  onChange={(e) => setSenderNumber(e.target.value)}
+                  placeholder="017XXXXXXXX"
+                  required
+                  className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="text-primary mb-1 block text-xs font-black">
+                  ৪. Transaction ID (TrxID) *
+                </label>
+                <input
+                  type="text"
+                  value={trxId}
+                  onChange={(e) => setTrxId(e.target.value)}
+                  placeholder="9H7K4L2M8P"
+                  required
+                  className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-black uppercase"
+                />
+              </div>
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-black ">
-                ৩. Transaction ID (TrxID) *
-              </label>
-              <input
-                type="text"
-                value={trxId}
-                onChange={(e) => setTrxId(e.target.value)}
-                placeholder="যেমন: 9H7K4L2M8P"
-                required
-                className="w-full border   p-2.5 text-xs font-black  uppercase  focus:outline-none sm:text-sm"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2 bg-transparent">
+            <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="cursor-pointer px-2 py-2.5 font-black  transition transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+                className="btn btn-sm btn-ghost rounded-xl font-bold"
               >
                 বাতিল
               </button>
-
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex-1 cursor-pointer ] px-2 py-2.5 font-black transition sm: transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+                style={{
+                  background:
+                    "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="btn btn-sm sm:btn-md flex-1 rounded-xl border-amber-400/70 font-black text-white shadow-md"
               >
                 {submitting ? "জমা হচ্ছে..." : "✅ পেমেন্ট নিশ্চিত করুন"}
               </button>

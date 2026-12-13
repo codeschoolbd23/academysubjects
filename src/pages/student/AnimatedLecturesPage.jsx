@@ -782,8 +782,8 @@ export default function AnimatedLecturesPage() {
       ctx.fillText(
         String(pt).slice(0, 62) + (isLastTyping ? " |" : ""),
         66,
-        y + 48
-    );
+        y + 48,
+      );
     });
 
     const mx = 1005,
@@ -853,11 +853,11 @@ export default function AnimatedLecturesPage() {
     ctx.stroke();
 
     [195, 385, 575, 765].forEach((sx, idx) => {
-      ctx.fillStyle = idx % 2 === 0 ? "" : "";
+      ctx.fillStyle = idx % 2 === 0 ? "#1e3a8a" : "#7e22ce";
       ctx.beginPath();
       ctx.arc(sx, 588, 26, Math.PI, 0);
       ctx.fill();
-      ctx.fillStyle = idx % 2 === 0 ? "" : "";
+      ctx.fillStyle = idx % 2 === 0 ? "#1e3a8a" : "#7e22ce";
       ctx.beginPath();
       ctx.roundRect(sx - 38, 585, 76, 30, 10);
       ctx.fill();
@@ -1271,30 +1271,31 @@ export default function AnimatedLecturesPage() {
   }, [currentVideo?.id]);
 
   return (
-    <div className="flex min-h-[100dvh] w-full max-w-full flex-col overflow-x-hidden font-sans rounded-none shadow-none border-0 bg-transparent">
-      
-      
-      <div
-        style={{ marginTop: "0px", paddingTop: "8px" }}
-        className="mx-auto w-full max-w-full flex-1 space-y-0.5.5 px-3 pb-10 sm:px-2.5 rounded-none shadow-none border-0 bg-transparent"
-      >
+    <div className="bg-base-200/50 flex min-h-[100dvh] w-full flex-col overflow-x-hidden font-sans">
+      <div className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-0 pt-2.5 pb-12 sm:px-6 lg:px-10">
         {/* Subject-Based Hero Header when opened from a Subject Page */}
         {routeSubject && (
-          <div className="flex flex-wrap items-center justify-between gap-0.5.5 bg-gradient- ] p-2  rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
-            <div className="flex items-center gap-0.5.5 rounded-none shadow-none border-0 bg-transparent">
-              <div className="flex h-10 w-10 items-center justify-center text-lg font-semibold  rounded-none shadow-none border-0 bg-transparent">
+          <div
+            style={{
+              background:
+                "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+            }}
+            className="card flex-row flex-wrap items-center justify-between gap-3 rounded-none border-b-2 border-amber-400 p-4 text-white shadow-lg sm:rounded-3xl sm:border"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-amber-300/60 bg-white/15 text-lg font-black text-amber-300 shadow-xs">
                 {routeSubject.charAt(0)}
               </div>
               <div>
-                <div className="flex items-center gap-0.5 rounded-none shadow-none border-0 bg-transparent">
-                  <h1 className="text-lg font-semibold  sm:text-xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-base font-black text-white sm:text-xl">
                     {routeSubject}
                   </h1>
-                  <span className=" px-2 py-0.5 text-[10px] font-bold tracking-wider  uppercase">
+                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black tracking-wider uppercase">
                     ANIMATED CLASS
                   </span>
                 </div>
-                <p className="text-xs ">
+                <p className="mt-0.5 text-xs font-semibold text-amber-200/90">
                   অধ্যায় বা টপিক নির্বাচন করে মেধা ম্যাডামের অ্যানিমেটেড ক্লাস দেখুন।
                 </p>
               </div>
@@ -1305,18 +1306,18 @@ export default function AnimatedLecturesPage() {
                 stopPlayback();
                 navigate(-1);
               }}
-              className="cursor-pointer  px-3.5 py-1.5 text-xs font-semibold  "
+              className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black shadow-xs"
             >
               ← অধ্যায় ও কুইজে ফিরুন
             </button>
           </div>
         )}
 
-        {/* Subject Tabs + Instant Topic Animated Class Bar (Zero JSON visible) */}
-        <div className="flex flex-wrap items-center justify-between gap-0.5 -200 p-2.5 -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 transition-all hover: bg-transparent">
-          <div className="flex flex-wrap items-center gap-0.5.5 rounded-none shadow-none border-0 bg-transparent">
+        {/* ????????? ???? ? ???? ???????? ???????? ??? */}
+        <div className="card border-primary/15 bg-base-100 mx-2 flex-col justify-between gap-3 rounded-2xl border p-3.5 shadow-md sm:mx-0 sm:rounded-3xl lg:flex-row lg:items-center">
+          <div className="flex flex-wrap items-center gap-1.5">
             {!routeSubject &&
-              subjectList.map((sub, idx) => (
+              subjectList.map((sub) => (
                 <button
                   key={sub}
                   type="button"
@@ -1325,30 +1326,38 @@ export default function AnimatedLecturesPage() {
                     setSelectedSubject(sub);
                     setActiveLecture(null);
                   }}
-                  className={
-                    "cursor-pointer rounded-md  px-3 py-1 text-xs font-semibold transition " +
-                    (activeSub === sub
-                      ? "-600    -200  "
-                      : "-200   ")
-                  }
+                  className={`btn btn-xs sm:btn-sm rounded-full font-black transition-all duration-200 ${
+                    activeSub === sub
+                      ? "btn-primary text-white shadow-sm"
+                      : "btn-outline btn-primary"
+                  }`}
                 >
                   {sub}
                 </button>
               ))}
+            {routeSubject && (
+              <span className="badge badge-primary badge-md font-black text-white">
+                📘 {routeSubject}
+              </span>
+            )}
           </div>
 
-          <div className="flex max-w-md min-w-[240px] flex-1 items-center gap-0.5.5 rounded-none shadow-none border-0 bg-transparent">
+          <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:min-w-[440px]">
             <input
               value={customTopic}
               onChange={(e) => setCustomTopic(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && onPlayCustomTopic()}
               placeholder="যেকোনো টপিক লিখুন (যেমন: বাইনারি যোগ, সালোকসংশ্লেষণ)..."
-              className="flex-1 rounded-md -300  px-3 py-1.5 text-xs font-semibold  outline-none -[#000080] "
+              className="input input-bordered input-xs sm:input-sm border-primary/25 bg-base-100 text-primary min-w-[200px] flex-1 rounded-full font-bold"
             />
             <button
               type="button"
               onClick={onPlayCustomTopic}
-              className="cursor-pointer  px-3 py-1.5 font-semibold transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+              style={{
+                background:
+                  "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+              }}
+              className="btn btn-xs sm:btn-sm rounded-full border-amber-400/70 px-4 font-black text-white shadow-sm transition-transform duration-200 hover:scale-105"
             >
               ▶ ক্লাস দেখো
             </button>
@@ -1356,7 +1365,7 @@ export default function AnimatedLecturesPage() {
               type="button"
               onClick={onQuickMathLaunch}
               title="গণিত স্মার্ট বোর্ড চালু করুন"
-              className="cursor-pointer -200/80 px-2.5 py-1.5 font-semibold transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+              className="btn btn-xs sm:btn-sm btn-secondary rounded-full px-3.5 font-black text-white shadow-sm transition-transform duration-200 hover:scale-105"
             >
               ∑ গণিত
             </button>
@@ -1364,37 +1373,35 @@ export default function AnimatedLecturesPage() {
         </div>
 
         {loading ? (
-          <div className="-200 p-2.5 text-center -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-            <p className="text-sm font-medium ">
+          <div className="card border-primary/15 bg-base-100 mx-2 rounded-3xl border p-8 text-center shadow-md sm:mx-0">
+            <span className="loading loading-spinner loading-md text-primary mx-auto" />
+            <p className="text-primary mt-2 text-sm font-black">
               অ্যানিমেটেড ক্লাস লোড হচ্ছে...
             </p>
           </div>
         ) : !currentVideo ? (
-          <div className="-200 p-12 text-center -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-            <p className="text-sm font-bold ">
+          <div className="card border-primary/15 bg-base-100 mx-2 rounded-3xl border p-10 text-center shadow-md sm:mx-0">
+            <p className="text-primary text-sm font-black">
               ওপরের বক্সে যেকোনো টপিকের নাম লিখে "ক্লাস দেখো" বাটনে ক্লিক করো।
             </p>
           </div>
         ) : (
           <div
-            className={
-              "grid grid-cols-1 " +
-              (isTheaterMode ? "lg:grid-cols-1" : "lg:grid-cols-12") +
-              " items-start gap-0.5"
-            }
+            className={`grid grid-cols-1 items-start gap-4 px-2 sm:px-0 ${
+              isTheaterMode ? "lg:grid-cols-1" : "lg:grid-cols-12"
+            }`}
           >
+            {/* ??? ????: ??????? ???????? ??????? */}
             <div
               ref={playerContainerRef}
-              className={
-                (isTheaterMode ? "lg:col-span-12" : "lg:col-span-8") +
-                " overflow-hidden  -200  text-left shadow-none"
-              }
+              className={`card border-primary/20 bg-base-100 overflow-hidden rounded-3xl border text-left shadow-xl ${
+                isTheaterMode ? "lg:col-span-12" : "lg:col-span-8"
+              }`}
             >
               <div
-                className={
-                  "relative w-full overflow-hidden  " +
-                  (isTheaterMode ? "h-[55vh] sm:h-[75vh]" : "aspect-video")
-                }
+                className={`relative w-full overflow-hidden bg-slate-950 ${
+                  isTheaterMode ? "h-[55vh] sm:h-[75vh]" : "aspect-video"
+                }`}
               >
                 {currentVideo.videoUrl ? (
                   currentVideo.videoUrl.includes(
@@ -1414,7 +1421,7 @@ export default function AnimatedLecturesPage() {
                       src={currentVideo.videoUrl}
                       controls
                       autoPlay
-                      className="h-full w-full  object-contain"
+                      className="h-full w-full object-contain"
                     />
                   )
                 ) : (
@@ -1422,33 +1429,35 @@ export default function AnimatedLecturesPage() {
                     ref={canvasRef}
                     width={1280}
                     height={720}
-                    className="h-full w-full "
+                    className="h-full w-full"
                   />
                 )}
                 <audio ref={audioRef} className="hidden" />
               </div>
 
-              {/* Sound Volume Bar + Player Controls (Shown for Interactive Canvas Classes; Theater button only for Drive videos) */}
+              {/* ??????? ??????? ???????? ??? */}
               {!currentVideo.videoUrl && (
-                <div style={{ backgroundColor: "#0f172a", color: "#ffffff", WebkitTextFillColor: "#ffffff" }} className="mp-virtual-bar select-none rounded-b-lg border-t border-sky-400/30">
-                  {/* YouTube Red Progress Bar */}
-                  <div className="h-1 w-full /20 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
+                <div
+                  style={{
+                    background:
+                      "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                  }}
+                  className="border-t border-amber-400/50 text-white select-none"
+                >
+                  <div className="h-1.5 w-full bg-white/15">
                     <div
-                      className="h-full  transition-all duration-300 rounded-none shadow-none border-0 bg-transparent"
+                      className="h-full bg-amber-400 transition-all duration-300"
                       style={{
-                        width:
-                          Math.round(
-                            (partProgress.cur /
-                              Math.max(1, partProgress.total)) *
-                              100,
-                          ) + "%",
+                        width: `${Math.round(
+                          (partProgress.cur / Math.max(1, partProgress.total)) *
+                            100,
+                        )}%`,
                       }}
                     />
                   </div>
 
-                  {/* YouTube Virtual Bottom Control Row */}
-                  <div className="flex items-center justify-between px-3.5 py-2 rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
-                    <div className="flex items-center gap-0.5.5.5 rounded-none shadow-none border-0 bg-transparent">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2">
+                    <div className="flex items-center gap-2.5">
                       <button
                         type="button"
                         onClick={() =>
@@ -1457,35 +1466,28 @@ export default function AnimatedLecturesPage() {
                             : startLecturePlayback(currentVideo)
                         }
                         title={isPlaying ? "Pause / Stop" : "Play"}
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full  transition "
+                        className="btn btn-xs sm:btn-sm btn-circle btn-warning text-neutral font-black shadow-sm"
                       >
-                        {isPlaying ? (
-                          <span className="text-sm font-semibold tracking-tighter">
-                            ||
-                          </span>
-                        ) : (
-                          <span className="ml-0.5 text-base font-semibold">▶</span>
-                        )}
+                        {isPlaying ? "||" : "▶"}
                       </button>
 
-                      {/* Speaker + YouTube Volume Slider */}
-                      <div className="flex items-center gap-0.5 rounded-none shadow-none border-0 bg-transparent">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={toggleMute}
                           title="Mute / Unmute"
-                          className="cursor-pointer p-1 font-bold transition /15 transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+                          className="btn btn-xs btn-ghost btn-circle text-white"
                         >
                           {isMuted || volume === 0 ? (
                             <svg
-                              className="h-4 w-4 fill-current "
+                              className="h-4 w-4 fill-current"
                               viewBox="0 0 24 24"
                             >
                               <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
                             </svg>
                           ) : (
                             <svg
-                              className="h-4 w-4 fill-current "
+                              className="h-4 w-4 fill-current"
                               viewBox="0 0 24 24"
                             >
                               <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
@@ -1499,18 +1501,16 @@ export default function AnimatedLecturesPage() {
                           step="0.05"
                           value={isMuted ? 0 : volume}
                           onChange={(e) => handleVolumeChange(e.target.value)}
-                          className="h-1 w-20 cursor-pointer  sm:w-24"
+                          className="range range-warning range-xs w-20 sm:w-24"
                         />
                       </div>
 
-                      {/* YouTube Time / Slide Counter */}
-                      <span className="text-xs font-semibold tracking-wide ">
+                      <span className="badge badge-sm border-white/25 bg-white/15 font-black text-white">
                         Part {partProgress.cur} / {partProgress.total}
                       </span>
                     </div>
 
-                    {/* Right YouTube HD Badge & Fullscreen Button */}
-                    <div className="flex items-center gap-0.5.5 rounded-none shadow-none border-0 bg-transparent">
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => {
@@ -1518,18 +1518,18 @@ export default function AnimatedLecturesPage() {
                           setLangMode(next);
                           langModeRef.current = next;
                         }}
-                        className="cursor-pointer rounded -400/60  px-2 py-0.5 text-[10px] font-semibold  "
+                        className="btn btn-xs btn-warning text-neutral rounded-full font-black"
                       >
                         {langMode === "bn" ? "বাংলা" : "EN"}
                       </button>
-                      <span className="rounded  px-1.5 py-0.5 text-[10px] font-semibold tracking-wider ">
+                      <span className="badge badge-xs badge-outline border-amber-300/70 font-black text-amber-200">
                         1080p HD
                       </span>
                       <button
                         type="button"
                         onClick={togglePlayerFullscreen}
                         title="Full Screen"
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center font-bold transition /15 transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+                        className="btn btn-xs btn-ghost btn-circle text-white"
                       >
                         ⛶
                       </button>
@@ -1538,94 +1538,130 @@ export default function AnimatedLecturesPage() {
                 </div>
               )}
 
-              <div className="space-y-0.5 -2 -[#000080]/15 bg-gradient- p-2 text-left sm:p-2 rounded-none shadow-none border-0 bg-transparent">
-                <div className="flex flex-wrap items-center gap-0.5 rounded-none shadow-none border-0 bg-transparent">
-                  <span className="inline-flex items-center gap-0.5.5 -2 -500  px-3 py-1 text-xs font-medium ">
+              {/* ?????? ??????? ? ????? */}
+              <div className="space-y-2 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="badge badge-primary badge-sm font-black text-white">
                     বিষয়: {currentVideo.subject}
                   </span>
-                  <span className="inline-block -200  px-2.5 py-0.5 text-[11px] font-bold ">
-                    অ্যানিমেটেড ক্লাস • মেধা ম্যাডাম
+                  <span className="badge badge-secondary badge-outline badge-sm font-black">
+                    ✨ অ্যানিমেটেড ক্লাস • মেধা ম্যাডাম
                   </span>
                 </div>
 
-                <h2 className="text-lg leading-snug font-semibold  sm:text-2xl">
+                <h2 className="text-primary text-base leading-snug font-black sm:text-xl">
                   {currentVideo.title}
                 </h2>
 
-                <p className="-[1.5px] -orange-500  py-1.5 pl-3 text-xs leading-relaxed font-medium  sm:text-sm">
-                  {currentVideo.chapter ? currentVideo.chapter + " ? " : ""}
+                <p className="border-secondary bg-base-200/70 text-base-content/80 rounded-xl border-l-4 px-3 py-2 text-xs leading-relaxed font-semibold sm:text-sm">
+                  {currentVideo.chapter ? `${currentVideo.chapter} • ` : ""}
                   শ্রদ্ধেয় গুরু মারুফ স্যারের অনুপ্রেরণায় মেধাপালস স্মার্ট ক্লাসরুমের
                   অ্যানিমেটেড লেকচার।
                 </p>
               </div>
             </div>
 
-            {/* Right Sidebar: Class Playlist */}
+            {/* ??? ????: ????????? ??????????? ????? ????-????? */}
             <div
-              className={
-                (isTheaterMode ? "lg:col-span-12" : "lg:col-span-4") +
-                " flex flex-col overflow-hidden  -200  text-left shadow-none"
-              }
+              className={`card border-primary/20 bg-base-100 overflow-hidden rounded-3xl border text-left shadow-xl ${
+                isTheaterMode ? "lg:col-span-12" : "lg:col-span-4"
+              }`}
             >
-              <div className="p-2 sm:p-2 rounded-none shadow-none border-0 bg-transparent">
-                <div className="mb-1.5 flex items-center justify-between pb-3 rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
-                  <h3 className="text-sm font-semibold  sm:text-base">
-                    ক্লাস প্লে-লিস্ট ({filteredLectures.length}টি)
+              <div
+                style={{
+                  background:
+                    "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="flex items-center justify-between gap-2 border-b-2 border-amber-400/80 px-4 py-3 text-white"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 animate-ping rounded-full bg-amber-300" />
+                  <h3 className="text-sm font-black sm:text-base">
+                    🎬 ক্লাস প্লে-লিস্ট
                   </h3>
                 </div>
+                <span className="badge badge-warning badge-sm text-neutral font-black">
+                  {filteredLectures.length}টি
+                </span>
+              </div>
 
-                <div
-                  className={
-                    "space-y-0.5 overflow-y-auto pr-1 " +
-                    (isTheaterMode
-                      ? "grid max-h-72 grid-cols-1 gap-0.5.5 space-y-0 sm:grid-cols-2 lg:grid-cols-3"
-                      : "max-h-[460px]")
-                  }
-                >
-                  {filteredLectures.map((vid, idx) => {
-                    const isPlayingNow = currentVideo.id === vid.id;
-                    return (
-                      <button
-                        key={vid.id}
-                        type="button"
-                        onClick={() => startLecturePlayback(vid)}
-                        className={
-                          "flex w-full cursor-pointer items-start gap-0.5.5  p-2.5 text-left transition " +
-                          (isPlayingNow
-                            ? "-400 "
-                            : "-200  ")
-                        }
+              <div
+                className={`p-3 ${
+                  isTheaterMode
+                    ? "grid max-h-72 grid-cols-1 gap-2.5 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3"
+                    : "max-h-[470px] space-y-2.5 overflow-y-auto"
+                }`}
+              >
+                {filteredLectures.map((vid, idx) => {
+                  const isPlayingNow = currentVideo.id === vid.id;
+                  return (
+                    <button
+                      key={vid.id}
+                      type="button"
+                      onClick={() => startLecturePlayback(vid)}
+                      className={`group relative flex w-full cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border p-2.5 text-left transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md ${
+                        isPlayingNow
+                          ? "bg-primary border-2 border-amber-400 text-white shadow-md"
+                          : "border-base-300 bg-base-200/50 text-primary hover:border-secondary hover:bg-base-100"
+                      }`}
+                    >
+                      {/* ??????????? ????? ????????? ???? */}
+                      <div
+                        style={{
+                          background: isPlayingNow
+                            ? "linear-gradient(135deg, #d611d0 0%, #f59e0b 100%)"
+                            : "linear-gradient(135deg, #090d3a 0%, #3b0764 100%)",
+                        }}
+                        className="relative flex h-14 w-20 shrink-0 flex-col items-center justify-center overflow-hidden rounded-xl text-white shadow-xs transition-transform duration-300 group-hover:scale-105"
                       >
-                        <div className="relative flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden bg-gradient- ] rounded-none shadow-none border-0 bg-transparent">
-                          <span className="text-base font-bold ">
-                            ▶
-                          </span>
-                          {isPlayingNow && (
-                            <span className="absolute inset-0 flex items-center justify-center  text-[10px] font-bold  pointer-events-none">
-                              ▶ চলছে
+                        {isPlayingNow ? (
+                          <>
+                            <div className="flex h-4 items-end gap-0.5">
+                              <span className="h-3 w-1 animate-bounce rounded-full bg-white" />
+                              <span className="h-4 w-1 animate-pulse rounded-full bg-amber-200" />
+                              <span className="h-2.5 w-1 animate-bounce rounded-full bg-white" />
+                            </div>
+                            <span className="mt-0.5 text-[9px] font-black tracking-wider uppercase">
+                              চলছে
                             </span>
-                          )}
-                        </div>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-base font-black text-amber-300 transition-transform duration-300 group-hover:scale-125">
+                              ▶
+                            </span>
+                            <span className="text-[9px] font-bold text-white/80">
+                              CLASS {String(idx + 1).padStart(2, "0")}
+                            </span>
+                          </>
+                        )}
+                      </div>
 
-                        <div className="min-w-0 flex-1 rounded-none shadow-none border-0 bg-transparent">
-                          <p
-                            className={
-                              "line-clamp-2 text-xs leading-snug sm:text-sm " +
-                              (isPlayingNow
-                                ? "font-semibold "
-                                : "font-bold ")
-                            }
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={`line-clamp-2 text-xs leading-snug sm:text-sm ${
+                            isPlayingNow
+                              ? "font-black text-white"
+                              : "text-primary group-hover:text-secondary font-extrabold"
+                          }`}
+                        >
+                          {idx + 1}. {vid.title}
+                        </p>
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                          <span
+                            className={`badge badge-xs font-bold ${
+                              isPlayingNow
+                                ? "badge-warning text-neutral"
+                                : "badge-ghost border-base-300 text-base-content/75"
+                            }`}
                           >
-                            {idx + 1}. {vid.title}
-                          </p>
-                          <span className="mt-1 inline-block text-[10px] font-semibold ">
                             {vid.chapter || vid.subject}
                           </span>
                         </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>

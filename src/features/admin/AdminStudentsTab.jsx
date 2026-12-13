@@ -1,4 +1,7 @@
-import { DEFAULT_HUMAN_AVATAR, OFFLINE_HUMAN_AVATAR } from "../../utils/avatarHelper";
+import {
+  DEFAULT_HUMAN_AVATAR,
+  OFFLINE_HUMAN_AVATAR,
+} from "../../utils/avatarHelper";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import {
@@ -15,7 +18,10 @@ import {
 import { db } from "../../firebase";
 import { CLASS_OPTIONS } from "../../utils/classes";
 
-export default function AdminStudentsTab({ students, results, subjects,
+export default function AdminStudentsTab({
+  students,
+  results,
+  subjects,
   onViewStudentResult,
 }) {
   const navigate = useNavigate();
@@ -191,111 +197,165 @@ export default function AdminStudentsTab({ students, results, subjects,
   };
 
   const getFilteredAccessSubjects = (allSubsList, activeSt) => {
-  const safeList = Array.isArray(allSubsList) ? allSubsList : [];
-  const uniqueCats = Array.from(
-    new Set(
-      safeList
-        .flatMap((s) =>
-          Array.isArray(s.targetClasses)
-            ? s.targetClasses
-            : s.targetClass
-              ? [s.targetClass]
-              : []
+    const safeList = Array.isArray(allSubsList) ? allSubsList : [];
+    const uniqueCats = Array.from(
+      new Set(
+        safeList
+          .flatMap((s) =>
+            Array.isArray(s.targetClasses)
+              ? s.targetClasses
+              : s.targetClass
+                ? [s.targetClass]
+                : [],
+          )
+          .map((x) => String(x || "").trim())
+          .filter((x) => x && x.toLowerCase() !== "all"),
+      ),
+    );
+
+    const hasCheckboxSelection =
+      modalClasses.length > 0 ||
+      modalAdmissions.length > 0 ||
+      modalJobs.length > 0;
+
+    if (hasCheckboxSelection) {
+      const qText = String(accessSubSearch || "")
+        .trim()
+        .toLowerCase();
+      const classNumMap = {
+        "class-1": ["class 1", "class-1", "১ম", "প্রথম"],
+        "class-2": ["class 2", "class-2", "২য়", "দ্বিতীয়"],
+        "class-3": ["class 3", "class-3", "৩য়", "তৃতীয়"],
+        "class-4": ["class 4", "class-4", "৪র্থ", "চতুর্থ"],
+        "class-5": ["class 5", "class-5", "৫ম", "পঞ্চম"],
+        "class-6": ["class 6", "class-6", "৬ষ্ঠ", "ষষ্ঠ"],
+        "class-7": ["class 7", "class-7", "৭ম", "সপ্তম"],
+        "class-8": ["class 8", "class-8", "৮ম", "অষ্টম"],
+        "class-9": ["class 9", "class-9", "৯ম", "নবম"],
+        "class-10": ["class 10", "class-10", "১০ম", "দশম"],
+        "class-11": ["class 11", "class-11", "১১শ", "একাদশ"],
+        "class-12": ["class 12", "class-12", "১২শ", "দ্বাদশ"],
+      };
+
+      const matched = safeList.filter((s) => {
+        if (
+          qText &&
+          !String(s.title || "")
+            .toLowerCase()
+            .includes(qText)
         )
-        .map((x) => String(x || "").trim())
-        .filter((x) => x && x.toLowerCase() !== "all")
-    )
-  );
+          return false;
+        const cls = (
+          Array.isArray(s.targetClasses)
+            ? s.targetClasses.join(" ")
+            : String(s.targetClass || "")
+        ).toLowerCase();
 
-  const hasCheckboxSelection =
-    modalClasses.length > 0 || modalAdmissions.length > 0 || modalJobs.length > 0;
+        const matchClass = modalClasses.some((cid) => {
+          const target = String(cid || "").toLowerCase();
+          if (cls.includes(target)) return true;
+          if (
+            target.startsWith("নবম-দশম") &&
+            cls.includes("নবম-দশম (সকল বিভাগ)")
+          )
+            return true;
+          if (
+            target.startsWith("একাদশ-দ্বাদশ") &&
+            cls.includes("একাদশ-দ্বাদশ (সকল বিভাগ)")
+          )
+            return true;
+          return false;
+        });
+        const matchAdm = modalAdmissions.some((aid) => {
+          if (aid === "university")
+            return (
+              cls.includes("university") ||
+              cls.includes("বিশ্ববিদ্যালয়") ||
+              cls.includes("ইউনিট") ||
+              cls.includes("gst")
+            );
+          if (aid === "engineering")
+            return (
+              cls.includes("engineering") ||
+              cls.includes("ইঞ্জিনিয়ারিং") ||
+              cls.includes("buet")
+            );
+          if (aid === "medical")
+            return cls.includes("medical") || cls.includes("মেডিকেল");
+          return false;
+        });
+        const matchJob = modalJobs.some((jid) => {
+          if (jid === "bcs")
+            return cls.includes("bcs") || cls.includes("বিসিএস");
+          if (jid === "bank")
+            return cls.includes("bank") || cls.includes("ব্যাংক");
+          if (jid === "ntrca")
+            return cls.includes("ntrca") || cls.includes("নিবন্ধন");
+          if (jid === "primary")
+            return cls.includes("primary") || cls.includes("প্রাইমারি");
+          if (jid === "other-job")
+            return (
+              cls.includes("job") ||
+              cls.includes("সরকারি") ||
+              cls.includes("চাকরি")
+            );
+          return false;
+        });
+        return matchClass || matchAdm || matchJob;
+      });
+      return { uniqueCats, effectiveFilter: "multi", filtered: matched };
+    }
 
-  if (hasCheckboxSelection) {
-    const qText = String(accessSubSearch || "").trim().toLowerCase();
-    const classNumMap = {
-      "class-1": ["class 1", "class-1", "১ম", "প্রথম"],
-      "class-2": ["class 2", "class-2", "২য়", "দ্বিতীয়"],
-      "class-3": ["class 3", "class-3", "৩য়", "তৃতীয়"],
-      "class-4": ["class 4", "class-4", "৪র্থ", "চতুর্থ"],
-      "class-5": ["class 5", "class-5", "৫ম", "পঞ্চম"],
-      "class-6": ["class 6", "class-6", "৬ষ্ঠ", "ষষ্ঠ"],
-      "class-7": ["class 7", "class-7", "৭ম", "সপ্তম"],
-      "class-8": ["class 8", "class-8", "৮ম", "অষ্টম"],
-      "class-9": ["class 9", "class-9", "৯ম", "নবম"],
-      "class-10": ["class 10", "class-10", "১০ম", "দশম"],
-      "class-11": ["class 11", "class-11", "১১শ", "একাদশ"],
-      "class-12": ["class 12", "class-12", "১২শ", "দ্বাদশ"]
-    };
+    const effectiveFilter =
+      accessClassFilter === "auto"
+        ? activeSt?.studentClass || "all"
+        : accessClassFilter;
 
-    const matched = safeList.filter((s) => {
-      if (qText && !String(s.title || "").toLowerCase().includes(qText)) return false;
-      const cls = (
-        Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "")
-      ).toLowerCase();
+    const filtered = safeList.filter((sub) => {
+      const targets = Array.isArray(sub.targetClasses)
+        ? sub.targetClasses
+        : [sub.targetClass || ""];
+      const matchesClass =
+        effectiveFilter === "all" ||
+        targets.some((t) => {
+          const tl = String(t || "")
+            .trim()
+            .toLowerCase();
+          const fl = String(effectiveFilter || "")
+            .trim()
+            .toLowerCase();
+          return (
+            tl === "all" || tl === fl || tl.includes(fl) || fl.includes(tl)
+          );
+        });
 
-      const matchClass = modalClasses.some((cid) => {
-      const target = String(cid || "").toLowerCase();
-      if (cls.includes(target)) return true;
-      if (target.startsWith("নবম-দশম") && cls.includes("নবম-দশম (সকল বিভাগ)")) return true;
-      if (target.startsWith("একাদশ-দ্বাদশ") && cls.includes("একাদশ-দ্বাদশ (সকল বিভাগ)")) return true;
-      return false;
+      const matchesSearch =
+        !accessSubSearch.trim() ||
+        String(sub.title || "")
+          .toLowerCase()
+          .includes(accessSubSearch.trim().toLowerCase());
+
+      return matchesClass && matchesSearch;
     });
-      const matchAdm = modalAdmissions.some((aid) => {
-        if (aid === "university")
-          return cls.includes("university") || cls.includes("বিশ্ববিদ্যালয়") || cls.includes("ইউনিট") || cls.includes("gst");
-        if (aid === "engineering")
-          return cls.includes("engineering") || cls.includes("ইঞ্জিনিয়ারিং") || cls.includes("buet");
-        if (aid === "medical")
-          return cls.includes("medical") || cls.includes("মেডিকেল");
-        return false;
-      });
-      const matchJob = modalJobs.some((jid) => {
-        if (jid === "bcs") return cls.includes("bcs") || cls.includes("বিসিএস");
-        if (jid === "bank") return cls.includes("bank") || cls.includes("ব্যাংক");
-        if (jid === "ntrca") return cls.includes("ntrca") || cls.includes("নিবন্ধন");
-        if (jid === "primary") return cls.includes("primary") || cls.includes("প্রাইমারি");
-        if (jid === "other-job") return cls.includes("job") || cls.includes("সরকারি") || cls.includes("চাকরি");
-        return false;
-      });
-      return matchClass || matchAdm || matchJob;
-    });
-    return { uniqueCats, effectiveFilter: "multi", filtered: matched };
-  }
 
-  const effectiveFilter =
-    accessClassFilter === "auto"
-      ? activeSt?.studentClass || "all"
-      : accessClassFilter;
+    return { uniqueCats, effectiveFilter, filtered };
+  };
 
-  const filtered = safeList.filter((sub) => {
-    const targets = Array.isArray(sub.targetClasses)
-      ? sub.targetClasses
-      : [sub.targetClass || ""];
-    const matchesClass =
-      effectiveFilter === "all" ||
-      targets.some((t) => {
-        const tl = String(t || "").trim().toLowerCase();
-        const fl = String(effectiveFilter || "").trim().toLowerCase();
-        return tl === "all" || tl === fl || tl.includes(fl) || fl.includes(tl);
-      });
-
-    const matchesSearch =
-      !accessSubSearch.trim() ||
-      String(sub.title || "").toLowerCase().includes(accessSubSearch.trim().toLowerCase());
-
-    return matchesClass && matchesSearch;
-  });
-
-  return { uniqueCats, effectiveFilter, filtered };
-};
-
-const handleOpenSubjectAccess = (studentObj) => {
+  const handleOpenSubjectAccess = (studentObj) => {
     setAccessStudent(studentObj);
     if (studentObj) {
       const sp = studentObj.sectionPermissions || {};
-      setModalClasses(Array.isArray(sp.allowedClasses) ? sp.allowedClasses : []);
-      setModalAdmissions(Array.isArray(sp.allowedAdmissionTracks) ? sp.allowedAdmissionTracks : []);
-      setModalJobs(Array.isArray(sp.allowedJobSectors) ? sp.allowedJobSectors : []);
+      setModalClasses(
+        Array.isArray(sp.allowedClasses) ? sp.allowedClasses : [],
+      );
+      setModalAdmissions(
+        Array.isArray(sp.allowedAdmissionTracks)
+          ? sp.allowedAdmissionTracks
+          : [],
+      );
+      setModalJobs(
+        Array.isArray(sp.allowedJobSectors) ? sp.allowedJobSectors : [],
+      );
     }
     setAccessClassFilter(
       studentObj?.studentClass ? studentObj.studentClass : "all",
@@ -321,30 +381,24 @@ const handleOpenSubjectAccess = (studentObj) => {
     setSavingAccess(true);
     try {
       await updateDoc(doc(db, "users", accessStudent.id), {
-      isApproved: true,
-      allowedSubjects: tempAllowedSubjects,
-      sectionPermissions: {
-        ...(accessStudent?.sectionPermissions || {}),
-        allowedClasses: modalClasses,
-        allowedAdmissionTracks: modalAdmissions,
-        allowedJobSectors: modalJobs,
-        student: modalClasses.length > 0,
-        admission: modalAdmissions.length > 0,
-        job: modalJobs.length > 0,
-      },
-      updatedAt: serverTimestamp(),
-    });
+        isApproved: true,
+        allowedSubjects: tempAllowedSubjects,
+        sectionPermissions: {
+          ...(accessStudent?.sectionPermissions || {}),
+          allowedClasses: modalClasses,
+          allowedAdmissionTracks: modalAdmissions,
+          allowedJobSectors: modalJobs,
+          student: modalClasses.length > 0,
+          admission: modalAdmissions.length > 0,
+          job: modalJobs.length > 0,
+        },
+        updatedAt: serverTimestamp(),
+      });
       alert(
         `"${accessStudent.name || "শিক্ষার্থী"}"-এর বিষয় অ্যাক্সেস আপডেট হয়েছে!`,
       );
       setAccessStudent(null);
-    if (null) {
-      const sp = null.sectionPermissions || {};
-      setModalClasses(Array.isArray(sp.allowedClasses) ? sp.allowedClasses : []);
-      setModalAdmissions(Array.isArray(sp.allowedAdmissionTracks) ? sp.allowedAdmissionTracks : []);
-      setModalJobs(Array.isArray(sp.allowedJobSectors) ? sp.allowedJobSectors : []);
-    }
-      setAccessClassFilter(null?.studentClass ? null.studentClass : "all");
+
       setAccessSubSearch("");
     } catch (err) {
       alert("অ্যাক্সেস সেভ করতে সমস্যা হয়েছে: " + err.message);
@@ -436,17 +490,17 @@ const handleOpenSubjectAccess = (studentObj) => {
 
   return (
     <>
-      <div className="overflow-hidden border-2  text-left shadow-sm bg-transparent">
+      <div className="bg-base-100 border-primary/15 overflow-hidden rounded-2xl border-2 text-left shadow-sm">
         <div className="flex h-1.5 w-full bg-transparent">
-          <div className="flex-1  bg-transparent" />
-          <div className="flex-1  bg-transparent" />
+          <div className="flex-1 bg-transparent" />
+          <div className="flex-1 bg-transparent" />
           <div className="flex-1 bg-transparent" />
         </div>
 
-        <div className="space-y-2 p-2 sm:p-2.5 bg-transparent">
-          <div className="flex flex-col justify-between gap-2 pb-4 md:flex-row md:items-center bg-transparent">
+        <div className="space-y-2 bg-transparent p-2 p-2.5">
+          <div className="flex flex-col justify-between gap-2 bg-transparent pb-4 md:flex-row md:items-center">
             <div className="flex items-center gap-1.5 bg-transparent">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl     shadow-xs bg-transparent">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-transparent shadow-xs">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -463,51 +517,51 @@ const handleOpenSubjectAccess = (studentObj) => {
 
               <div>
                 <div className="flex flex-wrap items-center gap-2 bg-transparent">
-                  <h2 className="text-lg font-black  sm:text-xl">
+                  <h2 className="text-lg text-xl font-black">
                     নিবন্ধিত শিক্ষার্থী তালিকা
                   </h2>
-                  <span className="rounded-full  px-2.5 py-0.5 text-xs font-black ">
+                  <span className="rounded-full px-2.5 py-0.5 text-xs font-black">
                     {filteredStudents.length} জন
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs font-medium ">
+                <p className="mt-0.5 text-xs font-medium">
                   সকল শিক্ষার্থীর প্রোফাইল তথ্য, শ্রেণি, রোল ও অংশগ্রহণকৃত কুইজের
                   সারসংক্ষেপ
                 </p>
               </div>
             </div>
 
-            <div className="flex w-full flex-wrap items-center gap-2 md:w-auto bg-transparent">
+            <div className="flex w-full flex-wrap items-center gap-2 bg-transparent md:w-auto">
               <button
                 type="button"
                 disabled={mergingProfiles}
                 onClick={handleMergeDuplicateProfiles}
-                className="cursor-pointer px-3.5 py-2 font-black whitespace-nowrap transition  disabled:opacity-50 transition-all duration-200      shadow-xs border  rounded-xl text-xs"
+                className="btn btn-xs btn-outline btn-primary cursor-pointer rounded-lg rounded-xl border px-3.5 py-2 text-xs font-black font-extrabold whitespace-nowrap shadow-xs transition transition-all duration-200 disabled:opacity-50"
               >
                 {mergingProfiles ? "মার্জ হচ্ছে..." : "🔗 ডুপ্লিকেট প্রোফাইল মার্জ"}
               </button>
 
-              <div className="relative flex-1 md:w-72 bg-transparent">
+              <div className="relative flex-1 bg-transparent md:w-72">
                 <input
                   type="text"
                   value={studentSearch}
                   onChange={(e) => setStudentSearch(e.target.value)}
                   placeholder="🔍 নাম, ইমেইল, রোল বা প্রতিষ্ঠান খুঁজুন..."
-                  className="w-full rounded-xl border-2   px-3.5 py-2 text-xs font-bold  transition    focus:outline-none sm:text-sm"
+                  className="w-full rounded-xl border-2 px-3.5 py-2 text-sm text-xs font-bold transition focus:outline-none"
                 />
               </div>
             </div>
           </div>
           {filteredStudents.length === 0 ? (
-            <div className="rounded-xl border-2 border-dashed  p-2.5 text-center bg-transparent">
-              <p className="text-sm font-bold ">
+            <div className="bg-base-100 border-primary/15 rounded-2xl rounded-xl border-2 border-dashed p-2.5 text-center shadow-sm">
+              <p className="text-sm font-bold">
                 কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।
               </p>
             </div>
           ) : (
             <>
               {/* মোবাইল স্ক্রিন কার্ড ভিউ (md-এর নিচে — ডানদিকে কাটবে না) */}
-              <div className="space-y-1.5 md:hidden bg-transparent">
+              <div className="space-y-1.5 bg-transparent md:hidden">
                 {filteredStudents.map((st, idx) => {
                   const studentDisplayName =
                     st.name ||
@@ -527,13 +581,18 @@ const handleOpenSubjectAccess = (studentObj) => {
                   return (
                     <div
                       key={st.id}
-                      className="space-y-2.5 border-2 border-l-4  border-l-[#000080] p-3.5 bg-transparent"
+                      className="bg-base-100 border-primary/15 space-y-2.5 rounded-2xl border-2 border-l-4 border-l-[#000080] p-3.5 shadow-sm"
                     >
                       <div className="flex items-center justify-between gap-2 bg-transparent">
                         <div className="flex min-w-0 items-center gap-2.5 bg-transparent">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border  bg-transparent">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-transparent">
                             <img
-                              src={st.photoURL || st.avatar || st.profileImage || DEFAULT_HUMAN_AVATAR}
+                              src={
+                                st.photoURL ||
+                                st.avatar ||
+                                st.profileImage ||
+                                DEFAULT_HUMAN_AVATAR
+                              }
                               alt={studentDisplayName}
                               onError={(e) => {
                                 e.currentTarget.onerror = null;
@@ -544,56 +603,73 @@ const handleOpenSubjectAccess = (studentObj) => {
                           </div>
                           <div className="min-w-0 bg-transparent">
                             <div className="flex flex-wrap items-center gap-1.5">
-        <span className="truncate text-sm font-black">{studentDisplayName}</span>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            updateDoc(doc(db, "users", st.id), { isApproved: !(st.isApproved === true || st.approved === true || st.status === "approved") });
-          }}
-          style={{
-            background: (st.isApproved === true || st.approved === true || st.status === "approved") ? "#dcfce7" : "#fee2e2",
-            color: (st.isApproved === true || st.approved === true || st.status === "approved") ? "#166534" : "#991b1b",
-            WebkitTextFillColor: (st.isApproved === true || st.approved === true || st.status === "approved") ? "#166534" : "#991b1b",
-          }}
-          style={{ backgroundColor: (st.isApproved === true || st.approved === true || st.status === "approved") ? "#16a34a" : "#dc2626", color: "#ffffff", WebkitTextFillColor: "#ffffff" }} className={`!rounded-full shrink-0 px-2.5 py-0.5 text-[10px] font-black ${(st.isApproved === true || st.approved === true || st.status === "approved") ? "approval-pill-green" : "approval-pill-red"}`}
-        >
-          {(st.isApproved === true || st.approved === true || st.status === "approved") ? "✓ অনুমোদিত" : "✕ অনুমোদন নেই"}
-        </button>
-      </div>
-                            <span className="block text-[10px] font-bold ">
+                              <span className="truncate text-sm font-black">
+                                {studentDisplayName}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  updateDoc(doc(db, "users", st.id), {
+                                    isApproved: !(
+                                      st.isApproved === true ||
+                                      st.approved === true ||
+                                      st.status === "approved"
+                                    ),
+                                  });
+                                }}
+                                style={{
+                                  backgroundColor:
+                                    st.isApproved === true ||
+                                    st.approved === true ||
+                                    st.status === "approved"
+                                      ? "#16a34a"
+                                      : "#dc2626",
+                                  color: "#ffffff",
+                                  WebkitTextFillColor: "#ffffff",
+                                }}
+                                className={`shrink-0 !rounded-full px-2.5 py-0.5 text-[10px] font-black ${st.isApproved === true || st.approved === true || st.status === "approved" ? "approval-pill-green" : "approval-pill-red"}`}
+                              >
+                                {st.isApproved === true ||
+                                st.approved === true ||
+                                st.status === "approved"
+                                  ? "✓ অনুমোদিত"
+                                  : "✕ অনুমোদন নেই"}
+                              </button>
+                            </div>
+                            <span className="block text-[10px] font-bold">
                               ID #{idx + 1} • 📝 {attemptCount}টি কুইজ
                             </span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] bg-transparent">
-                        <span className="border   px-2 py-0.5 font-extrabold ">
+                      <div className="flex flex-wrap items-center gap-1.5 bg-transparent text-[11px]">
+                        <span className="border px-2 py-0.5 font-extrabold">
                           {st.studentClass || "শ্রেণি নেই"}
                         </span>
                         {studentRoll && (
-                          <span className="border   px-2 py-0.5 font-black ">
+                          <span className="border px-2 py-0.5 font-black">
                             রোল: {studentRoll}
                           </span>
                         )}
                       </div>
 
-                      <div className="space-y-0.5 text-xs break-all  bg-transparent">
+                      <div className="space-y-0.5 bg-transparent text-xs break-all">
                         {st.email && <div>✉️ {st.email}</div>}
                         {st.phone && (
-                          <div className="font-bold  bg-transparent">
+                          <div className="bg-transparent font-bold">
                             📞 {st.phone}
                           </div>
                         )}
                         {st.institution && <div>🏛️ {st.institution}</div>}
                       </div>
 
-                      <div className="grid grid-cols-3 gap-1.5 pt-2 bg-transparent">
+                      <div className="grid grid-cols-3 gap-1.5 bg-transparent pt-2">
                         <button
                           type="button"
                           onClick={() => handleOpenSubjectAccess(st)}
-                          className="border   px-2 py-1.5 text-[11px] font-black "
+                          className="border px-2 py-1.5 text-[11px] font-black"
                         >
                           🔐 অ্যাক্সেস
                           {Array.isArray(st.allowedSubjects) &&
@@ -605,7 +681,7 @@ const handleOpenSubjectAccess = (studentObj) => {
                         <button
                           type="button"
                           onClick={() => handleOpenEditStudent(st)}
-                          className="border   px-2 py-1.5 text-[11px] font-black "
+                          className="border px-2 py-1.5 text-[11px] font-black"
                         >
                           ✎ এডিট
                         </button>
@@ -615,7 +691,7 @@ const handleOpenSubjectAccess = (studentObj) => {
                           onClick={() =>
                             handleDeleteStudent(st.id, studentDisplayName)
                           }
-                          className="border   px-2 py-1.5 text-[11px] font-black  delete-btn-red"
+                          className="btn btn-xs btn-error delete-btn-red rounded-lg border px-2 py-1.5 text-[11px] font-black text-white"
                         >
                           ✕ ডিলিট
                         </button>
@@ -625,26 +701,34 @@ const handleOpenSubjectAccess = (studentObj) => {
                 })}
               </div>
               {/* ডেস্কটপ স্ক্রিন টেবিল ভিউ (md+) — কমপ্যাক্ট স্পেসিং, Blue-Red-Green ও Rounded-None */}
-              <div className="hidden overflow-x-auto rounded-none border-2 -4  -red-600 shadow-md md:block bg-transparent">
+              <div className="bg-base-100 border-primary/15 hidden overflow-x-auto rounded-2xl rounded-none border-2 shadow-md shadow-sm md:block">
                 <div className="flex h-1 w-full bg-transparent">
-                  <div className="flex-1  bg-transparent" />
-                  <div className="flex-1  bg-transparent" />
+                  <div className="flex-1 bg-transparent" />
+                  <div className="flex-1 bg-transparent" />
                   <div className="flex-1 bg-transparent" />
                 </div>
 
-                <table className="w-full border-collapse text-left text-xs bg-transparent">
+                <table className="w-full border-collapse bg-transparent text-left text-xs">
                   <thead>
-                    <tr className="bg-linear-to-r    text-[11px] font-black tracking-wide  uppercase bg-transparent">
-                      <th className="px-2.5 py-2.5 bg-transparent">শিক্ষার্থীর পরিচয়</th>
-                      <th className="px-2 py-2.5 bg-transparent">যোগাযোগ</th>
-                      <th className="px-2 py-2.5 bg-transparent">শ্রেণি ও রোল</th>
-                      <th className="px-2 py-2.5 bg-transparent">প্রতিষ্ঠান</th>
-                      <th className="px-2 py-2.5 text-center bg-transparent">ফলাফল</th>
-                      <th className="px-2.5 py-2.5 text-right bg-transparent">অ্যাকশন</th>
+                    <tr className="bg-transparent text-[11px] font-black tracking-wide uppercase">
+                      <th className="bg-transparent px-2.5 py-2.5">
+                        শিক্ষার্থীর পরিচয়
+                      </th>
+                      <th className="bg-transparent px-2 py-2.5">যোগাযোগ</th>
+                      <th className="bg-transparent px-2 py-2.5">
+                        শ্রেণি ও রোল
+                      </th>
+                      <th className="bg-transparent px-2 py-2.5">প্রতিষ্ঠান</th>
+                      <th className="bg-transparent px-2 py-2.5 text-center">
+                        ফলাফল
+                      </th>
+                      <th className="bg-transparent px-2.5 py-2.5 text-right">
+                        অ্যাকশন
+                      </th>
                     </tr>
                   </thead>
 
-                  <tbody className=" bg-transparent">
+                  <tbody className="bg-transparent">
                     {filteredStudents.map((st, idx) => {
                       const studentDisplayName =
                         st.name ||
@@ -665,14 +749,19 @@ const handleOpenSubjectAccess = (studentObj) => {
                       return (
                         <tr
                           key={st.id}
-                          className="group border-l-3 border-l-transparent transition-colors hover:border-l-red-600 hover: bg-transparent"
+                          className="group border-l-3 border-l-red-600 border-l-transparent bg-transparent transition-colors"
                         >
                           {/* ১. পরিচয় */}
-                          <td className="px-2.5 py-2 bg-transparent">
+                          <td className="bg-transparent px-2.5 py-2">
                             <div className="flex min-w-0 items-center gap-2 bg-transparent">
-                              <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border  bg-transparent">
+                              <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-transparent">
                                 <img
-                                  src={st.photoURL || st.avatar || st.profileImage || DEFAULT_HUMAN_AVATAR}
+                                  src={
+                                    st.photoURL ||
+                                    st.avatar ||
+                                    st.profileImage ||
+                                    DEFAULT_HUMAN_AVATAR
+                                  }
                                   alt={studentDisplayName}
                                   onError={(e) => {
                                     e.currentTarget.onerror = null;
@@ -683,24 +772,41 @@ const handleOpenSubjectAccess = (studentObj) => {
                               </div>
                               <div className="max-w-[240px] min-w-0 bg-transparent">
                                 <div className="flex flex-wrap items-center gap-1.5">
-        <span className="truncate text-xs font-black">{studentDisplayName}</span>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            updateDoc(doc(db, "users", st.id), { isApproved: !(st.isApproved === true || st.approved === true || st.status === "approved") });
-          }}
-          style={{
-            background: (st.isApproved === true || st.approved === true || st.status === "approved") ? "#dcfce7" : "#fee2e2",
-            color: (st.isApproved === true || st.approved === true || st.status === "approved") ? "#166534" : "#991b1b",
-            WebkitTextFillColor: (st.isApproved === true || st.approved === true || st.status === "approved") ? "#166534" : "#991b1b",
-          }}
-          style={{ backgroundColor: (st.isApproved === true || st.approved === true || st.status === "approved") ? "#16a34a" : "#dc2626", color: "#ffffff", WebkitTextFillColor: "#ffffff" }} className={`!rounded-full shrink-0 px-2.5 py-0.5 text-[10px] font-black ${(st.isApproved === true || st.approved === true || st.status === "approved") ? "approval-pill-green" : "approval-pill-red"}`}
-        >
-          {(st.isApproved === true || st.approved === true || st.status === "approved") ? "✓ অনুমোদিত" : "✕ অনুমোদন নেই"}
-        </button>
-      </div>
-                                <span className="block text-[9px] leading-tight font-extrabold ">
+                                  <span className="truncate text-xs font-black">
+                                    {studentDisplayName}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      updateDoc(doc(db, "users", st.id), {
+                                        isApproved: !(
+                                          st.isApproved === true ||
+                                          st.approved === true ||
+                                          st.status === "approved"
+                                        ),
+                                      });
+                                    }}
+                                    style={{
+                                      backgroundColor:
+                                        st.isApproved === true ||
+                                        st.approved === true ||
+                                        st.status === "approved"
+                                          ? "#16a34a"
+                                          : "#dc2626",
+                                      color: "#ffffff",
+                                      WebkitTextFillColor: "#ffffff",
+                                    }}
+                                    className={`shrink-0 !rounded-full px-2.5 py-0.5 text-[10px] font-black ${st.isApproved === true || st.approved === true || st.status === "approved" ? "approval-pill-green" : "approval-pill-red"}`}
+                                  >
+                                    {st.isApproved === true ||
+                                    st.approved === true ||
+                                    st.status === "approved"
+                                      ? "✓ অনুমোদিত"
+                                      : "✕ অনুমোদন নেই"}
+                                  </button>
+                                </div>
+                                <span className="block text-[9px] leading-tight font-extrabold">
                                   ID #{idx + 1}
                                 </span>
                               </div>
@@ -708,29 +814,29 @@ const handleOpenSubjectAccess = (studentObj) => {
                           </td>
 
                           {/* ২. যোগাযোগ */}
-                          <td className="max-w-[155px] px-2 py-2 text-[11px] bg-transparent">
+                          <td className="max-w-[155px] bg-transparent px-2 py-2 text-[11px]">
                             {st.email ? (
-                              <div className="truncate font-semibold  bg-transparent">
+                              <div className="truncate bg-transparent font-semibold">
                                 ✉️ {st.email}
                               </div>
                             ) : !st.phone ? (
-                              <div className=" bg-transparent">—</div>
+                              <div className="bg-transparent">—</div>
                             ) : null}
                             {st.phone && (
-                              <div className="font-black whitespace-nowrap  bg-transparent">
+                              <div className="bg-transparent font-black whitespace-nowrap">
                                 📞 {st.phone}
                               </div>
                             )}
                           </td>
 
                           {/* ৩. শ্রেণি ও রোল */}
-                          <td className="px-2 py-2 bg-transparent">
+                          <td className="bg-transparent px-2 py-2">
                             <div className="flex flex-wrap items-center gap-1 bg-transparent">
-                              <span className="rounded-none border   px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap ">
+                              <span className="rounded-none border px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap">
                                 {st.studentClass || "শ্রেণি নেই"}
                               </span>
                               {studentRoll && (
-                                <span className="rounded-none border   px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap ">
+                                <span className="rounded-none border px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap">
                                   রোল: {studentRoll}
                                 </span>
                               )}
@@ -738,7 +844,7 @@ const handleOpenSubjectAccess = (studentObj) => {
                           </td>
 
                           {/* ৪. প্রতিষ্ঠান */}
-                          <td className="max-w-[140px] px-2 py-2 text-[11px] font-bold  bg-transparent">
+                          <td className="max-w-[140px] bg-transparent px-2 py-2 text-[11px] font-bold">
                             {st.institution ? (
                               <span
                                 className="block truncate"
@@ -752,28 +858,30 @@ const handleOpenSubjectAccess = (studentObj) => {
                           </td>
 
                           {/* ৫. কুইজ অংশগ্রহণ */}
-                          <td className="px-2 py-2 text-center whitespace-nowrap bg-transparent">
+                          <td className="bg-transparent px-2 py-2 text-center whitespace-nowrap">
                             <button
-      type="button"
-      onClick={() => navigate(`/admin/results?student=${encodeURIComponent(st?.displayName || st?.fullName || st?.name || studentDisplayName || "")}&uid=${encodeURIComponent(st?.email || st?.phone || st?.mobile || st?.uid || st?.id || "")}`)}
-      title="এই শিক্ষার্থীর ফলাফল দেখুন"
-      className={`inline-flex cursor-pointer items-center gap-1 underline decoration-dotted transition hover:scale-105 hover:brightness-110 rounded-none border px-2 py-0.5 text-[11px] font-black ${
-                                attemptCount > 0
-                                  ? "  "
-                                  : "  "
+                              type="button"
+                              onClick={() =>
+                                navigate(
+                                  `/admin/results?student=${encodeURIComponent(st?.displayName || st?.fullName || st?.name || studentDisplayName || "")}&uid=${encodeURIComponent(st?.email || st?.phone || st?.mobile || st?.uid || st?.id || "")}`,
+                                )
+                              }
+                              title="এই শিক্ষার্থীর ফলাফল দেখুন"
+                              className={`inline-flex scale-105 cursor-pointer items-center gap-1 rounded-none border px-2 py-0.5 text-[11px] font-black underline decoration-dotted brightness-110 transition ${
+                                attemptCount > 0 ? " " : " "
                               }`}
-    >
-      📝 {attemptCount}টি
-    </button>
+                            >
+                              📝 {attemptCount}টি
+                            </button>
                           </td>
 
                           {/* ৬. অ্যাকশন বাটনসমূহ */}
-                          <td className="px-2.5 py-2 text-right whitespace-nowrap bg-transparent">
+                          <td className="bg-transparent px-2.5 py-2 text-right whitespace-nowrap">
                             <div className="inline-flex items-center justify-end gap-1 bg-transparent">
                               <button
                                 type="button"
                                 onClick={() => handleOpenSubjectAccess(st)}
-                                className="inline-flex items-center gap-1 rounded-none  px-2 py-1 text-[11px] font-black  transition "
+                                className="inline-flex items-center gap-1 rounded-none px-2 py-1 text-[11px] font-black transition"
                               >
                                 <span>🔐</span>
                                 <span>
@@ -788,7 +896,7 @@ const handleOpenSubjectAccess = (studentObj) => {
                               <button
                                 type="button"
                                 onClick={() => handleOpenEditStudent(st)}
-                                className="inline-flex items-center gap-1 rounded-none -2   px-2 py-1 text-[11px] font-black  transition "
+                                className="inline-flex items-center gap-1 rounded-none px-2 py-1 text-[11px] font-black transition"
                               >
                                 <span>✎</span>
                                 <span>এডিট</span>
@@ -799,7 +907,7 @@ const handleOpenSubjectAccess = (studentObj) => {
                                 onClick={() =>
                                   handleDeleteStudent(st.id, studentDisplayName)
                                 }
-                                className="inline-flex items-center gap-1 rounded-none -2   px-2 py-1 text-[11px] font-black  transition  delete-btn-red"
+                                className="btn btn-xs btn-error delete-btn-red inline-flex items-center gap-1 rounded-lg rounded-none px-2 py-1 text-[11px] font-black text-white transition"
                               >
                                 <span>✕</span>
                                 <span>ডিলিট</span>
@@ -818,24 +926,24 @@ const handleOpenSubjectAccess = (studentObj) => {
       </div>
       {/* MODAL: শিক্ষার্থীর তথ্য এডিট (Red - Blue - Yellow Smart Look) */}
       {editingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center  p-3 text-left backdrop-blur-xs sm:p-2 bg-transparent">
-          <div className="w-full max-w-4xl overflow-hidden rounded-none border-2 -4  -red-600 shadow-2xl bg-transparent">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-transparent p-2 p-3 text-left backdrop-blur-xs">
+          <div className="bg-base-100 border-primary/15 w-full max-w-4xl overflow-hidden rounded-2xl rounded-none border-2 shadow-2xl shadow-sm">
             {/* উপরের ত্রি-রঙা স্ট্রাইপ (Blue - Red - Yellow) */}
             <div className="flex h-1.5 w-full bg-transparent">
-              <div className="flex-1  bg-transparent" />
-              <div className="flex-1  bg-transparent" />
-              <div className="flex-1  bg-transparent" />
+              <div className="flex-1 bg-transparent" />
+              <div className="flex-1 bg-transparent" />
+              <div className="flex-1 bg-transparent" />
             </div>
 
             {/* মোডাল হেডার */}
-            <div className="flex items-center justify-between    px-2.5 py-2  bg-transparent">
+            <div className="flex items-center justify-between bg-transparent px-2.5 py-2">
               <div className="min-w-0 bg-transparent">
-                <span className="inline-block max-w-full truncate  px-2 py-0.5 text-[10px] font-black tracking-wider  uppercase">
+                <span className="inline-block max-w-full truncate px-2 py-0.5 text-[10px] font-black tracking-wider uppercase">
                   {editingStudent.email ||
                     editingStudent.phone ||
                     "শিক্ষার্থী প্রোফাইল"}
                 </span>
-                <h3 className="mt-1 text-base leading-tight font-black  sm:text-lg">
+                <h3 className="mt-1 text-base text-lg leading-tight font-black">
                   ✎ শিক্ষার্থীর তথ্য এডিট করুন
                 </h3>
               </div>
@@ -843,7 +951,7 @@ const handleOpenSubjectAccess = (studentObj) => {
               <button
                 type="button"
                 onClick={() => setEditingStudent(null)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center border   text-xs font-black  transition  "
+                className="flex h-8 w-8 shrink-0 items-center justify-center border text-xs font-black transition"
               >
                 ✕
               </button>
@@ -852,7 +960,7 @@ const handleOpenSubjectAccess = (studentObj) => {
             {/* এডিট ফর্ম */}
             <form onSubmit={handleUpdateStudent} className="space-y-2 p-2">
               <div>
-                <label className="mb-1 block text-xs font-black ">
+                <label className="mb-1 block text-xs font-black">
                   পূর্ণ নাম <span className="">*</span>
                 </label>
                 <input
@@ -860,19 +968,19 @@ const handleOpenSubjectAccess = (studentObj) => {
                   value={editStName}
                   onChange={(e) => setEditStName(e.target.value)}
                   required
-                  className="w-full rounded-none border-2   p-2.5 text-sm font-bold   focus:outline-none"
+                  className="w-full rounded-none border-2 p-2.5 text-sm font-bold focus:outline-none"
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 bg-transparent">
+              <div className="grid grid-cols-1 grid-cols-2 gap-1.5 bg-transparent">
                 <div>
-                  <label className="mb-1 block text-xs font-black ">
+                  <label className="mb-1 block text-xs font-black">
                     শ্রেণি / বিভাগ
                   </label>
                   <select
                     value={editStClass}
                     onChange={(e) => setEditStClass(e.target.value)}
-                    className="w-full rounded-none border-2   p-2.5 text-xs font-black   focus:outline-none sm:text-sm"
+                    className="w-full rounded-none border-2 p-2.5 text-sm text-xs font-black focus:outline-none"
                   >
                     <option value="">শ্রেণি বা জব সেক্টর নির্বাচন করুন</option>
                     {CLASS_OPTIONS.map((cls) => (
@@ -887,7 +995,7 @@ const handleOpenSubjectAccess = (studentObj) => {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-black ">
+                  <label className="mb-1 block text-xs font-black">
                     রোল নম্বর
                   </label>
                   <input
@@ -895,13 +1003,13 @@ const handleOpenSubjectAccess = (studentObj) => {
                     value={editStRoll}
                     onChange={(e) => setEditStRoll(e.target.value)}
                     placeholder="যেমন: ১০৫"
-                    className="w-full rounded-none border-2   p-2.5 text-sm font-bold   focus:outline-none"
+                    className="w-full rounded-none border-2 p-2.5 text-sm font-bold focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-black ">
+                <label className="mb-1 block text-xs font-black">
                   শিক্ষা প্রতিষ্ঠান
                 </label>
                 <input
@@ -909,12 +1017,12 @@ const handleOpenSubjectAccess = (studentObj) => {
                   value={editStInstitution}
                   onChange={(e) => setEditStInstitution(e.target.value)}
                   placeholder="কলেজ বা স্কুলের নাম"
-                  className="w-full rounded-none border-2   p-2.5 text-sm font-bold   focus:outline-none"
+                  className="w-full rounded-none border-2 p-2.5 text-sm font-bold focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-black ">
+                <label className="mb-1 block text-xs font-black">
                   মোবাইল নম্বর
                 </label>
                 <input
@@ -922,22 +1030,22 @@ const handleOpenSubjectAccess = (studentObj) => {
                   value={editStPhone}
                   onChange={(e) => setEditStPhone(e.target.value)}
                   placeholder="017XXXXXXXX"
-                  className="w-full rounded-none border-2   p-2.5 text-sm font-bold   focus:outline-none"
+                  className="w-full rounded-none border-2 p-2.5 text-sm font-bold focus:outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 bg-transparent">
+              <div className="flex justify-end gap-2 bg-transparent pt-3">
                 <button
                   type="button"
                   onClick={() => setEditingStudent(null)}
-                  className="rounded-none border   px-2 py-2 text-xs font-black  transition   sm:text-sm"
+                  className="rounded-none border px-2 py-2 text-sm text-xs font-black transition"
                 >
                   বাতিল
                 </button>
-                <button style={{  }} 
+                <button
                   type="submit"
                   disabled={isSaving}
-                  className="   ! hover:! ] px-2.5 py-2 font-black transition sm: transition-all duration-200 focus:! shadow-xs border-0 active:! rounded-xl"
+                  className="btn btn-sm btn-primary rounded-xl border-0 px-2.5 py-2 font-black text-white shadow-sm shadow-xs transition transition-all duration-200"
                 >
                   {isSaving ? "সেভ হচ্ছে..." : "💾 আপডেট সেভ করুন"}
                 </button>
@@ -949,85 +1057,136 @@ const handleOpenSubjectAccess = (studentObj) => {
 
       {/* MODAL: বিষয় অ্যাক্সেস নিয়ন্ত্রণ */}
       {accessStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center  p-3 text-left backdrop-blur-xs bg-transparent">
-          <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border-2  shadow-2xl bg-transparent">
-            <div className="flex items-center justify-between  px-2.5 py-2  bg-transparent">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-transparent p-3 text-left backdrop-blur-xs">
+          <div className="bg-base-100 border-primary/15 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border-2 shadow-2xl shadow-sm">
+            <div className="flex items-center justify-between bg-transparent px-2.5 py-2">
               <div>
                 <h3 className="text-base font-black">
                   🔐 বিষয় অ্যাক্সেস নিয়ন্ত্রণ — {accessStudent.name || "শিক্ষার্থী"}
                 </h3>
-                <p className="mt-0.5 text-xs ">
+                <p className="mt-0.5 text-xs">
                   শ্রেণি/ট্র্যাক: {accessStudent.studentClass || "নির্ধারিত নয়"}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setAccessStudent(null)}
-                className="px-2 text-sm font-black  "
+                className="px-2 text-sm font-black"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-1.5 p-2 bg-transparent">
+            <div className="space-y-1.5 bg-transparent p-2">
               {/* MULTI_TRACK_MODAL_PANEL */}
-            <div className="mb-3 rounded-xl border   p-3 space-y-2">
-              <div className="text-xs font-black ">✨ একসাথে একাধিক Class, Admission ও Job সেকশন পারমিশন দিন:</div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-bold  mr-1">Class:</span>
-                {[
-    "প্রথম শ্রেণি",
-    "দ্বিতীয় শ্রেণি",
-    "তৃতীয় শ্রেণি",
-    "চতুর্থ শ্রেণি",
-    "পঞ্চম শ্রেণি",
-    "ষষ্ঠ শ্রেণি",
-    "সপ্তম শ্রেণি",
-    "অষ্টম শ্রেণি",
-    "নবম-দশম (বিজ্ঞান)",
-    "নবম-দশম (মানবিক)",
-    "নবম-দশম (ব্যবসায় শিক্ষা)",
-    "নবম-দশম (সকল বিভাগ)",
-    "একাদশ-দ্বাদশ (বিজ্ঞান)",
-    "একাদশ-দ্বাদশ (মানবিক)",
-    "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)",
-    "একাদশ-দ্বাদশ (সকল বিভাগ)"
-  ].map((cid) => (
-                  <label key={cid} className="inline-flex cursor-pointer items-center gap-1 rounded-lg border   px-2 py-0.5 text-[11px] font-bold ">
-                    <input type="checkbox" checked={modalClasses.includes(cid)} onChange={() => setModalClasses((prev) => prev.includes(cid) ? prev.filter((x) => x !== cid) : [...prev, cid])} />
-                    <span>{cid}</span>
-                  </label>
-                ))}
+              <div className="mb-3 space-y-2 rounded-xl border p-3">
+                <div className="text-xs font-black">
+                  ✨ একসাথে একাধিক Class, Admission ও Job সেকশন পারমিশন দিন:
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-[11px] font-bold">Class:</span>
+                  {[
+                    "প্রথম শ্রেণি",
+                    "দ্বিতীয় শ্রেণি",
+                    "তৃতীয় শ্রেণি",
+                    "চতুর্থ শ্রেণি",
+                    "পঞ্চম শ্রেণি",
+                    "ষষ্ঠ শ্রেণি",
+                    "সপ্তম শ্রেণি",
+                    "অষ্টম শ্রেণি",
+                    "নবম-দশম (বিজ্ঞান)",
+                    "নবম-দশম (মানবিক)",
+                    "নবম-দশম (ব্যবসায় শিক্ষা)",
+                    "নবম-দশম (সকল বিভাগ)",
+                    "একাদশ-দ্বাদশ (বিজ্ঞান)",
+                    "একাদশ-দ্বাদশ (মানবিক)",
+                    "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)",
+                    "একাদশ-দ্বাদশ (সকল বিভাগ)",
+                  ].map((cid) => (
+                    <label
+                      key={cid}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-bold"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={modalClasses.includes(cid)}
+                        onChange={() =>
+                          setModalClasses((prev) =>
+                            prev.includes(cid)
+                              ? prev.filter((x) => x !== cid)
+                              : [...prev, cid],
+                          )
+                        }
+                      />
+                      <span>{cid}</span>
+                    </label>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-[11px] font-bold">Admission:</span>
+                  {[
+                    { id: "university", l: "University" },
+                    { id: "engineering", l: "Engineering" },
+                    { id: "medical", l: "Medical" },
+                  ].map((a) => (
+                    <label
+                      key={a.id}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-bold"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={modalAdmissions.includes(a.id)}
+                        onChange={() =>
+                          setModalAdmissions((prev) =>
+                            prev.includes(a.id)
+                              ? prev.filter((x) => x !== a.id)
+                              : [...prev, a.id],
+                          )
+                        }
+                      />
+                      <span>{a.l}</span>
+                    </label>
+                  ))}
+                  <span className="mr-1 ml-2 text-[11px] font-bold">Job:</span>
+                  {[
+                    { id: "bcs", l: "BCS" },
+                    { id: "bank", l: "Bank" },
+                    { id: "ntrca", l: "NTRCA" },
+                    { id: "primary", l: "Primary" },
+                    { id: "other-job", l: "Other" },
+                  ].map((j) => (
+                    <label
+                      key={j.id}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-bold"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={modalJobs.includes(j.id)}
+                        onChange={() =>
+                          setModalJobs((prev) =>
+                            prev.includes(j.id)
+                              ? prev.filter((x) => x !== j.id)
+                              : [...prev, j.id],
+                          )
+                        }
+                      />
+                      <span>{j.l}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-bold  mr-1">Admission:</span>
-                {[{id:"university",l:"University"},{id:"engineering",l:"Engineering"},{id:"medical",l:"Medical"}].map((a) => (
-                  <label key={a.id} className="inline-flex cursor-pointer items-center gap-1 rounded-lg border   px-2 py-0.5 text-[11px] font-bold ">
-                    <input type="checkbox" checked={modalAdmissions.includes(a.id)} onChange={() => setModalAdmissions((prev) => prev.includes(a.id) ? prev.filter((x) => x !== a.id) : [...prev, a.id])} />
-                    <span>{a.l}</span>
-                  </label>
-                ))}
-                <span className="text-[11px] font-bold  ml-2 mr-1">Job:</span>
-                {[{id:"bcs",l:"BCS"},{id:"bank",l:"Bank"},{id:"ntrca",l:"NTRCA"},{id:"primary",l:"Primary"},{id:"other-job",l:"Other"}].map((j) => (
-                  <label key={j.id} className="inline-flex cursor-pointer items-center gap-1 rounded-lg border   px-2 py-0.5 text-[11px] font-bold ">
-                    <input type="checkbox" checked={modalJobs.includes(j.id)} onChange={() => setModalJobs((prev) => prev.includes(j.id) ? prev.filter((x) => x !== j.id) : [...prev, j.id])} />
-                    <span>{j.l}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-            <p className="text-xs font-bold ">
+              <p className="text-xs font-bold">
                 নিচের যে যে বিষয়ে টিক দেবেন, এই শিক্ষার্থী শুধুমাত্র সেই বিষয়গুলোই
                 দেখতে ও পরীক্ষা দিতে পারবে।
               </p>
 
-              <div className="mt-1.5 grid grid-cols-1 gap-1.5 pt-3 text-left md:grid-cols-12 bg-transparent">
+              <div className="mt-1.5 grid grid-cols-1 gap-1.5 bg-transparent pt-3 text-left md:grid-cols-12">
                 {/* বাম পাশে: Class / Job Section Sidebar */}
-                <div className="space-y-1.5 rounded-xl border  p-2.5 md:col-span-4 bg-transparent">
-                  <div className="pb-1.5 text-[11px] font-black  bg-transparent">
+                <div className="space-y-1.5 rounded-xl border bg-transparent p-2.5 md:col-span-4">
+                  <div className="bg-transparent pb-1.5 text-[11px] font-black">
                     📂 শ্রেণি / জব সেকশন
                   </div>
-                  <div className="flex max-h-64 flex-col gap-1 overflow-y-auto pr-1 bg-transparent">
+                  <div className="flex max-h-64 flex-col gap-1 overflow-y-auto bg-transparent pr-1">
                     {(() => {
                       const { uniqueCats, effectiveFilter } =
                         getFilteredAccessSubjects(subjects, accessStudent);
@@ -1039,8 +1198,8 @@ const handleOpenSubjectAccess = (studentObj) => {
                             className={
                               "w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[11px] font-black transition " +
                               (effectiveFilter === "all"
-                                ? "  border    shadow-2xs"
-                                : "  ")
+                                ? " border shadow-2xs"
+                                : " ")
                             }
                           >
                             🌐 সব শ্রেণি ও জব ({subjects.length})
@@ -1056,9 +1215,7 @@ const handleOpenSubjectAccess = (studentObj) => {
                                 onClick={() => setAccessClassFilter(catName)}
                                 className={
                                   "w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[11px] font-black transition " +
-                                  (isAct
-                                    ? "  shadow-2xs"
-                                    : "  ")
+                                  (isAct ? " shadow-2xs" : " ")
                                 }
                               >
                                 {isAct ? "▶ " : "• "}
@@ -1073,9 +1230,9 @@ const handleOpenSubjectAccess = (studentObj) => {
                 </div>
 
                 {/* ডান পাশে: সার্চ ও নির্বাচিত সেকশনের বিষয়সমূহ */}
-                <div className="flex flex-col space-y-2 md:col-span-8 bg-transparent">
+                <div className="flex flex-col space-y-2 bg-transparent md:col-span-8">
                   <div className="flex flex-wrap items-center justify-between gap-2 bg-transparent">
-                    <span className="text-[11px] font-black ">
+                    <span className="text-[11px] font-black">
                       📚 নির্বাচিত সেকশনের বিষয়সমূহ (
                       {
                         getFilteredAccessSubjects(subjects, accessStudent)
@@ -1088,42 +1245,92 @@ const handleOpenSubjectAccess = (studentObj) => {
                       value={accessSubSearch}
                       onChange={(e) => setAccessSubSearch(e.target.value)}
                       placeholder="🔍 বিষয় খুঁজুন..."
-                      className="w-full rounded-lg border   px-2.5 py-1 text-[11px] font-bold   focus:outline-none sm:w-48"
+                      className="w-48 w-full rounded-lg border px-2.5 py-1 text-[11px] font-bold focus:outline-none"
                     />
                   </div>
-                  <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto rounded-xl border  p-3 sm:grid-cols-2 bg-transparent">
+                  <div
+                    style={{
+                      backgroundColor: "#f8fafc",
+                      border: "1.5px solid rgba(0, 0, 128, 0.16)",
+                    }}
+                    className="grid max-h-64 grid-cols-1 grid-cols-2 gap-2 overflow-y-auto rounded-xl p-3"
+                  >
                     {getFilteredAccessSubjects(
                       subjects,
                       accessStudent,
-                    ).filtered.map((sub, idx) => {
+                    ).filtered.map((sub) => {
                       const isChecked = tempAllowedSubjects.includes(sub.id);
 
                       return (
                         <button
                           key={sub.id}
                           type="button"
-                          onClick={() => toggleStudentSubjectAccess(sub.id)}
-                          className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 text-left transition ${
-                            isChecked
-                              ? "   border   "
-                              : "   "
-                          }`}
+                          onClick={() =>
+                            setTempAllowedSubjects((prev) =>
+                              prev.includes(sub.id)
+                                ? prev.filter((id) => id !== sub.id)
+                                : [...prev, sub.id],
+                            )
+                          }
+                          style={{
+                            background: isChecked
+                              ? "linear-gradient(135deg, #000080 0%, #4338ca 100%)"
+                              : "#ffffff",
+                            color: isChecked ? "#ffffff" : "#000080",
+                            WebkitTextFillColor: isChecked
+                              ? "#ffffff"
+                              : "#000080",
+                            border: isChecked
+                              ? "1.5px solid #facc15"
+                              : "1.5px solid rgba(0, 0, 128, 0.2)",
+                            boxShadow: "0 2px 8px px rgba(0, 0, 128, 0.12)",
+                          }}
+                          className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-black transition"
                         >
-                          <div className="min-w-0 bg-transparent">
-                            <span className="block truncate text-xs font-black">
-                              {sub.title}
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span
+                              style={{
+                                backgroundColor: isChecked
+                                  ? "#10b981"
+                                  : "#ffffff",
+                                border: isChecked
+                                  ? "1.5px solid #ffffff"
+                                  : "1.5px solid #000080",
+                                color: "#ffffff",
+                                WebkitTextFillColor: "#ffffff",
+                              }}
+                              className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-[10px] font-black"
+                            >
+                              {isChecked ? "✓" : ""}
                             </span>
                             <span
-                              className={`block truncate text-[10px] ${
-                                isChecked ? "" : ""
-                              }`}
+                              style={{
+                                color: isChecked ? "#ffffff" : "#000080",
+                                WebkitTextFillColor: isChecked
+                                  ? "#ffffff"
+                                  : "#000080",
+                              }}
+                              className="truncate font-extrabold"
                             >
-                              {sub.targetClass || "সকল"}
+                              {sub.title || sub.name}
                             </span>
                           </div>
-                          <span className="shrink-0 text-xs font-black">
-                            {isChecked ? "✓" : "+"}
-                          </span>
+                          {sub.targetClass && (
+                            <span
+                              style={{
+                                backgroundColor: isChecked
+                                  ? "rgba(255,255,255,0.2)"
+                                  : "#eef2ff",
+                                color: isChecked ? "#fde047" : "#4338ca",
+                                WebkitTextFillColor: isChecked
+                                  ? "#fde047"
+                                  : "#4338ca",
+                              }}
+                              className="shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-bold"
+                            >
+                              {sub.targetClass}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -1131,11 +1338,11 @@ const handleOpenSubjectAccess = (studentObj) => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 bg-transparent">
+              <div className="flex items-center justify-end gap-2 bg-transparent pt-2">
                 <button
                   type="button"
                   onClick={() => setAccessStudent(null)}
-                  className="rounded-xl  px-2 py-2 text-xs font-bold "
+                  className="rounded-xl px-2 py-2 text-xs font-bold"
                 >
                   বাতিল
                 </button>
@@ -1143,7 +1350,7 @@ const handleOpenSubjectAccess = (studentObj) => {
                   type="button"
                   disabled={savingAccess}
                   onClick={handleSaveSubjectAccess}
-                  className=" px-2.5 py-2 font-black transition transition-all duration-200      shadow-xs border  rounded-xl text-xs"
+                  className="btn btn-xs btn-outline btn-primary rounded-lg rounded-xl border px-2.5 py-2 text-xs font-black font-extrabold shadow-xs transition transition-all duration-200"
                 >
                   {savingAccess ? "সেভ হচ্ছে..." : "💾 অ্যাক্সেস সেভ করুন"}
                 </button>

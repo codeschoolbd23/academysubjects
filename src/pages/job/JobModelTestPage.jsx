@@ -11,8 +11,12 @@ import Footer from "../../components/shared/Footer";
 
 const hasModelCatPermission = (sub, userData, allowedSet) => {
   if (allowedSet.has(sub.id)) return true;
-  const jobSectors = Array.isArray(userData?.sectionPermissions?.allowedJobSectors)
-    ? userData.sectionPermissions.allowedJobSectors.map((x) => String(x).toLowerCase())
+  const jobSectors = Array.isArray(
+    userData?.sectionPermissions?.allowedJobSectors,
+  )
+    ? userData.sectionPermissions.allowedJobSectors.map((x) =>
+        String(x).toLowerCase(),
+      )
     : [];
   if (jobSectors.length === 0) return false;
 
@@ -23,13 +27,17 @@ const hasModelCatPermission = (sub, userData, allowedSet) => {
   ).toLowerCase();
 
   return jobSectors.some((sec) => {
-    if (sec === "bcs") return subCls.includes("bcs") || subCls.includes("বিসিএস");
-    if (sec === "bank") return subCls.includes("bank") || subCls.includes("ব্যাংক");
-    if (sec === "ntrca") return subCls.includes("ntrca") || subCls.includes("নিবন্ধন");
-    if (sec === "primary") return subCls.includes("primary") || subCls.includes("প্রাইমারি");
+    if (sec === "bcs")
+      return subCls.includes("bcs") || subCls.includes("বিসিএস");
+    if (sec === "bank")
+      return subCls.includes("bank") || subCls.includes("ব্যাংক");
+    if (sec === "ntrca")
+      return subCls.includes("ntrca") || subCls.includes("নিবন্ধন");
+    if (sec === "primary")
+      return subCls.includes("primary") || subCls.includes("প্রাইমারি");
     return subCls.includes(sec);
   });
-}
+};
 
 export default function JobModelTestPage() {
   const navigate = useNavigate();
@@ -41,7 +49,9 @@ export default function JobModelTestPage() {
   const { category } = useParams();
   const location = useLocation();
   const defaultMarks = location.state?.defaultMarks || 100;
-  const activeCatKey = String(category || location.state?.category || "all").toLowerCase();
+  const activeCatKey = String(
+    category || location.state?.category || "all",
+  ).toLowerCase();
   const catBannerMap = {
     bcs: "বিসিএস (BCS)",
     bank: "ব্যাংক (Bank)",
@@ -61,28 +71,40 @@ export default function JobModelTestPage() {
     let unsubUserDoc = null;
 
     const updateJobPool = () => {
-
+      const allowedSet = new Set(currentAllowed);
       if (isAdm) {
         setPermittedCats(null);
       } else {
         const cats = new Set(
           Array.isArray(currentUserData?.sectionPermissions?.allowedJobSectors)
-            ? currentUserData.sectionPermissions.allowedJobSectors.map((x) => String(x).toLowerCase())
-            : []
+            ? currentUserData.sectionPermissions.allowedJobSectors.map((x) =>
+                String(x).toLowerCase(),
+              )
+            : [],
         );
         allSubjects.forEach((s) => {
           if (!allowedSet.has(s.id)) return;
-          const cls = (Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "")).toLowerCase();
+          const cls = (
+            Array.isArray(s.targetClasses)
+              ? s.targetClasses.join(" ")
+              : String(s.targetClass || "")
+          ).toLowerCase();
           if (cls.includes("bcs") || cls.includes("বিসিএস")) cats.add("bcs");
           if (cls.includes("bank") || cls.includes("ব্যাংক")) cats.add("bank");
-          if (cls.includes("ntrca") || cls.includes("নিবন্ধন")) cats.add("ntrca");
-          if (cls.includes("primary") || cls.includes("প্রাইমারি")) cats.add("primary");
-          if (cls.includes("govt") || cls.includes("other") || cls.includes("সরকারি")) cats.add("govt");
+          if (cls.includes("ntrca") || cls.includes("নিবন্ধন"))
+            cats.add("ntrca");
+          if (cls.includes("primary") || cls.includes("প্রাইমারি"))
+            cats.add("primary");
+          if (
+            cls.includes("govt") ||
+            cls.includes("other") ||
+            cls.includes("সরকারি")
+          )
+            cats.add("govt");
         });
         setPermittedCats(Array.from(cats));
       }
 
-      const allowedSet = new Set(currentAllowed);
       const subMap = new Map();
       allSubjects.forEach((s) => {
         const cls = Array.isArray(s.targetClasses)
@@ -98,12 +120,7 @@ export default function JobModelTestPage() {
         if (
           isJob &&
           (isAdm ||
-            hasModelCatPermission(
-              s,
-              currentUserData,
-              allowedSet,
-              allSubjects,
-            ) )
+            hasModelCatPermission(s, currentUserData, allowedSet, allSubjects))
         ) {
           subMap.set(s.id, s.title || "");
         }
@@ -146,7 +163,7 @@ export default function JobModelTestPage() {
       allQuizzes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       updateJobPool();
     });
-  return () => {
+    return () => {
       unsubAuth();
       if (unsubUserDoc) unsubUserDoc();
       unsubSub();
@@ -154,38 +171,48 @@ export default function JobModelTestPage() {
     };
   }, [navigate]);
   return (
-    <div className="min-h-screen pb-20 text-left font-sans rounded-none shadow-none border-0 bg-transparent">
+    <div className="min-h-screen rounded-none border-0 bg-transparent pb-20 text-left font-sans shadow-none">
       {/* ১. জব মডেল টেস্ট স্মার্ট টপ হেডার */}
       {/* ১. জব মডেল টেস্ট স্মার্ট রেসপন্সিভ টপ হেডার */}
       {/* ১. জব মডেল টেস্ট স্মার্ট রেসপন্সিভ টপ হেডার (মোবাইলে থ্রি-লাইন মেনুসহ) */}
       {/* ২. হিরো ব্যানার */}
-      <div className="w-full bg-linear- ]  rounded-none shadow-none border-0 bg-transparent">
-        <div className="max-w-full w-full mx-auto px-3.5 sm:px-2.5 py-2 sm:py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-0.5.5 rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
-          <div className="min-w-0 text-left rounded-none shadow-none border-0 bg-transparent">
-            <div className="flex items-center gap-0.5 mb-1 rounded-none shadow-none border-0 bg-transparent">
-              <span className="inline-block    text-[10px] font-semibold px-2 py-0.5 tracking-wider uppercase">
+      <div
+        style={{
+          background:
+            "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+        }}
+        className="w-full border-b-2 border-amber-400 text-white shadow-md"
+      >
+        <div className="gap-0.5.5 hover: mx-auto flex w-full max-w-full flex-col justify-between rounded-none border-0 bg-transparent px-3.5 py-2 shadow-none transition-all duration-200 sm:flex-row sm:items-center sm:px-2.5 sm:py-2">
+          <div className="min-w-0 rounded-none border-0 bg-transparent text-left shadow-none">
+            <div className="mb-1 flex items-center gap-0.5 rounded-none border-0 bg-transparent shadow-none">
+              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black uppercase">
                 লাইভ মডেল হল
               </span>
-              <span className="  -200   text-[10px] font-semibold px-2 py-0.5">
+              <span className="badge badge-outline badge-xs sm:badge-sm border-white/40 font-black text-white">
                 {defaultMarks} নম্বরের পরীক্ষা
               </span>
             </div>
             <h1
               style={{ fontSize: "20px", lineHeight: "1.3", margin: 0 }}
-              className="font-semibold  tracking-tight"
+              className="font-semibold tracking-tight"
             >
               {dynamicBannerTitle}
             </h1>
           </div>
 
-          <div className="flex items-center gap-0.5 shrink-0 rounded-none shadow-none border-0 bg-transparent">
-            <div className="/10 -400/50 px-3 py-1.5 text-center rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-              <span className="block text-[10px] font-bold ">MCQ</span>
-              <span className="block text-sm font-semibold ">{defaultMarks}</span>
+          <div className="flex shrink-0 items-center gap-0.5 rounded-none border-0 bg-transparent shadow-none">
+            <div className="rounded-2xl border border-amber-400/60 bg-white/10 px-3.5 py-1.5 text-center backdrop-blur-xs">
+              <span className="block text-[10px] font-bold">MCQ</span>
+              <span className="block text-sm font-semibold">
+                {defaultMarks}
+              </span>
             </div>
-            <div className="/10 -400/50 px-3 py-1.5 text-center rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-              <span className="block text-[10px] font-bold ">মিনিট</span>
-              <span className="block text-sm font-semibold ">{defaultMarks === 200 ? 100 : 50}</span>
+            <div className="rounded-2xl border border-amber-400/60 bg-white/10 px-3.5 py-1.5 text-center backdrop-blur-xs">
+              <span className="block text-[10px] font-bold">মিনিট</span>
+              <span className="block text-sm font-semibold">
+                {defaultMarks === 200 ? 100 : 50}
+              </span>
             </div>
           </div>
         </div>
@@ -193,7 +220,7 @@ export default function JobModelTestPage() {
 
       {/* ৩. ১০০ ও ২০০ নম্বর পূর্ণাঙ্গ মডেল টেস্ট সেকশন */}
       {/* ৩. ১০০ ও ২০০ নম্বর পূর্ণাঙ্গ মডেল টেস্ট সেকশন */}
-      <main className="max-w-full w-full sm: m-0 p-0.5 bg-transparent">
+      <main className="sm: m-0 w-full max-w-full bg-transparent p-0.5">
         <JobFullModelTestSection
           allQuestions={jobQuestions}
           selectedCategory={activeCatKey}

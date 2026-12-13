@@ -12,49 +12,152 @@ const TRACK_DATA = {
       { id: "c6", name: "ষষ্ঠ শ্রেণি (CLASS 6)", match: "ষষ্ঠ", fee: "৳২৪৯" },
       { id: "c7", name: "সপ্তম শ্রেণি (CLASS 7)", match: "সপ্তম", fee: "৳২৪৯" },
       { id: "c8", name: "অষ্টম শ্রেণি (CLASS 8)", match: "অষ্টম", fee: "৳২৪৯" },
-      { id: "c9", name: "নবম-দশম (বিজ্ঞান)", match: "নবম-দশম (বিজ্ঞান)", fee: "৳২৯৯" },
-      { id: "c10", name: "নবম-দশম (মানবিক)", match: "নবম-দশম (মানবিক)", fee: "৳২৯৯" },
-      { id: "c11", name: "নবম-দশম (ব্যবসায়)", match: "নবম-দশম (ব্যবসায়", fee: "৳২৯৯" },
-      { id: "c12", name: "একাদশ-দ্বাদশ (বিজ্ঞান)", match: "একাদশ-দ্বাদশ (বিজ্ঞান)", fee: "৳২৯৯" },
-      { id: "c13", name: "একাদশ-দ্বাদশ (মানবিক)", match: "একাদশ-দ্বাদশ (মানবিক)", fee: "৳২৯৯" },
-      { id: "c14", name: "একাদশ-দ্বাদশ (ব্যবসায়)", match: "একাদশ-দ্বাদশ (ব্যবসায়", fee: "৳২৯৯" }
+      {
+        id: "c9",
+        name: "নবম-দশম (বিজ্ঞান)",
+        match: "নবম-দশম (বিজ্ঞান)",
+        fee: "৳২৯৯",
+      },
+      {
+        id: "c10",
+        name: "নবম-দশম (মানবিক)",
+        match: "নবম-দশম (মানবিক)",
+        fee: "৳২৯৯",
+      },
+      {
+        id: "c11",
+        name: "নবম-দশম (ব্যবসায়)",
+        match: "নবম-দশম (ব্যবসায়",
+        fee: "৳২৯৯",
+      },
+      {
+        id: "c12",
+        name: "একাদশ-দ্বাদশ (বিজ্ঞান)",
+        match: "একাদশ-দ্বাদশ (বিজ্ঞান)",
+        fee: "৳২৯৯",
+      },
+      {
+        id: "c13",
+        name: "একাদশ-দ্বাদশ (মানবিক)",
+        match: "একাদশ-দ্বাদশ (মানবিক)",
+        fee: "৳২৯৯",
+      },
+      {
+        id: "c14",
+        name: "একাদশ-দ্বাদশ (ব্যবসায়)",
+        match: "একাদশ-দ্বাদশ (ব্যবসায়",
+        fee: "৳২৯৯",
+      },
     ],
     features: [
-      { icon: "📝", title: "অধ্যায়ভিত্তিক MCQ কুইজ", desc: "প্রতিটি বিষয়ের অধ্যায়ভিত্তিক মডেল টেস্ট ও ব্যাখ্যাসহ উত্তরপত্র।" },
-      { icon: "📄", title: "স্মার্ট লেকচার শিট পিডিএফ", desc: "সহজ ভাষায় সাজানো পিডিএফ হ্যান্ডনোট ও সাজেশন।" },
-      { icon: "▶️", title: "ভিডিও ও অ্যানিমেটেড ক্লাস", desc: "জটিল টপিক বোঝার জন্য রেকর্ডেড ও অ্যানিমেশন ক্লাস।" },
-      { icon: "🏆", title: "লিডারবোর্ড ও সনদপত্র", desc: "নিজ শ্রেণির মেধাতালিকা ও তাৎক্ষণিক ডিজিটাল সার্টিফিকেট।" }
-    ]
+      {
+        icon: "📝",
+        title: "অধ্যায়ভিত্তিক MCQ কুইজ",
+        desc: "প্রতিটি বিষয়ের অধ্যায়ভিত্তিক মডেল টেস্ট ও ব্যাখ্যাসহ উত্তরপত্র।",
+      },
+      {
+        icon: "📄",
+        title: "স্মার্ট লেকচার শিট পিডিএফ",
+        desc: "সহজ ভাষায় সাজানো পিডিএফ হ্যান্ডনোট ও সাজেশন।",
+      },
+      {
+        icon: "▶️",
+        title: "ভিডিও ও অ্যানিমেটেড ক্লাস",
+        desc: "জটিল টপিক বোঝার জন্য রেকর্ডেড ও অ্যানিমেশন ক্লাস।",
+      },
+      {
+        icon: "🏆",
+        title: "লিডারবোর্ড ও সনদপত্র",
+        desc: "নিজ শ্রেণির মেধাতালিকা ও তাৎক্ষণিক ডিজিটাল সার্টিফিকেট।",
+      },
+    ],
   },
   admission: {
     label: "🏛️ ভর্তি পরীক্ষা (ADMISSION)",
     items: [
-      { id: "univ", name: "বিশ্ববিদ্যালয় (UNIVERSITY A/B/C/GST)", match: "university", fee: "৳৩৯৯" },
-      { id: "med", name: "মেডিকেল ও ডেন্টাল (MEDICAL)", match: "medical", fee: "৳৩৯৯" },
-      { id: "eng", name: "ইঞ্জিনিয়ারিং (BUET/CKRUET)", match: "engineering", fee: "৳৩৯৯" }
+      {
+        id: "univ",
+        name: "বিশ্ববিদ্যালয় (UNIVERSITY A/B/C/GST)",
+        match: "university",
+        fee: "৳৩৯৯",
+      },
+      {
+        id: "med",
+        name: "মেডিকেল ও ডেন্টাল (MEDICAL)",
+        match: "medical",
+        fee: "৳৩৯৯",
+      },
+      {
+        id: "eng",
+        name: "ইঞ্জিনিয়ারিং (BUET/CKRUET)",
+        match: "engineering",
+        fee: "৳৩৯৯",
+      },
     ],
     features: [
-      { icon: "🎯", title: "ভর্তি মানবণ্টন মডেল টেস্ট", desc: "ঢাবি, GST, মেডিকেল ও ইঞ্জিনিয়ারিং নেগেটিভ মার্কিংসহ পরীক্ষা।" },
-      { icon: "📖", title: "বিগত বছরের প্রশ্নব্যাংক", desc: "বিগত ১০ বছরের ভর্তি পরীক্ষার প্রশ্ন ও শর্টকাট সমাধান।" },
-      { icon: "⚡", title: "স্পেশাল ক্র্যাশ লেকচার শিট", desc: "গুরুত্বপূর্ণ সূত্র, ট্রিকস ও অধ্যায়ভিত্তিক PDF সাজেশন।" },
-      { icon: "📊", title: "জাতীয় মেরিট পজিশন", desc: "সকল পরীক্ষার্থীর মধ্যে নিজের মেধাস্থান যাচাই।" }
-    ]
+      {
+        icon: "🎯",
+        title: "ভর্তি মানবণ্টন মডেল টেস্ট",
+        desc: "ঢাবি, GST, মেডিকেল ও ইঞ্জিনিয়ারিং নেগেটিভ মার্কিংসহ পরীক্ষা।",
+      },
+      {
+        icon: "📖",
+        title: "বিগত বছরের প্রশ্নব্যাংক",
+        desc: "বিগত ১০ বছরের ভর্তি পরীক্ষার প্রশ্ন ও শর্টকাট সমাধান।",
+      },
+      {
+        icon: "⚡",
+        title: "স্পেশাল ক্র্যাশ লেকচার শিট",
+        desc: "গুরুত্বপূর্ণ সূত্র, ট্রিকস ও অধ্যায়ভিত্তিক PDF সাজেশন।",
+      },
+      {
+        icon: "📊",
+        title: "জাতীয় মেরিট পজিশন",
+        desc: "সকল পরীক্ষার্থীর মধ্যে নিজের মেধাস্থান যাচাই।",
+      },
+    ],
   },
   job: {
     label: "💼 চাকরি প্রস্তুতি (JOB)",
     items: [
       { id: "bcs", name: "বিসিএস প্রিলি (BCS)", match: "bcs", fee: "৳৩৯৯" },
       { id: "bank", name: "ব্যাংক জব (BANK)", match: "bank", fee: "৳৩৪৯" },
-      { id: "primary", name: "প্রাইমারি শিক্ষক (PRIMARY)", match: "primary", fee: "৳২৯৯" },
-      { id: "ntrca", name: "শিক্ষক নিবন্ধন (NTRCA)", match: "ntrca", fee: "৳২৯৯" }
+      {
+        id: "primary",
+        name: "প্রাইমারি শিক্ষক (PRIMARY)",
+        match: "primary",
+        fee: "৳২৯৯",
+      },
+      {
+        id: "ntrca",
+        name: "শিক্ষক নিবন্ধন (NTRCA)",
+        match: "ntrca",
+        fee: "৳২৯৯",
+      },
     ],
     features: [
-      { icon: "📋", title: "২০০ নম্বরের পূর্ণাঙ্গ মডেল টেস্ট", desc: "বিসিএস, ব্যাংক, NTRCA ও প্রাইমারি সিলেবাস অনুযায়ী পরীক্ষা।" },
-      { icon: "🌐", title: "সাম্প্রতিক জিকে ও ডাইজেস্ট", desc: "বাংলাদেশ ও আন্তর্জাতিক বিষয়াবলির আপডেট লেকচার শিট।" },
-      { icon: "📢", title: "চাকরির সার্কুলার ও আবেদন", desc: "সকল সরকারি ও বেসরকারি নিয়োগ বিজ্ঞপ্তির সরাসরি আপডেট।" },
-      { icon: "🔍", title: "ভুল উত্তর বিশ্লেষণ ও পিডিএফ", desc: "প্রতিটি মডেল টেস্টের প্রশ্নপত্র ডাউনলোড ও ফলাফল চার্ট।" }
-    ]
-  }
+      {
+        icon: "📋",
+        title: "২০০ নম্বরের পূর্ণাঙ্গ মডেল টেস্ট",
+        desc: "বিসিএস, ব্যাংক, NTRCA ও প্রাইমারি সিলেবাস অনুযায়ী পরীক্ষা।",
+      },
+      {
+        icon: "🌐",
+        title: "সাম্প্রতিক জিকে ও ডাইজেস্ট",
+        desc: "বাংলাদেশ ও আন্তর্জাতিক বিষয়াবলির আপডেট লেকচার শিট।",
+      },
+      {
+        icon: "📢",
+        title: "চাকরির সার্কুলার ও আবেদন",
+        desc: "সকল সরকারি ও বেসরকারি নিয়োগ বিজ্ঞপ্তির সরাসরি আপডেট।",
+      },
+      {
+        icon: "🔍",
+        title: "ভুল উত্তর বিশ্লেষণ ও পিডিএফ",
+        desc: "প্রতিটি মডেল টেস্টের প্রশ্নপত্র ডাউনলোড ও ফলাফল চার্ট।",
+      },
+    ],
+  },
 };
 
 function getFreeCardMotionImage(idx) {
@@ -77,7 +180,7 @@ function getFreeCardMotionImage(idx) {
         <rect width="420" height="165" fill="url(#fBg)"/>
         <circle cx="368" cy="26" r="65" fill="${accent}" fill-opacity="0.16"/>
         ${inner}
-      </svg>`
+      </svg>`,
     );
 
   if (idx === 0) {
@@ -111,8 +214,8 @@ function getFreeCardMotionImage(idx) {
           <g transform="translate(66, 52)">
             <g>
               <animateTransform attributeName="transform" type="rotate" values="-10 0 0; 10 0 0; -10 0 0" dur="1.8s" repeatCount="indefinite"/>
-              <polygon points="-22,-8 8,-22 8,22 -22,8" fill="url(#fGold)" stroke="#ffffff" stroke-width="1.2"/>
-              <rect x="-29" y="-6" width="8" height="14" rx="3" fill="#ffffff"/>
+              <polygon points="2,-8 8,-22 8,22 2,8" fill="url(#fGold)" stroke="#ffffff" stroke-width="1.2"/>
+              <rect x="9" y="-6" width="8" height="14" rx="3" fill="#ffffff"/>
               <path d="M15 -11 Q25 0 15 11" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
               <path d="M22 -17 Q35 0 22 17" fill="none" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
             </g>
@@ -120,7 +223,7 @@ function getFreeCardMotionImage(idx) {
           <rect x="18" y="92" width="106" height="20" rx="10" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1"/>
           <text x="71" y="105" font-family="sans-serif" font-size="8.5" font-weight="900" fill="#ffffff" text-anchor="middle">LIVE CIRCULAR</text>
         </g>
-      </g>`
+      </g>`,
     );
   }
 
@@ -149,7 +252,7 @@ function getFreeCardMotionImage(idx) {
           <rect x="16" y="78" width="100" height="22" rx="11" fill="#d611d0"/>
           <text x="66" y="92" font-family="sans-serif" font-size="8" font-weight="900" fill="#ffffff" text-anchor="middle">PDF &amp; NOTES VAULT</text>
         </g>
-      </g>`
+      </g>`,
     );
   }
 
@@ -236,8 +339,8 @@ function getFreeCardMotionImage(idx) {
       <!-- ????? ????? ?????? ???? (Center Spine) -->
       <line x1="98" y1="6" x2="98" y2="120" stroke="#475569" stroke-width="2.6"/>
     </g>
-  </g>`
-);
+  </g>`,
+  );
 }
 
 export default function PublicDefaultHomePage() {
@@ -247,11 +350,15 @@ export default function PublicDefaultHomePage() {
   const [selectedItem, setSelectedItem] = useState(TRACK_DATA.class.items[8]);
   const [enrollModalOpen, setEnrollModalOpen] = useState(false);
   const [enrollTrack, setEnrollTrack] = useState("class");
-  const [enrollTarget, setEnrollTarget] = useState(TRACK_DATA.class.items[8].name);
+  const [enrollTarget, setEnrollTarget] = useState(
+    TRACK_DATA.class.items[8].name,
+  );
 
   useEffect(() => {
     getDocs(collection(db, "subjects"))
-      .then((snap) => setSubjects(snap.docs.map((d) => ({ id: d.id, ...d.data() }))))
+      .then((snap) =>
+        setSubjects(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      )
       .catch(() => setSubjects([]));
   }, []);
 
@@ -268,58 +375,108 @@ export default function PublicDefaultHomePage() {
 
   const confirmEnrollRedirect = () => {
     try {
-      localStorage.setItem("medhapulse_pending_enroll", JSON.stringify({ track: enrollTrack, course: enrollTarget }));
+      localStorage.setItem(
+        "medhapulse_pending_enroll",
+        JSON.stringify({ track: enrollTrack, course: enrollTarget }),
+      );
     } catch {}
     setEnrollModalOpen(false);
     navigate("/login");
   };
 
   const currentTrackObj = TRACK_DATA[activeTrack];
-  const selLabelLower = String(selectedItem?.name || selectedItem?.match || "").normalize("NFC").toLowerCase();
+  const selLabelLower = String(selectedItem?.name || selectedItem?.match || "")
+    .normalize("NFC")
+    .toLowerCase();
   const isClass6To10 =
     activeTrack === "class" &&
     /(class\s*(6|7|8|9|10)\b|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম)/.test(selLabelLower) &&
     !/(11|12|একাদশ|দ্বাদশ)/.test(selLabelLower);
   const matchedSubjects = subjects.filter((s) => {
-    const sc = (Array.isArray(s.targetClasses) ? s.targetClasses.join(" ") : String(s.targetClass || "")).toLowerCase();
+    const sc = (
+      Array.isArray(s.targetClasses)
+        ? s.targetClasses.join(" ")
+        : String(s.targetClass || "")
+    ).toLowerCase();
     return sc.includes(String(selectedItem?.match || "").toLowerCase());
   });
 
   const freeResources = [
-    { icon: "📢", title: "নিয়োগ বিজ্ঞপ্তি", desc: "সরকারি ও বেসরকারি চাকরির সর্বশেষ সার্কুলার", path: "/job/circulars" },
-    { icon: "🗄️", title: "স্টাডি লকার", desc: "নোটস, PDF ও শিট সংরক্ষণ করুন", path: "/locker" },
-    { icon: "📚", title: "NCTB পাঠ্যবই", desc: "ষষ্ঠ থেকে দ্বাদশ শ্রেণির বোর্ড বই PDF", path: "/books" }
+    {
+      icon: "📢",
+      title: "নিয়োগ বিজ্ঞপ্তি",
+      desc: "সরকারি ও বেসরকারি চাকরির সর্বশেষ সার্কুলার",
+      path: "/job/circulars",
+    },
+    {
+      icon: "🗄️",
+      title: "স্টাডি লকার",
+      desc: "নোটস, PDF ও শিট সংরক্ষণ করুন",
+      path: "/locker",
+    },
+    {
+      icon: "📚",
+      title: "NCTB পাঠ্যবই",
+      desc: "ষষ্ঠ থেকে দ্বাদশ শ্রেণির বোর্ড বই PDF",
+      path: "/books",
+    },
   ];
 
   return (
     <div className="flex min-h-screen flex-col bg-transparent">
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-12 text-left">
-      <SceneryBannerSlider actionLabel="⚡ কোর্স দেখুন" actionPath="/profile/payment" />
+        <SceneryBannerSlider
+          actionLabel="⚡ কোর্স দেখুন"
+          actionPath="/profile/payment"
+        />
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="text-sm font-black uppercase">✨ ডিফল্ট ফ্রি সেবাসমূহ (FREE ACCESS)</div>
-          <button type="button" onClick={() => openEnrollModal()} className="!rounded-full h-9 px-5 text-xs font-black uppercase">
+          <div className="text-sm font-black uppercase">
+            ✨ ডিফল্ট ফ্রি সেবাসমূহ (FREE ACCESS)
+          </div>
+          <button
+            type="button"
+            onClick={() => openEnrollModal()}
+            className="btn btn-sm btn-primary rounded-full px-5 text-xs font-black text-white uppercase shadow-sm"
+          >
             🎓 COURSE ENROLL (এনরোল করুন)
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 grid-cols-3 gap-4">
           {freeResources.map((item, idx) => (
-            <div key={idx} className="rounded-2xl p-5 flex flex-col justify-between">
+            <div
+              key={idx}
+              className="card border-primary/15 bg-base-100 flex flex-col justify-between rounded-2xl border p-4 shadow-md"
+            >
               <div>
                 <div className="relative mb-3 h-32 w-full overflow-hidden rounded-xl border border-indigo-900/15 shadow-xs">
-                <img src={getFreeCardMotionImage(idx)} alt={item.title} className="h-full w-full object-cover" />
-                <span
-                  style={{ backgroundColor: "#059669", color: "#ffffff", WebkitTextFillColor: "#ffffff" }}
-                  className="absolute top-2 right-2 rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase shadow-sm"
-                >
-                  FREE
-                </span>
-              </div>
-                <div className="mt-2.5 text-base font-black uppercase">{item.title}</div>
+                  <img
+                    src={getFreeCardMotionImage(idx)}
+                    alt={item.title}
+                    className="h-full w-full object-cover"
+                  />
+                  <span
+                    style={{
+                      backgroundColor: "#059669",
+                      color: "#ffffff",
+                      WebkitTextFillColor: "#ffffff",
+                    }}
+                    className="absolute top-2 right-2 rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase shadow-sm"
+                  >
+                    FREE
+                  </span>
+                </div>
+                <div className="mt-2.5 text-base font-black uppercase">
+                  {item.title}
+                </div>
                 <p className="mt-1 text-xs opacity-80">{item.desc}</p>
               </div>
               <div className="mt-4">
-                <button type="button" onClick={() => navigate(item.path)} className="!rounded-full h-9 px-4 text-xs font-black uppercase">
+                <button
+                  type="button"
+                  onClick={() => navigate(item.path)}
+                  className="btn btn-sm btn-outline btn-primary rounded-full px-4 text-xs font-black uppercase"
+                >
                   ফ্রি প্রবেশ করুন →
                 </button>
               </div>
@@ -327,11 +484,16 @@ export default function PublicDefaultHomePage() {
           ))}
         </div>
 
-        <div className="mt-10 rounded-2xl p-5 sm:p-6">
+        <div className="mt-10 rounded-2xl p-5 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-base font-black uppercase sm:text-lg">📚 কোর্স ও শ্রেণি নির্বাচন করুন</div>
-              <p className="mt-0.5 text-xs opacity-80">যেকোনো ক্লাস বা কোর্সে ক্লিক করে সেই কোর্সের সব ফিচার ও বিষয়সমূহ দেখুন এবং এনরোল করুন।</p>
+              <div className="text-base text-lg font-black uppercase">
+                📚 কোর্স ও শ্রেণি নির্বাচন করুন
+              </div>
+              <p className="mt-0.5 text-xs opacity-80">
+                যেকোনো ক্লাস বা কোর্সে ক্লিক করে সেই কোর্সের সব ফিচার ও বিষয়সমূহ দেখুন
+                এবং এনরোল করুন।
+              </p>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -340,7 +502,7 @@ export default function PublicDefaultHomePage() {
                   key={key}
                   type="button"
                   onClick={() => handleTrackChange(key)}
-                  className={`!rounded-full h-9 px-4 text-xs font-black uppercase ${activeTrack === key ? "opacity-100 scale-[1.03]" : "opacity-75"}`}
+                  className={`btn btn-sm rounded-full px-4 text-xs font-black uppercase ${activeTrack === key ? "btn-primary text-white shadow-sm" : "btn-outline btn-primary"}`}
                 >
                   {val.label}
                 </button>
@@ -356,7 +518,7 @@ export default function PublicDefaultHomePage() {
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedItem(item)}
-                  className={`!rounded-full h-8 px-3.5 text-xs font-black uppercase ${isSelected ? "opacity-100 underline" : "opacity-75"}`}
+                  className={`btn btn-xs sm:btn-sm rounded-full px-3.5 text-xs font-black ${isSelected ? "btn-secondary text-white shadow-xs" : "btn-ghost border-base-300 border"}`}
                 >
                   {item.name}
                 </button>
@@ -364,56 +526,88 @@ export default function PublicDefaultHomePage() {
             })}
           </div>
 
-          <div className="mt-6 rounded-2xl p-5">
+          <div className="border-primary/15 bg-base-200/60 mt-5 rounded-2xl border p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-black uppercase opacity-75">SELECTED COURSE / CLASS FEATURES</div>
-                <div className="mt-1 text-lg font-black uppercase">{selectedItem?.name}</div>
+                <div className="text-xs font-black uppercase opacity-75">
+                  SELECTED COURSE / CLASS FEATURES
+                </div>
+                <div className="mt-1 text-lg font-black uppercase">
+                  {selectedItem?.name}
+                </div>
               </div>
               {!isClass6To10 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-black uppercase px-3 py-1.5">কোর্স ফি: {selectedItem?.fee}</span>
-                <button
-                  type="button"
-                  onClick={() => openEnrollModal(activeTrack, selectedItem)}
-                  className="!rounded-full h-9 px-5 text-xs font-black uppercase"
-                >
-                  🎓 এই কোর্সে ENROLL করুন →
-                </button>
-              </div>
-            )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-3 py-1.5 text-xs font-black uppercase">
+                    কোর্স ফি: {selectedItem?.fee}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openEnrollModal(activeTrack, selectedItem)}
+                    className="btn btn-sm btn-primary rounded-full px-5 text-xs font-black text-white uppercase shadow-sm"
+                  >
+                    🎓 এই কোর্সে ENROLL করুন →
+                  </button>
+                </div>
+              )}
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-4 grid grid-cols-1 grid-cols-2 gap-3 lg:grid-cols-4">
               {currentTrackObj.features.map((feat, fIdx) => (
-                <div key={fIdx} className="rounded-xl p-3.5">
+                <div
+                  key={fIdx}
+                  className="card border-base-300 bg-base-100 rounded-xl border p-3.5 shadow-2xs"
+                >
                   <div className="text-xl">{feat.icon}</div>
-                  <div className="mt-1.5 text-xs font-black uppercase">{feat.title}</div>
-                  <p className="mt-1 text-[11px] leading-relaxed opacity-80">{feat.desc}</p>
+                  <div className="mt-1.5 text-xs font-black uppercase">
+                    {feat.title}
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed opacity-80">
+                    {feat.desc}
+                  </p>
                 </div>
               ))}
             </div>
 
             {matchedSubjects.length > 0 && (
               <div className="mt-6">
-                <div className="mb-2.5 text-xs font-black uppercase">{isClass6To10 ? "📖 অন্তর্ভুক্ত বিষয়সমূহ (সকল বিষয় সম্পূর্ণ FREE)" : "📖 অন্তর্ভুক্ত বিষয়সমূহ (১ম বিষয় DEFAULT FREE, বাকি PREMIUM)"}</div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="mb-2.5 text-xs font-black uppercase">
+                  {isClass6To10
+                    ? "📖 অন্তর্ভুক্ত বিষয়সমূহ (সকল বিষয় সম্পূর্ণ FREE)"
+                    : "📖 অন্তর্ভুক্ত বিষয়সমূহ (১ম বিষয় DEFAULT FREE, বাকি PREMIUM)"}
+                </div>
+                <div className="grid grid-cols-1 grid-cols-2 gap-3 lg:grid-cols-4">
                   {matchedSubjects.map((sub, idx) => {
                     const isFree = isClass6To10 || idx === 0;
                     return (
-                      <div key={sub.id} className="rounded-xl p-3.5 flex flex-col justify-between">
+                      <div
+                        key={sub.id}
+                        className="card border-primary/15 bg-base-100 flex flex-col justify-between rounded-xl border p-3.5 shadow-xs"
+                      >
                         <div>
                           <div className="flex items-center justify-between">
                             <span>{isFree ? "✅" : "🔒"}</span>
-                            <span className="text-[10px] font-black uppercase">{isClass6To10 ? "FREE ACCESS" : isFree ? "DEFAULT FREE" : "PREMIUM"}</span>
+                            <span className="text-[10px] font-black uppercase">
+                              {isClass6To10
+                                ? "FREE ACCESS"
+                                : isFree
+                                  ? "DEFAULT FREE"
+                                  : "PREMIUM"}
+                            </span>
                           </div>
-                          <div className="mt-1.5 text-xs font-black uppercase">{sub.title || sub.name}</div>
+                          <div className="mt-1.5 text-xs font-black uppercase">
+                            {sub.title || sub.name}
+                          </div>
                         </div>
                         <div className="mt-3">
                           <button
                             type="button"
-                            onClick={() => isFree ? navigate(`/quiz/subject/${sub.id}`) : openEnrollModal(activeTrack, selectedItem)}
-                            className="!rounded-full h-8 px-3.5 text-[11px] font-black uppercase"
+                            onClick={() =>
+                              isFree
+                                ? navigate(`/quiz/subject/${sub.id}`)
+                                : openEnrollModal(activeTrack, selectedItem)
+                            }
+                            className="btn btn-xs btn-primary w-full rounded-full text-[11px] font-black text-white"
                           >
                             {isFree ? "ফ্রি শুরু করুন →" : "🎓 ENROLL করুন"}
                           </button>
@@ -430,16 +624,29 @@ export default function PublicDefaultHomePage() {
 
       {enrollModalOpen && (
         <div className="fixed inset-0 z-[999] flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl p-6 text-left">
+          <div className="card border-primary/20 bg-base-100 w-full max-w-md rounded-3xl border p-6 text-left shadow-2xl">
             <div className="flex items-center justify-between">
-              <div className="text-base font-black uppercase">🎓 COURSE ENROLLMENT</div>
-              <button type="button" onClick={() => setEnrollModalOpen(false)} className="!rounded-full h-8 w-8 !p-0 text-xs font-black">✕</button>
+              <div className="text-base font-black uppercase">
+                🎓 COURSE ENROLLMENT
+              </div>
+              <button
+                type="button"
+                onClick={() => setEnrollModalOpen(false)}
+                className="h-8 w-8 !rounded-full !p-0 text-xs font-black"
+              >
+                ✕
+              </button>
             </div>
-            <p className="mt-1 text-xs opacity-80">আপনার কাঙ্খিত ক্যাটাগরি এবং কোর্স বা শ্রেণি নির্বাচন করে এনরোল সম্পন্ন করুন।</p>
+            <p className="mt-1 text-xs opacity-80">
+              আপনার কাঙ্খিত ক্যাটাগরি এবং কোর্স বা শ্রেণি নির্বাচন করে এনরোল সম্পন্ন
+              করুন।
+            </p>
 
             <div className="mt-4 space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-black uppercase">১. ক্যাটাগরি নির্বাচন করুন (CLASS / ADMISSION / JOB)</label>
+                <label className="mb-1 block text-xs font-black uppercase">
+                  ১. ক্যাটাগরি নির্বাচন করুন (CLASS / ADMISSION / JOB)
+                </label>
                 <select
                   value={enrollTrack}
                   onChange={(e) => {
@@ -447,32 +654,48 @@ export default function PublicDefaultHomePage() {
                     setEnrollTrack(t);
                     setEnrollTarget(TRACK_DATA[t].items[0].name);
                   }}
-                  className="w-full rounded-xl p-2.5 text-xs font-black uppercase"
+                  className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-black"
                 >
-                  <option value="admission">ভর্তি পরীক্ষা (UNIVERSITY / MEDICAL / ENGINEERING)</option>
-                  <option value="job">চাকরি প্রস্তুতি (BCS / BANK / PRIMARY / NTRCA)</option>
+                  <option value="admission">
+                    ভর্তি পরীক্ষা (UNIVERSITY / MEDICAL / ENGINEERING)
+                  </option>
+                  <option value="job">
+                    চাকরি প্রস্তুতি (BCS / BANK / PRIMARY / NTRCA)
+                  </option>
                 </select>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-black uppercase">২. নির্দিষ্ট কোর্স বা শ্রেণি নির্বাচন করুন</label>
+                <label className="mb-1 block text-xs font-black uppercase">
+                  ২. নির্দিষ্ট কোর্স বা শ্রেণি নির্বাচন করুন
+                </label>
                 <select
                   value={enrollTarget}
                   onChange={(e) => setEnrollTarget(e.target.value)}
-                  className="w-full rounded-xl p-2.5 text-xs font-black uppercase"
+                  className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-black"
                 >
                   {TRACK_DATA[enrollTrack].items.map((it) => (
-                    <option key={it.id} value={it.name}>{it.name} ({it.fee})</option>
+                    <option key={it.id} value={it.name}>
+                      {it.name} ({it.fee})
+                    </option>
                   ))}
                 </select>
               </div>
             </div>
 
             <div className="mt-5 flex items-center justify-end gap-2">
-              <button type="button" onClick={() => setEnrollModalOpen(false)} className="!rounded-full h-9 px-4 text-xs font-black uppercase">
+              <button
+                type="button"
+                onClick={() => setEnrollModalOpen(false)}
+                className="btn btn-sm btn-outline btn-primary rounded-full px-4 text-xs font-black uppercase"
+              >
                 বাতিল
               </button>
-              <button type="button" onClick={confirmEnrollRedirect} className="!rounded-full h-9 px-5 text-xs font-black uppercase">
+              <button
+                type="button"
+                onClick={confirmEnrollRedirect}
+                className="btn btn-sm btn-primary rounded-full px-5 text-xs font-black text-white uppercase shadow-sm"
+              >
                 লগইন ও ENROLL সম্পন্ন করুন →
               </button>
             </div>

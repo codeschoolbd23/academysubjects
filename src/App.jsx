@@ -1,3 +1,4 @@
+import InstalledAppCloseButton from "./components/shared/InstalledAppCloseButton";
 import StudentSupportChat from "./features/chat/StudentSupportChat";
 import StudentAnswerSheetPage from "./pages/profile/StudentAnswerSheetPage";
 import PublicFreeHeader from "./components/shared/PublicFreeHeader";
@@ -108,6 +109,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <InstalledAppCloseButton />
       <LanguageSwitcher />
       <OfflinePage />
       <ExternalLinkInterceptor />
@@ -115,33 +117,40 @@ export default function App() {
       <GlobalBrandWrapper>
         <PublicFreeHeader />
         <Routes>
-        <Route path="/dashboard" element={<Navigate to="/" replace />} />
+          <Route path="/dashboard" element={<Navigate to="/" replace />} />
           {/* ১. পাবলিক ও লগইন রাউট */}
           <Route
-          path="/"
-          element={
-            user ? (
-              <Navigate to={isAdmin ? "/admin/quizzes" : "/home"} replace />
-            ) : (
-              <PublicDefaultHomePage />
-            )
-          }
-        />
-        <Route
-          path="/login"
-          element={
-            user ? (
-              <Navigate to={isAdmin ? "/admin/quizzes" : "/home"} replace />
-            ) : (
-              <LoginPage />
-            )
-          }
-        />
+            path="/"
+            element={
+              user ? (
+                <Navigate to={isAdmin ? "/admin/quizzes" : "/home"} replace />
+              ) : (
+                <PublicDefaultHomePage />
+              )
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              user ? (
+                <Navigate to={isAdmin ? "/admin/quizzes" : "/home"} replace />
+              ) : (
+                <LoginPage />
+              )
+            }
+          />
           <Route path="/auth-action" element={<AuthActionPage />} />
           <Route path="/external" element={<ExternalViewerPage />} />
 
           {/* ২. শিক্ষার্থী ড্যাশবোর্ড, কুইজ ও ভর্তি পোর্টাল */}
-          <Route path="/home" element={<AuthGuard><SmartHomePage /></AuthGuard>} />
+          <Route
+            path="/home"
+            element={
+              <AuthGuard>
+                <SmartHomePage />
+              </AuthGuard>
+            }
+          />
           <Route path="/quiz/subject/:subjectId" element={<QuizPage />} />
           <Route
             path="/quiz"
@@ -169,18 +178,8 @@ export default function App() {
           />
 
           {/* ৩. একাডেমিক বই, ভিডিও ক্লাস ও স্টাডি লকার */}
-          <Route
-            path="/books"
-            element={<AcademicBooksPage />}
-          />
-          <Route
-            path="/videos"
-            element={
-              
-                <StudentVideosPage />
-              
-            }
-          />
+          <Route path="/books" element={<AcademicBooksPage />} />
+          <Route path="/videos" element={<StudentVideosPage />} />
           <Route
             path="/animated-lectures"
             element={
@@ -189,10 +188,7 @@ export default function App() {
               </AuthGuard>
             }
           />
-          <Route
-            path="/locker"
-            element={<StudentLocalLockerPage />}
-          />
+          <Route path="/locker" element={<StudentLocalLockerPage />} />
 
           {/* ৪. প্রোফাইল ও ফলাফল রাউটসমূহ (মোডাল পেজসহ) */}
           <Route
@@ -257,11 +253,14 @@ export default function App() {
               </AuthGuard>
             }
           />
-          <Route path="/job/circulars" element={
+          <Route
+            path="/job/circulars"
+            element={
               <AuthGuard>
                 <JobLayoutPage />
               </AuthGuard>
-            } />
+            }
+          />
           <Route
             path="/payment"
             element={
@@ -482,23 +481,95 @@ export default function App() {
           />
 
           {/* ৭. ৪০০/৪০৪ ফলব্যাক */}
-                    <Route path="/lecture-pdfs" element={<AuthGuard><QuizPage defaultTab="pdf" /></AuthGuard>} />
-                    <Route path="/portal" element={<PortalOverviewPage />} />
-          <Route path="/section/student" element={<StudentSectionLayout />} />
-          <Route path="/section/admission" element={<AdmissionSectionLayout />} />
-          <Route path="/section/job" element={<JobSectionLayout />} />
-          <Route path="/section/admin" element={<AdminSectionLayout />} />
-                    {/* Semantic Section Routes (Student, Admission, Job, Admin) */}
+          <Route
+            path="/lecture-pdfs"
+            element={
+              <AuthGuard>
+                <QuizPage defaultTab="pdf" />
+              </AuthGuard>
+            }
+          />
+          <Route path="/portal" element={<PortalOverviewPage />} />
+          <Route
+            path="/section/student"
+            element={
+              <AuthGuard>
+                <StudentSectionLayout />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/section/admission"
+            element={
+              <AuthGuard>
+                <AdmissionSectionLayout />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/section/job"
+            element={
+              <AuthGuard>
+                <JobSectionLayout />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/section/admin"
+            element={
+              <AdminGuard>
+                <AdminSectionLayout />
+              </AdminGuard>
+            }
+          />
+          {/* Semantic Section Routes (Student, Admission, Job, Admin) */}
           <Route path="/preface" element={<MedhaSirPrefaceHomePage />} />
-          <Route path="/student/classes" element={<StudentClassCatalogPage />} />
+          <Route
+            path="/student/classes"
+            element={<StudentClassCatalogPage />}
+          />
           <Route path="/student/quiz" element={<StudentQuizPracticePage />} />
           <Route path="/student/books" element={<StudentBooksGuidePage />} />
-          <Route path="/admission/portal" element={<SectionAdmissionPortalPage />} />
-          <Route path="/job/portal" element={<JobRouteGuard><JobPortalHomePage /></JobRouteGuard>} />
-          <Route path="/job/practice" element={<JobRouteGuard><SectionJobModelTestPage /></JobRouteGuard>} />
-          <Route path="/job/circular-list" element={<JobRouteGuard><JobCircularListPage /></JobRouteGuard>} />
-          <Route path="/admin/multi-permission" element={<AdminMultiPermissionPage />} />
-          <Route path="/results/answer-sheet/:resultId" element={<AuthGuard><StudentAnswerSheetPage /></AuthGuard>} />
+          <Route
+            path="/admission/portal"
+            element={<SectionAdmissionPortalPage />}
+          />
+          <Route
+            path="/job/portal"
+            element={
+              <JobRouteGuard>
+                <JobPortalHomePage />
+              </JobRouteGuard>
+            }
+          />
+          <Route
+            path="/job/practice"
+            element={
+              <JobRouteGuard>
+                <SectionJobModelTestPage />
+              </JobRouteGuard>
+            }
+          />
+          <Route
+            path="/job/circular-list"
+            element={
+              <JobRouteGuard>
+                <JobCircularListPage />
+              </JobRouteGuard>
+            }
+          />
+          <Route
+            path="/admin/multi-permission"
+            element={<AdminMultiPermissionPage />}
+          />
+          <Route
+            path="/results/answer-sheet/:resultId"
+            element={
+              <AuthGuard>
+                <StudentAnswerSheetPage />
+              </AuthGuard>
+            }
+          />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </GlobalBrandWrapper>

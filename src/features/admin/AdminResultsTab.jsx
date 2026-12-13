@@ -1,5 +1,8 @@
 import Footer from "../../components/shared/Footer";
-import { DEFAULT_HUMAN_AVATAR, OFFLINE_HUMAN_AVATAR } from "../../utils/avatarHelper";
+import {
+  DEFAULT_HUMAN_AVATAR,
+  OFFLINE_HUMAN_AVATAR,
+} from "../../utils/avatarHelper";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { deleteDoc, doc } from "firebase/firestore";
@@ -14,8 +17,12 @@ export default function AdminResultsTab({
 }) {
   const navigate = useNavigate();
   const [resultFilter, setResultFilter] = useState("all");
-  const [studentSearchQuery, setStudentSearchQuery] = useState(initialSearchQuery || "");
-  useEffect(() => { setStudentSearchQuery(initialSearchQuery || ""); }, [initialSearchQuery]);
+  const [studentSearchQuery, setStudentSearchQuery] = useState(
+    initialSearchQuery || "",
+  );
+  useEffect(() => {
+    setStudentSearchQuery(initialSearchQuery || "");
+  }, [initialSearchQuery]);
   const [expandedResultStudent, setExpandedResultStudent] = useState(null);
   const [expandedResultSubject, setExpandedResultSubject] = useState(null);
   const [seenExamIds, setSeenExamIds] = useState(() => {
@@ -107,7 +114,12 @@ export default function AdminResultsTab({
       "";
 
     const groupKey = r.userId || contact || r.id;
-    const displayPhoto = matchedStudent?.photoURL || matchedStudent?.avatar || matchedStudent?.profileImage || r.photoURL || "";
+    const displayPhoto =
+      matchedStudent?.photoURL ||
+      matchedStudent?.avatar ||
+      matchedStudent?.profileImage ||
+      r.photoURL ||
+      "";
     if (!studentGroupsMap[groupKey]) {
       studentGroupsMap[groupKey] = {
         groupKey,
@@ -123,25 +135,33 @@ export default function AdminResultsTab({
     studentGroupsMap[groupKey].exams.push({ ...r, _cleanSub: subTitle });
   });
 
-  const groupedStudentResults = Object.values(studentGroupsMap).filter((g) => {
-    const q = studentSearchQuery.trim().toLowerCase();
-    if (!q) return true;
-    return (g.name || "").toLowerCase().includes(q) || (g.contact || "").toLowerCase().includes(q) || String(g.roll || "").toLowerCase().includes(q);
-  }).map((g) => ({
-    ...g,
-    unseenCount: g.exams.filter((ex) => ex.id && !seenExamIds.has(ex.id))
-      .length,
-  }));
+  const groupedStudentResults = Object.values(studentGroupsMap)
+    .filter((g) => {
+      const q = studentSearchQuery.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        (g.name || "").toLowerCase().includes(q) ||
+        (g.contact || "").toLowerCase().includes(q) ||
+        String(g.roll || "")
+          .toLowerCase()
+          .includes(q)
+      );
+    })
+    .map((g) => ({
+      ...g,
+      unseenCount: g.exams.filter((ex) => ex.id && !seenExamIds.has(ex.id))
+        .length,
+    }));
   return (
-    <div className="space-y-2 rounded-none border-0  p-2 text-left shadow-2xs sm:p-2.5 bg-transparent">
+    <div className="space-y-2 rounded-none border-0 bg-transparent p-2 p-2.5 text-left shadow-2xs">
       <div className="flex flex-wrap items-center justify-between gap-1.5 bg-transparent">
         <div>
-          <h2 className="text-lg font-bold ">
+          <h2 className="text-lg font-bold">
             শিক্ষার্থীদের কুইজ ফলাফল ({groupedStudentResults.length} জন)
           </h2>
-          <p className="mt-0.5 text-xs ">
-            প্রোফাইলের "ফলাফল" বাটনে ক্লিক করে বিষয়ভিত্তিক কুইজ
-            সংখ্যা, পাস/ফেল ও উত্তরপত্র দেখুন।
+          <p className="mt-0.5 text-xs">
+            প্রোফাইলের "ফলাফল" বাটনে ক্লিক করে বিষয়ভিত্তিক কুইজ সংখ্যা, পাস/ফেল ও
+            উত্তরপত্র দেখুন।
           </p>
         </div>
 
@@ -149,7 +169,7 @@ export default function AdminResultsTab({
           <select
             value={resultFilter}
             onChange={(e) => setResultFilter(e.target.value)}
-            className="rounded-none  p-2 text-sm font-semibold  focus:outline-none"
+            className="rounded-none p-2 text-sm font-semibold focus:outline-none"
           >
             <option value="all">সব বিষয়</option>
             {filteredAdminSubjects.map((s, idx) => (
@@ -162,7 +182,7 @@ export default function AdminResultsTab({
           <button
             type="button"
             onClick={handleExportResultsCSV}
-            className=" px-2 py-2 font-semibold transition  transition-all duration-200      shadow-xs border-0  rounded-xl text-xs"
+            className="btn btn-xs btn-outline btn-primary rounded-lg rounded-xl border-0 px-2 py-2 text-xs font-extrabold font-semibold shadow-xs transition transition-all duration-200"
           >
             CSV ডাউনলোড
           </button>
@@ -170,11 +190,11 @@ export default function AdminResultsTab({
       </div>
 
       {groupedStudentResults.length === 0 ? (
-        <p className="py-10 text-center text-sm ">
+        <p className="py-10 text-center text-sm">
           এখনো কোনো শিক্ষার্থী কুইজ সম্পন্ন করেনি।
         </p>
       ) : (
-        <div className=" overflow-hidden rounded-none border-0  bg-transparent">
+        <div className="overflow-hidden rounded-none border-0 bg-transparent">
           {groupedStudentResults.map((stGroup) => {
             const isExpanded = expandedResultStudent === stGroup.groupKey;
             const examsBySubject = {};
@@ -194,7 +214,7 @@ export default function AdminResultsTab({
                 >
                   <div className="flex min-w-0 items-center gap-1.5 bg-transparent">
                     <div className="relative shrink-0 bg-transparent">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-none border-0  shadow-xs bg-transparent">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-none border-0 bg-transparent shadow-xs">
                         <img
                           src={stGroup.photoURL || DEFAULT_HUMAN_AVATAR}
                           alt={stGroup.name}
@@ -206,27 +226,27 @@ export default function AdminResultsTab({
                         />
                       </div>
                       {stGroup.unseenCount > 0 && (
-                        <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-[20px] animate-bounce items-center justify-center rounded-none border-0   px-1 text-[10px] font-black  shadow-md pointer-events-none">
+                        <span className="pointer-events-none absolute -top-1.5 -right-1.5 flex h-5 min-w-[20px] animate-bounce items-center justify-center rounded-none border-0 px-1 text-[10px] font-black shadow-md">
                           +{stGroup.unseenCount}
                         </span>
                       )}
                     </div>
 
                     <div className="min-w-0 bg-transparent">
-                      <div className="flex flex-wrap items-center gap-2 text-sm font-bold  sm:text-base bg-transparent">
+                      <div className="flex flex-wrap items-center gap-2 bg-transparent text-base text-sm font-bold">
                         <span>{stGroup.name}</span>
                         {stGroup.roll && (
-                          <span className="rounded-none border-0   px-2 py-0.5 text-xs font-semibold ">
+                          <span className="rounded-none border-0 px-2 py-0.5 text-xs font-semibold">
                             রোল: {stGroup.roll}
                           </span>
                         )}
                         {stGroup.unseenCount > 0 && (
-                          <span className="inline-flex animate-pulse items-center gap-1 rounded-none  px-2 py-0.5 text-[10px] font-black ">
+                          <span className="inline-flex animate-pulse items-center gap-1 rounded-none px-2 py-0.5 text-[10px] font-black">
                             🔔 নতুন {stGroup.unseenCount}টি পরীক্ষা
                           </span>
                         )}
                       </div>
-                      <div className="mt-0.5 truncate text-xs  bg-transparent">
+                      <div className="mt-0.5 truncate bg-transparent text-xs">
                         {stGroup.contact || "তথ্য পাওয়া যায়নি"} • মোট পরীক্ষা:{" "}
                         {stGroup.exams.length}টি
                       </div>
@@ -245,23 +265,17 @@ export default function AdminResultsTab({
                         markStudentExamsAsSeen(stGroup.exams);
                       }
                     }}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-none -2 px-2 py-2 text-xs font-black transition sm:text-sm ${
-                      isExpanded
-                        ? "  "
-                        : "   border-0    shadow-xs "
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-none px-2 py-2 text-sm text-xs font-black transition ${
+                      isExpanded ? " " : " border-0 shadow-xs "
                     }`}
                   >
                     <span>📚</span>
-                    <span>
-                      {isExpanded
-                        ? "পরীক্ষার বিষয়"
-                        : "ফলাফল"}
-                    </span>
+                    <span>{isExpanded ? "পরীক্ষার বিষয়" : "ফলাফল"}</span>
                     <span>{isExpanded ? "▲" : "▼"}</span>
                   </button>
                 </div>
                 {isExpanded && (
-                  <div className="space-y-1.5 p-2 bg-transparent">
+                  <div className="space-y-1.5 bg-transparent p-2">
                     <div className="flex flex-wrap items-center gap-2 bg-transparent">
                       {Object.entries(examsBySubject).map(
                         ([subTitle, subExams]) => {
@@ -276,18 +290,14 @@ export default function AdminResultsTab({
                                   isSubOpen ? null : subKey,
                                 )
                               }
-                              className={`inline-flex items-center gap-2 rounded-none -2 px-3.5 py-2 text-xs font-black transition ${
-                                isSubOpen
-                                  ? "   border-0    shadow-sm"
-                                  : "   "
+                              className={`inline-flex items-center gap-2 rounded-none px-3.5 py-2 text-xs font-black transition ${
+                                isSubOpen ? " border-0 shadow-sm" : " "
                               }`}
                             >
                               <span>📘 {subTitle}</span>
                               <span
                                 className={`rounded-none px-2 py-0.5 text-[10px] ${
-                                  isSubOpen
-                                    ? " "
-                                    : " "
+                                  isSubOpen ? " " : " "
                                 }`}
                               >
                                 {subExams.length}টি কুইজ
@@ -314,41 +324,47 @@ export default function AdminResultsTab({
                         return (
                           <div
                             key={subTitle}
-                            className="mt-2 overflow-hidden rounded-none border-0  shadow-sm bg-transparent"
+                            className="mt-2 overflow-hidden rounded-none border-0 bg-transparent shadow-sm"
                           >
-                            <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-2.5 bg-transparent">
-                              <span className="text-xs font-black  sm:text-sm">
+                            <div className="flex flex-wrap items-center justify-between gap-2 bg-transparent px-2 py-2.5">
+                              <span className="text-sm text-xs font-black">
                                 📘 {subTitle} — মোট কুইজ: {subExams.length}টি
                               </span>
-                              <div className="flex items-center gap-2 text-xs font-black bg-transparent">
-                                <span className="rounded-none  px-2.5 py-0.5 ">
+                              <div className="flex items-center gap-2 bg-transparent text-xs font-black">
+                                <span className="rounded-none px-2.5 py-0.5">
                                   ✅ পাস: {passedCount}টি
                                 </span>
-                                <span className="rounded-none  px-2.5 py-0.5 ">
+                                <span className="rounded-none px-2.5 py-0.5">
                                   ❌ ফেল: {subExams.length - passedCount}টি
                                 </span>
                               </div>
                             </div>
 
                             <div className="overflow-x-auto bg-transparent">
-                              <table className="w-full border-0 text-left text-xs sm:text-sm bg-transparent">
+                              <table className="w-full border-0 bg-transparent text-left text-sm text-xs">
                                 <thead>
-                                  <tr className="text-[11px]  uppercase bg-transparent">
-                                    <th className="px-3 py-2.5 bg-transparent">
+                                  <tr className="bg-transparent text-[11px] uppercase">
+                                    <th className="bg-transparent px-3 py-2.5">
                                       কুইজ সেট / অধ্যায়
                                     </th>
-                                    <th className="px-3 py-2.5 bg-transparent">স্কোর</th>
-                                    <th className="px-3 py-2.5 bg-transparent">
+                                    <th className="bg-transparent px-3 py-2.5">
+                                      স্কোর
+                                    </th>
+                                    <th className="bg-transparent px-3 py-2.5">
                                       ফলাফল (পাস/ফেল)
                                     </th>
-                                    <th className="px-3 py-2.5 bg-transparent">তারিখ ও সময়</th>
-                                    <th className="px-3 py-2.5 bg-transparent">উত্তরপত্র</th>
-                                    <th className="px-3 py-2.5 text-right bg-transparent">
+                                    <th className="bg-transparent px-3 py-2.5">
+                                      তারিখ ও সময়
+                                    </th>
+                                    <th className="bg-transparent px-3 py-2.5">
+                                      উত্তরপত্র
+                                    </th>
+                                    <th className="bg-transparent px-3 py-2.5 text-right">
                                       অ্যাকশন
                                     </th>
                                   </tr>
                                 </thead>
-                                <tbody className=" bg-transparent">
+                                <tbody className="bg-transparent">
                                   {subExams.map((r) => {
                                     const pct =
                                       r.total > 0
@@ -358,50 +374,50 @@ export default function AdminResultsTab({
                                     const isPass = pct >= 40;
 
                                     return (
-                                      <tr
-                                        key={r.id}
-                                        className="hover: bg-transparent"
-                                      >
-                                        <td className="px-3 py-2.5 font-semibold  bg-transparent">
+                                      <tr key={r.id} className="bg-transparent">
+                                        <td className="bg-transparent px-3 py-2.5 font-semibold">
                                           {r.quizTitle || "সাধারণ কুইজ"}
                                         </td>
-                                        <td className="px-3 py-2.5 font-black  bg-transparent">
+                                        <td className="bg-transparent px-3 py-2.5 font-black">
                                           {r.score} / {r.total}
                                         </td>
-                                        <td className="px-3 py-2.5 bg-transparent">
+                                        <td className="bg-transparent px-3 py-2.5">
                                           {isPass ? (
-                                            <span className="inline-flex items-center gap-1 rounded-none border-0   px-2.5 py-0.5 text-[11px] font-black ">
+                                            <span className="inline-flex items-center gap-1 rounded-none border-0 px-2.5 py-0.5 text-[11px] font-black">
                                               ✅ পাস
                                             </span>
                                           ) : (
-                                            <span className="inline-flex items-center gap-1 rounded-none border-0   px-2.5 py-0.5 text-[11px] font-black ">
+                                            <span className="inline-flex items-center gap-1 rounded-none border-0 px-2.5 py-0.5 text-[11px] font-black">
                                               ❌ ফেল
                                             </span>
                                           )}
                                         </td>
-                                        <td className="px-3 py-2.5 text-xs  bg-transparent">
+                                        <td className="bg-transparent px-3 py-2.5 text-xs">
                                           {r.submittedAt?.toDate
                                             ? r.submittedAt
                                                 .toDate()
                                                 .toLocaleString("bn-BD")
                                             : "এইমাত্র"}
                                         </td>
-                                        <td className="px-3 py-2.5 bg-transparent">
+                                        <td className="bg-transparent px-3 py-2.5">
                                           <button
                                             type="button"
-                                            onClick={() => { onReviewResult(r); navigate("/admin/answer-review"); }}
-                                            className="rounded-none  px-3 py-1.5 text-xs font-semibold  transition "
+                                            onClick={() => {
+                                              onReviewResult(r);
+                                              navigate("/admin/answer-review");
+                                            }}
+                                            className="rounded-none px-3 py-1.5 text-xs font-semibold transition"
                                           >
                                             উত্তর দেখুন
                                           </button>
                                         </td>
-                                        <td className="px-3 py-2.5 text-right bg-transparent">
+                                        <td className="bg-transparent px-3 py-2.5 text-right">
                                           <button
                                             type="button"
                                             onClick={() =>
                                               handleDeleteResult(r.id)
                                             }
-                                            className="rounded-none  px-3 py-1.5 text-xs font-semibold  transition  delete-btn-red"
+                                            className="btn btn-xs btn-error delete-btn-red rounded-lg rounded-none px-3 py-1.5 text-xs font-black font-semibold text-white transition"
                                           >
                                             ডিলিট
                                           </button>

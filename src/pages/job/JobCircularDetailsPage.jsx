@@ -1,15 +1,12 @@
-import JobNavbar from "../../features/job/JobNavbar";
 import { useState, useEffect } from "react";
-import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
 import { db } from "../../firebase";
-import MedhaPulseLogo from "../../components/shared/MedhaPulseLogo";
+import Footer from "../../components/shared/Footer";
 
 export default function JobCircularDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
-
   const [circulars, setCirculars] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -48,28 +45,35 @@ export default function JobCircularDetailsPage() {
 
   const openExternalInsideApp = (url, title) => {
     if (!url) return;
-    navigate(`/external?doc=medhapulse-${encodeURIComponent(String(title  || "lecture").trim().replace(/\s+/g, "-"))}`, { state: { url: url, title: title  } });
+    navigate(
+      `/external?doc=medhapulse-${encodeURIComponent(
+        String(title || "circular")
+          .trim()
+          .replace(/\s+/g, "-"),
+      )}`,
+      { state: { url, title } },
+    );
   };
 
   const renderTextWithInternalLinks = (text) => {
     if (!text) return null;
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    const parts = String(text).split(urlRegex);
-
-    return parts.map((part, index) => {
-      if (/^https?:\/\//i.test(part)) {
-        return (
+    return String(text)
+      .split(/(https?:\/\/[^\s]+)/g)
+      .map((part, index) =>
+        /^https?:\/\//i.test(part) ? (
           <a
             key={index}
             href={part}
-            className="font-semibold break-all  underline "
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link link-primary font-bold break-all"
           >
             {part}
           </a>
-        );
-      }
-      return part;
-    });
+        ) : (
+          part
+        ),
+      );
   };
 
   const activeUrl = activeCircular
@@ -81,56 +85,59 @@ export default function JobCircularDetailsPage() {
     : "";
 
   return (
-    <div className="min-h-screen  text-left font-sans  rounded-none shadow-none border-0 bg-transparent">
-      <main className="max-w-full w-full sm: m-0 p-0.5 bg-transparent">
+    <div className="bg-base-200/60 flex min-h-screen flex-col text-left font-sans">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-4 sm:px-5">
         {loading ? (
-          <div className="-200/20 p-2.5 text-center text-sm font-semibold  -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-            নিয়োগ বিজ্ঞপ্তি লোড হচ্ছে...
+          <div className="card border-primary/15 bg-base-100 text-primary rounded-3xl border p-8 text-center text-sm font-black shadow-sm">
+            <span className="loading loading-spinner loading-sm mr-2" /> নিয়োগ
+            বিজ্ঞপ্তি লোড হচ্ছে...
           </div>
         ) : !activeCircular ? (
-          <div className="space-y-0.5.5 -200/20 p-2.5 text-center -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-            <p className="text-sm font-semibold ">
+          <div className="card border-primary/15 bg-base-100 space-y-3 rounded-3xl border p-8 text-center shadow-sm">
+            <p className="text-primary text-sm font-black">
               বর্তমানে কোনো নিয়োগ বিজ্ঞপ্তি পাওয়া যায়নি।
             </p>
             <button
               type="button"
-              onClick={() => (window.location.pathname.startsWith("/quiz/subject/") ? null : navigate("/job"))}
-              className="cursor-pointer  px-2 py-2 text-xs font-semibold "
+              onClick={() => navigate("/job")}
+              className="btn btn-sm btn-primary mx-auto rounded-full font-black text-white"
             >
               ← জব পোর্টালে ফিরে যান
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 items-start gap-0.5 lg:grid-cols-12 rounded-none shadow-none border-0 bg-transparent">
-            <div className="overflow-hidden -4 -[#000080]/20 -red-600 lg:col-span-8 -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-              <div className="flex h-1.5 w-full rounded-none shadow-none border-0 bg-transparent">
-                <div className="flex-1  rounded-none shadow-none border-0 bg-transparent" />
-                <div className="flex-1 rounded-none shadow-none border-0 bg-transparent" />
-                <div className="flex-1  rounded-none shadow-none border-0 bg-transparent" />
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+            <div className="card border-primary/15 bg-base-100 overflow-hidden rounded-3xl border shadow-lg lg:col-span-8">
+              <div className="flex h-1.5 w-full">
+                <div className="bg-primary flex-1" />
+                <div className="bg-secondary flex-1" />
+                <div className="bg-accent flex-1" />
               </div>
 
-              <div className="bg-linear- ] p-2  sm:p-2 rounded-none shadow-none border-0 bg-transparent">
-                <div className="mb-2 flex flex-wrap items-center gap-0.5 rounded-none shadow-none border-0 bg-transparent">
-                  <span className="  px-2 py-0.5 text-[10px] font-semibold tracking-wider  uppercase">
+              <div
+                style={{
+                  background:
+                    "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="p-4 text-white sm:p-6"
+              >
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black uppercase">
                     OFFICIAL JOB CIRCULAR
                   </span>
                   {activeCircular.deadline && (
-                    <span className="-300/60  px-2.5 py-0.5 text-[10px] font-semibold ">
+                    <span className="badge badge-error badge-xs sm:badge-sm font-black text-white">
                       📅 আবেদনের শেষ তারিখ: {activeCircular.deadline}
                     </span>
                   )}
                 </div>
-
-                <h2
-                  style={{ fontSize: "20px", lineHeight: "1.35", margin: 0 }}
-                  className="font-semibold "
-                >
+                <h2 className="text-lg leading-snug font-black sm:text-2xl">
                   {activeCircular.title}
                 </h2>
               </div>
 
-              <div className="space-y-0.5 p-2 sm:p-2.5 rounded-none shadow-none border-0 bg-transparent">
-                <div className="text-xs leading-relaxed whitespace-pre-line  sm:text-sm rounded-none shadow-none border-0 bg-transparent">
+              <div className="space-y-4 p-4 sm:p-6">
+                <div className="text-base-content text-xs leading-relaxed font-medium whitespace-pre-line sm:text-sm">
                   {renderTextWithInternalLinks(
                     activeCircular.description ||
                       "এই বিজ্ঞপ্তির জন্য বিস্তারিত বিবরণ যুক্ত করা হয়নি।",
@@ -138,22 +145,21 @@ export default function JobCircularDetailsPage() {
                 </div>
 
                 {activeUrl && (
-                  <div className="flex flex-wrap items-center justify-between gap-0.5.5 -100 p-3.5 pt-0 mt-0 rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
-                    <div className="min-w-0 rounded-none shadow-none border-0 bg-transparent">
-                      <span className="block text-xs font-semibold ">
+                  <div className="border-primary/15 bg-base-200/80 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">
+                    <div className="min-w-0 flex-1">
+                      <span className="text-primary block text-xs font-black">
                         🌐 অনলাইন আবেদন ও অফিশিয়াল পোর্টাল
                       </span>
-                      <span className="block truncate text-[11px] ">
+                      <span className="text-base-content/70 block truncate text-[11px] font-semibold">
                         {activeUrl}
                       </span>
                     </div>
-
                     <button
                       type="button"
                       onClick={() =>
                         openExternalInsideApp(activeUrl, activeCircular.title)
                       }
-                      className="shrink-0 cursor-pointer    px-2 py-2.5 text-xs font-semibold  shadow-none transition hover: hover: "
+                      className="btn btn-sm btn-primary shrink-0 rounded-full font-black text-white"
                     >
                       অ্যাপের ভেতরে ওপেন করুন →
                     </button>
@@ -162,19 +168,19 @@ export default function JobCircularDetailsPage() {
               </div>
             </div>
 
-            <aside className="overflow-hidden -4 -[#000080]/20 -yellow-400  shadow-none lg:col-span-4">
-              <div className="flex items-center justify-between  px-2 py-1.5  rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
-                <span className="text-xs font-semibold  sm:text-sm">
-                  📅 চলমান ও বৈধ তারিখের বিজ্ঞপ্তি
+            <aside className="card border-primary/15 bg-base-100 overflow-hidden rounded-3xl border shadow-lg lg:col-span-4">
+              <div className="border-base-300 bg-base-200/80 flex items-center justify-between border-b px-4 py-3">
+                <span className="text-primary text-xs font-black sm:text-sm">
+                  📅 চলমান ও বৈধ বিজ্ঞপ্তি
                 </span>
-                <span className=" px-2 py-0.5 text-[10px] font-semibold ">
+                <span className="badge badge-primary badge-sm font-black text-white">
                   {validCirculars.length}টি
                 </span>
               </div>
 
-              <div className="max-h-[70vh] space-y-0.5 overflow-y-auto p-3 rounded-none shadow-none border-0 bg-transparent">
+              <div className="max-h-[70vh] space-y-2 overflow-y-auto p-3">
                 {validCirculars.length === 0 ? (
-                  <p className="py-2 text-center text-xs font-bold ">
+                  <p className="text-base-content/60 py-4 text-center text-xs font-bold">
                     বর্তমানে কোনো চলমান বিজ্ঞপ্তি নেই।
                   </p>
                 ) : (
@@ -185,22 +191,18 @@ export default function JobCircularDetailsPage() {
                         key={item.id}
                         type="button"
                         onClick={() => navigate(`/job/circular/${item.id}`)}
-                        className={`w-full cursor-pointer -[1.5px] p-3 text-left transition ${
-                          isSelected
-                            ? " -200 -red-600  shadow-none"
-                            : " -200 -yellow-400  "
-                        }`}
+                        className={`w-full cursor-pointer rounded-2xl border p-3 text-left transition ${isSelected ? "border-secondary bg-primary text-white shadow-sm" : "border-base-300 bg-base-100 text-primary hover:bg-base-200"}`}
                       >
-                        <span className="line-clamp-1 block text-xs font-semibold ">
+                        <span className="line-clamp-1 block text-xs font-black">
                           {item.title}
                         </span>
-
-                        <div className="mt-1.5 flex items-center justify-between gap-0.5 rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
-                          <span className="inline-block -300  px-2 py-0.5 text-[10px] font-semibold ">
+                        <div className="mt-1.5 flex items-center justify-between gap-2">
+                          <span
+                            className={`badge badge-xs font-bold ${isSelected ? "badge-warning text-neutral" : "badge-ghost"}`}
+                          >
                             ✓ শেষ তারিখ: {item.deadline || "চলমান"}
                           </span>
-
-                          <span className="text-[10px] font-semibold ">
+                          <span className="text-[10px] font-black">
                             {isSelected ? "পড়ছেন ●" : "দেখুন →"}
                           </span>
                         </div>
@@ -213,6 +215,7 @@ export default function JobCircularDetailsPage() {
           </div>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

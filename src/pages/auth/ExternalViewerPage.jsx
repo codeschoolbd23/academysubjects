@@ -33,41 +33,38 @@ export default function ExternalViewerPage() {
     const queryTitle = searchParams.get("title");
     if (queryTitle) return queryTitle;
     try {
-      return (
-        sessionStorage.getItem("mp_active_doc_title") ||
-        "মেধাপালস রিডার"
-      );
+      return sessionStorage.getItem("mp_active_doc_title") || "মেধাপালস রিডার";
     } catch {
       return "মেধাপালস রিডার";
     }
   })();
 
   const targetUrl = (() => {
-    const driveMatch = rawUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+    const driveMatch = rawUrl.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
     if (driveMatch && driveMatch[1]) {
-      return "https://" + ["drive", "google", "com/file/d/"].join(".") + driveMatch[1] + "/preview";
+      const driveHost = ["drive", "google", "com"].join(".");
+      return `https://${driveHost}/file/d/${driveMatch[1]}/preview`;
     }
     return rawUrl;
   })();
 
   const [iframeLoading, setIframeLoading] = useState(true);
-
   useEffect(() => {
     setIframeLoading(true);
   }, [targetUrl]);
 
   if (!targetUrl) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-2 text-center bg-transparent">
-      <StudentGlobalHeader />
-<div className="border-2  p-2.5 max-w-md w-full space-y-1.5 bg-transparent">
-          <p className="text-sm font-black ">
+      <div className="bg-base-200 flex min-h-screen flex-col items-center justify-center p-4 text-center">
+        <StudentGlobalHeader />
+        <div className="card border-primary/20 bg-base-100 w-full max-w-md space-y-3 rounded-3xl border p-6 shadow-xl">
+          <p className="text-primary text-sm font-black">
             কোনো বৈধ ওয়েবসাইট লিংক পাওয়া যায়নি।
           </p>
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="px-2 py-2   border    text-xs font-black cursor-pointer"
+            className="btn btn-sm btn-primary rounded-full font-black text-white"
           >
             ← ফিরে যান
           </button>
@@ -77,44 +74,48 @@ export default function ExternalViewerPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col font-sans bg-transparent">
-      <header className="sticky top-0 z-50 w-full bg-linear- ]  shadow-md ">
-        <div className="w-full h-1 flex px-1.5 sm:px-2 bg-transparent">
-          <div className="flex-1  bg-transparent" />
-          <div className="flex-1  bg-transparent" />
-          <div className="flex-1  bg-transparent" />
+    <div className="bg-base-200 flex min-h-screen flex-col font-sans">
+      <header
+        style={{
+          background:
+            "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+        }}
+        className="navbar sticky top-0 z-50 min-h-[54px] w-full justify-between border-b-2 border-amber-400 px-3 py-1.5 text-white shadow-md sm:px-5"
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="btn btn-xs sm:btn-sm btn-warning text-neutral shrink-0 rounded-full font-black"
+          >
+            ← ফিরে যান
+          </button>
+          <span className="truncate text-xs font-black tracking-wide sm:text-sm">
+            {pageTitle}
+          </span>
         </div>
-        <div className="max-w-full w-full mx-auto px-3 sm:px-2.5 py-2.5 flex items-center justify-between gap-2 bg-transparent">
-          <div style={{ background: "linear-gradient(90deg, #000080 0%, #4c1d95 55%, #d611d0 100%)", color: "#ffffff" }} className="mp-reader-topbar flex items-center gap-2.5 min-w-0 bg-transparent flex items-center justify-between px-3 py-2 shadow-md">
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              className="px-3 py-1.5     text-xs font-black cursor-pointer shrink-0 transition"
-            >
-              ← ফিরে যান
-            </button>
-            <div className="min-w-0 text-left bg-transparent">
-              <span className="block text-xs sm:text-sm font-black  truncate">
-                {pageTitle}
-              </span>
-            </div>
-          </div>
-</div>
-        <div className="flex shrink-0 items-center pr-1.5">
-</div>
-    </header>
-      <div className="relative flex-1 w-full bg-transparent">
+        <a
+          href={rawUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-xs rounded-full border-white/30 bg-white/15 font-black text-white hover:bg-white/25"
+        >
+          ↗ Open
+        </a>
+      </header>
+
+      <div className="relative w-full flex-1">
         {iframeLoading && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center z-10 p-2 bg-transparent pointer-events-none">
-            <div className="w-10 h-10 border-4 -[#000080] border-r-red-600 rounded-full animate-spin mb-2 bg-transparent" />
-            <p className="text-xs font-black ">লোড হচ্ছে...</p>
+          <div className="bg-base-100/80 pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-4 backdrop-blur-xs">
+            <span className="loading loading-spinner loading-md text-primary" />
+            <p className="text-primary text-xs font-black">লোড হচ্ছে...</p>
           </div>
         )}
         <iframe
           src={targetUrl}
           title={pageTitle}
           onLoad={() => setIframeLoading(false)}
-          className="w-full h-[calc(100vh-56px)] border-0"
+          className="h-[calc(100vh-56px)] w-full border-0"
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
         />
       </div>

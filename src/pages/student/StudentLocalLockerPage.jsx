@@ -184,29 +184,28 @@ export default function StudentLocalLockerPage() {
     return matchTab && matchSearch;
   });
   return (
-    <div className="flex min-h-[100dvh] w-full flex-col overflow-x-hidden font-sans rounded-none shadow-none border-0 bg-transparent">
+    <div className="flex min-h-[100dvh] w-full flex-col overflow-x-hidden rounded-none border-0 bg-transparent font-sans shadow-none">
       {/* রেসপন্সিভ ও পরিমিত উচ্চতার Fixed Navbar */}
-      
 
       {/* Main Content */}
-      <main className="w-full max-w-full flex-1 space-y-0.5 text-left sm: m-0 p-0.5 pt-[60px] bg-transparent">
+      <main className="m-0 w-full max-w-full flex-1 space-y-0.5 bg-transparent p-0.5 pt-[60px] text-left">
         <form
           onSubmit={handleAddItem}
-          className="relative overflow-hidden -200/20  shadow-none"
+          className="00/20 relative overflow-hidden shadow-none"
         >
-          <div className="flex h-1.5 w-full rounded-none shadow-none border-0 bg-transparent">
-            <div className="flex-1  rounded-none shadow-none border-0 bg-transparent" />
-            <div className="flex-1 rounded-none shadow-none border-0 bg-transparent" />
-            <div className="flex-1 rounded-none shadow-none border-0 bg-transparent" />
+          <div className="flex h-1.5 w-full rounded-none border-0 bg-transparent shadow-none">
+            <div className="flex-1 rounded-none border-0 bg-transparent shadow-none" />
+            <div className="flex-1 rounded-none border-0 bg-transparent shadow-none" />
+            <div className="flex-1 rounded-none border-0 bg-transparent shadow-none" />
           </div>
 
-          <div className="space-y-0.5.5.5 p-2 sm:p-2 rounded-none shadow-none border-0 bg-transparent">
-            <h2 className="text-sm font-semibold  sm:text-base">
+          <div className="space-y-3 rounded-none border-0 bg-transparent p-2 shadow-none">
+            <h2 className="text-base text-sm font-semibold">
               নতুন Word ফাইল, ভিডিও, PDF, ছবি বা নোট সেভ করুন
             </h2>
 
             {/* ধরন নির্বাচন বাটনসমূহ (Word .docx সহ) */}
-            <div className="flex flex-wrap gap-0.5 rounded-none shadow-none border-0 bg-transparent">
+            <div className="flex flex-wrap gap-0.5 rounded-none border-0 bg-transparent shadow-none">
               {[
                 { id: "text", label: "📝 টেক্সট নোট" },
                 { id: "word", label: "📘 Word (.docx)" },
@@ -222,10 +221,8 @@ export default function StudentLocalLockerPage() {
                     setFileData("");
                     setFileName("");
                   }}
-                  className={`-2 px-3.5 py-2 text-xs font-medium transition ${
-                    itemType === t.id
-                      ? "-600   shadow-none"
-                      : "-300   "
+                  className={`px-3.5 py-2 text-xs font-medium transition ${
+                    itemType === t.id ? " shadow-none" : " "
                   }`}
                 >
                   {t.label}
@@ -233,13 +230,13 @@ export default function StudentLocalLockerPage() {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-0.5.5 sm:grid-cols-2 rounded-none shadow-none border-0 bg-transparent">
+            <div className="grid grid-cols-1 grid-cols-2 gap-3 rounded-none border-0 bg-transparent shadow-none">
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="শিরোনাম লিখুন (যেমন: জীববিজ্ঞান অ্যাসাইনমেন্ট)..."
-                className="w-full -200  px-3.5 py-2.5 text-xs font-bold  transition-colors -[#000080]  focus:outline-none sm:text-sm"
+                className="00 w-full px-3.5 py-2.5 text-sm text-xs font-bold transition-colors focus:outline-none"
               />
 
               {itemType === "word" ? (
@@ -247,14 +244,14 @@ export default function StudentLocalLockerPage() {
                   type="file"
                   accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   onChange={handleDeviceFileChange}
-                  className="w-full -200  px-3 py-2 text-xs font-bold "
+                  className="00 w-full px-3 py-2 text-xs font-bold"
                 />
               ) : itemType === "image" ? (
                 <input
                   type="file"
                   accept="image/*"
                   onChange={handleDeviceFileChange}
-                  className="w-full -200  px-3 py-2 text-xs font-bold "
+                  className="00 w-full px-3 py-2 text-xs font-bold"
                 />
               ) : itemType !== "text" ? (
                 <input
@@ -266,7 +263,7 @@ export default function StudentLocalLockerPage() {
                       ? "YouTube বা Google Drive ভিডিও লিংক দিন..."
                       : "Google Drive বা PDF লিংক দিন..."
                   }
-                  className="w-full -200  px-3.5 py-2.5 text-xs font-bold  transition-colors -[#000080]  focus:outline-none sm:text-sm"
+                  className="00 w-full px-3.5 py-2.5 text-sm text-xs font-bold transition-colors focus:outline-none"
                 />
               ) : null}
             </div>
@@ -277,20 +274,20 @@ export default function StudentLocalLockerPage() {
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="আপনার গুরুত্বপূর্ণ পড়া, সূত্র বা নোট এখানে লিখে সেভ করুন..."
-                className="w-full -200  p-3 text-xs font-medium  transition-colors -[#000080]  focus:outline-none sm:text-sm"
+                className="00 w-full p-3 text-sm text-xs font-medium transition-colors focus:outline-none"
               />
             )}
 
             <button
               type="submit"
-              className="inline-flex items-center gap-0.5 bg-linear- ] px-2.5 py-2.5 font-medium transition sm: transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+              className="! inline-flex items-center gap-0.5 rounded-xl border-0 !bg-transparent px-2.5 py-2.5 text-xs font-medium shadow-xs transition transition-all duration-200"
             >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.4"
-                className="h-4 w-4 "
+                className="h-4 w-4"
               >
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
                 <polyline points="17 21 17 13 7 13 7 21" />
@@ -301,8 +298,8 @@ export default function StudentLocalLockerPage() {
           </div>
         </form>
         {/* ফিল্টার ট্যাব ও সার্চ */}
-        <div className="flex flex-col justify-between gap-0.5.5 -200 p-3.5 sm:flex-row sm:items-center -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 transition-all hover: bg-transparent">
-          <div className="flex flex-wrap gap-0.5.5 rounded-none shadow-none border-0 bg-transparent">
+        <div className="00 00/60 flex flex-col flex-row items-center justify-between gap-3 rounded-none border-0 bg-transparent p-3.5 shadow-none transition-all duration-200">
+          <div className="flex flex-wrap gap-3 rounded-none border-0 bg-transparent shadow-none">
             {[
               { id: "all", label: `সব (${items.length})` },
               { id: "word", label: "📘 Word" },
@@ -316,9 +313,7 @@ export default function StudentLocalLockerPage() {
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-3 py-1.5 text-xs font-medium transition ${
-                  activeTab === tab.id
-                    ? "   -200  "
-                    : "  "
+                  activeTab === tab.id ? " 00 " : " "
                 }`}
               >
                 {tab.label}
@@ -331,29 +326,29 @@ export default function StudentLocalLockerPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="সেভ করা ফাইল খুঁজুন..."
-            className="-200  px-3 py-1.5 text-xs font-bold  -[#000080] focus:outline-none"
+            className="00 px-3 py-1.5 text-xs font-bold focus:outline-none"
           />
         </div>
 
         {/* প্রিভিউ বক্স */}
         {previewItem && (
-          <div className="space-y-0.5.5 -200 p-2 -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-            <div className="flex items-center justify-between gap-0.5 pb-2 rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
-              <h3 className="truncate text-sm font-semibold  sm:text-base">
+          <div className="00 00/60 space-y-3 rounded-none border-0 bg-transparent p-2 shadow-none duration-200">
+            <div className="flex items-center justify-between gap-0.5 rounded-none border-0 bg-transparent pb-2 shadow-none transition-all duration-200">
+              <h3 className="truncate text-base text-sm font-semibold">
                 {previewItem.title}
               </h3>
-              <div className="flex shrink-0 items-center gap-0.5 rounded-none shadow-none border-0 bg-transparent">
+              <div className="flex shrink-0 items-center gap-0.5 rounded-none border-0 bg-transparent shadow-none">
                 <button
                   type="button"
                   onClick={() => handleDownloadItem(previewItem)}
-                  className=" px-3 py-1 text-xs font-bold  "
+                  className="px-3 py-1 text-xs font-bold"
                 >
                   ⬇ ডাউনলোড
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewItem(null)}
-                  className=" px-3 py-1 text-xs font-bold "
+                  className="px-3 py-1 text-xs font-bold"
                 >
                   ✕ বন্ধ করুন
                 </button>
@@ -361,20 +356,20 @@ export default function StudentLocalLockerPage() {
             </div>
 
             {previewItem.type === "word" && (
-              <div className="space-y-0.5.5 -200 p-2.5 text-center rounded-none shadow-none border-0 bg-transparent">
+              <div className="00 space-y-3 rounded-none border-0 bg-transparent p-2.5 text-center shadow-none">
                 <span className="block text-4xl">📘</span>
-                <p className="text-sm font-medium ">
+                <p className="text-sm font-medium">
                   Microsoft Word ফাইল:{" "}
                   {previewItem.fileName || `${previewItem.title}.docx`}
                 </p>
-                <p className="text-xs ">
+                <p className="text-xs">
                   Word ফাইলটি আপনার ডিভাইসে ডাউনলোড করে Microsoft Word বা WPS
                   Office দিয়ে পড়ুন ও এডিট করুন।
                 </p>
                 <button
                   type="button"
                   onClick={() => handleDownloadItem(previewItem)}
-                  className=" px-2.5 py-2.5 text-xs font-medium  transition "
+                  className="px-2.5 py-2.5 text-xs font-medium transition"
                 >
                   ⬇ এখনই Word ফাইল ডাউনলোড করুন
                 </button>
@@ -382,7 +377,7 @@ export default function StudentLocalLockerPage() {
             )}
 
             {previewItem.type === "text" && (
-              <p className="-[1.5px] -500  p-2 text-sm whitespace-pre-line ">
+              <p className="p-2 text-sm whitespace-pre-line">
                 {previewItem.data}
               </p>
             )}
@@ -391,7 +386,7 @@ export default function StudentLocalLockerPage() {
               <img
                 src={previewItem.data}
                 alt={previewItem.title}
-                className="mx-auto max-h-[70vh] -200"
+                className="00 mx-auto max-h-[70vh]"
               />
             )}
 
@@ -408,49 +403,45 @@ export default function StudentLocalLockerPage() {
 
         {/* সংরক্ষিত আইটেমের তালিকা */}
         {filteredItems.length === 0 ? (
-          <div className="-200 p-2.5 text-center text-xs font-bold  sm:text-sm -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
+          <div className="00 00/60 rounded-none border-0 bg-transparent p-2.5 text-center text-sm text-xs font-bold shadow-none duration-200">
             আপনার লোকাল স্টোরেজে এই ক্যাটাগরিতে এখনো কিছু সেভ করা নেই।
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-0.5.5 sm:grid-cols-2 lg:grid-cols-3 rounded-none shadow-none border-0 bg-transparent">
+          <div className="grid grid-cols-1 grid-cols-2 gap-3 rounded-none border-0 bg-transparent shadow-none lg:grid-cols-3">
             {filteredItems.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between gap-0.5.5 -[1.5px] -200 -[#000080] p-2 -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 transition-all hover: bg-transparent"
+                className="00 00/60 flex flex-col justify-between gap-3 rounded-none border-0 bg-transparent p-2 shadow-none transition-all duration-200"
               >
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between text-[10px] font-medium rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
+                  <div className="mb-1.5 flex items-center justify-between rounded-none border-0 bg-transparent text-[10px] font-medium shadow-none transition-all duration-200">
                     <span
                       className={`px-2 py-0.5 uppercase ${
-                        item.type === "word"
-                          ? " "
-                          : " "
+                        item.type === "word" ? " " : " "
                       }`}
                     >
                       {item.type === "word" ? "📘 WORD (.DOCX)" : item.type}
                     </span>
                     <span className="">{item.savedAt}</span>
                   </div>
-                  <h4 className="line-clamp-2 text-sm font-semibold ">
+                  <h4 className="line-clamp-2 text-sm font-semibold">
                     {item.title}
                   </h4>
                   {item.fileName && (
-                    <p className="mt-1 truncate text-[11px] font-semibold ">
+                    <p className="mt-1 truncate text-[11px] font-semibold">
                       📎 {item.fileName}
                     </p>
                   )}
                   {item.type === "text" && (
-                    <p className="mt-1 line-clamp-2 text-xs ">
-                      {item.data}
-                    </p>
+                    <p className="mt-1 line-clamp-2 text-xs">{item.data}</p>
                   )}
                 </div>
 
-                <div className="flex items-center gap-0.5.5 pt-0 mt-0.5 rounded-none shadow-none border-0 bg-transparent">
+                <div className="mt-0.5 flex items-center gap-3 rounded-none border-0 bg-transparent pt-0 shadow-none">
                   <button
                     type="button"
                     onClick={() => setPreviewItem(item)}
-                    className="flex-1  px-2 py-2 text-xs font-medium  transition "
+                    className="flex-1 px-2 py-2 text-xs font-medium transition"
                   >
                     দেখুন / পড়ুন
                   </button>
@@ -459,7 +450,7 @@ export default function StudentLocalLockerPage() {
                     type="button"
                     onClick={() => handleDownloadItem(item)}
                     title="ডিভাইসে ডাউনলোড করুন"
-                    className="inline-flex shrink-0 items-center justify-center gap-0.5  px-3 py-2 text-xs font-medium  transition "
+                    className="inline-flex shrink-0 items-center justify-center gap-0.5 px-3 py-2 text-xs font-medium transition"
                   >
                     <span>⬇</span>
                     <span>ডাউনলোড</span>
@@ -469,7 +460,7 @@ export default function StudentLocalLockerPage() {
                     type="button"
                     onClick={() => handleDelete(item.id)}
                     title="মুছে ফেলুন"
-                    className="shrink-0  px-2.5 py-2 text-xs font-medium  transition   delete-btn-red"
+                    className="delete-btn-red shrink-0 px-2.5 py-2 text-xs font-medium transition"
                   >
                     ✕
                   </button>

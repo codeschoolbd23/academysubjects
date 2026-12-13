@@ -356,7 +356,7 @@ function getSlideSteps(slide) {
       items.push({
         text:
           (m.label || "") +
-          " ?? ??? " +
+          " এর এবং " +
           (m.display || m.value) +
           "? " +
           (m.note || ""),
@@ -369,9 +369,9 @@ function getSlideSteps(slide) {
       items.push({
         text:
           (r.name || "") +
-          " ???? ????? " +
+          " মানে ভাগফল " +
           (r.base || "") +
-          " ??? " +
+          " এবং " +
           (r.digits || "") +
           "? " +
           (r.ex || ""),
@@ -402,9 +402,9 @@ function getExactBoardSpeech(slide) {
     slide.rows.forEach((r) =>
       lines.push(
         (r.name || "") +
-          " ???? ????? " +
+          " মানে ভাগফল " +
           (r.base || "") +
-          " ??? " +
+          " এবং " +
           (r.digits || "") +
           "? " +
           (r.ex || ""),
@@ -435,8 +435,7 @@ function drawSnowParticles(ctx, el) {
       (((i * 197 + Math.sin(el / 1200 + i) * 35) % 1280) + 1280) % 1280;
     const sy = (i * 83 + el * (0.045 + (i % 5) * 0.012)) % 615;
     const rad = 2 + (i % 3) * 1.4;
-    ctx.fillStyle =
-      i % 2 === 0 ? "transparent" : "transparent";
+    ctx.fillStyle = i % 2 === 0 ? "transparent" : "transparent";
     ctx.beginPath();
     ctx.arc(sx, sy, rad, 0, Math.PI * 2);
     ctx.fill();
@@ -454,26 +453,26 @@ function drawPonytailTeacherScene(
 ) {
   // 1. Classroom Wall Background
   const wallGrad = ctx.createLinearGradient(0, 0, 0, 615);
-  wallGrad.addColorStop(0, "");
-  wallGrad.addColorStop(1, "");
+  wallGrad.addColorStop(0, "#1e1b4b");
+  wallGrad.addColorStop(1, "#312e81");
   ctx.fillStyle = wallGrad;
   ctx.fillRect(0, 0, 1280, 538);
 
   // Distinct Light Warm Classroom Floor (separates floor clearly from dark wall)
   const floorGrad = ctx.createLinearGradient(0, 538, 0, 615);
-  floorGrad.addColorStop(0, "");
-  floorGrad.addColorStop(0.35, "");
-  floorGrad.addColorStop(1, "");
+  floorGrad.addColorStop(0, "#d97706");
+  floorGrad.addColorStop(0.35, "#b45309");
+  floorGrad.addColorStop(1, "#78350f");
   ctx.fillStyle = floorGrad;
   ctx.fillRect(0, 538, 1280, 77);
 
   // Floor Baseboard Trim Line
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(0, 536, 1280, 4);
 
   // 2. Classroom Door on the Right Side (behind Madam: x = 1040 to 1255)
   ctx.save();
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(1040, 28, 216, 584);
 
   const doorGrad = ctx.createLinearGradient(1050, 38, 1246, 612);
@@ -484,13 +483,13 @@ function drawPonytailTeacherScene(
   ctx.fillRect(1050, 38, 196, 574);
 
   // Upper Door Glass Window
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 4;
   ctx.fillRect(1076, 64, 144, 175);
   ctx.strokeRect(1076, 64, 144, 175);
 
-  ctx.fillStyle = "transparent";
+  ctx.fillStyle = "rgba(30, 41, 59, 0.08)";
   ctx.beginPath();
   ctx.moveTo(1084, 72);
   ctx.lineTo(1128, 72);
@@ -500,16 +499,16 @@ function drawPonytailTeacherScene(
   ctx.fill();
 
   // Lower Carved Door Panel
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 4;
   ctx.strokeRect(1076, 268, 144, 305);
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 2;
   ctx.strokeRect(1084, 276, 128, 289);
 
   // Golden Door Handle & Lock
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.roundRect(1062, 330, 10, 44, 4);
@@ -526,7 +525,7 @@ function drawPonytailTeacherScene(
     fy = 520;
 
   // Lush Green Stems, Leaves & Rich Multi-Layer Bouquet (17 Flowers)
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 2.8;
   new Array(-26, -18, -10, -2, 6, 14, 22, 28).forEach((dx, idx) => {
     ctx.beginPath();
@@ -596,7 +595,7 @@ function drawPonytailTeacherScene(
       ctx.arc(bxF + 1 * 4.5 * sc, byF + 0 * 4.5 * sc, 4.0 * sc, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.arc(bxF, byF, 2.5 * sc, 0, Math.PI * 2);
     ctx.fill();
@@ -618,7 +617,7 @@ function drawPonytailTeacherScene(
   ctx.fill();
 
   // Jar Rim & Gold Decorative Band
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.roundRect(fx - 14, fy - 3, 28, 6, 3);
   ctx.fill();
@@ -627,19 +626,19 @@ function drawPonytailTeacherScene(
 
   // 3. Smart Whiteboard on the Left (x = 18 to 1020)
   const boardHighlight = ctx.createLinearGradient(18, 14, 1020, 528);
-  boardHighlight.addColorStop(0, "");
-  boardHighlight.addColorStop(0.55, "");
-  boardHighlight.addColorStop(1, "");
+  boardHighlight.addColorStop(0, "#ffffff");
+  boardHighlight.addColorStop(0.55, "#f8fafc");
+  boardHighlight.addColorStop(1, "#f1f5f9");
   ctx.fillStyle = boardHighlight;
   ctx.beginPath();
   ctx.roundRect(18, 14, 1002, 514, 12);
   ctx.fill();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 8;
   ctx.stroke();
 
-  ctx.strokeStyle = "transparent";
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
   ctx.lineWidth = 2;
   ctx.strokeRect(26, 22, 986, 498);
 
@@ -649,8 +648,8 @@ function drawPonytailTeacherScene(
     ly = 26;
 
   // Outer Navy Brand Pill
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.roundRect(lx, ly, 218, 44, 9);
@@ -660,8 +659,8 @@ function drawPonytailTeacherScene(
   // Left Square Icon Box (36x36 scaled inside)
   const ix = lx + 6,
     iy = ly + 4;
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.roundRect(ix, iy, 36, 36, 7);
@@ -671,7 +670,7 @@ function drawPonytailTeacherScene(
   // 1. Top Pulse Wave (Red outer + Yellow inner)
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 3.0;
   ctx.beginPath();
   ctx.moveTo(ix + 3, iy + 10.5);
@@ -683,13 +682,13 @@ function drawPonytailTeacherScene(
   ctx.lineTo(ix + 33, iy + 10.5);
   ctx.stroke();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.3;
   ctx.stroke();
 
   // 2. Large White Open Book with Yellow Border
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(ix + 18, iy + 18);
@@ -704,14 +703,14 @@ function drawPonytailTeacherScene(
   ctx.stroke();
 
   // Red Book Spine & Navy Text Lines
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.7;
   ctx.beginPath();
   ctx.moveTo(ix + 18, iy + 18);
   ctx.lineTo(ix + 18, iy + 33.8);
   ctx.stroke();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.moveTo(ix + 6, iy + 21);
@@ -728,11 +727,11 @@ function drawPonytailTeacherScene(
   ctx.save();
   ctx.translate(ix + 29.5, iy + 4.5);
   ctx.rotate((38 * Math.PI) / 180);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(-2, 0, 4, 4.2);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(-2, 4, 4, 14.5);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.moveTo(-2, 18.5);
   ctx.lineTo(2, 18.5);
@@ -742,27 +741,27 @@ function drawPonytailTeacherScene(
   ctx.restore();
 
   // Brand Title & Bangla Subtitle
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.font = "900 16px sans-serif";
   ctx.fillText("MEDHAPULSE", lx + 50, ly + 21);
 
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.font = "600 10.5px sans-serif";
   ctx.fillText("স্মার্ট লার্নিং পোর্টাল", lx + 50, ly + 36);
   ctx.restore();
 
   // Bottom Aluminium Tray, Duster & Marker Pens sitting cleanly ABOVE the Wooden Bench
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(14, 526, 1010, 14);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(14, 538, 1010, 6);
 
   // Realistic Whiteboard Duster (Left side of tray)
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.roundRect(48, 513, 68, 13, 3);
   ctx.fill();
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(50, 522, 64, 4);
 
   // Colored Whiteboard Markers (Blue, Red, Green, Black) lying on the tray
@@ -783,41 +782,41 @@ function drawPonytailTeacherScene(
     ctx.fill();
   });
   return;
-  // ?. ?????? ??????? ???????? ????????????? ? ?????
+  // ?. এরমানে ভাগফলএর এবং?মানে ভাগফলএবংএবংএর ? এবংএর
   const bgGrad = ctx.createLinearGradient(0, 0, 0, 620);
   bgGrad.addColorStop(0, "");
   bgGrad.addColorStop(1, "");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, 1280, 720);
 
-  // ?. ????????? ??????? ??????????? (Smart Whiteboard)
-  ctx.fillStyle = "";
+  // ?. এবংএরমানে ভাগফলএর এবংএবংএবংএর (Smart Whiteboard)
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.roundRect(56, 36, 1110, 480, 14);
   ctx.fill();
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 6;
   ctx.stroke();
 
-  // ????? ????????????? ???? ? ???????-???????
-  ctx.fillStyle = "";
+  // ?মানে ভাগফলএবংএবংএর এবং? ? এবংএবং?-এবংএবং?
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(46, 514, 1130, 20);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(46, 531, 1130, 6);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(110, 504, 46, 10);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(166, 505, 34, 9);
 
-  // ?. ???????? ??? ??????: ????? ?.? ??????? "?????? ???? (Writing)", ???? "?????? (Explaining)"
+  // ?. এবংএবংএর এবং এবংএবং: এবংএর ?.? এবংএবং? "এবংএবং এবং? (Writing)", এবং? "এবংএবং (Explaining)"
 }
 
 function drawGrippingFist(ctx, hx, hy) {
   ctx.save();
   ctx.translate(hx, hy);
 
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.2;
 
   // Back of fist / palm wrapping the cane stick
@@ -829,23 +828,23 @@ function drawGrippingFist(ctx, hx, hy) {
   // 4 curled fingers tightly gripping over the stick
   const fx = new Array(-7.2, -2.2, 2.8, 7.8);
   fx.forEach((xPos) => {
-    ctx.fillStyle = "";
-    ctx.strokeStyle = "";
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#334155";
     ctx.beginPath();
     ctx.roundRect(xPos - 2.6, -6.5, 5.2, 13.5, 2.5);
     ctx.fill();
     ctx.stroke();
 
     // Subtle nail hint on curled tip
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.roundRect(xPos - 1.6, 4.0, 3.2, 2.3, 1.1);
     ctx.fill();
   });
 
   // Thumb locked across the curled fingers to form a firm fist
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.beginPath();
   ctx.roundRect(-9, -9.2, 15, 5.8, 2.8);
   ctx.fill();
@@ -860,8 +859,8 @@ function drawNaturalHand(ctx, hx, hy, angleRad = 0, mirror = false) {
   ctx.rotate(angleRad);
   if (mirror) ctx.scale(-1, 1);
 
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.2;
 
   // Wider Palm expanded on both sides + Smooth Natural Thumb
@@ -878,7 +877,7 @@ function drawNaturalHand(ctx, hx, hy, angleRad = 0, mirror = false) {
   ctx.stroke();
 
   // Smart Thumb Nail
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.ellipse(-12.2, -2.4, 1.5, 2.4, -0.22, 0, Math.PI * 2);
   ctx.fill();
@@ -888,8 +887,8 @@ function drawNaturalHand(ctx, hx, hy, angleRad = 0, mirror = false) {
   const fh = new Array(16, 19.5, 18.5, 14.5);
   fx.forEach((xPos, idx) => {
     const len = fh[idx];
-    ctx.fillStyle = "";
-    ctx.strokeStyle = "";
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#334155";
     ctx.lineWidth = 1.1;
 
     ctx.beginPath();
@@ -902,7 +901,7 @@ function drawNaturalHand(ctx, hx, hy, angleRad = 0, mirror = false) {
     ctx.stroke();
 
     // Fingernail at the tip
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.roundRect(xPos - 1.45, 7 + len - 4.2, 2.9, 3.2, 1.3);
     ctx.fill();
@@ -921,7 +920,7 @@ function drawClassroomFrontBench(ctx) {
   ctx.fillRect(0, 544, 1280, 16);
 
   // Dark wood trim highlight
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(0, 544, 1280, 2.5);
 
   // Front Wooden Panel of the Classroom Bench
@@ -932,7 +931,7 @@ function drawClassroomFrontBench(ctx) {
   ctx.fillRect(0, 560, 1280, 54);
 
   // Subtle vertical bench partition lines
-  ctx.strokeStyle = "transparent";
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
   ctx.lineWidth = 2.5;
   new Array(320, 640, 960).forEach((vx) => {
     ctx.beginPath();
@@ -947,8 +946,8 @@ function drawStudentHeads(ctx, el, isSpeaking) {
   ctx.save();
 
   // Distinct Warm Teak Wooden Bench 1 (Back Row Students Bench)
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(105, 578, 645, 11, 4);
@@ -956,7 +955,7 @@ function drawStudentHeads(ctx, el, isSpeaking) {
   ctx.stroke();
 
   // Distinct Warm Teak Wooden Bench 2 (Front Row Students Bench)
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.roundRect(86, 602, 756, 12, 4);
   ctx.fill();
@@ -1020,7 +1019,7 @@ function drawStudentHeads(ctx, el, isSpeaking) {
     ctx.translate(sx, sy);
     ctx.scale(st.sc, st.sc);
 
-    ctx.strokeStyle = "transparent";
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
     ctx.lineWidth = 2;
 
     ctx.fillStyle = st.shirt;
@@ -1029,7 +1028,7 @@ function drawStudentHeads(ctx, el, isSpeaking) {
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.fillRect(-10, -8, 20, 14);
 
     ctx.beginPath();
@@ -1047,7 +1046,7 @@ function drawStudentHeads(ctx, el, isSpeaking) {
       ctx.beginPath();
       ctx.arc(0, -14, 11, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#1e293b";
       ctx.fillRect(-7, -23, 14, 3.5);
     }
 
@@ -1069,7 +1068,7 @@ function drawMadamForeground(
   const writeWave = isWriting ? 0 * 14 : 0;
   const writeYWave = isWriting ? 1 * 6 : 0;
 
-  // ????????? ??????? (????? ??? ??????? ???? ???? ????? ?????)
+  // এবংএরমানে ভাগফলএর (এবংএর এবং এবংএবং? এবং? মানে ভাগফল এবংএর)
   const desiredX = isWelcome ? 915 : 975;
   const bx = desiredX + (isSpeaking ? 0 * 6 : 0);
   const by = 392;
@@ -1078,7 +1077,7 @@ function drawMadamForeground(
   const isSmiling = !isSpeaking || audioLevel < 0.05;
 
   ctx.save();
-  // ????? ????? ??? 3D ????
+  // ?মানে ভাগফল এবং 3D এবং?
   ctx.translate(bx, 608);
   ctx.scale(1.02, 1.03);
   ctx.translate(-bx, -608);
@@ -1090,16 +1089,16 @@ function drawMadamForeground(
   ctx.ellipse(bx, 608, 95, 16, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // ???? ????????? ????? (WRITING ON BOARD / EXPLAINING LIVE)
+  // মানে ভাগফলমানে ভাগফল (WRITING ON BOARD / EXPLAINING LIVE)
   ctx.fillStyle = isWriting ? "" : "";
   ctx.beginPath();
   ctx.fill();
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.font = "bold 10px sans-serif";
   ctx.textAlign = "center";
   ctx.textAlign = "left";
 
-  // ?. ???????? ???? ??????? ? ???? ?? (Dynamic Flowing Ponytail)
+  // ?. এবংএবংএর মানে ভাগফলএর ? এবং? এর (Dynamic Flowing Ponytail)
   const hairSway = isSpeaking ? 0 * 3 : 0;
   const hairGrad = ctx.createLinearGradient(bx, by - 245, bx, by - 55);
   hairGrad.addColorStop(0, "");
@@ -1131,9 +1130,9 @@ function drawMadamForeground(
   ctx.closePath();
   ctx.fill();
 
-  // ?. ??? ??? (????? ???? ?? ?????? ???)
+  // ?. এবং এবং (এবংএর এবং? এর এবংএবং এবং)
 
-  // ?. ????-???? ???-?????? ?????? ??????? ? ?????
+  // ?. এবং?-এবং? এবং-এরমানে ভাগফল? এবংএবং? ? এবংএর
   const sareeGrad = ctx.createLinearGradient(
     bx - 60,
     by + 10,
@@ -1152,7 +1151,7 @@ function drawMadamForeground(
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 2;
   new Array(-14, -4, 6, 16).forEach((px) => {
     ctx.beginPath();
@@ -1161,18 +1160,18 @@ function drawMadamForeground(
     ctx.stroke();
   });
 
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   // Smart White & Navy Keds (Sneakers) below Saree Hem
   // White Ankle Socks
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.roundRect(bx - 30, by + 181, 18, 12, 3);
   ctx.roundRect(bx + 14, by + 181, 18, 12, 3);
   ctx.fill();
 
   // Left & Right Keds Shoe Body (Navy Blue)
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.roundRect(bx - 38, by + 189, 30, 12, new Array(7, 5, 3, 3));
@@ -1185,7 +1184,7 @@ function drawMadamForeground(
   ctx.stroke();
 
   // White Rubber Toe-Cap & Thick White Sole
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.arc(bx - 35, by + 196, 4.5, Math.PI * 0.5, Math.PI * 1.5);
   ctx.fill();
@@ -1197,7 +1196,7 @@ function drawMadamForeground(
   ctx.fillRect(bx + 10, by + 198, 30, 3.5);
 
   // White Shoelaces detail
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(bx - 28, by + 190);
@@ -1211,10 +1210,10 @@ function drawMadamForeground(
   ctx.stroke();
 
   // Saree Golden Zari Border
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(bx - 72, by + 170, 152, 12);
 
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.moveTo(bx - 46, by - 122 + bob);
   ctx.lineTo(bx + 50, by - 122 + bob);
@@ -1240,7 +1239,7 @@ function drawMadamForeground(
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 4.5;
   ctx.beginPath();
   ctx.moveTo(bx - 14, by - 120 + bob);
@@ -1274,7 +1273,7 @@ function drawMadamForeground(
     const sc = m[2];
 
     // 4-Petal Gold Floral Motif
-    ctx.fillStyle = "transparent";
+    ctx.fillStyle = "rgba(30, 41, 59, 0.08)";
     new Array(
       new Array(0, -4.5 * sc),
       new Array(4.5 * sc, 0),
@@ -1295,14 +1294,14 @@ function drawMadamForeground(
     });
 
     // Ruby Red Center Dot inside Gold Flower
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.arc(mx, my, 1.8 * sc, 0, Math.PI * 2);
     ctx.fill();
   });
 
   // 2. Royal Double-Line & Bead Detailing on Bottom Saree Border
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(bx - 70, by + 173);
@@ -1312,22 +1311,22 @@ function drawMadamForeground(
   ctx.stroke();
 
   // Golden Border Beads along Anchhal & Bottom Hem
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   for (let b = -62; b <= 70; b += 12) {
     ctx.beginPath();
     ctx.arc(bx + b, by + 176, 1.8, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // ???
+  // এবং
   const headNodY = isSpeaking ? 0 * 3.5 : 0;
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.roundRect(bx - 18, by - 166 + bob + headNodY * 0.5, 36, 52, 13);
   ctx.fill();
-  // ???? ?????? ???? ? ???? (Golden Chain & Pendant)
-  // ??? ???? ????? ??? ?????? ?????? ???? ? ???? (Necklace on Chest)
-  ctx.strokeStyle = "";
+  // মানে ভাগফল? এবং? ? এবং? (Golden Chain & Pendant)
+  // এবং মানে ভাগফল এবং এরমানে ভাগফল? এবং? ? এবং? (Necklace on Chest)
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.moveTo(bx - 18, by - 125 + bob + headNodY * 0.2);
@@ -1339,16 +1338,16 @@ function drawMadamForeground(
   );
   ctx.stroke();
 
-  // ????? ??? ?????? ????
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  // এবংএর এবং এবংএবং এবং?
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.arc(bx, by - 101 + bob + headNodY * 0.2, 5.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // ?. ???? ? ?????? ???????? (?????? ????? ??? ???? ???????, ??????? ??? ?????)
+  // ?. এবং? ? এরমানে ভাগফলএবং (এরমানে ভাগফল এবং মানে ভাগফলএর, এবংএবং? এবং এবংএর)
   ctx.save();
   ctx.translate(bx, by - 204 + bob + headNodY);
   ctx.rotate(headTurn);
@@ -1368,12 +1367,12 @@ function drawMadamForeground(
   ctx.closePath();
   ctx.fill();
 
-  // ??? ? ??????? ???
+  // এবং ? এবংএবং? এবং
 
-  // ?????? ???
+  // এবংএবং এবং
 
-  // ?????? ???
-  ctx.fillStyle = "";
+  // এবংএবং এবং
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.moveTo(-52, -6);
   ctx.quadraticCurveTo(-60, -72, 6, -72);
@@ -1383,13 +1382,13 @@ function drawMadamForeground(
   ctx.closePath();
   ctx.fill();
 
-  // ?????? ? ???????? ??? ??? (Visible Ear on top of hair edge)
-  ctx.fillStyle = "";
+  // এবংএবং ? এবংএবংএর এবং এবং (Visible Ear on top of hair edge)
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.ellipse(50, 2, 11, 15, 0.12, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.ellipse(50, 2, 11, 15, 0.12, -0.45 * Math.PI, 0.55 * Math.PI);
@@ -1399,9 +1398,9 @@ function drawMadamForeground(
   ctx.arc(51, 2, 5, -0.35 * Math.PI, 0.45 * Math.PI);
   ctx.stroke();
 
-  // ???? ?????? ? ??????? ????? ?????? (Gold & Pearl Jhumka)
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  // মানে ভাগফল? ? এবংমানে ভাগফল এবংএবং (Gold & Pearl Jhumka)
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.arc(53, 16, 4.2, 0, Math.PI * 2);
@@ -1417,7 +1416,7 @@ function drawMadamForeground(
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.arc(48, 30, 2.3, 0, Math.PI * 2);
   ctx.arc(53, 31, 2.6, 0, Math.PI * 2);
@@ -1425,12 +1424,12 @@ function drawMadamForeground(
   ctx.fill();
 
   // Left Ear & Matching Gold-Pearl Jhumka Earring
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.ellipse(-52, 2, 9.5, 14, -0.12, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.ellipse(-52, 2, 9.5, 14, -0.12, 0.45 * Math.PI, 1.45 * Math.PI);
@@ -1440,8 +1439,8 @@ function drawMadamForeground(
   ctx.arc(-53, 2, 4.5, 0.55 * Math.PI, 1.35 * Math.PI);
   ctx.stroke();
 
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.arc(-55, 15, 4.0, 0, Math.PI * 2);
@@ -1457,30 +1456,30 @@ function drawMadamForeground(
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.arc(-60, 29, 2.2, 0, Math.PI * 2);
   ctx.arc(-55, 30, 2.5, 0, Math.PI * 2);
   ctx.arc(-50, 29, 2.2, 0, Math.PI * 2);
   ctx.fill();
 
-  // ???? ? ???? ????? ?????
+  // এবং? ? মানে ভাগফল এবংএর
   const browLift = isSpeaking ? 0 * 2 : 0;
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.ellipse(-24 + gazeShift, -22 - browLift, 12, 4, -0.1, 0, Math.PI * 2);
   ctx.ellipse(15 + gazeShift, -22 - browLift, 12, 4, 0.1, 0, Math.PI * 2);
   ctx.fill();
 
   // Traditional Bangladeshi Red Tip (Bindi)
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.arc(-4.5 + gazeShift, -23 - browLift * 0.5, 3.6, 0, Math.PI * 2);
   ctx.fill();
 
   const blink = isSpeaking && el % 4200 > 4145;
   if (blink) {
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#334155";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(-34 + gazeShift, -5);
@@ -1489,33 +1488,33 @@ function drawMadamForeground(
     ctx.lineTo(25 + gazeShift, -5);
     ctx.stroke();
   } else {
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.ellipse(-24 + gazeShift, -5, 11.5, 12.5, 0, 0, Math.PI * 2);
     ctx.ellipse(15 + gazeShift, -5, 11.5, 12.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.arc(-25 + gazeShift * 1.2, -5, 8.2, 0, Math.PI * 2);
     ctx.arc(14 + gazeShift * 1.2, -5, 8.2, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.arc(-28 + gazeShift * 1.2, -9, 3.2, 0, Math.PI * 2);
     ctx.arc(11 + gazeShift * 1.2, -9, 3.2, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // ??? ???? ???? ? ???? (Real-time Lip Sync + Smile)
+  // এবং এবং? এবং? ? এবং? (Real-time Lip Sync + Smile)
   const mOpen = isSpeaking ? Math.min(8.5, Math.max(2.5, audioLevel * 17)) : 0;
   const halfW = isSpeaking ? 16 + 0 * 1.8 : 18;
 
   // Smart, Graceful Smiling Mouth (Upper Cupid's Bow + Animated Lower Lip)
   // Inner Mouth Cavity when speaking
   if (isSpeaking) {
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.moveTo(-4 - halfW, 23);
     ctx.quadraticCurveTo(-4, 25, -4 + halfW, 23);
@@ -1524,14 +1523,14 @@ function drawMadamForeground(
     ctx.fill();
 
     // Subtle upper teeth hint
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.roundRect(-13, 23.2, 18, 2.5, 1.2);
     ctx.fill();
   }
 
   // Upper Lip (Crisp Cupid's Bow in soft rose-crimson)
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.moveTo(-4 - halfW - 1, 23);
   ctx.quadraticCurveTo(-11, 18.5, -4, 20.5);
@@ -1542,7 +1541,7 @@ function drawMadamForeground(
 
   // Lower Lip (Smooth natural curve that moves gently while speaking)
   const lowerY = 23 + mOpen * 1.15;
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.moveTo(-4 - halfW, 23);
   ctx.quadraticCurveTo(-4, 24.8 + mOpen * 0.6, -4 + halfW, 23);
@@ -1552,14 +1551,14 @@ function drawMadamForeground(
   ctx.fill();
 
   // Subtle Natural Lip Highlight
-  ctx.fillStyle = "transparent";
+  ctx.fillStyle = "rgba(30, 41, 59, 0.08)";
   ctx.beginPath();
   ctx.ellipse(-4, lowerY + 3.2, 6, 1.4, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
 
-  // ?. ??? ???: ?????? ????? ??? ??? ??????? ???? ??????, ??? ???? ???? ???????
+  // ?. এবং এবং: এরমানে ভাগফল এবং এবং এবংএবং? মানে ভাগফল?, এবং এবং? মানে ভাগফলএর
   const tipX = isWriting
     ? Math.min(bx - 135, 320 + (el / 2200) * 440 + writeWave)
     : Math.min(bx - 165, targetX);
@@ -1573,7 +1572,7 @@ function drawMadamForeground(
   const handY = isWriting ? by - 88 + writeYWave * 0.5 : by - 82 + bob;
 
   // Always draw natural Left Arm with white cuff & fingers ON TOP of skirt
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 27;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -1583,7 +1582,7 @@ function drawMadamForeground(
   ctx.lineTo(bx + 62, by + 26 + bob);
   ctx.stroke();
 
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#1e293b";
   ctx.beginPath();
   ctx.roundRect(bx + 49, by + 17 + bob, 26, 9, 4);
   ctx.fill();
@@ -1591,7 +1590,7 @@ function drawMadamForeground(
 
   if (isWelcome) {
     // Symmetrical Right Arm with white cuff & fingers ON TOP of skirt
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#334155";
     ctx.lineWidth = 27;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -1601,14 +1600,14 @@ function drawMadamForeground(
     ctx.lineTo(bx - 58, by + 26 + bob);
     ctx.stroke();
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.roundRect(bx - 71, by + 17 + bob, 26, 9, 4);
     ctx.fill();
     drawNaturalHand(ctx, bx - 60, by + 34 + bob, 0.04, false);
   } else {
     // Lecture mode: raised right arm holding Jali Bet cane stick pointing at board
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#334155";
     ctx.lineWidth = 27;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -1639,19 +1638,19 @@ function drawMadamForeground(
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#334155";
     ctx.lineWidth = 1;
     ctx.stroke();
 
     const nodes = new Array(35, 95, 155, 215, 255);
     nodes.forEach((nx) => {
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#1e293b";
       ctx.fillRect(nx - 1.5, -4.2, 3, 8.4);
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#1e293b";
       ctx.fillRect(nx + 1.5, -3.5, 1.5, 7);
     });
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.arc(275, 0, 2.8, 0, Math.PI * 2);
     ctx.fill();
@@ -1660,9 +1659,9 @@ function drawMadamForeground(
     ctx.restore();
   }
 
-  // ????? ??? ????????? ????? ????? ??? ????? ?????
+  // এবংএর এবং এবংএরমানে ভাগফল এবংএর এবং ?মানে ভাগফল
   if (isWriting) {
-    ctx.fillStyle = "transparent";
+    ctx.fillStyle = "rgba(30, 41, 59, 0.08)";
     ctx.beginPath();
     ctx.arc(tipX, tipY, 10, 0, Math.PI * 2);
     ctx.fill();
@@ -1879,15 +1878,15 @@ export function drawExactMedhaClassroom(
         ctx.beginPath();
         ctx.roundRect(45, 72, 800, 368, 22);
         ctx.fill();
-        ctx.strokeStyle = "";
+        ctx.strokeStyle = "#334155";
         ctx.lineWidth = 4.5;
         ctx.stroke();
 
         ctx.save();
         ctx.translate(400, 96);
         ctx.scale(2.5, 2.5);
-        ctx.fillStyle = "";
-        ctx.strokeStyle = "";
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#334155";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.roundRect(0, 0, 36, 36, 7);
@@ -1896,7 +1895,7 @@ export function drawExactMedhaClassroom(
 
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
-        ctx.strokeStyle = "";
+        ctx.strokeStyle = "#334155";
         ctx.lineWidth = 3.0;
         ctx.beginPath();
         ctx.moveTo(3, 10.5);
@@ -1907,12 +1906,12 @@ export function drawExactMedhaClassroom(
         ctx.lineTo(20.8, 10.5);
         ctx.lineTo(33, 10.5);
         ctx.stroke();
-        ctx.strokeStyle = "";
+        ctx.strokeStyle = "#334155";
         ctx.lineWidth = 1.3;
         ctx.stroke();
 
-        ctx.fillStyle = "";
-        ctx.strokeStyle = "";
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#334155";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(18, 18);
@@ -1926,7 +1925,7 @@ export function drawExactMedhaClassroom(
         ctx.fill();
         ctx.stroke();
 
-        ctx.strokeStyle = "";
+        ctx.strokeStyle = "#334155";
         ctx.lineWidth = 1.7;
         ctx.beginPath();
         ctx.moveTo(18, 18);
@@ -1936,11 +1935,11 @@ export function drawExactMedhaClassroom(
         ctx.save();
         ctx.translate(29.5, 4.5);
         ctx.rotate((38 * Math.PI) / 180);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.fillRect(-2, 0, 4, 4.2);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.fillRect(-2, 4, 4, 14.5);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.beginPath();
         ctx.moveTo(-2, 18.5);
         ctx.lineTo(2, 18.5);
@@ -1952,12 +1951,12 @@ export function drawExactMedhaClassroom(
 
         ctx.textAlign = "center";
         ctx.font = "900 48px sans-serif";
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.fillText("WELCOME TO MEDHAPULSE", 448, 256);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.fillText("WELCOME TO MEDHAPULSE", 445, 253);
 
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.font = "bold 28px sans-serif";
         ctx.fillText(
           "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u09B2\u09BE\u09B0\u09CD\u09A8\u09BF\u0982 \u09AA\u09CB\u09B0\u09CD\u099F\u09BE\u09B2 \u2022 \u09AA\u09B0\u09BF\u099A\u09BE\u09B2\u09A8\u09BE\u09DF: \u09AE\u09C7\u09A7\u09BE",
@@ -1965,7 +1964,7 @@ export function drawExactMedhaClassroom(
           322,
         );
 
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.font = "bold 24px sans-serif";
         ctx.fillText(
           "\u09B6\u09CD\u09B0\u09A6\u09CD\u09A7\u09C7\u09DF \u0997\u09C1\u09B0\u09C1 \u09AE\u09BE\u09B0\u09C1\u09AB \u09B8\u09CD\u09AF\u09BE\u09B0\u09C7\u09B0 \u0985\u09A8\u09C1\u09AA\u09CD\u09B0\u09C7\u09B0\u09A3\u09BE\u09DF",
@@ -1979,7 +1978,7 @@ export function drawExactMedhaClassroom(
         tGrad.addColorStop(0.5, "");
         tGrad.addColorStop(1, "");
         ctx.fillStyle = tGrad;
-        ctx.strokeStyle = "";
+        ctx.strokeStyle = "#334155";
         ctx.lineWidth = 4.5;
         ctx.beginPath();
         ctx.roundRect(45, 95, 800, 325, 20);
@@ -1987,11 +1986,11 @@ export function drawExactMedhaClassroom(
         ctx.stroke();
 
         ctx.textAlign = "center";
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.beginPath();
         ctx.roundRect(245, 70, 400, 48, 12);
         ctx.fill();
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.font = "bold 25px sans-serif";
         ctx.fillText(
           "\u0986\u099C\u0995\u09C7\u09B0 \u09B2\u09C7\u0995\u099A\u09BE\u09B0\u09C7\u09B0 \u099F\u09AA\u09BF\u0995",
@@ -2001,7 +2000,7 @@ export function drawExactMedhaClassroom(
 
         const fullTopic = s.title || "";
         const typedTopic = typeStr(fullTopic, topicEl, 0, 32);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.font = "900 40px sans-serif";
         ctx.fillText(typedTopic, 445, 265);
       }
@@ -2011,9 +2010,9 @@ export function drawExactMedhaClassroom(
       drawMadamForeground(ctx, el, 519, 130, true, audioLevel, true);
       drawStudentHeads(ctx, el, true);
 
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#1e293b";
       ctx.fillRect(0, 610, 1280, 110);
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#1e293b";
       ctx.font = "bold 24px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(
@@ -2026,7 +2025,7 @@ export function drawExactMedhaClassroom(
       return;
     }
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.fillRect(
       22,
       16,
@@ -2035,22 +2034,22 @@ export function drawExactMedhaClassroom(
     );
 
     const badgeGrad = ctx.createLinearGradient(52, 36, 520, 36);
-    badgeGrad.addColorStop(0, "");
-    badgeGrad.addColorStop(1, "");
+    badgeGrad.addColorStop(0, "#1e1b4b");
+    badgeGrad.addColorStop(1, "#86198f");
     ctx.fillStyle = badgeGrad;
     ctx.beginPath();
     ctx.roundRect(52, 34, 460, 38, 8);
     ctx.fill();
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.font = "bold 20px sans-serif";
     ctx.fillText(s.badge || "", 68, 60);
 
     const titleText =
       curStep === 0 ? typeStr(s.title, stepEl, 0, 22) : s.title || "";
     const titleGrad = ctx.createLinearGradient(52, 85, 880, 118);
-    titleGrad.addColorStop(0, "");
-    titleGrad.addColorStop(0.55, "");
-    titleGrad.addColorStop(1, "");
+    titleGrad.addColorStop(0, "#090d3a");
+    titleGrad.addColorStop(0.55, "#4c1d95");
+    titleGrad.addColorStop(1, "#be185d");
     ctx.fillStyle = titleGrad;
     ctx.font = "bold 35px sans-serif";
     ctx.fillText(titleText, 52, 114);
@@ -2060,9 +2059,7 @@ export function drawExactMedhaClassroom(
         const itemStep = i + 1;
         const x = 52 + i * 232;
         const isCurrent = curStep === itemStep;
-        ctx.fillStyle = isCurrent
-          ? "transparent"
-          : "transparent";
+        ctx.fillStyle = isCurrent ? "transparent" : "transparent";
         ctx.strokeStyle = isCurrent ? "" : "";
         ctx.lineWidth = isCurrent ? 3.5 : 2;
         ctx.beginPath();
@@ -2080,16 +2077,16 @@ export function drawExactMedhaClassroom(
           ? typeStr(card.desc, stepEl, (card.heading || "").length * 42, 42)
           : card.desc || "";
 
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.font = "bold 22px sans-serif";
         ctx.fillText(hStr, x + 14, 244);
 
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.font = "bold 20px sans-serif";
         drawWrapped(ctx, dStr, x + 14, 282, 194, 30);
       });
     } else if (s.type === "graph" && Array.isArray(s.metrics)) {
-      ctx.strokeStyle = "transparent";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
       ctx.lineWidth = 1.5;
       for (let g = 0; g <= 4; g++) {
         const gy = 165 + g * 76;
@@ -2098,7 +2095,7 @@ export function drawExactMedhaClassroom(
         ctx.lineTo(955, gy);
         ctx.stroke();
       }
-      const colors = new Array("", "", "", "");
+      const colors = ["#2563eb", "#9333ea", "#059669", "#d97706"];
       s.metrics.forEach((m, i) => {
         const itemStep = i + 1;
         const isCurrent = curStep === itemStep;
@@ -2117,15 +2114,15 @@ export function drawExactMedhaClassroom(
         ctx.fill();
 
         if (isCurrent) {
-          ctx.strokeStyle = "";
+          ctx.strokeStyle = "#334155";
           ctx.lineWidth = 4;
           ctx.stroke();
         }
 
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.font = "bold 24px sans-serif";
         ctx.fillText(String(m.display || m.value), bxBar + 16, byBar - 12);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.font = "bold 22px sans-serif";
         ctx.fillText(String(m.label || ""), bxBar + 6, 504);
       });
@@ -2135,7 +2132,7 @@ export function drawExactMedhaClassroom(
         rad = 142;
       const total =
         s.metrics.reduce((acc, x) => acc + (Number(x.value) || 0), 0) || 1;
-      const colors = new Array("", "", "", "");
+      const colors = ["#2563eb", "#9333ea", "#059669", "#d97706"];
       let startAng = -Math.PI / 2;
 
       s.metrics.forEach((m, i) => {
@@ -2157,20 +2154,18 @@ export function drawExactMedhaClassroom(
         startAng += frac * Math.PI * 2;
 
         const ly = 148 + i * 92;
-        ctx.fillStyle = isCurrent
-          ? "transparent"
-          : "transparent";
+        ctx.fillStyle = isCurrent ? "transparent" : "transparent";
         ctx.fillRect(435, ly, 535, 80);
         ctx.fillStyle = colors[i % colors.length];
         ctx.fillRect(435, ly, 12, 80);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.font = "bold 23px sans-serif";
         ctx.fillText(
           (m.label || "") + " (" + (m.display || m.value) + ")",
           462,
           ly + 32,
         );
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.font = "bold 19px sans-serif";
         ctx.fillText(
           typeStr(m.note || "", isCurrent ? stepEl : 9999, 0, 36),
@@ -2179,11 +2174,11 @@ export function drawExactMedhaClassroom(
         );
       });
 
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#1e293b";
       ctx.beginPath();
       ctx.arc(cx, cy, 68, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#1e293b";
       ctx.font = "bold 22px sans-serif";
       ctx.fillText("100%", cx - 30, cy + 8);
     } else if (s.type === "table" && Array.isArray(s.rows)) {
@@ -2193,7 +2188,7 @@ export function drawExactMedhaClassroom(
       ctx.fillStyle = tblHeadGrad;
       ctx.fillRect(52, 142, 920, 48);
 
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#1e293b";
       ctx.font = "bold 23px sans-serif";
       const hdrs = Array.isArray(s.headers)
         ? s.headers
@@ -2221,25 +2216,25 @@ export function drawExactMedhaClassroom(
           ctx.fillRect(28, y, 985, 68);
 
           ctx.font = "bold 23px sans-serif";
-          ctx.fillStyle = "";
+          ctx.fillStyle = "#1e293b";
           ctx.fillText(
             isCurrent ? typeStr(r.name, stepEl, 0, 38) : r.name,
             72,
             y + 42,
           );
-          ctx.fillStyle = "";
+          ctx.fillStyle = "#1e293b";
           ctx.fillText(
             isCurrent ? typeStr(r.base, stepEl, 180, 38) : r.base,
             310,
             y + 42,
           );
-          ctx.fillStyle = "";
+          ctx.fillStyle = "#1e293b";
           ctx.fillText(
             isCurrent ? typeStr(r.digits, stepEl, 320, 38) : r.digits,
             455,
             y + 42,
           );
-          ctx.fillStyle = "";
+          ctx.fillStyle = "#1e293b";
           ctx.fillText(
             isCurrent ? typeStr(r.ex, stepEl, 650, 38) : r.ex,
             775,
@@ -2248,22 +2243,22 @@ export function drawExactMedhaClassroom(
         }
       });
     } else if (s.type === "quiz") {
-      ctx.fillStyle = "transparent";
+      ctx.fillStyle = "rgba(30, 41, 59, 0.08)";
       ctx.fillRect(28, 148, 985, 138);
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#1e293b";
       ctx.fillRect(28, 148, 10, 138);
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#1e293b";
       ctx.font = "bold 28px sans-serif";
       const qStr =
         curStep === 1 ? typeStr(s.question, stepEl, 0, 38) : s.question || "";
       drawWrapped(ctx, qStr, 62, 194, 910, 38);
 
       if (curStep >= 2) {
-        ctx.fillStyle = "transparent";
+        ctx.fillStyle = "rgba(30, 41, 59, 0.08)";
         ctx.fillRect(28, 306, 985, 165);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.fillRect(28, 306, 10, 165);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#1e293b";
         ctx.font = "bold 25px sans-serif";
         const aStr =
           curStep === 2 ? typeStr(s.answer, stepEl, 0, 38) : s.answer || "";
@@ -2296,7 +2291,7 @@ export function drawExactMedhaClassroom(
     ctx.save();
     const ffx = 46,
       ffy = 524;
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#334155";
     ctx.lineWidth = 2.8;
     new Array(-18, -10, -2, 6, 14, 22, 30, 38).forEach((dx, idx) => {
       ctx.beginPath();
@@ -2341,11 +2336,11 @@ export function drawExactMedhaClassroom(
     ctx.quadraticCurveTo(ffx - 23, ffy + 38, ffx - 12, ffy);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#334155";
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.roundRect(ffx - 14, ffy - 3, 28, 6, 3);
     ctx.fill();
@@ -2382,7 +2377,7 @@ export function drawExactMedhaClassroom(
         );
         ctx.fill();
       }
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#1e293b";
       ctx.beginPath();
       ctx.arc(bxF, byF, 2.4 * sc, 0, Math.PI * 2);
       ctx.fill();
@@ -2401,12 +2396,12 @@ export function drawExactMedhaClassroom(
     );
     drawStudentHeads(ctx, el, isSpeakingRef.current);
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#1e293b";
     ctx.fillRect(0, 610, 1280, 110);
     const subGrad = ctx.createLinearGradient(40, 650, 1180, 650);
-    subGrad.addColorStop(0, "");
-    subGrad.addColorStop(0.5, "");
-    subGrad.addColorStop(1, "");
+    subGrad.addColorStop(0, "#fef08a");
+    subGrad.addColorStop(0.5, "#ffffff");
+    subGrad.addColorStop(1, "#bae6fd");
     ctx.fillStyle = subGrad;
     ctx.font = "bold 24px sans-serif";
     const spokenNow =

@@ -20,7 +20,7 @@ export default function AdminApprovalPage() {
         .filter((u) => u.email !== ADMIN_EMAIL && u.role !== "admin");
 
       list.sort(
-        (a, b) => Number(Boolean(a.isApproved)) - Number(Boolean(b.isApproved))
+        (a, b) => Number(Boolean(a.isApproved)) - Number(Boolean(b.isApproved)),
       );
       setStudents(list);
     });
@@ -66,16 +66,22 @@ export default function AdminApprovalPage() {
   });
 
   return (
-    <div className="flex min-h-screen flex-col text-left font-sans bg-transparent">
+    <div className="flex min-h-screen flex-col bg-transparent text-left font-sans">
       <AdminApprovalHeader />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-3 pt-4 pb-8 sm:px-5 bg-transparent">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-4 bg-transparent px-3 pt-4 pb-8 sm:px-5">
         <div
-          style={{ border: "1.5px solid rgba(0, 0, 128, 0.16)", borderRadius: "18px" }}
-          className="overflow-hidden rounded-2xl bg-white/95 shadow-md backdrop-blur-md"
+          style={{
+            border: "1.5px solid rgba(0, 0, 128, 0.16)",
+            borderRadius: "18px",
+          }}
+          className="card border-primary/15 bg-base-100 overflow-hidden rounded-3xl border shadow-lg"
         >
           <div
-            style={{ background: "linear-gradient(90deg, #000080 0%, #d611d0 50%, #ff4500 100%)" }}
+            style={{
+              background:
+                "linear-gradient(90deg, #000080 0%, #d611d0 50%, #ff4500 100%)",
+            }}
             className="h-1.5 w-full"
           />
 
@@ -84,7 +90,8 @@ export default function AdminApprovalPage() {
               <div className="flex items-start gap-3">
                 <div
                   style={{
-                    background: "linear-gradient(135deg, #000080 0%, #6d28d9 60%, #d611d0 100%)",
+                    background:
+                      "linear-gradient(135deg, #000080 0%, #6d28d9 60%, #d611d0 100%)",
                     color: "#ffffff",
                   }}
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl shadow-sm"
@@ -110,7 +117,8 @@ export default function AdminApprovalPage() {
                       type="button"
                       onClick={() => navigate("/admin/students")}
                       style={{
-                        background: "linear-gradient(135deg, #000080 0%, #4338ca 100%)",
+                        background:
+                          "linear-gradient(135deg, #000080 0%, #4338ca 100%)",
                         color: "#ffffff",
                         WebkitTextFillColor: "#ffffff",
                       }}
@@ -128,7 +136,8 @@ export default function AdminApprovalPage() {
                     )}
                   </div>
                   <p className="mt-1 text-xs font-medium text-slate-600">
-                    শুধুমাত্র অনুমোদিত (Approved) শিক্ষার্থীরাই কুইজ, ভিডিও ও PDF কন্টেন্ট দেখতে পারবে।
+                    শুধুমাত্র অনুমোদিত (Approved) শিক্ষার্থীরাই কুইজ, ভিডিও ও PDF
+                    কন্টেন্ট দেখতে পারবে।
                   </p>
                 </div>
               </div>
@@ -138,7 +147,10 @@ export default function AdminApprovalPage() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="নাম, রোল, শ্রেণি বা মোবাইল খুঁজুন..."
-                style={{ border: "1.5px solid rgba(0, 0, 128, 0.25)", borderRadius: "12px" }}
+                style={{
+                  border: "1.5px solid rgba(0, 0, 128, 0.25)",
+                  borderRadius: "12px",
+                }}
                 className="w-full bg-white px-3.5 py-2 text-xs font-bold text-slate-800 transition-colors focus:border-[#d611d0] focus:outline-none sm:text-sm md:w-72"
               />
             </div>
@@ -149,7 +161,11 @@ export default function AdminApprovalPage() {
                 onClick={() => setStatusFilter("all")}
                 style={
                   statusFilter === "all"
-                    ? { background: "linear-gradient(135deg, #000080, #4338ca)", color: "#ffffff", WebkitTextFillColor: "#ffffff" }
+                    ? {
+                        background: "linear-gradient(135deg, #000080, #4338ca)",
+                        color: "#ffffff",
+                        WebkitTextFillColor: "#ffffff",
+                      }
                     : { backgroundColor: "#f1f5f9", color: "#1e293b" }
                 }
                 className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-black shadow-2xs transition"
@@ -162,7 +178,11 @@ export default function AdminApprovalPage() {
                 onClick={() => setStatusFilter("approved")}
                 style={
                   statusFilter === "approved"
-                    ? { background: "linear-gradient(135deg, #047857, #10b981)", color: "#ffffff", WebkitTextFillColor: "#ffffff" }
+                    ? {
+                        background: "linear-gradient(135deg, #047857, #10b981)",
+                        color: "#ffffff",
+                        WebkitTextFillColor: "#ffffff",
+                      }
                     : { backgroundColor: "#ecfdf5", color: "#065f46" }
                 }
                 className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-black shadow-2xs transition"
@@ -175,7 +195,11 @@ export default function AdminApprovalPage() {
                 onClick={() => setStatusFilter("pending")}
                 style={
                   statusFilter === "pending"
-                    ? { background: "linear-gradient(135deg, #b91c1c, #ef4444)", color: "#ffffff", WebkitTextFillColor: "#ffffff" }
+                    ? {
+                        background: "linear-gradient(135deg, #b91c1c, #ef4444)",
+                        color: "#ffffff",
+                        WebkitTextFillColor: "#ffffff",
+                      }
                     : { backgroundColor: "#fef2f2", color: "#991b1b" }
                 }
                 className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-black shadow-2xs transition"
@@ -188,8 +212,11 @@ export default function AdminApprovalPage() {
 
         {filteredStudents.length === 0 ? (
           <div
-            style={{ border: "1.5px solid rgba(0, 0, 128, 0.15)", borderRadius: "16px" }}
-            className="rounded-2xl bg-white/90 p-6 text-center text-sm font-bold text-slate-600 shadow-xs"
+            style={{
+              border: "1.5px solid rgba(0, 0, 128, 0.15)",
+              borderRadius: "16px",
+            }}
+            className="card border-base-300 bg-base-100 text-base-content/70 rounded-2xl border p-8 text-center text-sm font-bold shadow-xs"
           >
             কোনো শিক্ষার্থী পাওয়া যায়নি।
           </div>
@@ -201,10 +228,12 @@ export default function AdminApprovalPage() {
                 <div
                   key={st.id}
                   style={{
-                    border: isApproved ? "1.5px solid rgba(0, 0, 128, 0.2)" : "1.5px solid rgba(220, 38, 38, 0.35)",
+                    border: isApproved
+                      ? "1.5px solid rgba(0, 0, 128, 0.2)"
+                      : "1.5px solid rgba(220, 38, 38, 0.35)",
                     borderRadius: "16px",
                   }}
-                  className="group relative overflow-hidden rounded-2xl bg-white/95 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  className="card group border-primary/15 bg-base-100 relative overflow-hidden rounded-2xl border shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div
                     style={{
@@ -219,7 +248,8 @@ export default function AdminApprovalPage() {
                     <div className="flex min-w-0 flex-1 items-start gap-2.5">
                       <span
                         style={{
-                          background: "linear-gradient(135deg, #000080, #6d28d9)",
+                          background:
+                            "linear-gradient(135deg, #000080, #6d28d9)",
                           color: "#ffffff",
                         }}
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-black shadow-2xs"
@@ -235,8 +265,14 @@ export default function AdminApprovalPage() {
                           <span
                             style={
                               isApproved
-                                ? { backgroundColor: "#dcfce7", color: "#15803d" }
-                                : { backgroundColor: "#fee2e2", color: "#b91c1c" }
+                                ? {
+                                    backgroundColor: "#dcfce7",
+                                    color: "#15803d",
+                                  }
+                                : {
+                                    backgroundColor: "#fee2e2",
+                                    color: "#b91c1c",
+                                  }
                             }
                             className="rounded-full px-2 py-0.5 text-[10px] font-black"
                           >
@@ -262,9 +298,14 @@ export default function AdminApprovalPage() {
                       onClick={() => handleToggleApproval(st.id, isApproved)}
                       style={
                         isApproved
-                          ? { backgroundColor: "#fee2e2", color: "#b91c1c", border: "1px solid #fca5a5" }
+                          ? {
+                              backgroundColor: "#fee2e2",
+                              color: "#b91c1c",
+                              border: "1px solid #fca5a5",
+                            }
                           : {
-                              background: "linear-gradient(135deg, #000080 0%, #6d28d9 60%, #d611d0 100%)",
+                              background:
+                                "linear-gradient(135deg, #000080 0%, #6d28d9 60%, #d611d0 100%)",
                               color: "#ffffff",
                               WebkitTextFillColor: "#ffffff",
                             }

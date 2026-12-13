@@ -1,4 +1,3 @@
-import { useLocation } from "react-router-dom";
 export default function SmartMessageModal({
   isOpen,
   onClose,
@@ -8,66 +7,74 @@ export default function SmartMessageModal({
   type = "success",
 }) {
   if (!isOpen) return null;
-
   const isError = type === "error";
 
   return (
     <div
       onClick={onClose}
-      className="mp-live-chat-widget fixed inset-0 z-[9999] flex items-center justify-center  p-2 text-left font-sans backdrop-blur-xs bg-transparent"
+      className="mp-live-chat-widget fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-3 text-left backdrop-blur-xs"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md overflow-hidden border-2 -4  -red-600 bg-transparent shadow-2xl"
+        className="card border-primary/30 bg-base-100 w-full max-w-md overflow-hidden rounded-3xl border-2 shadow-2xl"
       >
-        <div className="flex h-1.5 w-full bg-transparent">
-          <div className="flex-1  bg-transparent" />
-          <div className="flex-1  bg-transparent" />
-          <div className="flex-1  bg-transparent" />
+        <div className="flex h-1.5 w-full">
+          <div className="bg-primary flex-1" />
+          <div className="bg-secondary flex-1" />
+          <div className="bg-accent flex-1" />
         </div>
 
-        <div className="flex items-center justify-between bg-linear- ] px-2 py-1.5  bg-transparent">
-          <div className="flex items-center gap-2 bg-transparent">
-            <span className="flex h-6 w-6 items-center justify-center  text-xs font-black ">
+        <div
+          style={{
+            background:
+              "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+          }}
+          className="flex items-center justify-between px-4 py-3 text-white"
+        >
+          <div className="flex items-center gap-2">
+            <span
+              className={`badge badge-sm font-black ${isError ? "badge-error text-white" : "badge-warning text-neutral"}`}
+            >
               {isError ? "!" : "✓"}
             </span>
-            <span className="text-xs font-black tracking-wide  sm:text-sm">
+            <span className="text-xs font-black tracking-wide sm:text-sm">
               {title}
             </span>
           </div>
-
           <button
             type="button"
             onClick={onClose}
-            className="flex h-6 w-6 cursor-pointer items-center justify-center font-black transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+            className="btn btn-xs btn-circle btn-ghost text-white"
           >
             ✕
           </button>
         </div>
 
-        <div className="space-y-1.5 p-2 bg-transparent">
-          <p className="text-xs leading-relaxed font-semibold  sm:text-sm">
+        <div className="space-y-3 p-4">
+          <p className="text-base-content text-xs leading-relaxed font-bold sm:text-sm">
             {message}
           </p>
 
           {email && (
-            <div className="border-l-4 border-l-[#000080] p-2.5 text-xs font-black break-all  bg-transparent">
-              ✉️ প্রাপক ইমেইল: <span className="">{email}</span>
+            <div className="border-l-primary bg-base-200 text-primary rounded-xl border-l-4 p-3 text-xs font-black break-all">
+              ✉️ প্রাপক ইমেইল: <span>{email}</span>
             </div>
           )}
 
           {!isError && (
-            <p className="border   p-2 text-[11px] font-bold ">
-              💡 ইনবক্সে ইমেইল না পেলে অনুগ্রহ করে <strong>Spam / Junk</strong>{" "}
-              ফোল্ডারটি চেক করুন।
-            </p>
+            <div className="alert alert-info rounded-xl py-2 text-[11px] font-bold">
+              <span>
+                💡 ইনবক্সে ইমেইল না পেলে অনুগ্রহ করে <strong>Spam / Junk</strong>{" "}
+                ফোল্ডারটি চেক করুন।
+              </span>
+            </div>
           )}
 
-          <div className="flex justify-end pt-2 bg-transparent">
+          <div className="flex justify-end pt-1">
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer ] px-2.5 py-2 font-black transition transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+              className="btn btn-sm btn-primary rounded-full px-5 font-black text-white"
             >
               ঠিক আছে ✓
             </button>

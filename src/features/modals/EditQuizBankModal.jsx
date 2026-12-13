@@ -19,7 +19,6 @@ export default function EditQuizBankModal({ quizBank, onClose }) {
   const handleUpdate = async (e) => {
     e.preventDefault();
     if (!title.trim()) return;
-
     setIsSaving(true);
     try {
       await updateDoc(doc(db, "quizBanks", quizBank.id), {
@@ -36,15 +35,30 @@ export default function EditQuizBankModal({ quizBank, onClose }) {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-2 py-3 bg-transparent">
-      <div className="w-full rounded-2xl border  p-2.5 text-left shadow-xl bg-transparent">
-        <h3 className="mb-1.5 text-lg font-bold ">
-          কুইজ সেটের নাম ও সময় এডিট করুন
-        </h3>
+    <div className="mx-auto w-full max-w-lg px-2 py-3">
+      <div className="card border-primary/20 bg-base-100 overflow-hidden rounded-3xl border text-left shadow-2xl">
+        <div
+          style={{
+            background:
+              "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+          }}
+          className="flex items-center justify-between px-4 py-3 text-white"
+        >
+          <h3 className="text-sm font-black sm:text-base">
+            ✏️ কুইজ সেটের নাম ও সময় এডিট করুন
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn btn-xs btn-circle btn-ghost text-white"
+          >
+            ✕
+          </button>
+        </div>
 
-        <form onSubmit={handleUpdate} className="space-y-1.5.5">
+        <form onSubmit={handleUpdate} className="space-y-3.5 p-5">
           <div>
-            <label className="mb-1 block text-xs font-semibold ">
+            <label className="text-primary mb-1 block text-xs font-black">
               কুইজ সেটের নাম *
             </label>
             <input
@@ -52,13 +66,13 @@ export default function EditQuizBankModal({ quizBank, onClose }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="w-full rounded-xl  px-3.5 py-2.5 text-sm focus:ring-2  focus:outline-none"
+              className="input input-bordered input-sm sm:input-md border-primary/25 focus:border-primary w-full rounded-xl font-bold"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold ">
-              প্রতি প্রশ্নের সময়সীমা (সেকেন্ড) *
+            <label className="text-primary mb-1 block text-xs font-black">
+              প্রতি প্রশ্নের সময়সীমা (সেকেন্ড) *
             </label>
             <input
               type="number"
@@ -67,22 +81,22 @@ export default function EditQuizBankModal({ quizBank, onClose }) {
               value={timeLimit}
               onChange={(e) => setTimeLimit(e.target.value)}
               required
-              className="w-full rounded-xl  px-3.5 py-2.5 text-sm focus:ring-2  focus:outline-none"
+              className="input input-bordered input-sm sm:input-md border-primary/25 focus:border-primary w-full rounded-xl font-bold"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 bg-transparent">
+          <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-2 py-2 transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+              className="btn btn-sm btn-ghost rounded-xl font-bold"
             >
               বাতিল
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-2.5 py-2 font-bold transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+              className="btn btn-sm btn-primary rounded-xl px-5 font-black text-white"
             >
               {isSaving ? "আপডেট হচ্ছে..." : "আপডেট সেভ করুন"}
             </button>

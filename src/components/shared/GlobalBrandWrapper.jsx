@@ -1,19 +1,14 @@
 import ThemeModeToggle from "./ThemeModeToggle.jsx";
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
-import { db } from "../../firebase";
+import { db, auth } from "../../firebase";
 import { detectUserSide } from "../../utils/homeConfigs";
-import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "../../firebase";
 import { ADMIN_EMAIL } from "../../config";
 import StudentGlobalHeader from "./StudentGlobalHeader";
-import { useNavigate } from "react-router-dom";
 import MedhaPulseLogo from "./MedhaPulseLogo";
 
-// যে পেজগুলোর নিজস্ব কাস্টম হেডার আগে থেকেই আছে, সেখানে ডাবল হেডার এড়াতে:
-// ৬ নম্বর লাইনটি এভাবে আপডেট করুন:
 const CUSTOM_HEADER_PATHS = [
   "/home",
   "/",
@@ -27,102 +22,89 @@ const CUSTOM_HEADER_PATHS = [
 ];
 
 export default function GlobalBrandWrapper({ children }) {
-  const [u, setU] = useState(null);
+  const [uState, setUState] = useState(null);
   const loc = useLocation();
-  useEffect(() => onAuthStateChanged(auth, setU), []);
-    const prevScopeRef = useRef(null);
-  const navHook = useNavigate();
+  const navigate = useNavigate();
+  const prevScopeRef = useRef(null);
+
+  useEffect(() => onAuthStateChanged(auth, setUState), []);
 
   useEffect(() => {
-    if (!u || u.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+    if (!uState || uState.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
       prevScopeRef.current = null;
       return;
     }
-    const unsubDoc = onSnapshot(doc(db, "users", u.uid), (snap) => {
+    const unsubDoc = onSnapshot(doc(db, "users", uState.uid), (snap) => {
       if (!snap.exists()) return;
       const d = snap.data();
       const side = detectUserSide(d);
-      const cls = String(d.studentClass || d.class || d.selectedClass || "").trim();
+      const cls = String(
+        d.studentClass || d.class || d.selectedClass || "",
+      ).trim();
       const scopeKey = side + "::" + cls;
-
       if (prevScopeRef.current && prevScopeRef.current !== scopeKey) {
         prevScopeRef.current = scopeKey;
-        navHook("/home", { replace: true });
+        navigate("/home", { replace: true });
       } else {
         prevScopeRef.current = scopeKey;
       }
     });
     return () => unsubDoc();
-  }, [u, navHook]);
+  }, [uState, navigate]);
 
-  const showStuHeader = u && u.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase() && !["/", "/auth-action", "/external"].includes(loc.pathname) && !loc.pathname.startsWith("/admin");
-
-  const location = useLocation();
-  const navigate = useNavigate();
-  const path = location.pathname;
-
-  // ব্রাউজার ট্যাবের টাইটেল সব পেজে অটোমেটিক আপডেট রাখা
+  const path = loc.pathname;
   useEffect(() => {
     document.title = "মেধাপালস (MedhaPulse) — স্মার্ট লার্নিং পোর্টাল";
   }, [path]);
 
-  // রাউট অনুযায়ী অটোমেটিক ব্যাজ ও সাবটাইটেল নির্ধারণ
-  const getRouteBranding = () => {
-    if (path.startsWith("/admin")) {
-      return {
-        subtitle: "অ্যাডমিন কন্ট্রোল প্যানেল",
-        badgeText: "ADMIN",
-        homePath: "/admin",
-      };
-    }
-    if (path.startsWith("/job")) {
-      return {
-        subtitle: "BCS • NTRCA • Primary • Bank",
-        badgeText: "JOB",
-        homePath: "/job",
-      };
-    }
-    return {
-      subtitle: "স্মার্ট লার্নিং ও অনলাইন এক্সাম পোর্টাল",
-      badgeText: "",
-      homePath: "/home",
-    };
-  };
+  const showStuHeader =
+    uState &&
+    uState.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase() &&
+    !["/", "/auth-action", "/external"].includes(path) &&
+    !path.startsWith("/admin");
 
   const hasCustomHeader =
     path === "/" ||
     CUSTOM_HEADER_PATHS.some((prefix) => path.startsWith(prefix));
-
-  const branding = getRouteBranding();
+  const homePath = path.startsWith("/admin")
+    ? "/admin"
+    : path.startsWith("/job")
+      ? "/job"
+      : "/home";
 
   return (
     <>
-      {/* যেসব পেজে আলাদা হেডার নেই (যেমন: Profile, Books, Results), সেখানে অটোমেটিক লোগো বার দেখাবে */}
       {!hasCustomHeader && !showStuHeader && (
         <>
-          <header style={{ backfaceVisibility: "hidden" }} className="fixed top-0 right-0 left-0 z-50 w-full ]  shadow-md transform-gpu h-[60px] flex items-center ">
-            <div className="w-full mx-auto flex max-w-full items-center justify-between gap-1.5 sm: px-1.5 sm:px-2 bg-transparent">
-              <MedhaPulseLogo
-                subtitle={branding.subtitle}
-                badgeText={branding.badgeText}
-                onClick={() => navigate(branding.homePath)}
-              />
-
+          <header
+            style={{
+              background:
+                "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+            }}
+            className="navbar fixed top-0 right-0 left-0 z-50 min-h-[56px] w-full justify-between border-b border-amber-400/50 px-3 text-white shadow-md"
+          >
+            <div
+              onClick={() => navigate(homePath)}
+              className="mr-auto cursor-pointer"
+            >
+              <MedhaPulseLogo size="sm" />
+            </div>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="shrink-0  px-3.5 py-1.5 text-xs font-black  transition  "
+                className="btn btn-xs sm:btn-sm rounded-full border-white/30 bg-white/15 font-black text-white hover:bg-white/25"
               >
                 ← ফিরে যান
               </button>
-</div>
-            <div className="flex shrink-0 items-center pr-1.5"><ThemeModeToggle /></div>
-    </header>
-          <div className="h-[58px] sm:h-[64px] bg-transparent" />
+              <ThemeModeToggle />
+            </div>
+          </header>
+          <div className="h-[58px]" />
         </>
       )}
-
-      {showStuHeader && (<><StudentGlobalHeader /></>)} {children}
+      {showStuHeader && <StudentGlobalHeader />}
+      {children}
     </>
   );
 }

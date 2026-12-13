@@ -449,8 +449,7 @@ function drawSnowParticles(ctx, el) {
       (((i * 197 + Math.sin(el / 1200 + i) * 35) % 1280) + 1280) % 1280;
     const sy = (i * 83 + el * (0.045 + (i % 5) * 0.012)) % 615;
     const rad = 2 + (i % 3) * 1.4;
-    ctx.fillStyle =
-      i % 2 === 0 ? "transparent" : "transparent";
+    ctx.fillStyle = i % 2 === 0 ? "transparent" : "transparent";
     ctx.beginPath();
     ctx.arc(sx, sy, rad, 0, Math.PI * 2);
     ctx.fill();
@@ -468,38 +467,38 @@ function drawPonytailTeacherScene(
 ) {
   // 1. Classroom Wall Background
   const wallGrad = ctx.createLinearGradient(0, 0, 0, 615);
-  wallGrad.addColorStop(0, "");
-  wallGrad.addColorStop(1, "");
+  wallGrad.addColorStop(0, "#090d3a");
+  wallGrad.addColorStop(1, "#1e293b");
   ctx.fillStyle = wallGrad;
   ctx.fillRect(0, 0, 1280, 538);
 
   // Distinct Light Warm Classroom Floor (separates floor clearly from dark wall)
   const floorGrad = ctx.createLinearGradient(0, 538, 0, 615);
-  floorGrad.addColorStop(0, "");
-  floorGrad.addColorStop(0.35, "");
-  floorGrad.addColorStop(1, "");
+  floorGrad.addColorStop(0, "#090d3a");
+  floorGrad.addColorStop(0.35, "#311042");
+  floorGrad.addColorStop(1, "#1e293b");
   ctx.fillStyle = floorGrad;
   ctx.fillRect(0, 538, 1280, 77);
 
   // Floor Baseboard Trim Line
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(0, 536, 1280, 4);
 
   // 2. Classroom Door on the Right Side (behind Madam: x = 1040 to 1255)
   ctx.save();
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(1040, 28, 216, 584);
 
   const doorGrad = ctx.createLinearGradient(1050, 38, 1246, 612);
-  doorGrad.addColorStop(0, "");
-  doorGrad.addColorStop(0.5, "");
-  doorGrad.addColorStop(1, "");
+  doorGrad.addColorStop(0, "#090d3a");
+  doorGrad.addColorStop(0.5, "#3b0764");
+  doorGrad.addColorStop(1, "#1e293b");
   ctx.fillStyle = doorGrad;
   ctx.fillRect(1050, 38, 196, 574);
 
   // Upper Door Glass Window
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 4;
   ctx.fillRect(1076, 64, 144, 175);
   ctx.strokeRect(1076, 64, 144, 175);
@@ -514,16 +513,16 @@ function drawPonytailTeacherScene(
   ctx.fill();
 
   // Lower Carved Door Panel
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 4;
   ctx.strokeRect(1076, 268, 144, 305);
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 2;
   ctx.strokeRect(1084, 276, 128, 289);
 
   // Golden Door Handle & Lock
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.roundRect(1062, 330, 10, 44, 4);
@@ -540,7 +539,7 @@ function drawPonytailTeacherScene(
     fy = 520;
 
   // Lush Green Stems, Leaves & Rich Multi-Layer Bouquet (17 Flowers)
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 2.8;
   new Array(-26, -18, -10, -2, 6, 14, 22, 28).forEach((dx, idx) => {
     ctx.beginPath();
@@ -616,7 +615,7 @@ function drawPonytailTeacherScene(
       );
       ctx.fill();
     }
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.beginPath();
     ctx.arc(bxF, byF, 2.5 * sc, 0, Math.PI * 2);
     ctx.fill();
@@ -624,9 +623,9 @@ function drawPonytailTeacherScene(
 
   // Decorative Golden-Terracotta Flower Jar (Vase)
   const jarGrad = ctx.createLinearGradient(fx - 20, fy, fx + 20, fy + 85);
-  jarGrad.addColorStop(0, "");
-  jarGrad.addColorStop(0.5, "");
-  jarGrad.addColorStop(1, "");
+  jarGrad.addColorStop(0, "#090d3a");
+  jarGrad.addColorStop(0.5, "#3b0764");
+  jarGrad.addColorStop(1, "#1e293b");
   ctx.fillStyle = jarGrad;
   ctx.beginPath();
   ctx.moveTo(fx - 12, fy);
@@ -638,7 +637,7 @@ function drawPonytailTeacherScene(
   ctx.fill();
 
   // Jar Rim & Gold Decorative Band
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.roundRect(fx - 14, fy - 3, 28, 6, 3);
   ctx.fill();
@@ -647,15 +646,15 @@ function drawPonytailTeacherScene(
 
   // 3. Smart Whiteboard on the Left (x = 18 to 1020)
   const boardHighlight = ctx.createLinearGradient(18, 14, 1020, 528);
-  boardHighlight.addColorStop(0, "");
-  boardHighlight.addColorStop(0.55, "");
-  boardHighlight.addColorStop(1, "");
+  boardHighlight.addColorStop(0, "#090d3a");
+  boardHighlight.addColorStop(0.55, "#4c1d95");
+  boardHighlight.addColorStop(1, "#1e293b");
   ctx.fillStyle = boardHighlight;
   ctx.beginPath();
   ctx.roundRect(18, 14, 1002, 514, 12);
   ctx.fill();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 8;
   ctx.stroke();
 
@@ -669,8 +668,8 @@ function drawPonytailTeacherScene(
     ly = 26;
 
   // Outer Navy Brand Pill
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.roundRect(lx, ly, 218, 44, 9);
@@ -680,8 +679,8 @@ function drawPonytailTeacherScene(
   // Left Square Icon Box (36x36 scaled inside)
   const ix = lx + 6,
     iy = ly + 4;
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.roundRect(ix, iy, 36, 36, 7);
@@ -691,7 +690,7 @@ function drawPonytailTeacherScene(
   // 1. Top Pulse Wave (Red outer + Yellow inner)
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 3.0;
   ctx.beginPath();
   ctx.moveTo(ix + 3, iy + 10.5);
@@ -703,13 +702,13 @@ function drawPonytailTeacherScene(
   ctx.lineTo(ix + 33, iy + 10.5);
   ctx.stroke();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.3;
   ctx.stroke();
 
   // 2. Large White Open Book with Yellow Border
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(ix + 18, iy + 18);
@@ -724,14 +723,14 @@ function drawPonytailTeacherScene(
   ctx.stroke();
 
   // Red Book Spine & Navy Text Lines
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.7;
   ctx.beginPath();
   ctx.moveTo(ix + 18, iy + 18);
   ctx.lineTo(ix + 18, iy + 33.8);
   ctx.stroke();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.moveTo(ix + 6, iy + 21);
@@ -748,11 +747,11 @@ function drawPonytailTeacherScene(
   ctx.save();
   ctx.translate(ix + 29.5, iy + 4.5);
   ctx.rotate((38 * Math.PI) / 180);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(-2, 0, 4, 4.2);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(-2, 4, 4, 14.5);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.moveTo(-2, 18.5);
   ctx.lineTo(2, 18.5);
@@ -762,27 +761,27 @@ function drawPonytailTeacherScene(
   ctx.restore();
 
   // Brand Title & Bangla Subtitle
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.font = "900 16px sans-serif";
   ctx.fillText("MEDHAPULSE", lx + 50, ly + 21);
 
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.font = "600 10.5px sans-serif";
   ctx.fillText("স্মার্ট লার্নিং পোর্টাল", lx + 50, ly + 36);
   ctx.restore();
 
   // Bottom Aluminium Tray, Duster & Marker Pens sitting cleanly ABOVE the Wooden Bench
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(14, 526, 1010, 14);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(14, 538, 1010, 6);
 
   // Realistic Whiteboard Duster (Left side of tray)
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.roundRect(48, 513, 68, 13, 3);
   ctx.fill();
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(50, 522, 64, 4);
 
   // Colored Whiteboard Markers (Blue, Red, Green, Black) lying on the tray
@@ -805,28 +804,28 @@ function drawPonytailTeacherScene(
   return;
   // ?. ?????? ??????? ???????? ????????????? ? ?????
   const bgGrad = ctx.createLinearGradient(0, 0, 0, 620);
-  bgGrad.addColorStop(0, "");
-  bgGrad.addColorStop(1, "");
+  bgGrad.addColorStop(0, "#090d3a");
+  bgGrad.addColorStop(1, "#1e293b");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, 1280, 720);
 
   // ?. ????????? ??????? ??????????? (Smart Whiteboard)
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.roundRect(56, 36, 1110, 480, 14);
   ctx.fill();
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 6;
   ctx.stroke();
 
   // ????? ????????????? ???? ? ???????-???????
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(46, 514, 1130, 20);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(46, 531, 1130, 6);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(110, 504, 46, 10);
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(166, 505, 34, 9);
 
   // ?. ???????? ??? ??????: ????? ?.? ??????? "?????? ???? (Writing)", ???? "?????? (Explaining)"
@@ -836,8 +835,8 @@ function drawGrippingFist(ctx, hx, hy) {
   ctx.save();
   ctx.translate(hx, hy);
 
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.2;
 
   // Back of fist / palm wrapping the cane stick
@@ -849,23 +848,23 @@ function drawGrippingFist(ctx, hx, hy) {
   // 4 curled fingers tightly gripping over the stick
   const fx = new Array(-7.2, -2.2, 2.8, 7.8);
   fx.forEach((xPos) => {
-    ctx.fillStyle = "";
-    ctx.strokeStyle = "";
+    ctx.fillStyle = "#090d3a";
+    ctx.strokeStyle = "#facc15";
     ctx.beginPath();
     ctx.roundRect(xPos - 2.6, -6.5, 5.2, 13.5, 2.5);
     ctx.fill();
     ctx.stroke();
 
     // Subtle nail hint on curled tip
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.beginPath();
     ctx.roundRect(xPos - 1.6, 4.0, 3.2, 2.3, 1.1);
     ctx.fill();
   });
 
   // Thumb locked across the curled fingers to form a firm fist
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.beginPath();
   ctx.roundRect(-9, -9.2, 15, 5.8, 2.8);
   ctx.fill();
@@ -880,8 +879,8 @@ function drawNaturalHand(ctx, hx, hy, angleRad = 0, mirror = false) {
   ctx.rotate(angleRad);
   if (mirror) ctx.scale(-1, 1);
 
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.2;
 
   // Wider Palm expanded on both sides + Smooth Natural Thumb
@@ -898,7 +897,7 @@ function drawNaturalHand(ctx, hx, hy, angleRad = 0, mirror = false) {
   ctx.stroke();
 
   // Smart Thumb Nail
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.ellipse(-12.2, -2.4, 1.5, 2.4, -0.22, 0, Math.PI * 2);
   ctx.fill();
@@ -908,8 +907,8 @@ function drawNaturalHand(ctx, hx, hy, angleRad = 0, mirror = false) {
   const fh = new Array(16, 19.5, 18.5, 14.5);
   fx.forEach((xPos, idx) => {
     const len = fh[idx];
-    ctx.fillStyle = "";
-    ctx.strokeStyle = "";
+    ctx.fillStyle = "#090d3a";
+    ctx.strokeStyle = "#facc15";
     ctx.lineWidth = 1.1;
 
     ctx.beginPath();
@@ -922,7 +921,7 @@ function drawNaturalHand(ctx, hx, hy, angleRad = 0, mirror = false) {
     ctx.stroke();
 
     // Fingernail at the tip
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.beginPath();
     ctx.roundRect(xPos - 1.45, 7 + len - 4.2, 2.9, 3.2, 1.3);
     ctx.fill();
@@ -935,19 +934,19 @@ function drawClassroomFrontBench(ctx) {
   ctx.save();
   // Wooden Bench Top Edge (covers Madam's bottom saree hem naturally at y = 546)
   const topGrad = ctx.createLinearGradient(0, 544, 0, 562);
-  topGrad.addColorStop(0, "");
-  topGrad.addColorStop(1, "");
+  topGrad.addColorStop(0, "#090d3a");
+  topGrad.addColorStop(1, "#1e293b");
   ctx.fillStyle = topGrad;
   ctx.fillRect(0, 544, 1280, 16);
 
   // Dark wood trim highlight
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(0, 544, 1280, 2.5);
 
   // Front Wooden Panel of the Classroom Bench
   const panelGrad = ctx.createLinearGradient(0, 560, 0, 612);
-  panelGrad.addColorStop(0, "");
-  panelGrad.addColorStop(1, "");
+  panelGrad.addColorStop(0, "#090d3a");
+  panelGrad.addColorStop(1, "#1e293b");
   ctx.fillStyle = panelGrad;
   ctx.fillRect(0, 560, 1280, 54);
 
@@ -967,8 +966,8 @@ function drawStudentHeads(ctx, el, isSpeaking) {
   ctx.save();
 
   // Distinct Warm Teak Wooden Bench 1 (Back Row Students Bench)
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(105, 578, 645, 11, 4);
@@ -976,7 +975,7 @@ function drawStudentHeads(ctx, el, isSpeaking) {
   ctx.stroke();
 
   // Distinct Warm Teak Wooden Bench 2 (Front Row Students Bench)
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.roundRect(86, 602, 756, 12, 4);
   ctx.fill();
@@ -1049,7 +1048,7 @@ function drawStudentHeads(ctx, el, isSpeaking) {
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.fillRect(-10, -8, 20, 14);
 
     ctx.beginPath();
@@ -1067,7 +1066,7 @@ function drawStudentHeads(ctx, el, isSpeaking) {
       ctx.beginPath();
       ctx.arc(0, -14, 11, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#090d3a";
       ctx.fillRect(-7, -23, 14, 3.5);
     }
 
@@ -1116,7 +1115,7 @@ function drawMadamForeground(
   ctx.fillStyle = isWriting ? "" : "";
   ctx.beginPath();
   ctx.fill();
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.font = "bold 10px sans-serif";
   ctx.textAlign = "center";
   ctx.textAlign = "left";
@@ -1124,9 +1123,9 @@ function drawMadamForeground(
   // ?. ???????? ???? ??????? ? ???? ?? (Dynamic Flowing Ponytail)
   const hairSway = isSpeaking ? Math.sin(el / 360) * 3 : 0;
   const hairGrad = ctx.createLinearGradient(bx, by - 245, bx, by - 55);
-  hairGrad.addColorStop(0, "");
-  hairGrad.addColorStop(0.5, "");
-  hairGrad.addColorStop(1, "");
+  hairGrad.addColorStop(0, "#090d3a");
+  hairGrad.addColorStop(0.5, "#3b0764");
+  hairGrad.addColorStop(1, "#1e293b");
   ctx.fillStyle = hairGrad;
 
   // Hair placed directly behind the head and upper back
@@ -1162,9 +1161,9 @@ function drawMadamForeground(
     bx + 65,
     by + 185,
   );
-  sareeGrad.addColorStop(0, "");
-  sareeGrad.addColorStop(0.5, "");
-  sareeGrad.addColorStop(1, "");
+  sareeGrad.addColorStop(0, "#090d3a");
+  sareeGrad.addColorStop(0.5, "#3b0764");
+  sareeGrad.addColorStop(1, "#1e293b");
   ctx.fillStyle = sareeGrad;
   ctx.beginPath();
   ctx.moveTo(bx - 52, by + 12);
@@ -1174,7 +1173,7 @@ function drawMadamForeground(
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 2;
   new Array(-14, -4, 6, 16).forEach((px) => {
     ctx.beginPath();
@@ -1183,18 +1182,18 @@ function drawMadamForeground(
     ctx.stroke();
   });
 
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   // Smart White & Navy Keds (Sneakers) below Saree Hem
   // White Ankle Socks
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.roundRect(bx - 30, by + 181, 18, 12, 3);
   ctx.roundRect(bx + 14, by + 181, 18, 12, 3);
   ctx.fill();
 
   // Left & Right Keds Shoe Body (Navy Blue)
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.roundRect(bx - 38, by + 189, 30, 12, new Array(7, 5, 3, 3));
@@ -1207,7 +1206,7 @@ function drawMadamForeground(
   ctx.stroke();
 
   // White Rubber Toe-Cap & Thick White Sole
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.arc(bx - 35, by + 196, 4.5, Math.PI * 0.5, Math.PI * 1.5);
   ctx.fill();
@@ -1219,7 +1218,7 @@ function drawMadamForeground(
   ctx.fillRect(bx + 10, by + 198, 30, 3.5);
 
   // White Shoelaces detail
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(bx - 28, by + 190);
@@ -1233,10 +1232,10 @@ function drawMadamForeground(
   ctx.stroke();
 
   // Saree Golden Zari Border
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.fillRect(bx - 72, by + 170, 152, 12);
 
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.moveTo(bx - 46, by - 122 + bob);
   ctx.lineTo(bx + 50, by - 122 + bob);
@@ -1251,8 +1250,8 @@ function drawMadamForeground(
     bx + 62,
     by + 25,
   );
-  anchhalGrad.addColorStop(0, "");
-  anchhalGrad.addColorStop(1, "");
+  anchhalGrad.addColorStop(0, "#090d3a");
+  anchhalGrad.addColorStop(1, "#1e293b");
   ctx.fillStyle = anchhalGrad;
   ctx.beginPath();
   ctx.moveTo(bx - 46, by - 122 + bob);
@@ -1262,7 +1261,7 @@ function drawMadamForeground(
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 4.5;
   ctx.beginPath();
   ctx.moveTo(bx - 14, by - 120 + bob);
@@ -1317,14 +1316,14 @@ function drawMadamForeground(
     });
 
     // Ruby Red Center Dot inside Gold Flower
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.beginPath();
     ctx.arc(mx, my, 1.8 * sc, 0, Math.PI * 2);
     ctx.fill();
   });
 
   // 2. Royal Double-Line & Bead Detailing on Bottom Saree Border
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(bx - 70, by + 173);
@@ -1334,7 +1333,7 @@ function drawMadamForeground(
   ctx.stroke();
 
   // Golden Border Beads along Anchhal & Bottom Hem
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   for (let b = -62; b <= 70; b += 12) {
     ctx.beginPath();
     ctx.arc(bx + b, by + 176, 1.8, 0, Math.PI * 2);
@@ -1343,13 +1342,13 @@ function drawMadamForeground(
 
   // ???
   const headNodY = isSpeaking ? Math.sin(el / 240) * 3.5 : 0;
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.roundRect(bx - 18, by - 166 + bob + headNodY * 0.5, 36, 52, 13);
   ctx.fill();
   // ???? ?????? ???? ? ???? (Golden Chain & Pendant)
   // ??? ???? ????? ??? ?????? ?????? ???? ? ???? (Necklace on Chest)
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.moveTo(bx - 18, by - 125 + bob + headNodY * 0.2);
@@ -1362,8 +1361,8 @@ function drawMadamForeground(
   ctx.stroke();
 
   // ????? ??? ?????? ????
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.arc(bx, by - 101 + bob + headNodY * 0.2, 5.2, 0, Math.PI * 2);
@@ -1377,9 +1376,9 @@ function drawMadamForeground(
   const gazeShift = isWriting ? -10 : 0;
 
   const faceGrad = ctx.createRadialGradient(-15 + gazeShift, -15, 10, 0, 0, 68);
-  faceGrad.addColorStop(0, "");
-  faceGrad.addColorStop(0.75, "");
-  faceGrad.addColorStop(1, "");
+  faceGrad.addColorStop(0, "#090d3a");
+  faceGrad.addColorStop(0.75, "#86198f");
+  faceGrad.addColorStop(1, "#1e293b");
   ctx.fillStyle = faceGrad;
   ctx.beginPath();
   ctx.moveTo(-53, -18);
@@ -1395,7 +1394,7 @@ function drawMadamForeground(
   // ?????? ???
 
   // ?????? ???
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.moveTo(-52, -6);
   ctx.quadraticCurveTo(-60, -72, 6, -72);
@@ -1406,12 +1405,12 @@ function drawMadamForeground(
   ctx.fill();
 
   // ?????? ? ???????? ??? ??? (Visible Ear on top of hair edge)
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.ellipse(50, 2, 11, 15, 0.12, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.ellipse(50, 2, 11, 15, 0.12, -0.45 * Math.PI, 0.55 * Math.PI);
@@ -1422,8 +1421,8 @@ function drawMadamForeground(
   ctx.stroke();
 
   // ???? ?????? ? ??????? ????? ?????? (Gold & Pearl Jhumka)
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.arc(53, 16, 4.2, 0, Math.PI * 2);
@@ -1439,7 +1438,7 @@ function drawMadamForeground(
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.arc(48, 30, 2.3, 0, Math.PI * 2);
   ctx.arc(53, 31, 2.6, 0, Math.PI * 2);
@@ -1447,12 +1446,12 @@ function drawMadamForeground(
   ctx.fill();
 
   // Left Ear & Matching Gold-Pearl Jhumka Earring
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.ellipse(-52, 2, 9.5, 14, -0.12, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.ellipse(-52, 2, 9.5, 14, -0.12, 0.45 * Math.PI, 1.45 * Math.PI);
@@ -1462,8 +1461,8 @@ function drawMadamForeground(
   ctx.arc(-53, 2, 4.5, 0.55 * Math.PI, 1.35 * Math.PI);
   ctx.stroke();
 
-  ctx.fillStyle = "";
-  ctx.strokeStyle = "";
+  ctx.fillStyle = "#090d3a";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.arc(-55, 15, 4.0, 0, Math.PI * 2);
@@ -1479,7 +1478,7 @@ function drawMadamForeground(
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.arc(-60, 29, 2.2, 0, Math.PI * 2);
   ctx.arc(-55, 30, 2.5, 0, Math.PI * 2);
@@ -1488,21 +1487,21 @@ function drawMadamForeground(
 
   // ???? ? ???? ????? ?????
   const browLift = isSpeaking ? Math.sin(el / 230) * 2 : 0;
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.ellipse(-24 + gazeShift, -22 - browLift, 12, 4, -0.1, 0, Math.PI * 2);
   ctx.ellipse(15 + gazeShift, -22 - browLift, 12, 4, 0.1, 0, Math.PI * 2);
   ctx.fill();
 
   // Traditional Bangladeshi Red Tip (Bindi)
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.arc(-4.5 + gazeShift, -23 - browLift * 0.5, 3.6, 0, Math.PI * 2);
   ctx.fill();
 
   const blink = isSpeaking && el % 4200 > 4145;
   if (blink) {
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#facc15";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(-34 + gazeShift, -5);
@@ -1511,19 +1510,19 @@ function drawMadamForeground(
     ctx.lineTo(25 + gazeShift, -5);
     ctx.stroke();
   } else {
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.beginPath();
     ctx.ellipse(-24 + gazeShift, -5, 11.5, 12.5, 0, 0, Math.PI * 2);
     ctx.ellipse(15 + gazeShift, -5, 11.5, 12.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.beginPath();
     ctx.arc(-25 + gazeShift * 1.2, -5, 8.2, 0, Math.PI * 2);
     ctx.arc(14 + gazeShift * 1.2, -5, 8.2, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.beginPath();
     ctx.arc(-28 + gazeShift * 1.2, -9, 3.2, 0, Math.PI * 2);
     ctx.arc(11 + gazeShift * 1.2, -9, 3.2, 0, Math.PI * 2);
@@ -1537,7 +1536,7 @@ function drawMadamForeground(
   // Smart, Graceful Smiling Mouth (Upper Cupid's Bow + Animated Lower Lip)
   // Inner Mouth Cavity when speaking
   if (isSpeaking) {
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.beginPath();
     ctx.moveTo(-4 - halfW, 23);
     ctx.quadraticCurveTo(-4, 25, -4 + halfW, 23);
@@ -1546,14 +1545,14 @@ function drawMadamForeground(
     ctx.fill();
 
     // Subtle upper teeth hint
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.beginPath();
     ctx.roundRect(-13, 23.2, 18, 2.5, 1.2);
     ctx.fill();
   }
 
   // Upper Lip (Crisp Cupid's Bow in soft rose-crimson)
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.moveTo(-4 - halfW - 1, 23);
   ctx.quadraticCurveTo(-11, 18.5, -4, 20.5);
@@ -1564,7 +1563,7 @@ function drawMadamForeground(
 
   // Lower Lip (Smooth natural curve that moves gently while speaking)
   const lowerY = 23 + mOpen * 1.15;
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.moveTo(-4 - halfW, 23);
   ctx.quadraticCurveTo(-4, 24.8 + mOpen * 0.6, -4 + halfW, 23);
@@ -1595,7 +1594,7 @@ function drawMadamForeground(
   const handY = isWriting ? by - 88 + writeYWave * 0.5 : by - 82 + bob;
 
   // Always draw natural Left Arm with white cuff & fingers ON TOP of skirt
-  ctx.strokeStyle = "";
+  ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 27;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -1605,7 +1604,7 @@ function drawMadamForeground(
   ctx.lineTo(bx + 62, by + 26 + bob);
   ctx.stroke();
 
-  ctx.fillStyle = "";
+  ctx.fillStyle = "#090d3a";
   ctx.beginPath();
   ctx.roundRect(bx + 49, by + 17 + bob, 26, 9, 4);
   ctx.fill();
@@ -1613,7 +1612,7 @@ function drawMadamForeground(
 
   if (isWelcome) {
     // Symmetrical Right Arm with white cuff & fingers ON TOP of skirt
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#facc15";
     ctx.lineWidth = 27;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -1623,14 +1622,14 @@ function drawMadamForeground(
     ctx.lineTo(bx - 58, by + 26 + bob);
     ctx.stroke();
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.beginPath();
     ctx.roundRect(bx - 71, by + 17 + bob, 26, 9, 4);
     ctx.fill();
     drawNaturalHand(ctx, bx - 60, by + 34 + bob, 0.04, false);
   } else {
     // Lecture mode: raised right arm holding Jali Bet cane stick pointing at board
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#facc15";
     ctx.lineWidth = 27;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -1646,11 +1645,11 @@ function drawMadamForeground(
     ctx.rotate(angle);
 
     const caneGrad = ctx.createLinearGradient(-22, -4, 195, 4);
-    caneGrad.addColorStop(0, "");
-    caneGrad.addColorStop(0.25, "");
-    caneGrad.addColorStop(0.55, "");
-    caneGrad.addColorStop(0.85, "");
-    caneGrad.addColorStop(1, "");
+    caneGrad.addColorStop(0, "#090d3a");
+    caneGrad.addColorStop(0.25, "#1e1b4b");
+    caneGrad.addColorStop(0.55, "#4c1d95");
+    caneGrad.addColorStop(0.85, "#be185d");
+    caneGrad.addColorStop(1, "#1e293b");
 
     ctx.fillStyle = caneGrad;
     ctx.beginPath();
@@ -1661,19 +1660,19 @@ function drawMadamForeground(
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#facc15";
     ctx.lineWidth = 1;
     ctx.stroke();
 
     const nodes = new Array(35, 95, 155, 215, 255);
     nodes.forEach((nx) => {
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#090d3a";
       ctx.fillRect(nx - 1.5, -4.2, 3, 8.4);
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#090d3a";
       ctx.fillRect(nx + 1.5, -3.5, 1.5, 7);
     });
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.beginPath();
     ctx.arc(275, 0, 2.8, 0, Math.PI * 2);
     ctx.fill();
@@ -2105,22 +2104,22 @@ export default function VideoStudioPage() {
       ctx.save();
       if (welcomeStepRef.current < 2) {
         const wCardGrad = ctx.createLinearGradient(45, 72, 845, 440);
-        wCardGrad.addColorStop(0, "");
-        wCardGrad.addColorStop(0.55, "");
-        wCardGrad.addColorStop(1, "");
+        wCardGrad.addColorStop(0, "#090d3a");
+        wCardGrad.addColorStop(0.55, "#4c1d95");
+        wCardGrad.addColorStop(1, "#1e293b");
         ctx.fillStyle = wCardGrad;
         ctx.beginPath();
         ctx.roundRect(45, 72, 800, 368, 22);
         ctx.fill();
-        ctx.strokeStyle = "";
+        ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 4.5;
         ctx.stroke();
 
         ctx.save();
         ctx.translate(400, 96);
         ctx.scale(2.5, 2.5);
-        ctx.fillStyle = "";
-        ctx.strokeStyle = "";
+        ctx.fillStyle = "#090d3a";
+        ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.roundRect(0, 0, 36, 36, 7);
@@ -2129,7 +2128,7 @@ export default function VideoStudioPage() {
 
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
-        ctx.strokeStyle = "";
+        ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 3.0;
         ctx.beginPath();
         ctx.moveTo(3, 10.5);
@@ -2140,12 +2139,12 @@ export default function VideoStudioPage() {
         ctx.lineTo(20.8, 10.5);
         ctx.lineTo(33, 10.5);
         ctx.stroke();
-        ctx.strokeStyle = "";
+        ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 1.3;
         ctx.stroke();
 
-        ctx.fillStyle = "";
-        ctx.strokeStyle = "";
+        ctx.fillStyle = "#090d3a";
+        ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(18, 18);
@@ -2159,7 +2158,7 @@ export default function VideoStudioPage() {
         ctx.fill();
         ctx.stroke();
 
-        ctx.strokeStyle = "";
+        ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 1.7;
         ctx.beginPath();
         ctx.moveTo(18, 18);
@@ -2169,11 +2168,11 @@ export default function VideoStudioPage() {
         ctx.save();
         ctx.translate(29.5, 4.5);
         ctx.rotate((38 * Math.PI) / 180);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.fillRect(-2, 0, 4, 4.2);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.fillRect(-2, 4, 4, 14.5);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.beginPath();
         ctx.moveTo(-2, 18.5);
         ctx.lineTo(2, 18.5);
@@ -2185,34 +2184,26 @@ export default function VideoStudioPage() {
 
         ctx.textAlign = "center";
         ctx.font = "900 48px sans-serif";
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.fillText("WELCOME TO MEDHAPULSE", 448, 256);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.fillText("WELCOME TO MEDHAPULSE", 445, 253);
 
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.font = "bold 28px sans-serif";
-        ctx.fillText(
-          "স্মার্ট লার্নিং পোর্টাল • পরিচালনায়: মেধা",
-          445,
-          322,
-        );
+        ctx.fillText("স্মার্ট লার্নিং পোর্টাল • পরিচালনায়: মেধা", 445, 322);
 
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.font = "bold 24px sans-serif";
-        ctx.fillText(
-          "শ্রদ্ধেয় গুরু মারুফ স্যারের অনুপ্রেরণায়",
-          445,
-          376,
-        );
+        ctx.fillText("শ্রদ্ধেয় গুরু মারুফ স্যারের অনুপ্রেরণায়", 445, 376);
       } else {
         const topicEl = Math.max(0, el - (welcomeTopicTimeRef.current || el));
         const tGrad = ctx.createLinearGradient(45, 95, 845, 420);
-        tGrad.addColorStop(0, "");
-        tGrad.addColorStop(0.5, "");
-        tGrad.addColorStop(1, "");
+        tGrad.addColorStop(0, "#090d3a");
+        tGrad.addColorStop(0.5, "#3b0764");
+        tGrad.addColorStop(1, "#1e293b");
         ctx.fillStyle = tGrad;
-        ctx.strokeStyle = "";
+        ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 4.5;
         ctx.beginPath();
         ctx.roundRect(45, 95, 800, 325, 20);
@@ -2220,21 +2211,17 @@ export default function VideoStudioPage() {
         ctx.stroke();
 
         ctx.textAlign = "center";
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.beginPath();
         ctx.roundRect(245, 70, 400, 48, 12);
         ctx.fill();
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.font = "bold 25px sans-serif";
-        ctx.fillText(
-          "আজকের লেকচারের টপিক",
-          445,
-          102,
-        );
+        ctx.fillText("আজকের লেকচারের টপিক", 445, 102);
 
         const fullTopic = s.title || "";
         const typedTopic = typeStr(fullTopic, topicEl, 0, 32);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.font = "900 40px sans-serif";
         ctx.fillText(typedTopic, 445, 265);
       }
@@ -2244,14 +2231,13 @@ export default function VideoStudioPage() {
       drawMadamForeground(ctx, el, 519, 130, true, audioLevel, true);
       drawStudentHeads(ctx, el, true);
 
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#090d3a";
       ctx.fillRect(0, 610, 1280, 110);
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#090d3a";
       ctx.font = "bold 24px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(
-        "মেধাপালস (MEDHAPULSE) • গুরু মারুফ স্যার • টপিক: " +
-          (s.title || ""),
+        "মেধাপালস (MEDHAPULSE) • গুরু মারুফ স্যার • টপিক: " + (s.title || ""),
         640,
         672,
       );
@@ -2259,7 +2245,7 @@ export default function VideoStudioPage() {
       return;
     }
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.fillRect(
       22,
       16,
@@ -2268,22 +2254,22 @@ export default function VideoStudioPage() {
     );
 
     const badgeGrad = ctx.createLinearGradient(52, 36, 520, 36);
-    badgeGrad.addColorStop(0, "");
-    badgeGrad.addColorStop(1, "");
+    badgeGrad.addColorStop(0, "#090d3a");
+    badgeGrad.addColorStop(1, "#1e293b");
     ctx.fillStyle = badgeGrad;
     ctx.beginPath();
     ctx.roundRect(52, 34, 460, 38, 8);
     ctx.fill();
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.font = "bold 20px sans-serif";
     ctx.fillText(s.badge || "", 68, 60);
 
     const titleText =
       curStep === 0 ? typeStr(s.title, stepEl, 0, 22) : s.title || "";
     const titleGrad = ctx.createLinearGradient(52, 85, 880, 118);
-    titleGrad.addColorStop(0, "");
-    titleGrad.addColorStop(0.55, "");
-    titleGrad.addColorStop(1, "");
+    titleGrad.addColorStop(0, "#090d3a");
+    titleGrad.addColorStop(0.55, "#4c1d95");
+    titleGrad.addColorStop(1, "#1e293b");
     ctx.fillStyle = titleGrad;
     ctx.font = "bold 35px sans-serif";
     ctx.fillText(titleText, 52, 114);
@@ -2293,9 +2279,7 @@ export default function VideoStudioPage() {
         const itemStep = i + 1;
         const x = 52 + i * 232;
         const isCurrent = curStep === itemStep;
-        ctx.fillStyle = isCurrent
-          ? "transparent"
-          : "transparent";
+        ctx.fillStyle = isCurrent ? "transparent" : "transparent";
         ctx.strokeStyle = isCurrent ? "" : "";
         ctx.lineWidth = isCurrent ? 3.5 : 2;
         ctx.beginPath();
@@ -2313,11 +2297,11 @@ export default function VideoStudioPage() {
           ? typeStr(card.desc, stepEl, (card.heading || "").length * 42, 42)
           : card.desc || "";
 
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.font = "bold 22px sans-serif";
         ctx.fillText(hStr, x + 14, 244);
 
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.font = "bold 20px sans-serif";
         drawWrapped(ctx, dStr, x + 14, 282, 194, 30);
       });
@@ -2331,7 +2315,7 @@ export default function VideoStudioPage() {
         ctx.lineTo(955, gy);
         ctx.stroke();
       }
-      const colors = new Array("", "", "", "");
+      const colors = ["#2563eb", "#9333ea", "#059669", "#d97706"];
       s.metrics.forEach((m, i) => {
         const itemStep = i + 1;
         const isCurrent = curStep === itemStep;
@@ -2350,15 +2334,15 @@ export default function VideoStudioPage() {
         ctx.fill();
 
         if (isCurrent) {
-          ctx.strokeStyle = "";
+          ctx.strokeStyle = "#facc15";
           ctx.lineWidth = 4;
           ctx.stroke();
         }
 
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.font = "bold 24px sans-serif";
         ctx.fillText(String(m.display || m.value), bxBar + 16, byBar - 12);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.font = "bold 22px sans-serif";
         ctx.fillText(String(m.label || ""), bxBar + 6, 504);
       });
@@ -2368,7 +2352,7 @@ export default function VideoStudioPage() {
         rad = 142;
       const total =
         s.metrics.reduce((acc, x) => acc + (Number(x.value) || 0), 0) || 1;
-      const colors = new Array("", "", "", "");
+      const colors = ["#2563eb", "#9333ea", "#059669", "#d97706"];
       let startAng = -Math.PI / 2;
 
       s.metrics.forEach((m, i) => {
@@ -2390,20 +2374,18 @@ export default function VideoStudioPage() {
         startAng += frac * Math.PI * 2;
 
         const ly = 148 + i * 92;
-        ctx.fillStyle = isCurrent
-          ? "transparent"
-          : "transparent";
+        ctx.fillStyle = isCurrent ? "transparent" : "transparent";
         ctx.fillRect(435, ly, 535, 80);
         ctx.fillStyle = colors[i % colors.length];
         ctx.fillRect(435, ly, 12, 80);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.font = "bold 23px sans-serif";
         ctx.fillText(
           (m.label || "") + " (" + (m.display || m.value) + ")",
           462,
           ly + 32,
         );
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.font = "bold 19px sans-serif";
         ctx.fillText(
           typeStr(m.note || "", isCurrent ? stepEl : 9999, 0, 36),
@@ -2412,30 +2394,25 @@ export default function VideoStudioPage() {
         );
       });
 
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#090d3a";
       ctx.beginPath();
       ctx.arc(cx, cy, 68, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#090d3a";
       ctx.font = "bold 22px sans-serif";
       ctx.fillText("100%", cx - 30, cy + 8);
     } else if (s.type === "table" && Array.isArray(s.rows)) {
       const tblHeadGrad = ctx.createLinearGradient(52, 142, 975, 142);
-      tblHeadGrad.addColorStop(0, "");
-      tblHeadGrad.addColorStop(1, "");
+      tblHeadGrad.addColorStop(0, "#090d3a");
+      tblHeadGrad.addColorStop(1, "#1e293b");
       ctx.fillStyle = tblHeadGrad;
       ctx.fillRect(52, 142, 920, 48);
 
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#090d3a";
       ctx.font = "bold 23px sans-serif";
       const hdrs = Array.isArray(s.headers)
         ? s.headers
-        : new Array(
-            "ধাপ ও ভাগ",
-            "ভাগফল",
-            "ভাগশেষ ও বিবরণ",
-            "ফলাফল",
-          );
+        : new Array("ধাপ ও ভাগ", "ভাগফল", "ভাগশেষ ও বিবরণ", "ফলাফল");
       ctx.fillText(hdrs[0] || "", 72, 174);
       ctx.fillText(hdrs[1] || "", 295, 174);
       ctx.fillText(hdrs[2] || "", 455, 174);
@@ -2454,25 +2431,25 @@ export default function VideoStudioPage() {
           ctx.fillRect(28, y, 985, 68);
 
           ctx.font = "bold 23px sans-serif";
-          ctx.fillStyle = "";
+          ctx.fillStyle = "#090d3a";
           ctx.fillText(
             isCurrent ? typeStr(r.name, stepEl, 0, 38) : r.name,
             72,
             y + 42,
           );
-          ctx.fillStyle = "";
+          ctx.fillStyle = "#090d3a";
           ctx.fillText(
             isCurrent ? typeStr(r.base, stepEl, 180, 38) : r.base,
             310,
             y + 42,
           );
-          ctx.fillStyle = "";
+          ctx.fillStyle = "#090d3a";
           ctx.fillText(
             isCurrent ? typeStr(r.digits, stepEl, 320, 38) : r.digits,
             455,
             y + 42,
           );
-          ctx.fillStyle = "";
+          ctx.fillStyle = "#090d3a";
           ctx.fillText(
             isCurrent ? typeStr(r.ex, stepEl, 650, 38) : r.ex,
             775,
@@ -2483,9 +2460,9 @@ export default function VideoStudioPage() {
     } else if (s.type === "quiz") {
       ctx.fillStyle = "transparent";
       ctx.fillRect(28, 148, 985, 138);
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#090d3a";
       ctx.fillRect(28, 148, 10, 138);
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#090d3a";
       ctx.font = "bold 28px sans-serif";
       const qStr =
         curStep === 1 ? typeStr(s.question, stepEl, 0, 38) : s.question || "";
@@ -2494,9 +2471,9 @@ export default function VideoStudioPage() {
       if (curStep >= 2) {
         ctx.fillStyle = "transparent";
         ctx.fillRect(28, 306, 985, 165);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.fillRect(28, 306, 10, 165);
-        ctx.fillStyle = "";
+        ctx.fillStyle = "#090d3a";
         ctx.font = "bold 25px sans-serif";
         const aStr =
           curStep === 2 ? typeStr(s.answer, stepEl, 0, 38) : s.answer || "";
@@ -2529,7 +2506,7 @@ export default function VideoStudioPage() {
     ctx.save();
     const ffx = 46,
       ffy = 524;
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#facc15";
     ctx.lineWidth = 2.8;
     new Array(-18, -10, -2, 6, 14, 22, 30, 38).forEach((dx, idx) => {
       ctx.beginPath();
@@ -2562,9 +2539,9 @@ export default function VideoStudioPage() {
       ffx + 19,
       ffy + 84,
     );
-    jarGradF.addColorStop(0, "");
-    jarGradF.addColorStop(0.5, "");
-    jarGradF.addColorStop(1, "");
+    jarGradF.addColorStop(0, "#090d3a");
+    jarGradF.addColorStop(0.5, "#3b0764");
+    jarGradF.addColorStop(1, "#1e293b");
     ctx.fillStyle = jarGradF;
     ctx.beginPath();
     ctx.moveTo(ffx - 12, ffy);
@@ -2574,11 +2551,11 @@ export default function VideoStudioPage() {
     ctx.quadraticCurveTo(ffx - 23, ffy + 38, ffx - 12, ffy);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "";
+    ctx.strokeStyle = "#facc15";
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.beginPath();
     ctx.roundRect(ffx - 14, ffy - 3, 28, 6, 3);
     ctx.fill();
@@ -2615,7 +2592,7 @@ export default function VideoStudioPage() {
         );
         ctx.fill();
       }
-      ctx.fillStyle = "";
+      ctx.fillStyle = "#090d3a";
       ctx.beginPath();
       ctx.arc(bxF, byF, 2.4 * sc, 0, Math.PI * 2);
       ctx.fill();
@@ -2634,12 +2611,12 @@ export default function VideoStudioPage() {
     );
     drawStudentHeads(ctx, el, isSpeakingRef.current);
 
-    ctx.fillStyle = "";
+    ctx.fillStyle = "#090d3a";
     ctx.fillRect(0, 610, 1280, 110);
     const subGrad = ctx.createLinearGradient(40, 650, 1180, 650);
-    subGrad.addColorStop(0, "");
-    subGrad.addColorStop(0.5, "");
-    subGrad.addColorStop(1, "");
+    subGrad.addColorStop(0, "#090d3a");
+    subGrad.addColorStop(0.5, "#3b0764");
+    subGrad.addColorStop(1, "#1e293b");
     ctx.fillStyle = subGrad;
     ctx.font = "bold 24px sans-serif";
     const spokenNow =
@@ -2920,9 +2897,7 @@ export default function VideoStudioPage() {
       const welcomeParts = new Array(
         "মেধাপালস এর পক্ষ থেকে স্বাগতম।",
         "আমি মেধা, শ্রদ্ধেয় গুরু মারুফ স্যারের অনুপ্রেরণায় আজকে আপনাদের সাথে থাকছি।",
-        "আমাদের লেকচারের টপিক হলো " +
-          rawTitle +
-          "।",
+        "আমাদের লেকচারের টপিক হলো " + rawTitle + "।",
         "চলুন, আলোচনা শুরু করা যাক।",
       );
 
@@ -3096,19 +3071,21 @@ export default function VideoStudioPage() {
   };
 
   return (
-    <div className="min-h-screen pb-12 bg-transparent">
-      <div className="w-full mt-2"><AdminBannerSlider /></div>
-        <AdminHeaderBar CLASS_OPTIONS={CLASS_OPTIONS} />
+    <div className="min-h-screen bg-transparent pb-12">
+      <div className="mt-2 w-full">
+        <AdminBannerSlider />
+      </div>
+      <AdminHeaderBar CLASS_OPTIONS={CLASS_OPTIONS} />
 
-      <main className="max-w-full w-full space-y-2 m-0 p-0.5 pt-[60px] bg-transparent">
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 rounded-lg border-2  p-3 shadow-md bg-transparent">
-          <span className="text-xs font-black tracking-wide ">
+      <main className="m-0 w-full max-w-full space-y-2 bg-transparent p-0.5 pt-[60px]">
+        <div className="card border-primary/15 bg-base-100 mb-3 flex-row flex-wrap items-center gap-2 rounded-2xl border p-3.5 shadow-sm">
+          <span className="text-xs font-black tracking-wide">
             TOPIC VIDEO MAKER:
           </span>
           <select
             value={classInput}
             onChange={(e) => handleClassChange(e.target.value)}
-            className="rounded border   px-2.5 py-2 text-xs font-bold  outline-none"
+            className="select select-bordered select-sm border-primary/25 bg-base-100 text-primary rounded-xl font-bold"
           >
             {validClasses.map((cls) => (
               <option key={cls.value} value={cls.value}>
@@ -3119,7 +3096,7 @@ export default function VideoStudioPage() {
           <select
             value={activeSubject}
             onChange={(e) => handleSubjectChange(e.target.value)}
-            className="rounded border   px-2.5 py-2 text-xs font-bold  outline-none"
+            className="select select-bordered select-sm border-primary/25 bg-base-100 text-primary rounded-xl font-bold"
           >
             {availableSubjects.map((sub, idx) => (
               <option key={sub} value={sub}>
@@ -3130,7 +3107,7 @@ export default function VideoStudioPage() {
           <select
             value={activeChapter}
             onChange={(e) => setChapterInput(e.target.value)}
-            className="max-w-[270px] rounded border   px-2.5 py-2 text-xs font-bold  outline-none"
+            className="max-w-[270px] rounded border px-2.5 py-2 text-xs font-bold outline-none"
           >
             {availableChapters.map((chap) => (
               <option key={chap} value={chap}>
@@ -3142,32 +3119,28 @@ export default function VideoStudioPage() {
             value={topicInput}
             onChange={(e) => setTopicInput(e.target.value)}
             placeholder="টপিকের নাম লিখুন..."
-            className="min-w-[200px] flex-1 rounded border   px-3 py-2 text-sm  outline-none"
+            className="input input-bordered input-sm border-primary/25 bg-base-100 min-w-[200px] flex-1 rounded-xl font-bold"
           />
           <button
             onClick={onGenerateTopicLecture}
-            className="cursor-pointer px-2 py-2 font-black transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+            className="btn btn-sm btn-primary rounded-xl font-black text-white"
           >
             Generate 7m+ Video
           </button>
           <button
             onClick={publishToStudentPortal}
             disabled={publishing}
-            className="cursor-pointer px-2 py-2 font-black disabled:opacity-50 transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+            className="btn btn-sm btn-secondary rounded-xl font-black text-white"
           >
             {publishing ? "Publishing..." : "Publish to Student Portal"}
           </button>
         </div>
-        <div className="grid grid-cols-1 gap-2 lg:grid-cols-12 bg-transparent">
-          <div className="space-y-1.5 rounded-none border-2 -[#000080] p-2 lg:col-span-5 bg-transparent">
+        <div className="grid grid-cols-1 gap-2 bg-transparent lg:grid-cols-12">
+          <div className="card border-primary/15 bg-base-100 space-y-2 rounded-2xl border p-4 shadow-sm lg:col-span-5">
             <div className="flex items-center justify-between bg-transparent">
-              <span className="text-xs font-black ">
-                JSON SCRIPT
-              </span>
-              <label className="cursor-pointer rounded-none  px-2.5 py-1 text-[11px] font-black ">
-                {
-                  "📂 .JSON ফাইল দিন"
-                }
+              <span className="text-xs font-black">JSON SCRIPT</span>
+              <label className="cursor-pointer rounded-none px-2.5 py-1 text-[11px] font-black">
+                {"📂 .JSON ফাইল দিন"}
                 <input
                   type="file"
                   accept=".json,.txt"
@@ -3180,14 +3153,14 @@ export default function VideoStudioPage() {
               rows={16}
               value={jsonText}
               onChange={(e) => onJsonEdit(e.target.value)}
-              className="w-full rounded-none border   p-3 font-mono text-xs "
+              className="w-full rounded-none border p-3 font-mono text-xs"
             />
-            {err && <p className="text-xs font-bold ">{err}</p>}
+            {err && <p className="text-xs font-bold">{err}</p>}
           </div>
 
-          <div className="space-y-1.5 rounded-none border-2 -red-600 p-2 lg:col-span-7 bg-transparent">
+          <div className="card border-primary/15 bg-base-100 space-y-2 rounded-2xl border p-4 shadow-sm lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 bg-transparent">
-              <span className="text-xs font-black ">
+              <span className="text-xs font-black">
                 {"🎬 1080p VIDEO STUDIO"}
               </span>
               <div className="flex gap-2 bg-transparent">
@@ -3195,13 +3168,13 @@ export default function VideoStudioPage() {
                   <>
                     <button
                       onClick={() => startStudio(false)}
-                      className="cursor-pointer rounded-none  px-3.5 py-1.5 text-xs font-black "
+                      className="btn btn-xs sm:btn-sm btn-primary rounded-full font-black text-white"
                     >
                       {"▶ Play"}
                     </button>
                     <button
                       onClick={fastDirectDownload}
-                      className="cursor-pointer px-3.5 py-1.5 font-black transition-all duration-200 -300 hover: active:scale-[0.99] !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+                      className="btn btn-xs sm:btn-sm btn-error rounded-full font-black text-white"
                     >
                       {recording
                         ? "Exporting Video: " + exportPct + "%"
@@ -3223,14 +3196,14 @@ export default function VideoStudioPage() {
                       isSpeakingRef.current = false;
                       voiceStopRef.current = true;
                     }}
-                    className="cursor-pointer rounded-none  px-2 py-1.5 text-xs font-black "
+                    className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
                   >
                     {"⏹ Stop"}
                   </button>
                 )}
               </div>
             </div>
-            <div className="overflow-hidden border-2   bg-transparent">
+            <div className="overflow-hidden border-2 bg-transparent">
               <canvas
                 ref={canvasRef}
                 width={1280}
@@ -3241,10 +3214,10 @@ export default function VideoStudioPage() {
                 ref={audioElRef}
                 referrerPolicy="no-referrer"
                 controls
-                className="h-9 w-full "
+                className="h-9 w-full"
               />
             </div>
-            <div className="flex items-center justify-between px-3 py-2 text-xs font-bold  bg-transparent">
+            <div className="flex items-center justify-between bg-transparent px-3 py-2 text-xs font-bold">
               <span>
                 Slide: {curIdx + 1} / {data?.slides?.length || 0}
               </span>

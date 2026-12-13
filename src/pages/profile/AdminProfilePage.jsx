@@ -1,9 +1,12 @@
 import AdminBannerSlider from "../../components/shared/AdminBannerSlider.jsx";
-import { DEFAULT_HUMAN_AVATAR, OFFLINE_HUMAN_AVATAR } from "../../utils/avatarHelper";
+import {
+  DEFAULT_HUMAN_AVATAR,
+  OFFLINE_HUMAN_AVATAR,
+} from "../../utils/avatarHelper";
 import AdminHeaderBar from "../../components/shared/AdminHeaderBar";
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { signOut, onAuthStateChanged, updatePassword } from "firebase/auth";
+import { useNavigate } from "react-router-dom";
+import { onAuthStateChanged, updatePassword } from "firebase/auth";
 import {
   doc,
   getDoc,
@@ -22,24 +25,19 @@ export default function AdminProfilePage() {
   const [designation, setDesignation] = useState("");
   const [phone, setPhone] = useState("");
   const [bio, setBio] = useState("");
-
   const [stats, setStats] = useState({
     subjects: 0,
     quizBanks: 0,
     questions: 0,
     attempts: 0,
   });
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
   const [activePanel, setActivePanel] = useState("none");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [updatingPass, setUpdatingPass] = useState(false);
-
   const navigate = useNavigate();
-  const location = useLocation();
 
   useEffect(() => {
     const unsubAuth = onAuthStateChanged(auth, async (currentUser) => {
@@ -47,7 +45,6 @@ export default function AdminProfilePage() {
         navigate("/");
         return;
       }
-
       setUser(currentUser);
       try {
         const docSnap = await getDoc(doc(db, "users", currentUser.uid));
@@ -58,24 +55,23 @@ export default function AdminProfilePage() {
           setPhone(data.phone || "");
           setBio(data.bio || "");
         }
-      } catch (err) {
-        console.error("Admin profile load error:", err);
+      } catch {
       } finally {
         setLoading(false);
       }
     });
 
     const unsubSub = onSnapshot(collection(db, "subjects"), (s) =>
-      setStats((prev) => ({ ...prev, subjects: s.size })),
+      setStats((p) => ({ ...p, subjects: s.size })),
     );
     const unsubQb = onSnapshot(collection(db, "quizBanks"), (s) =>
-      setStats((prev) => ({ ...prev, quizBanks: s.size })),
+      setStats((p) => ({ ...p, quizBanks: s.size })),
     );
     const unsubQ = onSnapshot(collection(db, "questions"), (s) =>
-      setStats((prev) => ({ ...prev, questions: s.size })),
+      setStats((p) => ({ ...p, questions: s.size })),
     );
     const unsubRes = onSnapshot(collection(db, "results"), (s) =>
-      setStats((prev) => ({ ...prev, attempts: s.size })),
+      setStats((p) => ({ ...p, attempts: s.size })),
     );
 
     return () => {
@@ -90,7 +86,6 @@ export default function AdminProfilePage() {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (!user || !name.trim()) return;
-
     setSaving(true);
     try {
       await setDoc(
@@ -106,9 +101,9 @@ export default function AdminProfilePage() {
         { merge: true },
       );
       setActivePanel("none");
-      alert("অ্যাডমিন প্রোফাইল সফলভাবে আপডেট হয়েছে!");
+      alert("অ্যাডমিন প্রোফাইল সফলভাবে আপডেট হয়েছে!");
     } catch (err) {
-      alert("সেভ করতে সমস্যা হয়েছে: " + err.message);
+      alert("সেভ করতে সমস্যা হয়েছে: " + err.message);
     } finally {
       setSaving(false);
     }
@@ -118,168 +113,167 @@ export default function AdminProfilePage() {
     e.preventDefault();
     if (!user) return;
     if (newPassword.length < 6) {
-      alert("নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+      alert("নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
       return;
     }
     if (newPassword !== confirmPassword) {
-      alert("নতুন পাসওয়ার্ড এবং নিশ্চিতকরণ পাসওয়ার্ড মিলছে না!");
+      alert("নতুন পাসওয়ার্ড এবং নিশ্চিতকরণ পাসওয়ার্ড মিলছে না!");
       return;
     }
-
     setUpdatingPass(true);
     try {
       await updatePassword(user, newPassword);
       setNewPassword("");
       setConfirmPassword("");
       setActivePanel("none");
-      alert("পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!");
+      alert("পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!");
     } catch (err) {
-      alert(
-        "পাসওয়ার্ড আপডেট ব্যর্থ হয়েছে (পুনরায় লগইন করে চেষ্টা করুন): " + err.message,
-      );
+      alert("পাসওয়ার্ড আপডেট ব্যর্থ হয়েছে: " + err.message);
     } finally {
       setUpdatingPass(false);
     }
   };
 
-  const handleLogout = async () => {
-    await signOut(auth);
-    navigate("/");
-  };
   return (
-    <div className="flex min-h-screen flex-col font-sans bg-transparent">
-      <div className="w-full mt-2"><AdminBannerSlider /></div>
-        <AdminHeaderBar />
+    <div className="bg-base-200/60 flex min-h-screen flex-col font-sans">
+      <AdminHeaderBar />
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-3 pt-[96px] pb-16 sm:px-5">
+        <AdminBannerSlider />
 
-      <main className="w-full max-w-full flex-1 space-y-2 sm: m-0 p-0.5 ] pt-[94px] bg-transparent">
-        <div className="grid grid-cols-2 gap-1.5.5 sm:grid-cols-4 bg-transparent">
-          <div className="rounded-none border  p-2 text-center shadow-2xs bg-transparent">
-            <p className="text-xs font-bold ">মোট বিষয়</p>
-            <p className="mt-1 text-lg sm:text-xl font-black  sm:text-3xl">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="card border-primary/15 bg-base-100 rounded-2xl border p-3.5 text-center shadow-sm">
+            <p className="text-base-content/70 text-xs font-bold">মোট বিষয়</p>
+            <p className="text-primary mt-1 text-xl font-black sm:text-2xl">
               {stats.subjects}টি
             </p>
           </div>
-          <div className="rounded-none border  p-2 text-center shadow-2xs bg-transparent">
-            <p className="text-xs font-bold ">মোট কুইজ সেট</p>
-            <p className="mt-1 text-lg sm:text-xl font-black  sm:text-3xl">
+          <div className="card border-primary/15 bg-base-100 rounded-2xl border p-3.5 text-center shadow-sm">
+            <p className="text-base-content/70 text-xs font-bold">
+              মোট কুইজ সেট
+            </p>
+            <p className="text-secondary mt-1 text-xl font-black sm:text-2xl">
               {stats.quizBanks}টি
             </p>
           </div>
-          <div className="rounded-none border  p-2 text-center shadow-2xs bg-transparent">
-            <p className="text-xs font-bold ">মোট প্রশ্নব্যাংক</p>
-            <p className="mt-1 text-lg sm:text-xl font-black  sm:text-3xl">
+          <div className="card border-primary/15 bg-base-100 rounded-2xl border p-3.5 text-center shadow-sm">
+            <p className="text-base-content/70 text-xs font-bold">
+              মোট প্রশ্নব্যাংক
+            </p>
+            <p className="text-primary mt-1 text-xl font-black sm:text-2xl">
               {stats.questions}টি
             </p>
           </div>
-          <div className="rounded-none border  p-2 text-center shadow-2xs bg-transparent">
-            <p className="text-xs font-bold ">শিক্ষার্থী অংশগ্রহণ</p>
-            <p className="mt-1 text-lg sm:text-xl font-black  sm:text-3xl">
+          <div className="card border-primary/15 bg-base-100 rounded-2xl border p-3.5 text-center shadow-sm">
+            <p className="text-base-content/70 text-xs font-bold">
+              শিক্ষার্থী অংশগ্রহণ
+            </p>
+            <p className="mt-1 text-xl font-black text-emerald-700 sm:text-2xl">
               {stats.attempts} বার
             </p>
           </div>
         </div>
 
         {loading ? (
-          <div className="rounded-none border  p-12 text-center bg-transparent">
-            <p className="text-sm font-semibold ">
-              অ্যাডমিন প্রোফাইল লোড হচ্ছে...
-            </p>
+          <div className="card border-primary/15 bg-base-100 text-primary rounded-3xl border p-10 text-center text-sm font-black">
+            <span className="loading loading-spinner loading-sm mr-2" /> অ্যাডমিন
+            প্রোফাইল লোড হচ্ছে...
           </div>
         ) : (
-          <div className="grid grid-cols-1 items-start gap-2 lg:grid-cols-12 bg-transparent">
-            {/* বাম পাশ: অ্যাডমিনের তথ্য ভিউ */}
-            <div className="overflow-hidden rounded-none border  text-left shadow-2xs lg:col-span-5 bg-transparent">
-              <div className="flex items-center gap-1.5 bg-linear- ] p-2.5  bg-transparent">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-none border-2  shadow-md bg-transparent">
-                <img
-                  src={user?.photoURL || DEFAULT_HUMAN_AVATAR}
-                  alt="Admin"
-                  referrerPolicy="no-referrer"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = OFFLINE_HUMAN_AVATAR;
-                  }}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-                <div className="min-w-0 bg-transparent">
-                  <div className="flex items-center gap-2 bg-transparent">
-                    <h1 className="leading-tight break-words text-lg font-extrabold sm:text-xl">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+            <div className="card border-primary/15 bg-base-100 overflow-hidden rounded-3xl border text-left shadow-lg lg:col-span-5">
+              <div
+                style={{
+                  background:
+                    "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="flex items-center gap-3.5 p-4 text-white"
+              >
+                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-amber-400 shadow-md">
+                  <img
+                    src={user?.photoURL || DEFAULT_HUMAN_AVATAR}
+                    alt="Admin"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = OFFLINE_HUMAN_AVATAR;
+                    }}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h1 className="truncate text-lg font-black sm:text-xl">
                       {name}
                     </h1>
-                    <span className="rounded-none  px-2 py-0.5 text-[10px] font-extrabold ">
+                    <span className="badge badge-warning badge-xs text-neutral font-black">
                       Admin
                     </span>
                   </div>
-                  <p className="mt-0.5 leading-tight break-words text-xs ">
+                  <p className="mt-0.5 text-xs font-semibold text-amber-200">
                     {designation || "প্ল্যাটফর্ম অ্যাডমিনিস্ট্রেটর"}
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-1.5 p-2 sm:p-2.5 bg-transparent">
-                <div className="rounded-none border  p-3.5 bg-transparent">
-                  <p className="text-[11px] font-semibold ">
+              <div className="space-y-2.5 p-4">
+                <div className="border-base-300 bg-base-200/50 rounded-2xl border p-3">
+                  <p className="text-base-content/70 text-[11px] font-bold">
                     অ্যাডমিনের পূর্ণ নাম
                   </p>
-                  <p className="mt-0.5 text-sm font-bold ">
-                    {name || "দেওয়া হয়নি"}
+                  <p className="text-primary mt-0.5 text-sm font-black">
+                    {name || "দেওয়া হয়নি"}
                   </p>
                 </div>
-
-                <div className="rounded-none border  p-3.5 bg-transparent">
-                  <p className="text-[11px] font-semibold ">
+                <div className="border-base-300 bg-base-200/50 rounded-2xl border p-3">
+                  <p className="text-base-content/70 text-[11px] font-bold">
                     ইমেইল ঠিকানা
                   </p>
-                  <p className="mt-0.5 text-sm font-bold break-all ">
-                    {user?.email || "দেওয়া হয়নি"}
+                  <p className="text-primary mt-0.5 text-sm font-black break-all">
+                    {user?.email || "দেওয়া হয়নি"}
                   </p>
                 </div>
-
-                <div className="grid grid-cols-2 gap-1.5 bg-transparent">
-                  <div className="rounded-none border  p-3.5 bg-transparent">
-                    <p className="text-[11px] font-semibold ">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="border-base-300 bg-base-200/50 rounded-2xl border p-3">
+                    <p className="text-base-content/70 text-[11px] font-bold">
                       পদবি (Designation)
                     </p>
-                    <p className="mt-0.5 text-sm font-bold ">
-                      {designation || "দেওয়া হয়নি"}
+                    <p className="text-primary mt-0.5 text-xs font-black sm:text-sm">
+                      {designation || "দেওয়া হয়নি"}
                     </p>
                   </div>
-
-                  <div className="rounded-none border  p-3.5 bg-transparent">
-                    <p className="text-[11px] font-semibold ">
+                  <div className="border-base-300 bg-base-200/50 rounded-2xl border p-3">
+                    <p className="text-base-content/70 text-[11px] font-bold">
                       মোবাইল নম্বর
                     </p>
-                    <p className="mt-0.5 text-sm font-bold ">
-                      {phone || "দেওয়া হয়নি"}
+                    <p className="text-primary mt-0.5 text-xs font-black sm:text-sm">
+                      {phone || "দেওয়া হয়নি"}
                     </p>
                   </div>
                 </div>
-
-                <div className="rounded-none border  p-3.5 bg-transparent">
-                  <p className="text-[11px] font-semibold ">
+                <div className="border-base-300 bg-base-200/50 rounded-2xl border p-3">
+                  <p className="text-base-content/70 text-[11px] font-bold">
                     সংক্ষিপ্ত পরিচিতি (Bio)
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed font-medium  sm:text-sm">
-                    {bio || "কোনো পরিচিতি যোগ করা হয়নি।"}
+                  <p className="text-base-content mt-1 text-xs leading-relaxed font-medium">
+                    {bio || "কোনো পরিচিতি যোগ করা হয়নি।"}
                   </p>
                 </div>
               </div>
             </div>
-            {/* ডান পাশ: এডিট, পাসওয়ার্ড আপডেট এবং কন্টেন্ট ম্যানেজমেন্ট কার্ড */}
-            <div className="space-y-2 text-left lg:col-span-7 bg-transparent">
-              <div className="space-y-1.5 rounded-none border  p-2 shadow-2xs bg-transparent">
-                <div className="flex flex-wrap items-center justify-between gap-2 bg-transparent">
+
+            <div className="space-y-4 text-left lg:col-span-7">
+              <div className="card border-primary/15 bg-base-100 space-y-3 rounded-3xl border p-4 shadow-lg sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-extrabold ">
+                    <h2 className="text-primary text-base font-black">
                       ⚙️ অ্যাডমিন অ্যাকাউন্ট সেটিংস
                     </h2>
-                    <p className="text-xs ">
-                      প্রোফাইল তথ্য বা পাসওয়ার্ড আপডেট করতে নিচের বাটনে ক্লিক করুন
+                    <p className="text-base-content/75 text-xs font-medium">
+                      প্রোফাইল তথ্য বা পাসওয়ার্ড আপডেট করতে নিচের বাটনে ক্লিক করুন
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-2 bg-transparent">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() =>
@@ -289,15 +283,10 @@ export default function AdminProfilePage() {
                             : "editProfile",
                         )
                       }
-                      className={`rounded-none px-2 py-2 text-xs font-bold transition sm:text-sm ${
-                        activePanel === "editProfile"
-                          ? "  shadow-xs"
-                          : "     "
-                      }`}
+                      className={`btn btn-xs sm:btn-sm rounded-full font-black ${activePanel === "editProfile" ? "btn-primary text-white" : "btn-outline btn-primary"}`}
                     >
                       ✏️ প্রোফাইল এডিট
                     </button>
-
                     <button
                       type="button"
                       onClick={() =>
@@ -307,25 +296,20 @@ export default function AdminProfilePage() {
                             : "changePassword",
                         )
                       }
-                      className={`rounded-none px-2 py-2 text-xs font-bold transition sm:text-sm ${
-                        activePanel === "changePassword"
-                          ? "  shadow-xs"
-                          : "border    "
-                      }`}
+                      className={`btn btn-xs sm:btn-sm rounded-full font-black ${activePanel === "changePassword" ? "btn-secondary text-white" : "btn-outline btn-secondary"}`}
                     >
-                      🔐 পাসওয়ার্ড পরিবর্তন
+                      🔐 পাসওয়ার্ড পরিবর্তন
                     </button>
                   </div>
                 </div>
 
-                {/* প্রোফাইল এডিট ফর্ম */}
                 {activePanel === "editProfile" && (
                   <form
                     onSubmit={handleSaveProfile}
-                    className="space-y-1.5.5 pt-4"
+                    className="border-base-200 space-y-3 border-t pt-3"
                   >
                     <div>
-                      <label className="mb-1 block text-xs font-bold ">
+                      <label className="text-primary mb-1 block text-xs font-black">
                         অ্যাডমিনের পূর্ণ নাম *
                       </label>
                       <input
@@ -333,13 +317,12 @@ export default function AdminProfilePage() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         required
-                        className="w-full rounded-none  px-3.5 py-2.5 text-sm focus:ring-2  focus:outline-none"
+                        className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
                       />
                     </div>
-
-                    <div className="grid grid-cols-1 gap-1.5.5 sm:grid-cols-2 bg-transparent">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-bold ">
+                        <label className="text-primary mb-1 block text-xs font-black">
                           পদবি (Designation)
                         </label>
                         <input
@@ -347,12 +330,11 @@ export default function AdminProfilePage() {
                           value={designation}
                           onChange={(e) => setDesignation(e.target.value)}
                           placeholder="যেমন: প্রভাষক, আইসিটি"
-                          className="w-full rounded-none  px-3.5 py-2.5 text-sm focus:ring-2  focus:outline-none"
+                          className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
                         />
                       </div>
-
                       <div>
-                        <label className="mb-1 block text-xs font-bold ">
+                        <label className="text-primary mb-1 block text-xs font-black">
                           মোবাইল নম্বর
                         </label>
                         <input
@@ -360,13 +342,12 @@ export default function AdminProfilePage() {
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
                           placeholder="017XXXXXXXX"
-                          className="w-full rounded-none  px-3.5 py-2.5 text-sm focus:ring-2  focus:outline-none"
+                          className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
                         />
                       </div>
                     </div>
-
                     <div>
-                      <label className="mb-1 block text-xs font-bold ">
+                      <label className="text-primary mb-1 block text-xs font-black">
                         সংক্ষিপ্ত পরিচিতি (Bio)
                       </label>
                       <textarea
@@ -374,22 +355,21 @@ export default function AdminProfilePage() {
                         value={bio}
                         onChange={(e) => setBio(e.target.value)}
                         placeholder="আপনার সম্পর্কে সংক্ষেপে লিখুন..."
-                        className="w-full rounded-none  px-3.5 py-2 text-sm focus:ring-2  focus:outline-none"
+                        className="textarea textarea-bordered border-primary/25 w-full rounded-xl font-bold"
                       />
                     </div>
-
-                    <div className="flex justify-end gap-2 pt-1 bg-transparent">
+                    <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setActivePanel("none")}
-                        className="rounded-none px-2 py-2 text-xs font-semibold  "
+                        className="btn btn-sm btn-ghost rounded-xl font-bold"
                       >
                         বাতিল
                       </button>
                       <button
                         type="submit"
                         disabled={saving}
-                        className=" px-2.5 py-2 font-bold  sm: transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+                        className="btn btn-sm btn-primary rounded-xl px-5 font-black text-white"
                       >
                         {saving ? "সেভ হচ্ছে..." : "তথ্য সেভ করুন"}
                       </button>
@@ -397,16 +377,15 @@ export default function AdminProfilePage() {
                   </form>
                 )}
 
-                {/* পাসওয়ার্ড আপডেট ফর্ম */}
                 {activePanel === "changePassword" && (
                   <form
                     onSubmit={handleUpdatePassword}
-                    className="space-y-1.5.5 pt-4"
+                    className="border-base-200 space-y-3 border-t pt-3"
                   >
-                    <div className="grid grid-cols-1 gap-1.5.5 sm:grid-cols-2 bg-transparent">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-bold ">
-                          নতুন পাসওয়ার্ড *
+                        <label className="text-primary mb-1 block text-xs font-black">
+                          নতুন পাসওয়ার্ড *
                         </label>
                         <input
                           type="password"
@@ -414,112 +393,107 @@ export default function AdminProfilePage() {
                           onChange={(e) => setNewPassword(e.target.value)}
                           placeholder="কমপক্ষে ৬ অক্ষর"
                           required
-                          className="w-full rounded-none  px-3.5 py-2.5 text-sm focus:ring-2  focus:outline-none"
+                          className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
                         />
                       </div>
-
                       <div>
-                        <label className="mb-1 block text-xs font-bold ">
-                          নতুন পাসওয়ার্ড নিশ্চিত করুন *
+                        <label className="text-primary mb-1 block text-xs font-black">
+                          নতুন পাসওয়ার্ড নিশ্চিত করুন *
                         </label>
                         <input
                           type="password"
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
-                          placeholder="পুনরায় পাসওয়ার্ড দিন"
+                          placeholder="পুনরায় পাসওয়ার্ড দিন"
                           required
-                          className="w-full rounded-none  px-3.5 py-2.5 text-sm focus:ring-2  focus:outline-none"
+                          className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
                         />
                       </div>
                     </div>
-
-                    <div className="flex justify-end gap-2 pt-1 bg-transparent">
+                    <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setActivePanel("none")}
-                        className="rounded-none px-2 py-2 text-xs font-semibold  "
+                        className="btn btn-sm btn-ghost rounded-xl font-bold"
                       >
                         বাতিল
                       </button>
                       <button
                         type="submit"
                         disabled={updatingPass}
-                        className="px-2.5 py-2 font-bold sm: transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+                        className="btn btn-sm btn-secondary rounded-xl px-5 font-black text-white"
                       >
-                        {updatingPass ? "আপডেট হচ্ছে..." : "পাসওয়ার্ড আপডেট করুন"}
+                        {updatingPass ? "আপডেট হচ্ছে..." : "পাসওয়ার্ড আপডেট করুন"}
                       </button>
                     </div>
                   </form>
                 )}
               </div>
-              {/* ডানপাশের ৩টি রেসপন্সিভ কন্টেন্ট কার্ড (Video, PDF, Quiz) */}
-              <div className="grid grid-cols-1 gap-1.5 bg-transparent">
-                {/* ১. ভিডিও কন্টেন্ট */}
+
+              <div className="grid grid-cols-1 gap-3">
                 <div
                   onClick={() => navigate("/videos")}
-                  className="group flex flex-col justify-between gap-1.5.5 rounded-none border   p-2 shadow-2xs transition-all   hover:shadow-md sm:flex-row sm:items-center sm:p-2"
+                  className="card border-primary/15 bg-base-100 cursor-pointer flex-col justify-between gap-3 rounded-2xl border p-4 shadow-sm sm:flex-row sm:items-center"
                 >
-                  <div className="flex min-w-0 items-start gap-1.5.5 sm:items-center bg-transparent">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-linear- text-lg  shadow-md sm:h-12 sm:w-12 sm:text-xl bg-transparent">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-error flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-black text-white shadow-sm">
                       ▶
                     </div>
-                    <div className="min-w-0 flex-1 bg-transparent">
-                      <h3 className="text-sm leading-snug font-extrabold  transition-colors  sm:text-base">
+                    <div>
+                      <h3 className="text-primary text-sm font-black sm:text-base">
                         ক্লাস ভিডিও লেকচার (Video Content)
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed ">
-                        YouTube থিয়েটার মোডে আপলোডকৃত ক্লাস ভিডিওগুলো দেখুন।
+                      <p className="text-base-content/75 mt-0.5 text-xs font-medium">
+                        YouTube থিয়েটার মোডে আপলোডকৃত ক্লাস ভিডিওগুলো দেখুন।
                       </p>
                     </div>
                   </div>
-                  <span className="w-full shrink-0 rounded-none  px-2 py-2.5 text-center text-xs font-bold  sm:w-auto">
+                  <span className="btn btn-xs sm:btn-sm btn-error rounded-full font-black text-white">
                     ভিডিও দেখুন →
                   </span>
                 </div>
 
-                {/* ২. PDF কন্টেন্ট */}
                 <div
-                  onClick={() => navigate("/admin")}
-                  className="group flex flex-col justify-between gap-1.5.5 rounded-none border   p-2 shadow-2xs transition-all   hover:shadow-md sm:flex-row sm:items-center sm:p-2"
+                  onClick={() => navigate("/admin/pdfs")}
+                  className="card border-primary/15 bg-base-100 cursor-pointer flex-col justify-between gap-3 rounded-2xl border p-4 shadow-sm sm:flex-row sm:items-center"
                 >
-                  <div className="flex min-w-0 items-start gap-1.5.5 sm:items-center bg-transparent">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-linear- ] text-lg  shadow-md sm:h-12 sm:w-12 sm:text-xl bg-transparent">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-secondary flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-black text-white shadow-sm">
                       📄
                     </div>
-                    <div className="min-w-0 flex-1 bg-transparent">
-                      <h3 className="text-sm leading-snug font-extrabold  transition-colors  sm:text-base">
+                    <div>
+                      <h3 className="text-primary text-sm font-black sm:text-base">
                         লেকচার শিট ও নোটস (PDF Content)
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed ">
+                      <p className="text-base-content/75 mt-0.5 text-xs font-medium">
                         অ্যাডমিন প্যানেল থেকে নতুন PDF লেকচার শিট যোগ ও পরিচালনা
                         করুন।
                       </p>
                     </div>
                   </div>
-                  <span className="w-full shrink-0 rounded-none  px-2 py-2.5 text-center text-xs font-bold  sm:w-auto">
+                  <span className="btn btn-xs sm:btn-sm btn-secondary rounded-full font-black text-white">
                     পরিচালনা →
                   </span>
                 </div>
 
-                {/* ৩. কুইজ কন্টেন্ট */}
                 <div
-                  onClick={() => navigate("/admin")}
-                  className="group flex flex-col justify-between gap-1.5.5 rounded-none border   p-2 shadow-2xs transition-all   hover:shadow-md sm:flex-row sm:items-center sm:p-2"
+                  onClick={() => navigate("/admin/quizzes")}
+                  className="card border-primary/15 bg-base-100 cursor-pointer flex-col justify-between gap-3 rounded-2xl border p-4 shadow-sm sm:flex-row sm:items-center"
                 >
-                  <div className="flex min-w-0 items-start gap-1.5.5 sm:items-center bg-transparent">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-linear- ] text-lg  shadow-md sm:h-12 sm:w-12 sm:text-xl bg-transparent">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-black text-white shadow-sm">
                       📝
                     </div>
-                    <div className="min-w-0 flex-1 bg-transparent">
-                      <h3 className="text-sm leading-snug font-extrabold  transition-colors  sm:text-base">
+                    <div>
+                      <h3 className="text-primary text-sm font-black sm:text-base">
                         কুইজ সেট ও প্রশ্নব্যাংক (Quiz Content)
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed ">
+                      <p className="text-base-content/75 mt-0.5 text-xs font-medium">
                         নতুন কুইজ তৈরি, AI প্রশ্ন জেনারেশন এবং ফলাফল দেখুন।
                       </p>
                     </div>
                   </div>
-                  <span className="w-full shrink-0 rounded-none  px-2 py-2.5 text-center text-xs font-bold  sm:w-auto">
+                  <span className="btn btn-xs sm:btn-sm btn-primary rounded-full font-black text-white">
                     ড্যাশবোর্ড →
                   </span>
                 </div>
@@ -528,7 +502,6 @@ export default function AdminProfilePage() {
           </div>
         )}
       </main>
-
       <Footer />
     </div>
   );

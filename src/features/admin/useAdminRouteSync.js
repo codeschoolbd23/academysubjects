@@ -14,7 +14,7 @@ const ROUTE_TAB_MAP = {
   "/admin/books": "books",
 };
 
-export const MODAL_PAGE_ROUTES = [
+const MODAL_PAGE_ROUTES = [
   "/admin/add-subject",
   "/admin/add-chapter",
   "/admin/edit-subject",
@@ -64,7 +64,10 @@ export function useAdminRouteSync({
   }, [editingQuizBank]);
 
   useEffect(() => {
-    if (selectedResultForReview && location.pathname !== "/admin/answer-review") {
+    if (
+      selectedResultForReview &&
+      location.pathname !== "/admin/answer-review"
+    ) {
       navigate("/admin/answer-review");
     }
   }, [selectedResultForReview]);

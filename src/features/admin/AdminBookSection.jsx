@@ -329,47 +329,47 @@ export default function AdminBookSection({ books = [] }) {
     }
   };
   return (
-    <div className="mb-2 overflow-hidden border-2 -4  -yellow-400 text-left shadow-md bg-transparent">
+    <div className="bg-base-100 border-primary/15 mb-2 overflow-hidden rounded-2xl border-2 text-left shadow-md shadow-sm">
       <div className="flex h-1.5 w-full bg-transparent">
-        <div className="flex-1  bg-transparent" />
-        <div className="flex-1  bg-transparent" />
-        <div className="flex-1  bg-transparent" />
+        <div className="flex-1 bg-transparent" />
+        <div className="flex-1 bg-transparent" />
+        <div className="flex-1 bg-transparent" />
       </div>
 
-      <div className="space-y-2 p-2 sm:p-2.5 bg-transparent">
-        <div className="flex flex-col justify-between gap-1.5 pb-4 sm:flex-row sm:items-center bg-transparent rounded-2xl  backdrop-blur-md p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5  hover:shadow-md">
+      <div className="space-y-2 bg-transparent p-2 p-2.5">
+        <div className="flex -translate-y-0.5 flex-col flex-row items-center justify-between gap-1.5 rounded-2xl bg-transparent p-3 pb-4 shadow-md shadow-sm backdrop-blur-md transition-all duration-200">
           <div className="flex items-center gap-2 bg-transparent">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center     shadow-sm bg-transparent">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-transparent shadow-sm">
               📚
             </div>
             <div>
-              <h3 className="text-lg leading-tight font-black  sm:text-xl">
+              <h3 className="text-lg text-xl leading-tight font-black">
                 পাঠ্যবই ও গাইড বই লাইব্রেরি ব্যবস্থাপনা
               </h3>
-              <p className="mt-0.5 text-xs font-medium ">
+              <p className="mt-0.5 text-xs font-medium">
                 Google Drive ফোল্ডার লিংক দিয়ে এক ক্লিকে সব NCTB বই ইমপোর্ট করুন
                 অথবা একক বই যোগ করুন।
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 self-start sm:self-center bg-transparent">
+          <div className="flex flex-wrap items-center gap-2 self-center self-start bg-transparent">
             <button
               type="button"
               disabled={normalizingBooks}
               onClick={handleNormalizeExistingBooks}
-              className="cursor-pointer px-3 py-1.5 font-black transition  disabled:opacity-50 transition-all duration-200      shadow-xs border  rounded-xl text-xs"
+              className="btn btn-xs btn-outline btn-primary cursor-pointer rounded-lg rounded-xl border px-3 py-1.5 text-xs font-black font-extrabold shadow-xs transition transition-all duration-200 disabled:opacity-50"
             >
               {normalizingBooks ? "রূপান্তর হচ্ছে..." : "✨ সব নাম বাংলা করুন"}
             </button>
-            <span className="shrink-0 border border-l-4  border-l-red-600  px-3 py-1.5 text-xs font-black ">
+            <span className="shrink-0 border border-l-4 border-l-red-600 px-3 py-1.5 text-xs font-black">
               মোট বই: {books.length}টি
             </span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border  px-3 py-2 bg-transparent">
-          <span className="text-xs font-black ">
+        <div className="flex flex-wrap items-center justify-between gap-2 border bg-transparent px-3 py-2">
+          <span className="text-xs font-black">
             {
               "\u09AD\u09BE\u09B0\u09CD\u09B8\u09A8 \u09A8\u09BF\u09B0\u09CD\u09AC\u09BE\u099A\u09A8 (\u0986\u09AA\u09B2\u09CB\u09A1 \u0993 \u09AB\u09BF\u09B2\u09CD\u099F\u09BE\u09B0):"
             }
@@ -380,7 +380,7 @@ export default function AdminBookSection({ books = [] }) {
               setBookVersion(e.target.value);
               setBookPage(1);
             }}
-            className="border-2   backdrop-blur-xs px-2.5 py-1 text-xs font-black "
+            className="border-2 px-2.5 py-1 text-xs font-black backdrop-blur-xs"
           >
             <option value="bn">
               {
@@ -393,34 +393,34 @@ export default function AdminBookSection({ books = [] }) {
 
         <form
           onSubmit={handleImportDriveFolder}
-          className="space-y-1.5 border-2   p-3.5 sm:p-2"
+          className="space-y-1.5 border-2 p-2 p-3.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 bg-transparent">
-            <span className="text-xs font-black  sm:text-sm">
+            <span className="text-sm text-xs font-black">
               📂 Google Drive ফোল্ডার থেকে এক ক্লিকে সব NCTB বই ইমপোর্ট করুন
             </span>
             <select
               value={folderCategory}
               onChange={(e) => setFolderCategory(e.target.value)}
-              className="border   backdrop-blur-xs px-2 py-0.5 text-xs font-black "
+              className="border px-2 py-0.5 text-xs font-black backdrop-blur-xs"
             >
               <option value="textbook">📘 পাঠ্যবই</option>
               <option value="guide">📙 গাইড বই</option>
             </select>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12 bg-transparent">
-            <div className="md:col-span-7 bg-transparent">
+          <div className="grid grid-cols-1 gap-2.5 bg-transparent md:grid-cols-12">
+            <div className="bg-transparent md:col-span-7">
               <input
                 type="text"
                 value={driveFolderUrl}
                 onChange={(e) => setDriveFolderUrl(e.target.value)}
                 placeholder="Google Drive ফোল্ডার লিংক বা Folder ID..."
-                className="w-full border-2   backdrop-blur-xs px-3 py-2 text-xs font-bold   focus:outline-none"
+                className="w-full border-2 px-3 py-2 text-xs font-bold backdrop-blur-xs focus:outline-none"
               />
             </div>
 
-            <div className="md:col-span-3 bg-transparent">
+            <div className="bg-transparent md:col-span-3">
               <select
                 value={folderClass}
                 onChange={(e) => {
@@ -428,7 +428,7 @@ export default function AdminBookSection({ books = [] }) {
                   setFilterCls(e.target.value);
                   setBookPage(1);
                 }}
-                className="w-full border-2   backdrop-blur-xs px-2.5 py-2 text-xs font-extrabold   focus:outline-none"
+                className="w-full border-2 px-2.5 py-2 text-xs font-extrabold backdrop-blur-xs focus:outline-none"
               >
                 {CLASS_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -438,11 +438,11 @@ export default function AdminBookSection({ books = [] }) {
               </select>
             </div>
 
-            <div className="md:col-span-2 bg-transparent">
+            <div className="bg-transparent md:col-span-2">
               <button
                 type="submit"
                 disabled={importingFolder}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-1 px-3 py-2 font-black transition  disabled:opacity-50 transition-all duration-200      shadow-xs border  rounded-xl text-xs"
+                className="btn btn-sm btn-primary inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-black text-white shadow-sm shadow-xs transition transition-all duration-200 disabled:opacity-50"
               >
                 <span>
                   {importingFolder ? "ইমপোর্ট হচ্ছে..." : "⚡ ফোল্ডার ইমপোর্ট"}
@@ -453,19 +453,19 @@ export default function AdminBookSection({ books = [] }) {
         </form>
         <form
           onSubmit={handleAddBook}
-          className="grid grid-cols-1 items-center gap-2.5 border-2   p-3.5 sm:p-2 md:grid-cols-12"
+          className="grid grid-cols-1 items-center gap-2.5 border-2 p-2 p-3.5 md:grid-cols-12"
         >
-          <div className="md:col-span-3 bg-transparent">
+          <div className="bg-transparent md:col-span-3">
             <input
               type="text"
               value={bookTitle}
               onChange={(e) => setBookTitle(e.target.value)}
               placeholder="একক বইয়ের নাম..."
-              className="w-full border-2   backdrop-blur-xs px-3 py-2 text-xs font-bold   focus:outline-none"
+              className="w-full border-2 px-3 py-2 text-xs font-bold backdrop-blur-xs focus:outline-none"
             />
           </div>
 
-          <div className="md:col-span-2 bg-transparent">
+          <div className="bg-transparent md:col-span-2">
             <select
               value={targetClass}
               onChange={(e) => {
@@ -473,7 +473,7 @@ export default function AdminBookSection({ books = [] }) {
                 setFilterCls(e.target.value);
                 setBookPage(1);
               }}
-              className="w-full border-2   backdrop-blur-xs px-2 py-2 text-xs font-extrabold   focus:outline-none"
+              className="w-full border-2 px-2 py-2 text-xs font-extrabold backdrop-blur-xs focus:outline-none"
             >
               {CLASS_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -483,32 +483,32 @@ export default function AdminBookSection({ books = [] }) {
             </select>
           </div>
 
-          <div className="md:col-span-2 bg-transparent">
+          <div className="bg-transparent md:col-span-2">
             <select
               value={bookCategory}
               onChange={(e) => setBookCategory(e.target.value)}
-              className="w-full border-2   backdrop-blur-xs px-2 py-2 text-xs font-extrabold   focus:outline-none"
+              className="w-full border-2 px-2 py-2 text-xs font-extrabold backdrop-blur-xs focus:outline-none"
             >
               <option value="textbook">📘 পাঠ্যবই</option>
               <option value="guide">📙 গাইড বই</option>
             </select>
           </div>
 
-          <div className="md:col-span-3 bg-transparent">
+          <div className="bg-transparent md:col-span-3">
             <input
               type="url"
               value={bookUrl}
               onChange={(e) => setBookUrl(e.target.value)}
               placeholder="PDF বা Google Drive লিংক..."
-              className="w-full border-2   backdrop-blur-xs px-3 py-2 text-xs font-bold   focus:outline-none"
+              className="w-full border-2 px-3 py-2 text-xs font-bold backdrop-blur-xs focus:outline-none"
             />
           </div>
 
-          <div className="md:col-span-2 bg-transparent">
+          <div className="bg-transparent md:col-span-2">
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-1  px-3 py-2 font-black transition disabled:opacity-50 transition-all duration-200      shadow-xs border  rounded-xl text-xs"
+              className="btn btn-sm btn-primary inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-black text-white shadow-sm shadow-xs transition transition-all duration-200 disabled:opacity-50"
             >
               <span>{saving ? "যুক্ত হচ্ছে..." : "+ বই যুক্ত করুন"}</span>
             </button>
@@ -516,7 +516,7 @@ export default function AdminBookSection({ books = [] }) {
         </form>
 
         {books.length === 0 ? (
-          <div className="border-2 border-dashed  p-2.5 text-center text-xs font-bold  sm:text-sm bg-transparent">
+          <div className="bg-base-100 border-primary/15 rounded-2xl border-2 border-dashed p-2.5 text-center text-sm text-xs font-bold shadow-sm">
             লাইব্রেরিতে এখনো কোনো পাঠ্যবই বা গাইড বই যুক্ত করা হয়নি।
           </div>
         ) : (
@@ -540,7 +540,7 @@ export default function AdminBookSection({ books = [] }) {
             const visibleBooks = list.slice(startIdx, startIdx + perPage);
             if (list.length === 0)
               return (
-                <div className="border-2 border-dashed  p-2.5 text-center text-xs font-bold  bg-transparent">
+                <div className="bg-base-100 border-primary/15 rounded-2xl border-2 border-dashed p-2.5 text-center text-xs font-bold shadow-sm">
                   {
                     "\u098F\u0987 \u09B6\u09CD\u09B0\u09C7\u09A3\u09BF\u09A4\u09C7 \u0995\u09CB\u09A8\u09CB \u09AC\u0987 \u09A8\u09C7\u0987\u0964"
                   }
@@ -549,7 +549,7 @@ export default function AdminBookSection({ books = [] }) {
 
             return (
               <div className="space-y-1.5 bg-transparent">
-                <div className="grid grid-cols-1 gap-1.5 md:grid-cols-2 lg:grid-cols-3 bg-transparent">
+                <div className="grid grid-cols-1 gap-1.5 bg-transparent md:grid-cols-2 lg:grid-cols-3">
                   {visibleBooks.map((book, subIdx) => {
                     const index = startIdx + subIdx;
 
@@ -558,20 +558,18 @@ export default function AdminBookSection({ books = [] }) {
                     return (
                       <div
                         key={book.id}
-                        className={`group flex flex-col justify-between gap-2.5 border-2 border-l-4   backdrop-blur-xs p-3 shadow-2xs transition-all   ${
+                        className={`group flex flex-col justify-between gap-2.5 border-2 border-l-4 p-3 shadow-2xs backdrop-blur-xs transition-all ${
                           isGuide ? "border-l-red-600" : "border-l-[#000080]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2 bg-transparent">
                           <div className="flex flex-wrap items-center gap-1.5 bg-transparent">
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center  text-[11px] font-black ">
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center text-[11px] font-black">
                               {index + 1}
                             </span>
                             <span
                               className={`px-2 py-0.5 text-[10px] font-black ${
-                                isGuide
-                                  ? " "
-                                  : " "
+                                isGuide ? " " : " "
                               }`}
                             >
                               {isGuide ? "📙 গাইড" : "📘 পাঠ্যবই"}
@@ -579,7 +577,7 @@ export default function AdminBookSection({ books = [] }) {
                             {!isEditing &&
                               book.targetClass &&
                               book.targetClass !== "all" && (
-                                <span className=" px-2 py-0.5 text-[10px] font-black ">
+                                <span className="px-2 py-0.5 text-[10px] font-black">
                                   {book.targetClass}{" "}
                                   {book.version === "en" ||
                                   (book.targetClass || "")
@@ -596,7 +594,7 @@ export default function AdminBookSection({ books = [] }) {
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(book)}
-                                className="cursor-pointer border   px-2 py-0.5 text-[10px] font-extrabold  transition-colors "
+                                className="cursor-pointer border px-2 py-0.5 text-[10px] font-extrabold transition-colors"
                               >
                                 ✏️ এডিট
                               </button>
@@ -606,7 +604,7 @@ export default function AdminBookSection({ books = [] }) {
                               onClick={() =>
                                 handleDeleteBook(book.id, book.title)
                               }
-                              className="cursor-pointer border   px-2 py-0.5 text-[10px] font-extrabold  transition-colors   delete-btn-red"
+                              className="btn btn-xs btn-error delete-btn-red cursor-pointer rounded-lg border px-2 py-0.5 text-[10px] font-black font-extrabold text-white transition-colors"
                             >
                               মুছুন
                             </button>
@@ -614,27 +612,27 @@ export default function AdminBookSection({ books = [] }) {
                         </div>
 
                         {isEditing ? (
-                          <div className="space-y-2 border  p-2 bg-transparent">
+                          <div className="space-y-2 border bg-transparent p-2">
                             <div>
-                              <label className="mb-0.5 block text-[10px] font-black ">
+                              <label className="mb-0.5 block text-[10px] font-black">
                                 বই / বিষয়ের নাম:
                               </label>
                               <input
                                 type="text"
                                 value={editTitle}
                                 onChange={(e) => setEditTitle(e.target.value)}
-                                className="w-full border   backdrop-blur-xs px-2 py-1 text-xs font-bold   focus:outline-none"
+                                className="w-full border px-2 py-1 text-xs font-bold backdrop-blur-xs focus:outline-none"
                               />
                             </div>
 
                             <div>
-                              <label className="mb-0.5 block text-[10px] font-black ">
+                              <label className="mb-0.5 block text-[10px] font-black">
                                 শ্রেণি নির্বাচন:
                               </label>
                               <select
                                 value={editClass}
                                 onChange={(e) => setEditClass(e.target.value)}
-                                className="w-full border   backdrop-blur-xs px-2 py-1 text-xs font-extrabold   focus:outline-none"
+                                className="w-full border px-2 py-1 text-xs font-extrabold backdrop-blur-xs focus:outline-none"
                               >
                                 {CLASS_OPTIONS.map((opt) => (
                                   <option key={opt.value} value={opt.value}>
@@ -645,7 +643,7 @@ export default function AdminBookSection({ books = [] }) {
                               <select
                                 value={editVersion}
                                 onChange={(e) => setEditVersion(e.target.value)}
-                                className="mt-1.5 w-full border   backdrop-blur-xs px-2 py-1 text-xs font-extrabold   focus:outline-none"
+                                className="mt-1.5 w-full border px-2 py-1 text-xs font-extrabold backdrop-blur-xs focus:outline-none"
                               >
                                 <option value="bn">
                                   {
@@ -656,11 +654,11 @@ export default function AdminBookSection({ books = [] }) {
                               </select>
                             </div>
 
-                            <div className="flex items-center justify-end gap-1.5 pt-1 bg-transparent">
+                            <div className="flex items-center justify-end gap-1.5 bg-transparent pt-1">
                               <button
                                 type="button"
                                 onClick={() => setEditingBookId(null)}
-                                className="cursor-pointer border   backdrop-blur-xs px-2.5 py-1 text-[10px] font-black  "
+                                className="cursor-pointer border px-2.5 py-1 text-[10px] font-black backdrop-blur-xs"
                               >
                                 বাতিল
                               </button>
@@ -668,14 +666,14 @@ export default function AdminBookSection({ books = [] }) {
                                 type="button"
                                 disabled={updatingBook}
                                 onClick={() => handleSaveEdit(book.id)}
-                                className="cursor-pointer  px-2.5 py-1 text-[10px] font-black   disabled:opacity-50"
+                                className="cursor-pointer px-2.5 py-1 text-[10px] font-black disabled:opacity-50"
                               >
                                 {updatingBook ? "সেভ হচ্ছে..." : "✓ সেভ করুন"}
                               </button>
                             </div>
                           </div>
                         ) : (
-                          <h4 className="line-clamp-2 text-xs leading-snug font-black  sm:text-sm">
+                          <h4 className="line-clamp-2 text-sm text-xs leading-snug font-black">
                             {book.title}
                           </h4>
                         )}
@@ -684,7 +682,7 @@ export default function AdminBookSection({ books = [] }) {
                           href={book.pdfUrl || book.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center justify-between pt-1.5 text-[11px] font-black  "
+                          className="inline-flex items-center justify-between pt-1.5 text-[11px] font-black"
                         >
                           <span>📄 PDF বইটি খুলুন</span>
                           <span>↗</span>
@@ -695,8 +693,8 @@ export default function AdminBookSection({ books = [] }) {
                 </div>
 
                 {totalPgs > 1 && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 border  px-3 py-2 bg-transparent">
-                    <span className="text-xs font-black ">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border bg-transparent px-3 py-2">
+                    <span className="text-xs font-black">
                       {safePg} / {totalPgs} (মোট {books.length}টি বই)
                     </span>
                     <div className="flex flex-wrap items-center gap-1 bg-transparent">
@@ -704,7 +702,7 @@ export default function AdminBookSection({ books = [] }) {
                         type="button"
                         disabled={safePg === 1}
                         onClick={() => setBookPage((p) => Math.max(1, p - 1))}
-                        className="cursor-pointer border   backdrop-blur-xs px-2.5 py-1 text-xs font-black    disabled:opacity-40"
+                        className="cursor-pointer border px-2.5 py-1 text-xs font-black backdrop-blur-xs disabled:opacity-40"
                       >
                         ◀ পূর্ববর্তী
                       </button>
@@ -716,9 +714,7 @@ export default function AdminBookSection({ books = [] }) {
                             onClick={() => setBookPage(pg)}
                             className={
                               "h-7 w-7 cursor-pointer text-xs font-black transition " +
-                              (safePg === pg
-                                ? " "
-                                : "border   backdrop-blur-xs  ")
+                              (safePg === pg ? " " : "border backdrop-blur-xs")
                             }
                           >
                             {pg}
@@ -731,7 +727,7 @@ export default function AdminBookSection({ books = [] }) {
                         onClick={() =>
                           setBookPage((p) => Math.min(totalPgs, p + 1))
                         }
-                        className="cursor-pointer border   backdrop-blur-xs px-2.5 py-1 text-xs font-black    disabled:opacity-40"
+                        className="cursor-pointer border px-2.5 py-1 text-xs font-black backdrop-blur-xs disabled:opacity-40"
                       >
                         পরবর্তী ▶
                       </button>

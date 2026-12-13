@@ -1,1 +1,3 @@
-export default function JobNavbar() { return null; }
+export default function JobNavbar() {
+  return null;
+}

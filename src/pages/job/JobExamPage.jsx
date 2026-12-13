@@ -1,306 +1,216 @@
-import StudentGlobalHeader from "../../components/shared/StudentGlobalHeader.jsx";
-import { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { onAuthStateChanged } from "firebase/auth";
 import {
   collection,
   getDocs,
   addDoc,
+  serverTimestamp,
   doc,
   getDoc,
-  serverTimestamp,
 } from "firebase/firestore";
-import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../../firebase";
-import MathText from "../../features/misc/MathText";
-import MedhaPulseLogo from "../../components/shared/MedhaPulseLogo";
-import Footer from "../../components/shared/Footer";
+import StudentGlobalHeader from "../../components/shared/StudentGlobalHeader";
 import QuizVersionToggle, {
   getLocalizedQuestion,
 } from "../../features/misc/QuizVersionToggle";
+import MathText from "../../features/misc/MathText";
+import Footer from "../../components/shared/Footer";
 
-function shuffleArray(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-function shuffleQuestionOptions(q) {
-  if (!Array.isArray(q.options) || q.options.length === 0) return q;
-
-  const origIdx = q.answer !== undefined ? q.answer : q.correctAnswer;
-  const indices = q.options.map((_, idx) => idx);
-  const shuffledIndices = shuffleArray(indices);
-
-  const shuffledOpts = shuffledIndices.map((i) => q.options[i]);
-  const hasValidEn =
-    Array.isArray(q.optionsEn) && q.optionsEn.length === q.options.length;
-  const shuffledEnOpts = hasValidEn
-    ? shuffledIndices.map((i) => q.optionsEn[i])
-    : q.optionsEn || [];
-
-  const newIdx = shuffledIndices.indexOf(origIdx);
-
-  return {
-    ...q,
-    options: shuffledOpts,
-    optionsEn: shuffledEnOpts,
-    answer: newIdx,
-    correctAnswer: newIdx,
-  };
-}
 export default function JobExamPage() {
-  const { state } = useLocation();
   const navigate = useNavigate();
   const location = useLocation();
+  const { trackId } = useParams();
 
-  const jobTrack = state?.jobTrack;
-  const requestedCount = state?.questionCount || 20;
-  const customMinutes = state?.durationMinutes;
-  const preGenerated = state?.preGeneratedQuestions;
+  const stateData = location.state || {};
+  const jobTrack = stateData.pattern || {
+    id: trackId || "bcs",
+    title: "জব মডেল টেস্ট",
+    negativeMark: 0.25,
+  };
 
-  const [questions, setQuestions] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [questions, setQuestions] = useState(
+    Array.isArray(stateData.questions) ? stateData.questions : [],
+  );
+  const [loading, setLoading] = useState(
+    !Array.isArray(stateData.questions) || stateData.questions.length === 0,
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [examVersion, setExamVersion] = useState("bn");
   const [selectedAnswers, setSelectedAnswers] = useState({});
-  const [timeLeft, setTimeLeft] = useState(0);
+  const [examVersion, setExamVersion] = useState("bn");
+  const [timeLeft, setTimeLeft] = useState(
+    (Number(stateData.durationMinutes) || 30) * 60,
+  );
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [user, setUser] = useState(null);
+  const [userProfile, setUserProfile] = useState({});
 
-  const negativeMarkRate = jobTrack?.negativeMark ?? 0.5;
+  const negativeMarkRate = Number(
+    stateData.negativeMark ?? jobTrack.negativeMark ?? 0.25,
+  );
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (currentUser) => {
-      if (!currentUser) return;
+    const unsub = onAuthStateChanged(auth, async (uState) => {
+      if (!uState) return;
+      setUser(uState);
       try {
-        const snap = await getDoc(doc(db, "users", currentUser.uid));
-        if (snap.exists()) {
-          const data = snap.data();
-          const rawLang = String(
-            data.version ||
-              data.medium ||
-              data.language ||
-              data.studentClass ||
-              "",
-          ).toLowerCase();
-          if (
-            rawLang.includes("english") ||
-            rawLang === "en" ||
-            rawLang.includes("ইংরেজি")
-          ) {
-            setExamVersion("en");
-          }
-        }
-      } catch (err) {
-        console.error(err);
-      }
+        const snap = await getDoc(doc(db, "users", uState.uid));
+        if (snap.exists()) setUserProfile(snap.data());
+      } catch {}
     });
     return () => unsub();
   }, []);
 
   useEffect(() => {
-    if (!jobTrack) {
-      navigate("/job", { replace: true });
+    if (questions.length > 0) {
+      setLoading(false);
       return;
     }
-
-    const loadExamQuestions = async () => {
-      setLoading(true);
-      try {
-        if (Array.isArray(preGenerated) && preGenerated.length > 0) {
-          setQuestions(preGenerated);
-          const mins =
-            customMinutes ||
-            Math.ceil((preGenerated.length * (jobTrack.timePerQ || 30)) / 60);
-          setTimeLeft(mins * 60);
-          setLoading(false);
-          return;
-        }
-
-        const [qSnap, subSnap] = await Promise.all([
-          getDocs(collection(db, "quizzes")),
-          getDocs(collection(db, "subjects")),
-        ]);
-
-        const allQs = qSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        let pool = [];
-
-        if (jobTrack.isChapterOnly && jobTrack.quizId) {
-          pool = allQs.filter(
-            (q) =>
-              q.quizId === jobTrack.quizId ||
-              (jobTrack.chapterTitle && q.chapter === jobTrack.chapterTitle),
-          );
-        } else if (jobTrack.isSubjectOnly && jobTrack.subjectId) {
-          pool = allQs.filter((q) => q.subjectId === jobTrack.subjectId);
-        } else {
-          const matchingSubjectIds = new Set();
-          subSnap.docs.forEach((d) => {
-            const subData = d.data();
-            const classList = Array.isArray(subData.targetClasses)
-              ? subData.targetClasses
-              : [subData.targetClass || ""];
-            const target = classList.join(" ").toLowerCase();
-            const cat = String(jobTrack.category || "").toLowerCase();
-            const isJob =
-              target.includes("job") ||
-              target.includes("চাকরি") ||
-              target.includes("bcs");
-            if (isJob && (cat === "all" || target.includes(cat))) {
-              matchingSubjectIds.add(d.id);
-            }
-          });
-
-          pool = allQs.filter(
-            (q) =>
-              matchingSubjectIds.has(q.subjectId) ||
-              q.isJobExam ||
-              String(q.jobCategory || "").toLowerCase() ===
-                String(jobTrack.category || "").toLowerCase(),
-          );
-        }
-
-        if (
-          pool.length === 0 &&
-          !jobTrack.isChapterOnly &&
-          !jobTrack.isSubjectOnly
-        ) {
-          pool = allQs;
-        }
-
-        const picked = shuffleArray(pool)
-          .slice(0, requestedCount)
-          .map(shuffleQuestionOptions);
-
-        setQuestions(picked);
-        const totalSecs = customMinutes
-          ? customMinutes * 60
-          : picked.length * (jobTrack.timePerQ || 30);
-        setTimeLeft(totalSecs);
-      } catch (err) {
-        console.error("Job exam load error:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadExamQuestions();
-  }, [jobTrack, requestedCount, customMinutes, preGenerated, navigate]);
-
-  let correctCount = 0;
-  let wrongCount = 0;
-  questions.forEach((q, idx) => {
-    if (selectedAnswers[idx] !== undefined) {
-      const correctIdx = q.answer !== undefined ? q.answer : q.correctAnswer;
-      if (selectedAnswers[idx] === correctIdx) {
-        correctCount += 1;
-      } else {
-        wrongCount += 1;
-      }
-    }
-  });
-
-  const deductedMarks = Number((wrongCount * negativeMarkRate).toFixed(2));
-  const finalNetScore = Number(
-    Math.max(0, correctCount - deductedMarks).toFixed(2),
-  );
-
-  useEffect(() => {
-    if (loading || isSubmitted || questions.length === 0) return;
-
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          handleSubmitExam();
-          return 0;
-        }
-        return prev - 1;
+    let active = true;
+    getDocs(collection(db, "questions"))
+      .then((snap) => {
+        if (!active) return;
+        const allQ = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const shuffled = [...allQ].sort(() => Math.random() - 0.5).slice(0, 50);
+        setQuestions(shuffled);
+        setTimeLeft(Math.max(10, Math.round(shuffled.length * 0.5)) * 60);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
       });
-    }, 1000);
+    return () => {
+      active = false;
+    };
+  }, [questions.length]);
 
-    return () => clearInterval(timer);
-  }, [loading, isSubmitted, questions.length]);
-
-  const handleSubmitExam = async () => {
+  const handleSubmitExam = useCallback(async () => {
     if (isSubmitted) return;
     setIsSubmitted(true);
 
-    const detailedAnswerSheet = questions.map((q, idx) => {
-      const localized = getLocalizedQuestion(q, examVersion);
-      const correctIdx = q.answer !== undefined ? q.answer : q.correctAnswer;
-      const pickedIdx =
+    let correct = 0;
+    let wrong = 0;
+    const reviewList = questions.map((q, idx) => {
+      const picked =
         selectedAnswers[idx] !== undefined ? selectedAnswers[idx] : null;
-
+      const right = q.correctAnswer !== undefined ? q.correctAnswer : q.answer;
+      const isCorrect = picked !== null && picked === right;
+      if (picked !== null) {
+        if (isCorrect) correct += 1;
+        else wrong += 1;
+      }
       return {
-        question: localized.questionText || q.question || "",
-        options:
-          localized.optionsList.length > 0
-            ? localized.optionsList
-            : Array.isArray(q.options)
-              ? q.options
-              : [],
-        correctAnswer: correctIdx,
-        selectedOption: pickedIdx,
-        isCorrect: pickedIdx === correctIdx,
+        question: q.question || "",
+        options: q.options || [],
+        selectedOption: picked,
+        correctAnswer: right,
+        isCorrect,
+        explanation: q.explanation || "",
       };
     });
 
-    try {
-      if (auth.currentUser) {
+    const net = Math.max(
+      0,
+      Number((correct - wrong * negativeMarkRate).toFixed(2)),
+    );
+
+    if (user) {
+      try {
         await addDoc(collection(db, "results"), {
-          userId: auth.currentUser.uid,
-          userEmail: auth.currentUser.email,
-          subjectTitle:
-            jobTrack?.subjectTitle || jobTrack?.title || "জব মডেল টেস্ট",
-          quizTitle: jobTrack?.title || "Job Model Test",
-          isJobExam: true,
-          score: finalNetScore,
+          userId: user.uid,
+          studentName:
+            userProfile.name || user.displayName || user.email || "শিক্ষার্থী",
+          subjectTitle: jobTrack.title,
+          quizTitle: `${jobTrack.title} (${questions.length} MCQ)`,
+          score: net,
           total: questions.length,
-          answers: detailedAnswerSheet,
+          answers: reviewList,
           submittedAt: serverTimestamp(),
         });
-      }
-    } catch (err) {
-      console.error("Result save error:", err);
+      } catch {}
     }
+  }, [
+    isSubmitted,
+    questions,
+    selectedAnswers,
+    negativeMarkRate,
+    user,
+    userProfile,
+    jobTrack.title,
+  ]);
+
+  useEffect(() => {
+    if (loading || isSubmitted || questions.length === 0) return;
+    if (timeLeft <= 0) {
+      handleSubmitExam();
+      return;
+    }
+    const timer = setInterval(
+      () => setTimeLeft((t) => Math.max(0, t - 1)),
+      1000,
+    );
+    return () => clearInterval(timer);
+  }, [loading, isSubmitted, questions.length, timeLeft, handleSubmitExam]);
+
+  const formatTime = (sec) => {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
   };
 
-  const formatTime = (secs) => {
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  };
-
-  if (!jobTrack) return null;
-
-  const currentQ = questions[currentIndex];
+  const currentQ = questions[currentIndex] || {};
   const localizedCurrent = getLocalizedQuestion(currentQ, examVersion);
   const optionLabels =
     examVersion === "en" ? ["A", "B", "C", "D"] : ["ক", "খ", "গ", "ঘ"];
-  return (
-    <div className="flex min-h-screen flex-col text-left font-sans rounded-none shadow-none border-0 bg-transparent">
-      <StudentGlobalHeader />
-      <div className="fixed top-0 right-0 left-0 z-50 w-full bg-linear- ]  rounded-none shadow-none border-0 bg-transparent">
-        <div className="mx-auto flex max-w-full w-full items-center justify-between gap-0.5 px-3.5 py-2 sm:px-2.5 rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
-          <MedhaPulseLogo
-            subtitle="BCS • NTRCA • Primary • Bank"
-            badgeText="JOB"
-            onClick={() => (window.location.pathname.startsWith("/quiz/subject/") ? null : navigate("/job"))}
-          />
 
-          <div className="flex shrink-0 items-center gap-0.5 rounded-none shadow-none border-0 bg-transparent">
+  let correctCount = 0;
+  let wrongCount = 0;
+  if (isSubmitted) {
+    questions.forEach((q, idx) => {
+      const picked = selectedAnswers[idx];
+      const right = q.correctAnswer !== undefined ? q.correctAnswer : q.answer;
+      if (picked !== undefined && picked !== null) {
+        if (picked === right) correctCount += 1;
+        else wrongCount += 1;
+      }
+    });
+  }
+  const deductedMarks = Number((wrongCount * negativeMarkRate).toFixed(2));
+  const finalNetScore = Math.max(
+    0,
+    Number((correctCount - deductedMarks).toFixed(2)),
+  );
+
+  return (
+    <div className="bg-base-200/60 flex min-h-screen flex-col text-left font-sans">
+      <StudentGlobalHeader />
+
+      <div
+        style={{
+          background:
+            "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+        }}
+        className="w-full border-b-2 border-amber-400 px-3.5 py-2.5 text-white shadow-md sm:px-6"
+      >
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="badge badge-warning badge-sm text-neutral shrink-0 font-black">
+              EXAM HALL
+            </span>
+            <span className="truncate text-xs font-black sm:text-sm">
+              {jobTrack.title}
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
             {!isSubmitted && !loading && (
-              <div className="px-2.5 py-1 text-xs font-semibold  rounded-none shadow-none border-0 bg-transparent">
+              <span className="badge badge-error badge-md font-black text-white">
                 ⏱ {formatTime(timeLeft)}
-              </div>
+              </span>
             )}
             <button
               type="button"
-              onClick={() => (window.location.pathname.startsWith("/quiz/subject/") ? null : navigate("/job"))}
-              className="rounded-lg   px-3 py-1.5 text-[11px] font-semibold  transition   sm:text-xs"
+              onClick={() => navigate("/job")}
+              className="btn btn-xs btn-warning text-neutral rounded-full font-black"
             >
               💼 জব হোম
             </button>
@@ -308,21 +218,10 @@ export default function JobExamPage() {
         </div>
       </div>
 
-      <div className=" px-2 pt-0 mt-0 pb-3  sm:px-2.5 sm:pt-0 rounded-none shadow-none border-0 bg-transparent">
-        <div className="mx-auto flex max-w-4xl items-center gap-0.5 rounded-none shadow-none border-0 bg-transparent">
-          <span className="shrink-0  px-2 py-0.5 text-[10px] font-semibold ">
-            EXAM HALL
-          </span>
-          <div className="truncate text-xs font-semibold sm:text-sm rounded-none shadow-none border-0 bg-transparent">
-            {jobTrack.title}
-          </div>
-        </div>
-      </div>
-
-      <main className="w-full max-w-4xl flex-1 sm: m-0 p-0.5 bg-transparent">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-3 py-4 sm:px-5">
         {!loading && !isSubmitted && questions.length > 0 && (
-          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-0.5 -200/20 px-3.5 py-2 -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 transition-all hover: bg-transparent">
-            <span className="text-xs font-semibold ">
+          <div className="card border-primary/15 bg-base-100 mb-3 flex-row flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 shadow-xs">
+            <span className="text-primary text-xs font-black">
               🌐 প্রশ্নের ভাষা / Version:
             </span>
             <QuizVersionToggle
@@ -333,102 +232,94 @@ export default function JobExamPage() {
         )}
 
         {loading ? (
-          <div className="-200/20 p-2.5 text-center text-sm font-semibold  -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-            র‍্যান্ডম প্রশ্নপত্র তৈরি হচ্ছে...
+          <div className="card border-primary/15 bg-base-100 text-primary rounded-3xl border p-8 text-center text-sm font-black shadow-md">
+            <span className="loading loading-spinner loading-sm mr-2" /> র‍্যান্ডম
+            প্রশ্নপত্র তৈরি হচ্ছে...
           </div>
         ) : questions.length === 0 ? (
-          <div className="space-y-0.5.5 -400 p-2.5 text-center -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-            <p className="text-sm font-semibold ">
+          <div className="card border-primary/15 bg-base-100 space-y-3 rounded-3xl border p-8 text-center shadow-md">
+            <p className="text-primary text-sm font-black">
               এই ক্যাটাগরিতে এখনো কোনো প্রশ্ন যুক্ত করা হয়নি।
             </p>
             <button
               type="button"
-              onClick={() => (window.location.pathname.startsWith("/quiz/subject/") ? null : navigate("/job"))}
-              className="rounded-lg  px-2.5 py-2.5 text-xs font-semibold "
+              onClick={() => navigate("/job")}
+              className="btn btn-sm btn-primary mx-auto rounded-full font-black text-white"
             >
               জব পোর্টালে ফিরে যান
             </button>
           </div>
         ) : isSubmitted ? (
-          <div className="space-y-0.5 -4 -[#000080]/20 -[#000080] -red-600 p-2.5 text-center sm:p-2.5 -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-            <span className="inline-block   px-3 py-1 text-xs font-semibold ">
+          <div className="card border-primary/20 bg-base-100 space-y-4 rounded-3xl border p-6 text-center shadow-xl">
+            <span className="badge badge-warning badge-md text-neutral mx-auto font-black">
               EXAM COMPLETED • NEGATIVE MARKING (-{negativeMarkRate})
             </span>
-
-            <div className="text-2xl font-semibold  sm:text-3xl rounded-none shadow-none border-0 bg-transparent">
+            <div className="text-primary text-2xl font-black sm:text-3xl">
               চূড়ান্ত প্রাপ্ত নম্বর: {finalNetScore} / {questions.length}
             </div>
-
-            <div className="mx-auto grid max-w-lg grid-cols-3 gap-0.5.5 pt-0 mt-0 rounded-none shadow-none border-0 bg-transparent">
-              <div className="-200 p-3 rounded-none shadow-none border-0 bg-transparent">
-                <span className="block text-lg font-semibold ">
+            <div className="mx-auto grid max-w-lg grid-cols-3 gap-3">
+              <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-3">
+                <span className="block text-lg font-black text-emerald-800">
                   {correctCount}টি
                 </span>
-                <span className="text-[11px] font-bold ">
-                  সঠিক উত্তর (+{correctCount})
+                <span className="text-[11px] font-bold text-emerald-700">
+                  সঠিক (+{correctCount})
                 </span>
               </div>
-
-              <div className="-200  p-3 rounded-none shadow-none border-0 bg-transparent">
-                <span className="block text-lg font-semibold ">
+              <div className="rounded-2xl border border-red-300 bg-red-50 p-3">
+                <span className="block text-lg font-black text-red-800">
                   {wrongCount}টি
                 </span>
-                <span className="text-[11px] font-bold ">
-                  ভুল উত্তর (-{deductedMarks})
+                <span className="text-[11px] font-bold text-red-700">
+                  ভুল (-{deductedMarks})
                 </span>
               </div>
-
-              <div className="-200 p-3 rounded-none shadow-none border-0 bg-transparent">
-                <span className="block text-lg font-semibold ">
+              <div className="border-base-300 bg-base-200 rounded-2xl border p-3">
+                <span className="text-primary block text-lg font-black">
                   {questions.length - (correctCount + wrongCount)}টি
                 </span>
-                <span className="text-[11px] font-bold ">
-                  উত্তর দেননি (০)
+                <span className="text-base-content/70 text-[11px] font-bold">
+                  বাদ (০)
                 </span>
               </div>
             </div>
-
-            <div style={{ background: "linear-gradient(90deg, #000080 0%, #4c1d95 55%, #d611d0 100%)", color: "#ffffff" }} className="mp-reader-topbar pt-0 mt-0 rounded-none shadow-none border-0 bg-transparent flex items-center justify-between px-3 py-2 shadow-md">
-              <button
-                type="button"
-                onClick={() => (window.location.pathname.startsWith("/quiz/subject/") ? null : navigate("/job"))}
-                className="rounded-lg  px-2.5 py-1.5 text-xs font-semibold  transition   sm:text-sm"
-              >
-                💼 জব পোর্টালে ফিরে যান
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => navigate("/job")}
+              className="btn btn-sm btn-primary mx-auto rounded-full px-6 font-black text-white"
+            >
+              💼 জব পোর্টালে ফিরে যান
+            </button>
           </div>
         ) : (
-          <div className="space-y-0.5.5 -4 -[#000080]/20 -[#000080] p-2 sm:p-2.5 -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-            <div className="flex flex-wrap items-center justify-between gap-0.5 pb-3 rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
-              <div className="flex items-center gap-0.5 rounded-none shadow-none border-0 bg-transparent">
-                <span className=" px-3 py-1 text-xs font-semibold ">
+          <div className="card border-primary/15 bg-base-100 space-y-4 rounded-3xl border p-4 shadow-lg sm:p-6">
+            <div className="border-base-200 flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+              <div className="flex items-center gap-2">
+                <span className="badge badge-primary badge-md font-black text-white">
                   {examVersion === "en"
                     ? `Question ${currentIndex + 1} / ${questions.length}`
                     : `প্রশ্ন ${currentIndex + 1} / ${questions.length}`}
                 </span>
                 {currentQ?.assignedSubjectLabel && (
-                  <span className="-200  px-2.5 py-0.5 text-[11px] font-semibold ">
+                  <span className="badge badge-secondary badge-outline badge-sm font-bold">
                     {currentQ.assignedSubjectLabel}
                   </span>
                 )}
               </div>
-
-              <span className="text-xs font-medium ">
+              <span className="text-base-content/75 text-xs font-bold">
                 {examVersion === "en"
                   ? `Answered: ${Object.keys(selectedAnswers).length} • Negative: -${negativeMarkRate}`
                   : `উত্তর দিয়েছেন: ${Object.keys(selectedAnswers).length}টি • নেগেটিভ: -${negativeMarkRate}`}
               </span>
             </div>
 
-            <div className="text-base leading-relaxed font-semibold  sm:text-lg rounded-none shadow-none border-0 bg-transparent">
+            <div className="text-primary text-base leading-relaxed font-black sm:text-lg">
               <MathText text={localizedCurrent.questionText} />
             </div>
 
-            <div className="space-y-0.5.5 rounded-none shadow-none border-0 bg-transparent">
+            <div className="space-y-2.5">
               {localizedCurrent.optionsList.map((opt, optIdx) => {
                 const isPicked = selectedAnswers[currentIndex] === optIdx;
-
                 return (
                   <button
                     key={optIdx}
@@ -439,18 +330,14 @@ export default function JobExamPage() {
                         [currentIndex]: optIdx,
                       }))
                     }
-                    className={`flex w-full items-center gap-0.5.5  p-3.5 text-left text-xs font-bold transition sm:text-sm ${
+                    className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border p-3.5 text-left text-xs font-bold transition sm:text-sm ${
                       isPicked
-                        ? "-4 -[#000080] -red-600    -200  "
-                        : "-200   -[#000080] "
+                        ? "border-secondary bg-primary text-white shadow-sm"
+                        : "border-base-300 bg-base-100 text-primary hover:bg-base-200"
                     }`}
                   >
                     <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center text-xs font-semibold ${
-                        isPicked
-                          ? "  "
-                          : " -300  "
-                      }`}
+                      className={`badge badge-sm aspect-square shrink-0 rounded-full p-0 font-black ${isPicked ? "badge-warning text-neutral" : "badge-outline badge-primary"}`}
                     >
                       {optionLabels[optIdx] || optIdx + 1}
                     </span>
@@ -462,21 +349,20 @@ export default function JobExamPage() {
               })}
             </div>
 
-            <div className="flex items-center justify-between gap-0.5.5 pt-0 mt-0 rounded-none shadow-none border-0 transition-all duration-200 hover: bg-transparent">
+            <div className="border-base-200 flex items-center justify-between gap-2 border-t pt-3">
               <button
                 type="button"
                 disabled={currentIndex === 0}
                 onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                className="rounded-lg  px-2 py-2.5 text-xs font-semibold   disabled:opacity-40 sm:text-sm"
+                className="btn btn-sm btn-outline btn-primary rounded-full font-black"
               >
                 {examVersion === "en" ? "Previous" : "পূর্ববর্তী"}
               </button>
-
               {currentIndex < questions.length - 1 ? (
                 <button
                   type="button"
                   onClick={() => setCurrentIndex((i) => i + 1)}
-                  className="rounded-lg  px-2.5 py-2.5 text-xs font-semibold   sm:text-sm"
+                  className="btn btn-sm btn-primary rounded-full px-5 font-black text-white"
                 >
                   {examVersion === "en" ? "Next Question" : "পরবর্তী প্রশ্ন"}
                 </button>
@@ -484,7 +370,7 @@ export default function JobExamPage() {
                 <button
                   type="button"
                   onClick={handleSubmitExam}
-                  className="px-2.5 py-2.5 font-semibold sm: transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+                  className="btn btn-sm btn-success rounded-full px-5 font-black text-white"
                 >
                   {examVersion === "en" ? "✓ Submit Exam" : "✓ পরীক্ষা জমা দিন"}
                 </button>
@@ -493,7 +379,6 @@ export default function JobExamPage() {
           </div>
         )}
       </main>
-
       <Footer />
     </div>
   );

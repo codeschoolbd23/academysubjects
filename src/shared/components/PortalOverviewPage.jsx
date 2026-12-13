@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import IsolatedSectionShell from "../layouts/IsolatedSectionShell";
 import { useMultiSectionAccess } from "../utils/useMultiSectionAccess";
-import { STUDENT_CLASSES, ADMISSION_TRACKS, JOB_SECTORS } from "../../core/platformCatalog";
 
 export default function PortalOverviewPage() {
   const navigate = useNavigate();
@@ -19,55 +18,172 @@ export default function PortalOverviewPage() {
       permissions={permissions}
       isAdmin={isAdmin}
     >
-      <div className="space-y-4">
-        <section className="rounded-2xl p-5 shadow-xs space-y-2">
-          <span className="inline-block rounded-lg px-2.5 py-0.5 text-[11px] font-bold uppercase">Preface by Medha Sir</span>
-          <h2 className="text-lg sm:text-xl font-black">“সঠিক দিকনির্দেশনা ও নিয়মিত অনুশীলনই সাফল্যের মূল চাবিকাঠি” — Medha Sir</h2>
-          <p className="text-xs sm:text-sm">
-            প্রথম শ্রেণি থেকে দ্বাদশ শ্রেণি, বিশ্ববিদ্যালয়-ইঞ্জিনিয়ারিং-মেডিকেল ভর্তি এবং BCS, Bank, NTRCA ও Primary চাকরি প্রস্তুতির জন্য অনুমোদিত সেকশনগুলো নিচে দেখানো হয়েছে।
+      <div className="space-y-4 text-left">
+        <section
+          style={{
+            background:
+              "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+          }}
+          className="card space-y-2 rounded-3xl border border-amber-400/50 p-5 text-white shadow-lg sm:p-6"
+        >
+          <span className="badge badge-warning badge-sm text-neutral font-black tracking-wider uppercase">
+            Preface by Medha Sir
+          </span>
+          <h2 className="text-lg leading-snug font-black text-white sm:text-xl">
+            “সঠিক দিকনির্দেশনা ও নিয়মিত অনুশীলনই সাফল্যের মূল চাবিকাঠি” — Medha Sir
+          </h2>
+          <p className="text-xs leading-relaxed font-medium text-slate-200 sm:text-sm">
+            প্রথম শ্রেণি থেকে দ্বাদশ শ্রেণি, বিশ্ববিদ্যালয়-ইঞ্জিনিয়ারিং-মেডিকেল ভর্তি
+            এবং BCS, Bank, NTRCA ও Primary চাকরি প্রস্তুতির জন্য অনুমোদিত সেকশনগুলো
+            নিচে দেখানো হয়েছে।
           </p>
         </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {/* Student Card */}
-          <div className="rounded-2xl p-4 flex flex-col justify-between space-y-3">
-            <div className="space-y-1.5">
-              <span className="rounded-md px-2 py-0.5 text-[10px] font-bold">CLASS 1 TO 12</span>
-              <h3 className="text-base font-black">শিক্ষার্থী সেকশন</h3>
-              <p className="text-xs">অনুমোদিত শ্রেণি: {isAdmin ? "সকল শ্রেণি" : (permissions.allowedClasses.join(", ") || "অনুমতি নেই")}</p>
+          <div className="card border-primary/15 bg-base-100 flex flex-col justify-between space-y-4 rounded-3xl border p-5 shadow-md">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="badge badge-primary badge-outline badge-xs font-black">
+                  CLASS 1 TO 12
+                </span>
+                <span
+                  className={`badge badge-xs font-black ${canStudent ? "badge-success text-white" : "badge-ghost"}`}
+                >
+                  {canStudent ? "✓ Active" : "Locked"}
+                </span>
+              </div>
+              <h3 className="text-primary text-base font-black sm:text-lg">
+                শিক্ষার্থী সেকশন
+              </h3>
+              <p className="text-base-content/75 text-xs leading-relaxed font-semibold">
+                অনুমোদিত শ্রেণি:{" "}
+                <span className="text-primary font-black">
+                  {isAdmin
+                    ? "সকল শ্রেণি"
+                    : permissions.allowedClasses.join(", ") || "অনুমতি নেই"}
+                </span>
+              </p>
             </div>
             {canStudent ? (
-              <button type="button" onClick={() => navigate("/section/student")} className="w-full">▶ Student Section-? ?????? ????</button>
+              <button
+                type="button"
+                onClick={() => navigate("/section/student")}
+                className="btn btn-sm btn-success w-full rounded-full font-black text-white shadow-xs"
+              >
+                ▶ Student Section-এ প্রবেশ করুন
+              </button>
             ) : (
-              <button type="button" onClick={() => navigate("/profile/payment?section=student")} className="w-full">🛒 ????? Buy ????</button>
+              <button
+                type="button"
+                onClick={() => navigate("/profile/payment?section=student")}
+                style={{
+                  background:
+                    "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="btn btn-sm w-full rounded-full border-amber-400/70 font-black text-white shadow-sm"
+              >
+                🛒 কোর্স Buy করুন
+              </button>
             )}
           </div>
 
           {/* Admission Card */}
-          <div className="rounded-2xl p-4 flex flex-col justify-between space-y-3">
-            <div className="space-y-1.5">
-              <span className="rounded-md px-2 py-0.5 text-[10px] font-bold">ADMISSION</span>
-              <h3 className="text-base font-black">ভর্তি পরীক্ষা সেকশন</h3>
-              <p className="text-xs">অনুমোদিত ট্র্যাক: {isAdmin ? "University, Eng, Medical" : (permissions.allowedAdmissionTracks.join(", ").toUpperCase() || "অনুমতি নেই")}</p>
+          <div className="card border-primary/15 bg-base-100 flex flex-col justify-between space-y-4 rounded-3xl border p-5 shadow-md">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="badge badge-secondary badge-outline badge-xs font-black">
+                  ADMISSION
+                </span>
+                <span
+                  className={`badge badge-xs font-black ${canAdmission ? "badge-success text-white" : "badge-ghost"}`}
+                >
+                  {canAdmission ? "✓ Active" : "Locked"}
+                </span>
+              </div>
+              <h3 className="text-primary text-base font-black sm:text-lg">
+                ভর্তি পরীক্ষা সেকশন
+              </h3>
+              <p className="text-base-content/75 text-xs leading-relaxed font-semibold">
+                অনুমোদিত ট্র্যাক:{" "}
+                <span className="text-secondary font-black">
+                  {isAdmin
+                    ? "University, Eng, Medical"
+                    : permissions.allowedAdmissionTracks
+                        .join(", ")
+                        .toUpperCase() || "অনুমতি নেই"}
+                </span>
+              </p>
             </div>
             {canAdmission ? (
-              <button type="button" onClick={() => navigate("/section/admission")} className="w-full">▶ Admission Section-? ?????? ????</button>
+              <button
+                type="button"
+                onClick={() => navigate("/section/admission")}
+                className="btn btn-sm btn-success w-full rounded-full font-black text-white shadow-xs"
+              >
+                ▶ Admission Section-এ প্রবেশ করুন
+              </button>
             ) : (
-              <button type="button" onClick={() => navigate("/profile/payment?section=admission")} className="w-full">🛒 ????? Buy ????</button>
+              <button
+                type="button"
+                onClick={() => navigate("/profile/payment?section=admission")}
+                style={{
+                  background:
+                    "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="btn btn-sm w-full rounded-full border-amber-400/70 font-black text-white shadow-sm"
+              >
+                🛒 কোর্স Buy করুন
+              </button>
             )}
           </div>
 
           {/* Job Card */}
-          <div className="rounded-2xl p-4 flex flex-col justify-between space-y-3">
-            <div className="space-y-1.5">
-              <span className="rounded-md px-2 py-0.5 text-[10px] font-bold">JOB PORTAL</span>
-              <h3 className="text-base font-black">চাকরি প্রস্তুতি সেকশন</h3>
-              <p className="text-xs">অনুমোদিত সেক্টর: {isAdmin ? "All Job Sectors" : (permissions.allowedJobSectors.join(", ").toUpperCase() || "অনুমতি নেই")}</p>
+          <div className="card border-primary/15 bg-base-100 flex flex-col justify-between space-y-4 rounded-3xl border p-5 shadow-md">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="badge badge-accent badge-outline badge-xs font-black">
+                  JOB PORTAL
+                </span>
+                <span
+                  className={`badge badge-xs font-black ${canJob ? "badge-success text-white" : "badge-ghost"}`}
+                >
+                  {canJob ? "✓ Active" : "Locked"}
+                </span>
+              </div>
+              <h3 className="text-primary text-base font-black sm:text-lg">
+                চাকরি প্রস্তুতি সেকশন
+              </h3>
+              <p className="text-base-content/75 text-xs leading-relaxed font-semibold">
+                অনুমোদিত সেক্টর:{" "}
+                <span className="text-primary font-black">
+                  {isAdmin
+                    ? "All Job Sectors"
+                    : permissions.allowedJobSectors.join(", ").toUpperCase() ||
+                      "অনুমতি নেই"}
+                </span>
+              </p>
             </div>
             {canJob ? (
-              <button type="button" onClick={() => navigate("/section/job")} className="w-full">▶ Job Section-? ?????? ????</button>
+              <button
+                type="button"
+                onClick={() => navigate("/section/job")}
+                className="btn btn-sm btn-success w-full rounded-full font-black text-white shadow-xs"
+              >
+                ▶ Job Section-এ প্রবেশ করুন
+              </button>
             ) : (
-              <button type="button" onClick={() => navigate("/profile/payment?section=job")} className="w-full">🛒 ????? Buy ????</button>
+              <button
+                type="button"
+                onClick={() => navigate("/profile/payment?section=job")}
+                style={{
+                  background:
+                    "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="btn btn-sm w-full rounded-full border-amber-400/70 font-black text-white shadow-sm"
+              >
+                🛒 কোর্স Buy করুন
+              </button>
             )}
           </div>
         </div>

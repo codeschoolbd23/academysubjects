@@ -1,1 +1,3 @@
-export default function StudentQuizNavbar() { return null; }
+export default function StudentQuizNavbar() {
+  return null;
+}

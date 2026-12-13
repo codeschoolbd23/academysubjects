@@ -19,8 +19,16 @@ export default function ExternalLinkInterceptor() {
           const urlObj = new URL(href);
           if (urlObj.origin !== window.location.origin) {
             e.preventDefault();
-            const title = anchor.textContent?.trim().slice(0, 60) || urlObj.hostname;
-            navigate(`/external?doc=medhapulse-${encodeURIComponent(String(title  || "lecture").trim().replace(/\s+/g, "-"))}`, { state: { url: href, title: title  } });
+            const title =
+              anchor.textContent?.trim().slice(0, 60) || urlObj.hostname;
+            navigate(
+              `/external?doc=medhapulse-${encodeURIComponent(
+                String(title || "lecture")
+                  .trim()
+                  .replace(/\s+/g, "-"),
+              )}`,
+              { state: { url: href, title: title } },
+            );
           }
         } catch {}
       }

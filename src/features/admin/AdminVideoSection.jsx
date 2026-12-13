@@ -13,8 +13,8 @@ function detectVideoMeta(url) {
   const ytMatch = cleanUrl.match(
     /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
   );
-  if (ytMatch && ytMatch.at(1) && !cleanUrl.includes("://google.com")) {
-    const videoId = ytMatch.at(1);
+  if (ytMatch && ytMatch[1]) {
+    const videoId = ytMatch[1];
     const imgHost = ["img", "youtube", "com"].join(".");
     return {
       sourceType: "YouTube",
@@ -22,10 +22,7 @@ function detectVideoMeta(url) {
       thumbnail: `https://${imgHost}/vi/${videoId}/mqdefault.jpg`,
     };
   }
-  if (
-    cleanUrl.includes("://google.com") ||
-    cleanUrl.includes("://google.com")
-  ) {
+  if (cleanUrl.toLowerCase().includes("google.com")) {
     return {
       sourceType: "Google Drive",
       videoId: "",
@@ -56,7 +53,6 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
     }
 
     const meta = detectVideoMeta(videoUrl);
-
     setSaving(true);
     try {
       await addDoc(collection(db, "subjectVideos"), {
@@ -86,92 +82,98 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
       alert("ডিলিট করতে সমস্যা হয়েছে।");
     }
   };
+
   return (
-    <div className="mb-2 overflow-hidden border-2 -4  -red-600 text-left shadow-md bg-transparent">
-      {/* ওপরে ৩ রঙের (Red-Yellow-Navy) 3D স্মার্ট স্ট্রিপ */}
-      <div className="flex h-1.5 w-full bg-transparent">
-        <div className="flex-1  bg-transparent" />
-        <div className="flex-1  bg-transparent" />
-        <div className="flex-1  bg-transparent" />
+    <div className="card border-primary/15 bg-base-100 mb-3 overflow-hidden rounded-2xl border text-left shadow-md">
+      <div className="flex h-1.5 w-full">
+        <div className="bg-error flex-1" />
+        <div className="bg-warning flex-1" />
+        <div className="bg-primary flex-1" />
       </div>
 
-      <div className="space-y-2 p-2 sm:p-2.5 bg-transparent">
-        {/* ১. হেডার অংশ */}
-        <div className="flex flex-col justify-between gap-1.5 pb-4 sm:flex-row sm:items-center bg-transparent">
-          <div className="flex items-center gap-1.5.5 bg-transparent">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center -3  bg-gradient-  shadow-sm bg-transparent">
-              <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
+      <div className="space-y-4 p-4 sm:p-5">
+        {/* ?. ????? ??? */}
+        <div className="border-base-200 flex flex-col justify-between gap-3 border-b pb-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <div className="from-primary to-secondary flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm">
+              <svg
+                xmlns="http://w3.org"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="h-5 w-5"
+              >
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
             </div>
 
             <div>
-              <div className="mb-1 flex items-center gap-2 bg-transparent">
-                <span className=" px-2.5 py-0.5 text-[11px] font-black ">
+              <div className="mb-1 flex flex-wrap items-center gap-2">
+                <span className="badge badge-primary badge-sm font-black text-white">
                   {activeSubject.title}
                 </span>
-                <span className="text-[11px] font-extrabold tracking-widest  uppercase">
+                <span className="badge badge-secondary badge-outline badge-xs font-extrabold tracking-widest uppercase">
                   VIDEO LECTURE THEATER
                 </span>
               </div>
-              <h3 className="text-lg leading-tight font-black  sm:text-xl">
+              <h3 className="text-primary text-base font-black sm:text-xl">
                 ক্লাস ভিডিও লেকচার ব্যবস্থাপনা
               </h3>
-              <p className="mt-0.5 text-xs font-medium ">
+              <p className="text-base-content/75 mt-0.5 text-xs font-medium">
                 YouTube, Google Drive অথবা যেকোনো সরাসরি ভিডিও লিংক যুক্ত করলে
                 শিক্ষার্থীরা ভিডিও থিয়েটারে দেখতে পারবে।
               </p>
             </div>
           </div>
 
-          <span className="shrink-0 self-start border border-l-4  border-l-red-600  px-3 py-1.5 text-xs font-black  sm:self-center">
+          <span className="badge badge-lg border-l-error bg-base-200 text-primary self-start border-l-4 px-3.5 py-3 text-xs font-black sm:self-center">
             মোট ভিডিও: {subjectVideos.length}টি
           </span>
         </div>
 
-        {/* ২. নতুন ভিডিও যুক্ত করার ইনপুট ফর্ম */}
+        {/* ?. ???? ????? ????? ???? ????? ???? */}
         <form
           onSubmit={handleAddVideo}
-          className="grid grid-cols-1 items-center gap-1.5 border-2   p-3.5 sm:p-2 md:grid-cols-12"
+          className="border-primary/15 bg-base-200/70 grid grid-cols-1 items-center gap-2.5 rounded-xl border p-3 md:grid-cols-12"
         >
-          <div className="md:col-span-5 bg-transparent">
+          <div className="md:col-span-5">
             <input
               type="text"
               value={videoTitle}
               onChange={(e) => setVideoTitle(e.target.value)}
               placeholder="ভিডিওর শিরোনাম (যেমন: অধ্যায় ১ - মাইটোকন্ড্রিয়া)"
-              className="w-full border-2   px-3.5 py-2.5 text-xs font-bold  transition-colors  focus:outline-none sm:text-sm"
+              className="input input-bordered input-sm sm:input-md border-primary/25 bg-base-100 focus:border-primary w-full rounded-xl font-bold"
             />
           </div>
 
-          <div className="md:col-span-5 bg-transparent">
+          <div className="md:col-span-5">
             <input
               type="url"
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
               placeholder="YouTube বা Google Drive ভিডিও লিংক পেস্ট করুন..."
-              className="w-full border-2   px-3.5 py-2.5 text-xs font-bold  transition-colors  focus:outline-none sm:text-sm"
+              className="input input-bordered input-sm sm:input-md border-primary/25 bg-base-100 focus:border-primary w-full rounded-xl font-bold"
             />
           </div>
 
-          <div className="md:col-span-2 bg-transparent">
+          <div className="md:col-span-2">
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex w-full items-center justify-center gap-1.5 px-2 py-2.5 font-black whitespace-nowrap transition-all  disabled:opacity-50 sm: duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+              className="btn btn-sm sm:btn-md btn-primary w-full rounded-xl font-black text-white shadow-sm"
             >
               <span className="text-base leading-none">+</span>
               <span>{saving ? "যুক্ত হচ্ছে..." : "ভিডিও যুক্ত করুন"}</span>
             </button>
           </div>
         </form>
-        {/* ৩. সংরক্ষিত ভিডিও কার্ড তালিকা */}
+
+        {/* ?. ???????? ????? ????? ?????? */}
         {subjectVideos.length === 0 ? (
-          <div className="border-2 border-dashed  p-2.5 text-center text-xs font-bold  sm:text-sm bg-transparent">
+          <div className="border-primary/20 bg-base-200/40 text-base-content/75 rounded-2xl border-2 border-dashed p-6 text-center text-xs font-bold sm:text-sm">
             "{activeSubject.title}" বিষয়ে এখনো কোনো ক্লাস ভিডিও যুক্ত করা হয়নি।
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-1.5.5 md:grid-cols-2 bg-transparent">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {subjectVideos.map((vid, index) => {
               const rawLink = vid.youtubeUrl || vid.url || "";
               const meta = detectVideoMeta(rawLink);
@@ -179,11 +181,10 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
               return (
                 <div
                   key={vid.id}
-                  className="group flex items-center justify-between gap-1.5 border-2 border-l-4  border-l-red-600 p-3 shadow-2xs transition-all  hover: bg-transparent"
+                  className="card border-primary/15 border-l-error bg-base-100 flex-row items-center justify-between gap-3 rounded-2xl border border-l-4 p-3 shadow-xs transition-all hover:shadow-md"
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-1.5 bg-transparent">
-                    {/* ভিডিও থাম্বনেইল বা সোর্স আইকন */}
-                    <div className="relative flex h-13 w-20 shrink-0 items-center justify-center overflow-hidden border  bg-transparent">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <div className="border-base-300 bg-base-200 relative flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border">
                       {meta.thumbnail ? (
                         <img
                           src={meta.thumbnail}
@@ -191,20 +192,20 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <span className="text-base font-black ">
+                        <span className="text-lg font-black">
                           {meta.sourceType === "Google Drive" ? "📁" : "🎬"}
                         </span>
                       )}
-                      <span className="py-0.2 absolute top-0 left-0  px-1.5 text-[9px] font-black  pointer-events-none">
+                      <span className="badge badge-neutral badge-xs pointer-events-none absolute top-1 left-1 font-black">
                         #{index + 1}
                       </span>
                     </div>
 
-                    <div className="min-w-0 flex-1 bg-transparent">
-                      <span className="mb-0.5 inline-block  px-1.5 py-0.5 text-[9px] font-black  uppercase">
+                    <div className="min-w-0 flex-1">
+                      <span className="badge badge-secondary badge-outline badge-xs mb-1 font-black uppercase">
                         {meta.sourceType}
                       </span>
-                      <h4 className="truncate text-sm font-black ">
+                      <h4 className="text-primary truncate text-sm font-black">
                         {vid.title}
                       </h4>
                       {rawLink && (
@@ -212,10 +213,11 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
                           href={rawLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold  transition-colors "
+                          className="link link-primary mt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold no-underline hover:underline"
                         >
                           <span>ভিডিও ওপেন করে দেখুন</span>
                           <svg
+                            xmlns="http://w3.org"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -234,7 +236,12 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
                   <button
                     type="button"
                     onClick={() => handleDeleteVideo(vid.id, vid.title)}
-                    className="shrink-0 border   px-3 py-1.5 text-xs font-extrabold  transition-colors    delete-btn-red"
+                    style={{
+                      backgroundColor: "#dc2626",
+                      borderColor: "#991b1b",
+                      color: "#ffffff",
+                    }}
+                    className="btn btn-xs sm:btn-sm btn-error shrink-0 rounded-lg font-black text-white shadow-xs"
                   >
                     ডিলিট
                   </button>

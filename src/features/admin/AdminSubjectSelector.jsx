@@ -17,21 +17,23 @@ export default function AdminSubjectSelector({
   return (
     <div className="mb-2 bg-transparent">
       {/* ১. স্মার্ট 3D হেডার বার ও + বিষয় যোগ করুন বাটন */}
-      <div className="mb-2 flex flex-col justify-between gap-1.5 p-2 sm:flex-row sm:items-center sm:p-2 p-2.5 bg-transparent">
-        <div className="flex items-center gap-1.5 text-left bg-transparent">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center    text-lg font-black ">
+      <div className="mb-2 flex flex-col flex-row items-center justify-between gap-1.5 bg-transparent p-2 p-2.5">
+        <div className="flex items-center gap-1.5 bg-transparent text-left">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center text-lg font-black">
             🗂️
           </span>
           <div>
-            <h2 className="text-base leading-tight font-black  sm:text-xl">
+            <h2 className="text-base text-xl leading-tight font-black">
               বিষয় নির্বাচন করুন
             </h2>
-            
           </div>
         </div>
 
-        <button type="button"
-          onClick={() => navigate("/admin/add-subject")} className="inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-md border  bg-linear-to-r   px-2.5 text-[11px] font-black leading-none tracking-tight whitespace-nowrap  shadow-xs transition-all duration-150 hover:brightness-110  active:scale-95 cursor-pointer">
+        <button
+          type="button"
+          onClick={() => navigate("/admin/add-subject")}
+          className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2.5 text-[11px] leading-none font-black tracking-tight whitespace-nowrap shadow-xs brightness-110 transition-all duration-150 active:scale-95"
+        >
           <span className="text-base leading-none">+</span>
           <span>বিষয় যোগ করুন</span>
         </button>
@@ -53,7 +55,7 @@ export default function AdminSubjectSelector({
 
         return (
           <div className="space-y-1.5 bg-transparent">
-            <div className="flex flex-col gap-3 gap-1.5 sm:grid-cols-1 sm:gap-2 bg-transparent">
+            <div className="flex grid-cols-1 flex-col gap-1.5 gap-2 gap-3 bg-transparent">
               {visibleSubjects.map((sub, subIdx) => {
                 const sIdx = startIdx + subIdx;
 
@@ -71,35 +73,35 @@ export default function AdminSubjectSelector({
                     onClick={() => setSelectedSubjectId(sub.id)}
                     className={`group relative flex flex-col justify-between gap-1.5 overflow-hidden border-2 border-b-4 text-left transition-all duration-300 ${
                       isSelected
-                        ? "-translate-y-1  -orange-500      shadow-[0_18px_38px_-10px_transparent]"
-                        : "-[#000080]   shadow-sm hover:-translate-y-1   hover:shadow-lg"
+                        ? " -translate-y-1 shadow-[0_18px_38px_-10px_transparent]"
+                        : " -translate-y-1 shadow-lg shadow-sm"
                     }`}
                   >
                     {/* ওপরে ৩ রঙের (Navy-Yellow-Red) 3D অ্যাকসেন্ট স্ট্রিপ */}
                     <div className="flex h-1.5 w-full bg-transparent">
-                      <div className="flex-1  bg-transparent" />
-                      <div className="flex-1  bg-transparent" />
-                      <div className="flex-1  bg-transparent" />
+                      <div className="flex-1 bg-transparent" />
+                      <div className="flex-1 bg-transparent" />
+                      <div className="flex-1 bg-transparent" />
                     </div>
 
-                    <div className="space-y-1.5 p-2 bg-transparent">
+                    <div className="space-y-1.5 bg-transparent p-2">
                       {/* ওপরের সারি: ব্যাজ, মোট MCQ ও PDF কাউন্ট এবং এডিট/ডিলিট বাটন */}
                       <div className="flex w-full items-center justify-between gap-1.5 bg-transparent">
                         <span
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center -2 text-sm font-black ${
-                            isSelected
-                              ? "  "
-                              : "   border   "
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center text-sm font-black ${
+                            isSelected ? " " : " border "
                           }`}
                         >
                           {sub.badge}
                         </span>
 
-                        <h3 className="min-w-0 flex-1 truncate text-xs sm:text-sm font-black">{sub.title}</h3>
+                        <h3 className="min-w-0 flex-1 truncate text-sm text-xs font-black">
+                          {sub.title}
+                        </h3>
 
                         <span
-                          className={`inline-flex h-7 items-center border px-2.5 text-[11px] font-extrabold whitespace-nowrap ${ isSelected ?"  "
-                              : "  "
+                          className={`inline-flex h-7 items-center border px-2.5 text-[11px] font-extrabold whitespace-nowrap ${
+                            isSelected ? " " : " "
                           }`}
                         >
                           {mcqCount} MCQ • {pdfCount} PDF
@@ -113,10 +115,11 @@ export default function AdminSubjectSelector({
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setEditingSubject({ ...sub }); navigate("/admin/edit-subject");
+                              setEditingSubject({ ...sub });
+                              navigate("/admin/edit-subject");
                             }}
                             title="বিষয় এডিট করুন"
-                            className="flex h-7 w-7 shrink-0 items-center justify-center  text-xs font-bold  transition "
+                            className="flex h-7 w-7 shrink-0 items-center justify-center text-xs font-bold transition"
                           >
                             ✏️
                           </button>
@@ -127,7 +130,7 @@ export default function AdminSubjectSelector({
                               handleDeleteSubject(e, sub.id, sub.title)
                             }
                             title="বিষয়টি ডিলিট করুন"
-                            className="flex h-7 w-7 shrink-0 items-center justify-center  text-xs font-black  transition  delete-btn-red"
+                            className="btn btn-xs btn-error delete-btn-red flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black text-white transition"
                           >
                             ✕
                           </button>
@@ -136,9 +139,8 @@ export default function AdminSubjectSelector({
 
                       {/* বিষয়ের নাম ও সাবটাইটেল */}
                       <div>
-                        
                         <p
-                          className={`hidden mt-0.5 truncate text-xs font-bold tracking-wider uppercase ${
+                          className={`mt-0.5 hidden truncate text-xs font-bold tracking-wider uppercase ${
                             isSelected ? "" : ""
                           }`}
                         >
@@ -155,21 +157,21 @@ export default function AdminSubjectSelector({
                         }
                         className={`w-full border-2 border-l-4 px-3 py-2 text-xs font-extrabold transition focus:outline-none ${
                           isSelected
-                            ? " border-l-yellow-400  "
-                            : " border-l-orange-500   "
+                            ? " border-l-yellow-400 "
+                            : " border-l-orange-500 "
                         }`}
                       >
-                        <option value="" className=" bg-transparent">
+                        <option value="" className="bg-transparent">
                           শ্রেণি নির্বাচন করুন
                         </option>
-                        <option value="all" className=" bg-transparent">
+                        <option value="all" className="bg-transparent">
                           সকল শ্রেণি (All Classes)
                         </option>
                         {CLASS_OPTIONS.map((cls) => (
                           <option
                             key={cls}
                             value={cls}
-                            className=" bg-transparent"
+                            className="bg-transparent"
                           >
                             {cls}
                           </option>
@@ -182,8 +184,8 @@ export default function AdminSubjectSelector({
             </div>
 
             {totalPgs > 1 && (
-              <div className="flex w-full flex-nowrap items-center justify-between gap-1 flex-wrap border-0 px-1 py-1 bg-transparent">
-                <span className="shrink-0 whitespace-nowrap text-[11px] font-black ">
+              <div className="flex w-full flex-nowrap flex-wrap items-center justify-between gap-1 border-0 bg-transparent px-1 py-1">
+                <span className="shrink-0 text-[11px] font-black whitespace-nowrap">
                   {filteredAdminSubjects.length}টি বিষয়
                 </span>
                 <div className="flex shrink-0 flex-nowrap items-center gap-0.5 bg-transparent">
@@ -191,7 +193,7 @@ export default function AdminSubjectSelector({
                     type="button"
                     disabled={safePg === 1}
                     onClick={() => setSubjectPage((p) => Math.max(1, p - 1))}
-                    className="cursor-pointer border   px-1.5 py-0.5 text-[10px] font-black    disabled:opacity-40"
+                    className="cursor-pointer border px-1.5 py-0.5 text-[10px] font-black disabled:opacity-40"
                   >
                     পূর্ববর্তী
                   </button>
@@ -212,9 +214,7 @@ export default function AdminSubjectSelector({
                       onClick={() => setSubjectPage(pg)}
                       className={
                         "h-6 min-w-6 cursor-pointer px-1 text-[10px] font-black transition " +
-                        (safePg === pg
-                          ? " "
-                          : "border    ")
+                        (safePg === pg ? " " : "border")
                       }
                     >
                       {pg}
@@ -223,8 +223,10 @@ export default function AdminSubjectSelector({
                   <button
                     type="button"
                     disabled={safePg === totalPgs}
-                    onClick={() => setSubjectPage((p) => Math.min(totalPgs, p + 1))}
-                    className="cursor-pointer border   px-1.5 py-0.5 text-[10px] font-black    disabled:opacity-40"
+                    onClick={() =>
+                      setSubjectPage((p) => Math.min(totalPgs, p + 1))
+                    }
+                    className="cursor-pointer border px-1.5 py-0.5 text-[10px] font-black disabled:opacity-40"
                   >
                     পরবর্তী
                   </button>

@@ -13,12 +13,12 @@ function createWindow() {
     titleBarOverlay: {
       color: "#00000000",
       symbolColor: "#0f172a",
-      height: 36
+      height: 36,
     },
     webPreferences: {
       contextIsolation: true,
-      nodeIntegration: false
-    }
+      nodeIntegration: false,
+    },
   });
 
   const devUrl = process.env.VITE_DEV_SERVER_URL || "http://localhost:5173";

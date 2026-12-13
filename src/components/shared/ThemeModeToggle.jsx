@@ -8,10 +8,19 @@ export default function ThemeModeToggle() {
 
   useEffect(() => {
     const sync = () => {
-      setDark(document.documentElement.classList.contains("dark"));
+      const isDark = document.documentElement.classList.contains("dark");
+      setDark(isDark);
+      document.documentElement.setAttribute(
+        "data-theme",
+        isDark ? "dark" : "medhapulse",
+      );
     };
+    sync();
     const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
     return () => observer.disconnect();
   }, []);
 
@@ -19,9 +28,13 @@ export default function ThemeModeToggle() {
     const next = !dark;
     setDark(next);
     document.documentElement.classList.toggle("dark", next);
+    document.documentElement.setAttribute(
+      "data-theme",
+      next ? "dark" : "medhapulse",
+    );
     try {
       localStorage.setItem("theme", next ? "dark" : "light");
-    } catch (_) {}
+    } catch {}
   };
 
   return (
@@ -30,14 +43,11 @@ export default function ThemeModeToggle() {
       onClick={handleToggle}
       title={dark ? "Light Mode" : "Dark Mode"}
       aria-label="Toggle Theme"
-      style={{
-        backgroundColor: dark ? "#facc15" : "rgba(255, 255, 255, 0.22)",
-        color: dark ? "#000080" : "#ffffff",
-        WebkitTextFillColor: dark ? "#000080" : "#ffffff",
-        border: "1.5px solid rgba(255, 255, 255, 0.65)",
-        borderRadius: "9999px",
-      }}
-      className="mp-theme-toggle-btn flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-xs font-black shadow-sm transition-transform duration-200 hover:scale-110"
+      className={`btn btn-xs btn-circle border text-xs font-black shadow-xs transition-transform hover:scale-110 ${
+        dark
+          ? "btn-warning text-neutral border-white"
+          : "border-white/50 bg-white/15 text-white hover:bg-white/25"
+      }`}
     >
       {dark ? "☀️" : "🌙"}
     </button>

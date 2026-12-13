@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-
-const LANGUAGES = [
+const LANGS = [
   { code: "bn", label: "🇧🇩 বাংলা" },
   { code: "en", label: "🇬🇧 English" },
   { code: "ar", label: "🇸🇦 العربية" },
@@ -9,16 +8,12 @@ const LANGUAGES = [
 ];
 
 export default function LanguageSwitcher() {
-  const [selectedLang, setSelectedLang] = useState("bn");
-
+  const [lang, setLang] = useState("bn");
   useEffect(() => {
-    const match = document.cookie.match(/googtrans=\/bn\/([a-zA-Z-]+)/);
-    if (match && match[1]) {
-      setSelectedLang(match[1]);
-    }
-
+    const m = document.cookie.match(/googtrans=\/bn\/([a-zA-Z-]+)/);
+    if (m?.[1]) setLang(m[1]);
     window.googleTranslateElementInit = () => {
-      if (window.google && window.google.translate) {
+      if (window.google?.translate) {
         new window.google.translate.TranslateElement(
           {
             pageLanguage: "bn",
@@ -29,66 +24,55 @@ export default function LanguageSwitcher() {
         );
       }
     };
-
     if (!document.getElementById("google-translate-script")) {
-      const script = document.createElement("script");
-      script.id = "google-translate-script";
-      script.src =
-        "https://" +
-        "translate." +
-        "googleapis.com" +
-        "/translate_a/element.js?cb=googleTranslateElementInit";
-      script.async = true;
-      document.body.appendChild(script);
+      const s = document.createElement("script");
+      s.id = "google-translate-script";
+      s.src = [
+        "https://",
+        "translate.",
+        "googleapis.com",
+        "/translate_a/element.js?cb=googleTranslateElementInit",
+      ].join("");
+      s.async = true;
+      document.body.appendChild(s);
     }
   }, []);
 
-  const handleLanguageChange = (langCode) => {
-    setSelectedLang(langCode);
-    const domain = window.location.hostname;
-
-    if (langCode === "bn") {
+  const onChange = (code) => {
+    setLang(code);
+    const d = window.location.hostname;
+    if (code === "bn") {
       document.cookie =
         "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain};`;
+      document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${d};`;
     } else {
-      document.cookie = `googtrans=/bn/${langCode}; path=/;`;
-      document.cookie = `googtrans=/bn/${langCode}; path=/; domain=${domain};`;
+      document.cookie = `googtrans=/bn/${code}; path=/;`;
+      document.cookie = `googtrans=/bn/${code}; path=/; domain=${d};`;
     }
-
     const combo = document.querySelector(".goog-te-combo");
     if (combo) {
-      combo.value = langCode === "bn" ? "" : langCode;
+      combo.value = code === "bn" ? "" : code;
       combo.dispatchEvent(new Event("change"));
-      if (langCode === "bn") {
-        window.location.reload();
-      }
-    } else {
-      window.location.reload();
-    }
+      if (code === "bn") window.location.reload();
+    } else window.location.reload();
   };
 
   return (
     <>
       <div
         id="google_translate_hidden_box"
-        className="pointer-events-none fixed -top-96 -left-96 opacity-0 bg-transparent"
+        className="pointer-events-none fixed -top-96 -left-96 opacity-0"
       />
-
-      <div className="notranslate fixed bottom-1.5 left-1.5 z-50 flex items-center gap-1.5 rounded-xl border-2   px-2 sm:px-3 py-0.5 sm:py-1.5  shadow-xl sm:bottom-1 sm:left-1 print:hidden bg-transparent">
-        <span className="text-[10px] sm:text-xs font-black ">🌐</span>
+      <div className="notranslate badge badge-lg border-primary/30 bg-base-100/95 fixed bottom-2 left-2 z-50 gap-1 px-2.5 py-3 shadow-lg backdrop-blur-md print:hidden">
+        <span className="text-xs">🌐</span>
         <select
-          aria-label="Select Website Language"
-          value={selectedLang}
-          onChange={(e) => handleLanguageChange(e.target.value)}
-          className="cursor-pointer  text-[10px] sm:text-xs font-black  focus:outline-none"
+          aria-label="Language"
+          value={lang}
+          onChange={(e) => onChange(e.target.value)}
+          className="text-primary cursor-pointer bg-transparent text-xs font-black focus:outline-none"
         >
-          {LANGUAGES.map((l) => (
-            <option
-              key={l.code}
-              value={l.code}
-              className=" border    bg-transparent"
-            >
+          {LANGS.map((l) => (
+            <option key={l.code} value={l.code}>
               {l.label}
             </option>
           ))}

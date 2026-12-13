@@ -8,24 +8,19 @@ export default function ChatMessageBubble({
   canDelete,
   onUpdate,
   onDelete,
-  ownBubbleClass = "  rounded-br-none",
-  otherBubbleClass = "  border  rounded-bl-none",
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(msg.text);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
-  // ড্রপডাউনের বাইরে ক্লিক করলে মেনু বন্ধ করা
   useEffect(() => {
     const handleOutsideClick = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setMenuOpen(false);
       }
     };
-    if (menuOpen) {
-      document.addEventListener("mousedown", handleOutsideClick);
-    }
+    if (menuOpen) document.addEventListener("mousedown", handleOutsideClick);
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, [menuOpen]);
 
@@ -36,35 +31,32 @@ export default function ChatMessageBubble({
   };
 
   return (
-    <div
-      className={`flex flex-col ${isOwnMessage ? "items-end" : "items-start"}`}
-    >
-      {/* প্রেরকের নাম */}
-      <span className="mb-0.5 px-1 text-[10px] ">
+    <div className={`chat ${isOwnMessage ? "chat-end" : "chat-start"} px-1`}>
+      <div className="chat-header text-base-content/70 mb-0.5 text-[10px] font-bold">
         {senderLabel}
-      </span>
+      </div>
 
       {isEditing ? (
-        <div className="w-[82%] space-y-2 rounded-2xl border  p-2.5 shadow-sm bg-transparent">
+        <div className="border-primary/25 bg-base-100 w-full max-w-xs space-y-2 rounded-2xl border p-2.5 shadow-md">
           <input
             type="text"
             value={editText}
             onChange={(e) => setEditText(e.target.value)}
-            className="w-full rounded-lg  px-3 py-1.5 text-xs  focus:ring-2  focus:outline-none sm:text-sm"
+            className="input input-bordered input-xs sm:input-sm w-full rounded-xl font-semibold"
             autoFocus
           />
-          <div className="flex justify-end gap-1.5 bg-transparent">
+          <div className="flex justify-end gap-1.5">
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="rounded-lg px-2.5 py-1 text-xs  "
+              className="btn btn-xs btn-ghost rounded-lg font-bold"
             >
               বাতিল
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className=" px-3 py-1 font-bold transition-all duration-200 -300 hover: active:scale-[0.99] !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+              className="btn btn-xs btn-primary rounded-lg font-black text-white"
             >
               সেভ
             </button>
@@ -72,14 +64,13 @@ export default function ChatMessageBubble({
         </div>
       ) : (
         <div
-          className={`group relative flex max-w-[82%] items-center gap-1.5 ${
-            isOwnMessage ? "flex-row-reverse" : "flex-row"
-          }`}
+          className={`group flex max-w-[85%] items-center gap-1 ${isOwnMessage ? "flex-row-reverse" : "flex-row"}`}
         >
-          {/* মেসেজ বাবল */}
           <div
-            className={`rounded-2xl px-3.5 py-2.5 text-left text-xs leading-relaxed shadow-2xs sm:text-sm ${
-              isOwnMessage ? ownBubbleClass : otherBubbleClass
+            className={`chat-bubble text-left text-xs leading-relaxed shadow-sm sm:text-sm ${
+              isOwnMessage
+                ? "chat-bubble-primary font-semibold text-white"
+                : "border-base-300 bg-base-100 text-base-content border font-semibold"
             }`}
           >
             <span>{msg.text}</span>
@@ -90,15 +81,13 @@ export default function ChatMessageBubble({
             )}
           </div>
 
-          {/* থ্রি-ডট (⋮) ড্রপডাউন মেনু বাটন */}
           {(canEdit || canDelete) && (
-            <div className="relative shrink-0 bg-transparent" ref={menuRef}>
+            <div className="relative shrink-0" ref={menuRef}>
               <button
                 type="button"
-                onClick={() => setMenuOpen(!menuOpen)}
-                aria-label="মেসেজ অপশন"
-                title="অপশন"
-                className="flex h-6 w-6 items-center justify-center rounded-full  transition  "
+                onClick={() => setMenuOpen((p) => !p)}
+                aria-label="Message Options"
+                className="btn btn-ghost btn-xs btn-circle opacity-75 hover:opacity-100"
               >
                 <svg
                   xmlns="http://w3.org"
@@ -112,42 +101,44 @@ export default function ChatMessageBubble({
                 </svg>
               </button>
 
-              {/* ড্রপডাউন মেনু বক্স */}
               {menuOpen && (
-                <div
-                  className={`absolute top-7 ${
+                <ul
+                  className={`menu rounded-box border-base-300 bg-base-100 absolute top-7 z-30 w-28 border p-1 shadow-xl ${
                     isOwnMessage ? "right-0" : "left-0"
-                  } z-30 w-28 overflow-hidden rounded-xl border   py-1 text-left shadow-lg`}
+                  }`}
                 >
                   {canEdit && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        setEditText(msg.text);
-                        setIsEditing(true);
-                      }}
-                      className="flex w-full items-center gap-2 px-3 py-1.5 text-xs font-semibold  "
-                    >
-                      <span>✏️</span>
-                      <span>এডিট</span>
-                    </button>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          setEditText(msg.text);
+                          setIsEditing(true);
+                        }}
+                        className="text-primary text-xs font-extrabold"
+                      >
+                        <span>✏️</span>
+                        <span>এডিট</span>
+                      </button>
+                    </li>
                   )}
-
                   {canDelete && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onDelete(msg.id);
-                      }}
-                      className="flex w-full items-center gap-2 px-3 py-1.5 text-xs font-semibold   delete-btn-red"
-                    >
-                      <span>🗑️</span>
-                      <span>ডিলিট</span>
-                    </button>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onDelete(msg.id);
+                        }}
+                        className="text-error text-xs font-extrabold"
+                      >
+                        <span>🗑️</span>
+                        <span>ডিলিট</span>
+                      </button>
+                    </li>
                   )}
-                </div>
+                </ul>
               )}
             </div>
           )}

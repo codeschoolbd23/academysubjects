@@ -1,11 +1,4 @@
-const SMART_ICON_GRADIENTS = [
-  "  ",
-  "  ",
-  "  ",
-  "  ",
-  "  ",
-  "  "
-];
+const SMART_ICON_GRADIENTS = ["  ", "  ", "  ", "  ", "  ", "  "];
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { signOut, onAuthStateChanged } from "firebase/auth";
@@ -92,7 +85,11 @@ export default function QuizPage({ defaultTab = null }) {
 
   // AUTO_SELECT_SUBJECT_FROM_ROUTE
   useEffect(() => {
-    if (!subjectId) return;
+    if (!subjectId) {
+      if (selectedSubject !== null) setSelectedSubject(null);
+      if (selectedQuizBank !== null) setSelectedQuizBank(null);
+      return;
+    }
     const list = typeof subjects !== "undefined" ? subjects : [];
     if (Array.isArray(list) && list.length > 0) {
       const found = list.find((s) => String(s.id) === String(subjectId));
@@ -143,17 +140,17 @@ export default function QuizPage({ defaultTab = null }) {
         unsubUserDoc = null;
       }
 
-            if (!user) {
-      if (subjectId) {
-        setIsApproved(true);
-        setAllowedSubjects([subjectId]);
+      if (!user) {
+        if (subjectId) {
+          setIsApproved(true);
+          setAllowedSubjects([subjectId]);
+          setCheckingApproval(false);
+          return;
+        }
         setCheckingApproval(false);
+        navigate("/");
         return;
       }
-      setCheckingApproval(false);
-      navigate("/");
-      return;
-    }
 
       if (user.email && user.email !== ADMIN_EMAIL && !user.emailVerified) {
         setCheckingApproval(false);
@@ -170,7 +167,14 @@ export default function QuizPage({ defaultTab = null }) {
       unsubUserDoc = onSnapshot(doc(db, "users", user.uid), (docSnap) => {
         if (docSnap.exists()) {
           const data = docSnap.data();
-          setIsApproved(Boolean(data.isApproved));
+          const hasPerm = Boolean(
+            data.isApproved ||
+            data.isPremium ||
+            data.premiumMember ||
+            (Array.isArray(data.allowedSubjects) &&
+              data.allowedSubjects.length > 0),
+          );
+          setIsApproved(hasPerm);
           setCheckingApproval(false);
           const cls = data.studentClass || "";
           setUserClass(cls);
@@ -178,7 +182,14 @@ export default function QuizPage({ defaultTab = null }) {
             Array.isArray(data.allowedSubjects) ? data.allowedSubjects : [],
           );
           if (user.email !== ADMIN_EMAIL) {
-            setIsApproved(Boolean(data.isApproved));
+            const hasPerm = Boolean(
+              data.isApproved ||
+              data.isPremium ||
+              data.premiumMember ||
+              (Array.isArray(data.allowedSubjects) &&
+                data.allowedSubjects.length > 0),
+            );
+            setIsApproved(hasPerm);
           }
 
           const clsLower = String(cls || data.track || "").toLowerCase();
@@ -188,7 +199,6 @@ export default function QuizPage({ defaultTab = null }) {
               clsLower.includes("চাকরি") ||
               clsLower.includes("bcs"))
           ) {
-            
           }
 
           if (user.email !== ADMIN_EMAIL && (!data.name || !data.name.trim())) {
@@ -267,12 +277,21 @@ export default function QuizPage({ defaultTab = null }) {
   };
 
   const validQuizBanks = quizBanks.filter((qb) => {
-    const _qCnt = (typeof allQuestions !== "undefined" ? allQuestions : []).filter((q) => q.quizBankId === qb.id || q.chapterId === qb.id || q.topicName === qb.title).length;
-    const _mCnt = Number(qb.questionsCount ?? qb.questionCount ?? (Array.isArray(qb.questions) ? qb.questions.length : 0));
-    if (_qCnt === 0 && _mCnt === 0) return false;
-    return (
-    allQuestions.some((q) => q.quizId === qb.id)
+    const _qCnt = (
+      typeof allQuestions !== "undefined" ? allQuestions : []
+    ).filter(
+      (q) =>
+        q.quizBankId === qb.id ||
+        q.chapterId === qb.id ||
+        q.topicName === qb.title,
+    ).length;
+    const _mCnt = Number(
+      qb.questionsCount ??
+        qb.questionCount ??
+        (Array.isArray(qb.questions) ? qb.questions.length : 0),
     );
+    if (_qCnt === 0 && _mCnt === 0) return false;
+    return allQuestions.some((q) => q.quizId === qb.id);
   });
 
   const validSubjects = subjects.filter((sub) => {
@@ -428,34 +447,33 @@ export default function QuizPage({ defaultTab = null }) {
   };
 
   // যখন loading === true হবে:
-  
 
   return (
-    <div className="flex min-h-screen flex-col font-sans rounded-none shadow-none border-0 bg-transparent">
-      <main className="flex w-full max-w-full flex-1 flex-col items-center sm: m-0 p-0 pt-0 bg-transparent">
+    <div className="flex min-h-screen flex-col rounded-none border-0 bg-transparent font-sans shadow-none">
+      <main className="m-0 flex w-full max-w-full flex-1 flex-col items-center bg-transparent p-0 pt-0">
         {checkingApproval ? (
-          <div className="w-full max-w-md -200 p-2.5 text-center -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
+          <div className="w-full max-w-md p-4 text-center">
             <MedhaPulseLoader />
           </div>
         ) : !isApproved && !isAdmin ? (
-          <div className="w-full max-w-lg space-y-0.5.5 -4 -[#000080] -red-600 p-2.5 text-center sm:p-2.5 -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center text-3xl  rounded-none shadow-none border-0 bg-transparent">
+          <div className="card border-primary/20 bg-base-100 my-8 w-full max-w-lg space-y-3 rounded-3xl border p-6 text-center shadow-xl">
+            <div className="bg-error/10 mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-3xl">
               🔒
             </div>
-            <h2 className="text-xl font-semibold  sm:text-2xl">
+            <h2 className="text-2xl text-xl font-semibold">
               অ্যাডমিনের অনুমোদনের অপেক্ষায়
             </h2>
-            <p className="text-xs leading-relaxed  sm:text-sm">
+            <p className="text-sm text-xs leading-relaxed">
               আপনার অ্যাকাউন্টটি সফলভাবে নিবন্ধিত হয়েছে। প্রিমিয়াম কোর্স আনলক করতে
               নিচের বাটনে ক্লিক করে পেমেন্ট সম্পন্ন করুন অথবা অ্যাডমিনের অনুমতির জন্য
               অপেক্ষা করুন।
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-0.5.5 pt-0 mt-0 rounded-none shadow-none border-0 bg-transparent">
+            <div className="mt-0 flex flex-wrap items-center justify-center gap-3 rounded-none border-0 bg-transparent pt-0 shadow-none">
               <button
                 type="button"
                 onClick={() => setShowPaymentModal(true)}
-                className="   px-2 py-2.5 text-xs font-semibold  shadow-none transition hover: hover:  sm:text-sm"
+                className="btn btn-sm sm:btn-md btn-primary rounded-full font-black text-white shadow-md"
               >
                 💎 প্রিমিয়াম কোর্স কিনুন (৳২৯৯)
               </button>
@@ -463,7 +481,7 @@ export default function QuizPage({ defaultTab = null }) {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-2 py-2.5 font-semibold transition sm: transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+                className="btn btn-sm sm:btn-md btn-outline btn-error rounded-full font-black"
               >
                 লগআউট করুন
               </button>
@@ -471,7 +489,11 @@ export default function QuizPage({ defaultTab = null }) {
           </div>
         ) : selectedQuizBank ? (
           <ActiveQuizRunner
-            selectedSubject={selectedSubject}
+            selectedSubject={
+              selectedSubject ||
+              subjects.find((s) => String(s.id) === String(subjectId)) ||
+              null
+            }
             selectedQuizBank={selectedQuizBank}
             activeQuestions={activeQuestions}
             currentIndex={currentIndex}
@@ -486,6 +508,8 @@ export default function QuizPage({ defaultTab = null }) {
             onExitQuiz={() => setSelectedQuizBank(null)}
             onRestartQuiz={handleStartQuizBank}
           />
+        ) : subjectId && loading ? (
+          <MedhaPulseLoader fullScreen={false} text="বিষয়ের কুইজ লোড হচ্ছে..." />
         ) : (
           <StudentSubjectDashboard
             userClass={userClass}
@@ -493,7 +517,13 @@ export default function QuizPage({ defaultTab = null }) {
             validQuizBanks={validQuizBanks}
             subjectPdfs={subjectPdfs}
             allQuestions={allQuestions}
-            selectedSubject={selectedSubject}
+            selectedSubject={
+              subjectId
+                ? selectedSubject ||
+                  subjects.find((s) => String(s.id) === String(subjectId)) ||
+                  null
+                : null
+            }
             onSelectSubject={handleRouteSelectSubject}
             onStartQuizBank={handleStartQuizBank}
           />
@@ -501,26 +531,26 @@ export default function QuizPage({ defaultTab = null }) {
       </main>
 
       {showProfileModal && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center  p-2 backdrop-blur-xs rounded-none shadow-none border-0 bg-transparent">
-          <div className="w-full max-w-md -200 p-2.5 text-left -200/60 rounded-none shadow-none transition-shadow-none duration-200 border-0 bg-transparent">
-            <h3 className="mb-1.5 text-xl font-semibold ">
+        <div className="bg-neutral/60 fixed inset-0 z-40 flex items-center justify-center p-3 backdrop-blur-xs">
+          <div className="card border-primary/20 bg-base-100 w-full max-w-md rounded-3xl border p-5 text-left shadow-2xl">
+            <h3 className="mb-1.5 text-xl font-semibold">
               আপনার নাম ও পরিচয় দিন
             </h3>
-            <form onSubmit={handleSaveRequiredProfile} className="space-y-0.5.5.5">
+            <form onSubmit={handleSaveRequiredProfile} className="space-y-3">
               <input
                 type="text"
                 value={reqName}
                 onChange={(e) => setReqName(e.target.value)}
                 placeholder="শিক্ষার্থীর পূর্ণ নাম *"
                 required
-                className="w-full rounded-xl  px-3.5 py-2.5 text-sm"
+                className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
               />
-              <div className="grid grid-cols-2 gap-0.5 rounded-none shadow-none border-0 bg-transparent">
+              <div className="grid grid-cols-2 gap-2.5">
                 <select
                   value={reqClass}
                   onChange={(e) => setReqClass(e.target.value)}
                   required
-                  className="w-full rounded-xl  px-3.5 py-2.5 text-sm"
+                  className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
                 >
                   <option value="">শ্রেণি নির্বাচন করুন</option>
                   {CLASS_OPTIONS.map((cls) => (
@@ -535,7 +565,7 @@ export default function QuizPage({ defaultTab = null }) {
                   onChange={(e) => setReqRoll(e.target.value)}
                   placeholder="রোল নম্বর *"
                   required
-                  className="w-full rounded-xl  px-3.5 py-2.5 text-sm"
+                  className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
                 />
               </div>
               <input
@@ -544,11 +574,11 @@ export default function QuizPage({ defaultTab = null }) {
                 onChange={(e) => setReqPhone(e.target.value)}
                 placeholder="মোবাইল নম্বর *"
                 required
-                className="w-full rounded-xl  px-3.5 py-2.5 text-sm"
+                className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
               />
               <button
                 type="submit"
-                className="w-full  py-1.5 font-semibold transition-all duration-200 -200/80 active:scale-[0.99] !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+                className="btn btn-sm sm:btn-md btn-primary w-full rounded-xl font-black text-white"
               >
                 তথ্য সংরক্ষণ করুন ও কুইজ দেখুন
               </button>

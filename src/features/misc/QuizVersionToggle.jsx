@@ -21,28 +21,22 @@ export function getLocalizedQuestion(q, version = "bn") {
 
 export default function QuizVersionToggle({ version = "bn", setVersion }) {
   return (
-    <div className="inline-flex items-center overflow-hidden -[#000080] p-0.5 rounded-none shadow-none border-0 bg-transparent">
+    <div className="join border-primary/25 bg-base-100 rounded-full border p-0.5 shadow-xs">
       <button
         type="button"
         onClick={() => setVersion && setVersion("bn")}
-        className={
-          "cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition " +
-          (version === "bn"
-            ? "   -200   shadow-none"
-            : " ")
-        }
+        className={`btn btn-xs join-item rounded-full border-0 px-3 font-black ${
+          version === "bn" ? "btn-primary text-white" : "btn-ghost text-primary"
+        }`}
       >
         🇧🇩 বাংলা
       </button>
       <button
         type="button"
         onClick={() => setVersion && setVersion("en")}
-        className={
-          "cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition " +
-          (version === "en"
-            ? "   -200   shadow-none"
-            : " ")
-        }
+        className={`btn btn-xs join-item rounded-full border-0 px-3 font-black ${
+          version === "en" ? "btn-primary text-white" : "btn-ghost text-primary"
+        }`}
       >
         🇬🇧 English
       </button>

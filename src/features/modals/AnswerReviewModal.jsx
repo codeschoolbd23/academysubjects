@@ -3,7 +3,6 @@ import MathText from "../misc/MathText";
 
 export default function AnswerReviewModal({ result, onClose }) {
   const [filterTab, setFilterTab] = useState("all");
-
   if (!result) return null;
 
   const answersList =
@@ -40,99 +39,88 @@ export default function AnswerReviewModal({ result, onClose }) {
     });
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-2 py-3 bg-transparent">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-none border-2  shadow-2xl bg-transparent">
-        <div className="flex h-1.5 w-full shrink-0 bg-transparent">
-          <div className="flex-1  bg-transparent" />
-          <div className="flex-1 bg-transparent" />
-          <div className="flex-1  bg-transparent" />
-          <div className="flex-1 bg-transparent" />
+    <div className="mx-auto w-full max-w-4xl px-2 py-3">
+      <div className="card border-primary/25 bg-base-100 mx-auto flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border-2 shadow-2xl">
+        <div className="flex h-1.5 w-full shrink-0">
+          <div className="bg-primary flex-1" />
+          <div className="bg-secondary flex-1" />
+          <div className="bg-success flex-1" />
+          <div className="bg-warning flex-1" />
         </div>
 
-        <div className="flex items-center justify-between gap-2 bg-gradient- ] px-2 py-2.5  bg-transparent">
-          <div className="min-w-0 text-left bg-transparent">
+        <div
+          style={{
+            background:
+              "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+          }}
+          className="flex items-center justify-between gap-2 px-4 py-3 text-white"
+        >
+          <div className="min-w-0 text-left">
             <h3 className="text-sm font-black tracking-tight sm:text-base">
               📋 শিক্ষার্থীর বিস্তারিত উত্তরপত্র
             </h3>
-            <p className="truncate text-[11px] font-bold ">
-              বিষয়: {result.subjectTitle || result.quizTitle || "মডেল টেস্ট"}
+            <p className="truncate text-[11px] font-bold text-amber-200">
+              বিষয়: {result.subjectTitle || result.quizTitle || "মডেল টেস্ট"}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 cursor-pointer -400/50 px-3 py-1.5 font-black transition transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+            className="btn btn-xs sm:btn-sm btn-error rounded-full font-black text-white"
           >
             ✕ বন্ধ করুন
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs sm:px-2.5 bg-transparent">
-          <div className="flex items-center gap-2 font-black bg-transparent">
-            <span className=" px-2.5 py-1 ">
-              নম্বর: {result.score} / {result.total}
-            </span>
-          </div>
+        <div className="border-base-300 bg-base-200/75 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs">
+          <span className="badge badge-primary badge-md font-black text-white">
+            নম্বর: {result.score} / {result.total}
+          </span>
 
           {answersList.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1 bg-transparent">
+            <div className="join flex-wrap">
               <button
                 type="button"
                 onClick={() => setFilterTab("all")}
-                className={`cursor-pointer px-2 py-1 text-[11px] font-black transition ${
-                  filterTab === "all"
-                    ? "  border   "
-                    : "  "
-                }`}
+                className={`btn btn-xs join-item font-black ${filterTab === "all" ? "btn-primary text-white" : "btn-ghost"}`}
               >
                 সব ({answersList.length})
               </button>
               <button
                 type="button"
                 onClick={() => setFilterTab("correct")}
-                className={`cursor-pointer px-2 py-1 text-[11px] font-black transition ${
-                  filterTab === "correct"
-                    ? " "
-                    : "  "
-                }`}
+                className={`btn btn-xs join-item font-black ${filterTab === "correct" ? "btn-success text-white" : "btn-ghost"}`}
               >
                 ✓ সঠিক ({correctCount})
               </button>
               <button
                 type="button"
                 onClick={() => setFilterTab("wrong")}
-                className={`cursor-pointer px-2 py-1 text-[11px] font-black transition ${
-                  filterTab === "wrong"
-                    ? "  border   "
-                    : "  "
-                }`}
+                className={`btn btn-xs join-item font-black ${filterTab === "wrong" ? "btn-error text-white" : "btn-ghost"}`}
               >
                 ✕ ভুল ({wrongCount})
               </button>
               <button
                 type="button"
                 onClick={() => setFilterTab("skipped")}
-                className={`cursor-pointer px-2 py-1 text-[11px] font-black transition ${
-                  filterTab === "skipped"
-                    ? " "
-                    : "  "
-                }`}
+                className={`btn btn-xs join-item font-black ${filterTab === "skipped" ? "btn-neutral text-white" : "btn-ghost"}`}
               >
                 — বাদ ({skippedCount})
               </button>
             </div>
           )}
         </div>
-        <div className="flex-1 space-y-1.5 overflow-y-auto p-3 text-left sm:p-2 bg-transparent">
+
+        <div className="bg-base-100 flex-1 space-y-3 overflow-y-auto p-4 text-left">
           {answersList.length === 0 ? (
-            <div className="border border-dashed  py-10 text-center bg-transparent">
-              <p className="text-xs font-bold  sm:text-sm">
-                এই কুইজটির বিস্তারিত উত্তরপত্র সংরক্ষিত নেই (এটি আপডেটের আগের রেকর্ড)।
+            <div className="border-base-300 rounded-2xl border-2 border-dashed py-10 text-center">
+              <p className="text-base-content/70 text-xs font-bold sm:text-sm">
+                এই কুইজটির বিস্তারিত উত্তরপত্র সংরক্ষিত নেই।
               </p>
             </div>
           ) : filteredAnswers.length === 0 ? (
-            <div className="border  py-2 text-center bg-transparent">
-              <p className="text-xs font-bold ">
+            <div className="border-base-300 rounded-2xl border py-6 text-center">
+              <p className="text-base-content/70 text-xs font-bold">
                 এই ক্যাটাগরিতে কোনো প্রশ্ন নেই।
               </p>
             </div>
@@ -152,26 +140,14 @@ export default function AnswerReviewModal({ result, onClose }) {
               return (
                 <div
                   key={originalIndex}
-                  className={`rounded-none border border-l-4 p-3 shadow-2xs sm:p-3.5 ${
-                    item.isCorrect
-                      ? " border-l-emerald-600 "
-                      : isSkipped
-                        ? " border-l-slate-400 "
-                        : " border-l-red-600 "
-                  }`}
+                  className="border-base-200 border-b pb-3"
                 >
-                  <div className="mb-2.5 flex items-start justify-between gap-2 bg-transparent">
-                    <p className="text-xs leading-relaxed font-black  sm:text-sm">
+                  <div className="mb-2 flex items-start justify-between gap-2">
+                    <p className="text-primary text-xs leading-relaxed font-black sm:text-sm">
                       {originalIndex + 1}. <MathText text={item.question} />
                     </p>
                     <span
-                      className={`shrink-0 rounded-none px-2 py-0.5 text-[10px] font-black ${
-                        item.isCorrect
-                          ? " "
-                          : isSkipped
-                            ? " "
-                            : "  border   "
-                      }`}
+                      className={`badge badge-xs shrink-0 font-black ${item.isCorrect ? "badge-success text-white" : isSkipped ? "badge-ghost" : "badge-error text-white"}`}
                     >
                       {item.isCorrect
                         ? "✓ সঠিক"
@@ -181,44 +157,61 @@ export default function AnswerReviewModal({ result, onClose }) {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 bg-transparent">
+                  <ul className="m-0 grid list-none grid-cols-1 gap-x-6 gap-y-1.5 p-0 sm:grid-cols-2">
                     {(item.options || []).map((opt, optIdx) => {
                       const isStudentChoice = pickedOpt === optIdx;
                       const isRightAnswer = rightOpt === optIdx;
-
-                      let badgeStyle =
-                        "  ";
-                      if (isRightAnswer) {
-                        badgeStyle =
-                          "   font-black";
-                      } else if (isStudentChoice && !isRightAnswer) {
-                        badgeStyle =
-                          "   font-bold";
-                      }
+                      const isWrongChoice = isStudentChoice && !isRightAnswer;
+                      const letters = ["ক", "খ", "গ", "ঘ"];
 
                       return (
-                        <div
+                        <li
                           key={optIdx}
-                          className={`flex items-center justify-between gap-1 rounded-none border px-2.5 py-2 text-xs ${badgeStyle}`}
+                          style={{
+                            backgroundColor: isRightAnswer
+                              ? "#dcfce7"
+                              : isWrongChoice
+                                ? "#fee2e2"
+                                : "transparent",
+                          }}
+                          className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs font-bold sm:text-sm ${
+                            isRightAnswer
+                              ? "text-emerald-900"
+                              : isWrongChoice
+                                ? "text-red-900"
+                                : "text-primary"
+                          }`}
                         >
-                          <span>
-                            {["ক", "খ", "গ", "ঘ"][optIdx]}.{" "}
-                            <MathText text={opt} />
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span
+                              className={`badge badge-sm aspect-square shrink-0 rounded-full p-0 font-black ${
+                                isRightAnswer
+                                  ? "badge-success text-white"
+                                  : isWrongChoice
+                                    ? "badge-error text-white"
+                                    : "badge-outline badge-primary"
+                              }`}
+                            >
+                              {letters[optIdx] || optIdx + 1}
+                            </span>
+                            <span className="leading-snug">
+                              <MathText text={opt} />
+                            </span>
                           </span>
                           {isRightAnswer && (
-                            <span className="shrink-0  px-1.5 py-0.5 text-[9px] font-black ">
-                              সঠিক
+                            <span className="shrink-0 text-xs font-black text-emerald-800">
+                              ✓ সঠিক
                             </span>
                           )}
-                          {isStudentChoice && !isRightAnswer && (
-                            <span className="shrink-0  px-1.5 py-0.5 text-[9px] font-black ">
-                              আপনার উত্তর
+                          {isWrongChoice && (
+                            <span className="shrink-0 text-xs font-black text-red-800">
+                              ✕ ভুল
                             </span>
                           )}
-                        </div>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 </div>
               );
             })

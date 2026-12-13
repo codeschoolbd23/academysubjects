@@ -22,72 +22,51 @@ const APPS_SCRIPT_URL = atob(
 const CLASS_OPTIONS = [
   {
     value: "all",
-    label:
-      "সকল শ্রেণি / জব / অ্যাডমিশন (All)",
+    label: "সকল শ্রেণি / জব / অ্যাডমিশন (All)",
   },
   {
     value: "ষষ্ঠ শ্রেণি",
     label: "ষষ্ঠ শ্রেণি",
   },
   {
-    value:
-      "সপ্তম শ্রেণি",
-    label:
-      "সপ্তম শ্রেণি",
+    value: "সপ্তম শ্রেণি",
+    label: "সপ্তম শ্রেণি",
   },
   {
-    value:
-      "অষ্টম শ্রেণি",
-    label:
-      "অষ্টম শ্রেণি",
+    value: "অষ্টম শ্রেণি",
+    label: "অষ্টম শ্রেণি",
   },
   {
-    value:
-      "নবম-দশম (সকল বিভাগ)",
-    label:
-      "নবম-দশম (সকল বিভাগ)",
+    value: "নবম-দশম (সকল বিভাগ)",
+    label: "নবম-দশম (সকল বিভাগ)",
   },
   {
-    value:
-      "নবম-দশম (বিজ্ঞান)",
-    label:
-      "নবম-দশম (বিজ্ঞান)",
+    value: "নবম-দশম (বিজ্ঞান)",
+    label: "নবম-দশম (বিজ্ঞান)",
   },
   {
-    value:
-      "নবম-দশম (মানবিক)",
-    label:
-      "নবম-দশম (মানবিক)",
+    value: "নবম-দশম (মানবিক)",
+    label: "নবম-দশম (মানবিক)",
   },
   {
-    value:
-      "নবম-দশম (ব্যবসায় শিক্ষা)",
-    label:
-      "নবম-দশম (ব্যবসায় শিক্ষা)",
+    value: "নবম-দশম (ব্যবসায় শিক্ষা)",
+    label: "নবম-দশম (ব্যবসায় শিক্ষা)",
   },
   {
-    value:
-      "একাদশ-দ্বাদশ (সকল বিভাগ)",
-    label:
-      "একাদশ-দ্বাদশ (সকল বিভাগ)",
+    value: "একাদশ-দ্বাদশ (সকল বিভাগ)",
+    label: "একাদশ-দ্বাদশ (সকল বিভাগ)",
   },
   {
-    value:
-      "একাদশ-দ্বাদশ (বিজ্ঞান)",
-    label:
-      "একাদশ-দ্বাদশ (বিজ্ঞান)",
+    value: "একাদশ-দ্বাদশ (বিজ্ঞান)",
+    label: "একাদশ-দ্বাদশ (বিজ্ঞান)",
   },
   {
-    value:
-      "একাদশ-দ্বাদশ (মানবিক)",
-    label:
-      "একাদশ-দ্বাদশ (মানবিক)",
+    value: "একাদশ-দ্বাদশ (মানবিক)",
+    label: "একাদশ-দ্বাদশ (মানবিক)",
   },
   {
-    value:
-      "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)",
-    label:
-      "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)",
+    value: "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)",
+    label: "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)",
   },
   {
     value: "Job - All",
@@ -103,18 +82,15 @@ const CLASS_OPTIONS = [
   },
   {
     value: "Job - NTRCA",
-    label:
-      "Job - এনটিআরসিএ (NTRCA)",
+    label: "Job - এনটিআরসিএ (NTRCA)",
   },
   {
     value: "Job - Primary",
-    label:
-      "Job - প্রাইমারি (Primary)",
+    label: "Job - প্রাইমারি (Primary)",
   },
   {
     value: "Admission - All",
-    label:
-      "Admission - সকল ভর্তি পরীক্ষা (All Admission)",
+    label: "Admission - সকল ভর্তি পরীক্ষা (All Admission)",
   },
   {
     value: "medical",
@@ -122,28 +98,23 @@ const CLASS_OPTIONS = [
   },
   {
     value: "engineering",
-    label:
-      "⚙️ ইঞ্জিনিয়ারিং (BUET/CKRUET)",
+    label: "⚙️ ইঞ্জিনিয়ারিং (BUET/CKRUET)",
   },
   {
     value: "unit_a",
-    label:
-      "🏛️ ঢাকা বিশ্ববিদ্যালয় (ক ইউনিট / বিজ্ঞান)",
+    label: "🏛️ ঢাকা বিশ্ববিদ্যালয় (ক ইউনিট / বিজ্ঞান)",
   },
   {
     value: "gst_a",
-    label:
-      "🎓 GST গুচ্ছ (ক ইউনিট / বিজ্ঞান)",
+    label: "🎓 GST গুচ্ছ (ক ইউনিট / বিজ্ঞান)",
   },
   {
     value: "unit_b",
-    label:
-      "📖 বিশ্ববিদ্যালয় (খ ইউনিট / মানবিক)",
+    label: "📖 বিশ্ববিদ্যালয় (খ ইউনিট / মানবিক)",
   },
   {
     value: "unit_c",
-    label:
-      "📊 বিশ্ববিদ্যালয় (গ ইউনিট / ব্যবসায়)",
+    label: "📊 বিশ্ববিদ্যালয় (গ ইউনিট / ব্যবসায়)",
   },
 ];
 
@@ -202,9 +173,7 @@ export default function AdminAnimatedVideosPage() {
   const [importingFolder, setImportingFolder] = useState(false);
   const [savingSingle, setSavingSingle] = useState(false);
 
-  const [targetClass, setTargetClass] = useState(
-    "একাদশ-দ্বাদশ (সকল বিভাগ)",
-  );
+  const [targetClass, setTargetClass] = useState("একাদশ-দ্বাদশ (সকল বিভাগ)");
   const [dbSubjects, setDbSubjects] = useState([]);
   const [dbChapters, setDbChapters] = useState([]);
   const [subject, setSubject] = useState("");
@@ -378,31 +347,31 @@ export default function AdminAnimatedVideosPage() {
       : videos.filter((v) => (v.targetClass || "all") === filterCls);
 
   return (
-    <div className="min-h-screen pb-12 bg-transparent">
-      <div className="w-full mt-2"><AdminBannerSlider /></div>
-        <AdminHeaderBar CLASS_OPTIONS={CLASS_OPTIONS} />
+    <div className="min-h-screen bg-transparent pb-12">
+      <div className="mt-2 w-full">
+        <AdminBannerSlider />
+      </div>
+      <AdminHeaderBar CLASS_OPTIONS={CLASS_OPTIONS} />
 
-      <main className="max-w-full w-full space-y-2 m-0 p-0.5 pt-[60px] bg-transparent">
-        <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-none border-2 -4 border-l-8 -[#000080] border-l-red-600 bg-gradient- px-2.5 py-2 shadow-xs bg-transparent">
-          <div className="flex items-center gap-1.5.5 text-left bg-transparent">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border-2   text-xl  shadow-2xs bg-transparent">
+      <main className="m-0 w-full max-w-full space-y-2 bg-transparent p-0.5 pt-[60px]">
+        <div className="-4 -[#000080] bg-gradient- flex flex-wrap items-center justify-between gap-1.5 rounded-none border-2 border-l-8 border-l-red-600 bg-transparent px-2.5 py-2 shadow-xs">
+          <div className="gap-1.5.5 flex items-center bg-transparent text-left">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none border-2 bg-transparent text-xl shadow-2xs">
               {"🎥"}
             </div>
             <div>
               <div className="flex items-center gap-2 bg-transparent">
-                <span className=" px-2 py-0.5 text-[10px] font-black tracking-wider  uppercase">
+                <span className="px-2 py-0.5 text-[10px] font-black tracking-wider uppercase">
                   VIDEO STUDIO
                 </span>
-                <span className=" px-2 py-0.5 text-[10px] font-black  uppercase">
+                <span className="px-2 py-0.5 text-[10px] font-black uppercase">
                   DRIVE SYNC
                 </span>
               </div>
-              <div className="mt-1 text-base font-black tracking-tight  sm:text-lg bg-transparent">
-                {
-                  "অ্যানিমেটেড ভিডিও ম্যানেজমেন্ট"
-                }
+              <div className="mt-1 bg-transparent text-base font-black tracking-tight sm:text-lg">
+                {"অ্যানিমেটেড ভিডিও ম্যানেজমেন্ট"}
               </div>
-              <div className="text-xs font-bold  bg-transparent">
+              <div className="bg-transparent text-xs font-bold">
                 {
                   "শ্রেণি, বিষয় ও অধ্যায় নির্বাচন করে Google Drive ফোল্ডার বা ভিডিও যুক্ত করুন"
                 }
@@ -410,22 +379,20 @@ export default function AdminAnimatedVideosPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 border-l-2  pl-4 bg-transparent">
-            <div className="text-right bg-transparent">
-              <span className="block text-[10px] font-black tracking-wider  uppercase">
+          <div className="flex items-center gap-1.5 border-l-2 bg-transparent pl-4">
+            <div className="bg-transparent text-right">
+              <span className="block text-[10px] font-black tracking-wider uppercase">
                 {"মোট ভিডিও"}
               </span>
-              <span className="text-2xl font-black ">
-                {videos.length}
-              </span>
+              <span className="text-2xl font-black">{videos.length}</span>
             </div>
           </div>
         </div>
 
-        <div className="rounded-none border-2 -orange-500 p-2 shadow-xs sm:p-2 bg-transparent">
-          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3 bg-transparent">
+        <div className="-orange-500 rounded-none border-2 bg-transparent p-2 shadow-xs sm:p-2">
+          <div className="grid grid-cols-1 gap-1.5 bg-transparent sm:grid-cols-3">
             <div>
-              <label className="mb-1.5 block text-left text-xs font-black tracking-wide ">
+              <label className="mb-1.5 block text-left text-xs font-black tracking-wide">
                 {"শ্রেণি / জব / অ্যাডমিশন *"}
               </label>
               <select
@@ -436,7 +403,7 @@ export default function AdminAnimatedVideosPage() {
                   setSubject("");
                   setChapter("");
                 }}
-                className="w-full rounded-none border-2   px-3 py-2 text-xs font-black "
+                className="w-full rounded-none border-2 px-3 py-2 text-xs font-black"
               >
                 {CLASS_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -446,10 +413,8 @@ export default function AdminAnimatedVideosPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-left text-xs font-black tracking-wide ">
-                {
-                  "বিষয় নির্বাচন (Subject) *"
-                }
+              <label className="mb-1.5 block text-left text-xs font-black tracking-wide">
+                {"বিষয় নির্বাচন (Subject) *"}
               </label>
               <select
                 value={subject}
@@ -457,13 +422,9 @@ export default function AdminAnimatedVideosPage() {
                   setSubject(e.target.value);
                   setChapter("");
                 }}
-                className="w-full rounded-none border-2   px-3 py-2 text-xs font-black "
+                className="w-full rounded-none border-2 px-3 py-2 text-xs font-black"
               >
-                <option value="">
-                  {
-                    "-- বিষয় সিলেক্ট করুন --"
-                  }
-                </option>
+                <option value="">{"-- বিষয় সিলেক্ট করুন --"}</option>
                 {matchedSubjects.map((s, idx) => {
                   const t = s.title || s.name;
                   return (
@@ -472,11 +433,7 @@ export default function AdminAnimatedVideosPage() {
                     </option>
                   );
                 })}
-                <option value="__custom__">
-                  {
-                    "+ নতুন বিষয় লিখুন..."
-                  }
-                </option>
+                <option value="__custom__">{"+ নতুন বিষয় লিখুন..."}</option>
               </select>
               {subject === "__custom__" && (
                 <input
@@ -484,22 +441,20 @@ export default function AdminAnimatedVideosPage() {
                   placeholder="বিষয়ের নাম লিখুন..."
                   value={customSubject}
                   onChange={(e) => setCustomSubject(e.target.value)}
-                  className="mt-2 w-full rounded-none border  px-3 py-1.5 text-xs font-bold"
+                  className="mt-2 w-full rounded-none border px-3 py-1.5 text-xs font-bold"
                 />
               )}
             </div>
 
             <div>
-              <label className="mb-1.5 block text-left text-xs font-black tracking-wide ">
-                {
-                  "অধ্যায় নির্বাচন (Chapter) *"
-                }
+              <label className="mb-1.5 block text-left text-xs font-black tracking-wide">
+                {"অধ্যায় নির্বাচন (Chapter) *"}
               </label>
               <select
                 value={chapter}
                 disabled={!subject}
                 onChange={(e) => setChapter(e.target.value)}
-                className="w-full rounded-none border-2   px-3 py-2 text-xs font-black  disabled: disabled:"
+                className="disabled: disabled: w-full rounded-none border-2 px-3 py-2 text-xs font-black"
               >
                 <option value="">
                   {subject
@@ -511,11 +466,7 @@ export default function AdminAnimatedVideosPage() {
                     {ch}
                   </option>
                 ))}
-                <option value="__custom__">
-                  {
-                    "+ নতুন অধ্যায় লিখুন..."
-                  }
-                </option>
+                <option value="__custom__">{"+ নতুন অধ্যায় লিখুন..."}</option>
               </select>
               {chapter === "__custom__" && (
                 <input
@@ -523,23 +474,23 @@ export default function AdminAnimatedVideosPage() {
                   placeholder="অধ্যায়ের নাম লিখুন..."
                   value={customChapter}
                   onChange={(e) => setCustomChapter(e.target.value)}
-                  className="mt-2 w-full rounded-none border  px-3 py-1.5 text-xs font-bold"
+                  className="mt-2 w-full rounded-none border px-3 py-1.5 text-xs font-bold"
                 />
               )}
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 bg-transparent">
+        <div className="grid grid-cols-1 gap-2 bg-transparent md:grid-cols-2">
           <form
             onSubmit={handleFolderImport}
-            className="space-y-1.5 rounded-none border-2 -[#000080]  p-2 shadow-xs"
+            className="-[#000080] space-y-1.5 rounded-none border-2 p-2 shadow-xs"
           >
-            <h2 className="text-left text-sm font-black tracking-wide  uppercase">
+            <h2 className="text-left text-sm font-black tracking-wide uppercase">
               {"📂 Google Drive ফোল্ডার থেকে সব ভিডিও ইম্পোর্ট"}
             </h2>
             <div>
-              <label className="mb-1 block text-[11px] font-bold ">
+              <label className="mb-1 block text-[11px] font-bold">
                 {"Google Drive ফোল্ডার লিংক:"}
               </label>
               <input
@@ -548,13 +499,13 @@ export default function AdminAnimatedVideosPage() {
                 value={folderUrl}
                 onChange={(e) => setFolderUrl(e.target.value)}
                 required
-                className="w-full rounded-none border  px-3 py-2 text-xs font-bold placeholder:font-normal placeholder:"
+                className="placeholder: w-full rounded-none border px-3 py-2 text-xs font-bold placeholder:font-normal"
               />
             </div>
             <button
               type="submit"
               disabled={importingFolder}
-              className="w-full cursor-pointer  py-2.5 font-black transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+              className="! w-full cursor-pointer rounded-xl border-0 !bg-transparent py-2.5 text-xs font-black shadow-xs transition-all duration-200"
             >
               {importingFolder ? "Importing..." : "+ ফোল্ডারের সব ভিডিও যুক্ত করুন"}
             </button>
@@ -562,14 +513,14 @@ export default function AdminAnimatedVideosPage() {
 
           <form
             onSubmit={handleSingleAdd}
-            className="space-y-1.5 rounded-none border-2 -red-600  p-2 shadow-xs"
+            className="-red-600 space-y-1.5 rounded-none border-2 p-2 shadow-xs"
           >
-            <h2 className="text-sm font-black ">
+            <h2 className="text-sm font-black">
               {"🎬 একক (Single) ভিডিও যুক্ত করুন"}
             </h2>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 bg-transparent">
+            <div className="grid grid-cols-1 gap-2.5 bg-transparent sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[11px] font-bold ">
+                <label className="mb-1 block text-[11px] font-bold">
                   {"ভিডিও শিরোনাম (Title):"}
                 </label>
                 <input
@@ -578,11 +529,11 @@ export default function AdminAnimatedVideosPage() {
                   value={singleTitle}
                   onChange={(e) => setSingleTitle(e.target.value)}
                   required
-                  className="w-full rounded-none border  px-3 py-2 text-xs font-bold placeholder:font-normal placeholder:"
+                  className="placeholder: w-full rounded-none border px-3 py-2 text-xs font-bold placeholder:font-normal"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold ">
+                <label className="mb-1 block text-[11px] font-bold">
                   {"Google Drive ভিডিও লিংক:"}
                 </label>
                 <input
@@ -591,23 +542,23 @@ export default function AdminAnimatedVideosPage() {
                   value={singleUrl}
                   onChange={(e) => setSingleUrl(e.target.value)}
                   required
-                  className="w-full rounded-none border  px-3 py-2 text-xs font-bold placeholder:font-normal placeholder:"
+                  className="placeholder: w-full rounded-none border px-3 py-2 text-xs font-bold placeholder:font-normal"
                 />
               </div>
             </div>
             <button
               type="submit"
               disabled={savingSingle}
-              className="w-full cursor-pointer py-2.5 font-black transition-all duration-200 !    shadow-xs border-0 !bg-transparent     rounded-xl text-xs"
+              className="! w-full cursor-pointer rounded-xl border-0 !bg-transparent py-2.5 text-xs font-black shadow-xs transition-all duration-200"
             >
               {savingSingle ? "Saving..." : "✓ ভিডিও সেভ করুন"}
             </button>
           </form>
         </div>
 
-        <div className="rounded-none border-2 -orange-500 p-2 shadow-xs bg-transparent">
+        <div className="-orange-500 rounded-none border-2 bg-transparent p-2 shadow-xs">
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 bg-transparent">
-            <h3 className="text-left text-sm font-black tracking-wide  uppercase">
+            <h3 className="text-left text-sm font-black tracking-wide uppercase">
               {"আপলোড করা ভিডিও তালিকা ("}
               {shownVideos.length}
               {")"}
@@ -615,7 +566,7 @@ export default function AdminAnimatedVideosPage() {
             <select
               value={filterCls}
               onChange={(e) => setFilterCls(e.target.value)}
-              className="rounded-none border  px-2.5 py-1.5 text-xs font-bold "
+              className="rounded-none border px-2.5 py-1.5 text-xs font-bold"
             >
               {CLASS_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -625,35 +576,33 @@ export default function AdminAnimatedVideosPage() {
             </select>
           </div>
           {loading ? (
-            <p className="text-xs font-bold ">Loading...</p>
+            <p className="text-xs font-bold">Loading...</p>
           ) : shownVideos.length === 0 ? (
-            <p className="py-2 text-center text-xs font-bold ">
+            <p className="py-2 text-center text-xs font-bold">
               {"এই শ্রেণিতে এখনো কোনো ভিডিও যুক্ত করা হয়নি।"}
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3 bg-transparent">
+            <div className="grid grid-cols-1 gap-1.5 bg-transparent sm:grid-cols-3">
               {shownVideos.map((v) => (
                 <div
                   key={v.id}
-                  className="rounded-none border-2  p-3  bg-transparent"
+                  className="rounded-none border-2 bg-transparent p-3"
                 >
                   <div className="flex items-center justify-between gap-1 bg-transparent">
-                    <span className="rounded  px-2 py-0.5 text-[10px] font-black ">
+                    <span className="rounded px-2 py-0.5 text-[10px] font-black">
                       {v.targetClass || "all"}
                     </span>
                     <button
                       onClick={() => handleDelete(v.id)}
-                      className="cursor-pointer rounded  px-2 py-0.5 text-[10px] font-bold    delete-btn-red"
+                      className="delete-btn-red cursor-pointer rounded px-2 py-0.5 text-[10px] font-bold"
                     >
                       Delete
                     </button>
                   </div>
-                  <p className="mt-1.5 text-[11px] font-bold ">
+                  <p className="mt-1.5 text-[11px] font-bold">
                     {v.subject} {"•"} {v.chapter}
                   </p>
-                  <p className="mt-1 text-xs font-black ">
-                    {v.title}
-                  </p>
+                  <p className="mt-1 text-xs font-black">{v.title}</p>
                 </div>
               ))}
             </div>

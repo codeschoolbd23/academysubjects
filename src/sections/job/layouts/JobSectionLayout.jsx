@@ -6,17 +6,35 @@ import { JOB_SECTORS } from "../../../core/platformCatalog";
 export default function JobSectionLayout() {
   const navigate = useNavigate();
   const { loading, permissions, isAdmin } = useMultiSectionAccess();
-  // STRICT_ACCESS_GUARD
+
   if (!loading && !isAdmin && !permissions.job) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-4 text-center">
-        <div className="max-w-md rounded-2xl p-6 space-y-3">
-          <div className="text-3xl">🔒</div>
-          <h2 className="text-lg font-black">এই সেকশনে অ্যাক্সেস অনুমোদিত নয়</h2>
-          <p className="text-xs">অ্যাডমিন পারমিশন না দিলে এই সেকশনে প্রবেশ করা যাবে না।</p>
-          <div className="flex justify-center gap-2 pt-2">
-            <button type="button" onClick={() => navigate("/portal")}>হোমে ফিরুন</button>
-            <button type="button" onClick={() => navigate("/profile/payment?section=job")}>🛒 ????? Buy ????</button>
+      <div className="bg-base-200/60 flex min-h-screen flex-col items-center justify-center p-4 text-center font-sans">
+        <div className="card border-primary/20 bg-base-100 max-w-md space-y-3 rounded-3xl border p-6 shadow-xl">
+          <div className="bg-error/10 mx-auto flex h-14 w-14 items-center justify-center rounded-2xl text-3xl">
+            🔒
+          </div>
+          <h2 className="text-primary text-lg font-black">
+            এই সেকশনে অ্যাক্সেস অনুমোদিত নয়
+          </h2>
+          <p className="text-base-content/75 text-xs font-semibold">
+            অ্যাডমিন পারমিশন না দিলে এই সেকশনে প্রবেশ করা যাবে না।
+          </p>
+          <div className="flex flex-wrap justify-center gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => navigate("/portal")}
+              className="btn btn-sm btn-outline btn-primary rounded-full font-black"
+            >
+              হোমে ফিরুন
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/profile/payment?section=job")}
+              className="btn btn-sm btn-primary rounded-full font-black text-white shadow-sm"
+            >
+              🛒 কোর্স Buy করুন
+            </button>
           </div>
         </div>
       </div>
@@ -32,31 +50,85 @@ export default function JobSectionLayout() {
       permissions={permissions}
       isAdmin={isAdmin}
     >
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3">
-          <span className="text-xs font-bold">🎁 ফ্রি ফিচার: চলমান নিয়োগ বিজ্ঞপ্তি সবার জন্য উন্মুক্ত</span>
-          <div className="flex gap-2">
-            <button type="button" onClick={() => navigate("/job/circulars")}>📢 ????? ?????????</button>
-            <button type="button" onClick={() => navigate("/job")}>?? ???? ?????</button>
+      <div className="space-y-4 text-left">
+        <div className="card flex-row flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400/50 bg-amber-50/70 p-3.5 shadow-2xs">
+          <span className="text-primary text-xs font-black sm:text-sm">
+            🎁 ফ্রি ফিচার: চলমান নিয়োগ বিজ্ঞপ্তি সবার জন্য উন্মুক্ত
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => navigate("/job/circulars")}
+              className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
+            >
+              📢 নিয়োগ বিজ্ঞপ্তি
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/job")}
+              className="btn btn-xs sm:btn-sm btn-primary rounded-full font-black text-white"
+            >
+              💼 জব পোর্টাল
+            </button>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {JOB_SECTORS.map((sec) => {
-            const unlocked = isAdmin || permissions.allowedJobSectors.includes(sec.id);
+            const unlocked =
+              isAdmin || permissions.allowedJobSectors.includes(sec.id);
             return (
-              <div key={sec.id} className="rounded-2xl p-4 shadow-xs flex flex-col justify-between space-y-3">
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase">{sec.id}</span>
-                    <span className="text-sm font-black">{unlocked ? "✅ Enrolled" : `৳${sec.price}`}</span>
+              <div
+                key={sec.id}
+                className="card border-primary/15 bg-base-100 flex flex-col justify-between space-y-4 overflow-hidden rounded-3xl border p-5 shadow-md"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="badge badge-primary badge-outline badge-sm font-black uppercase">
+                      {sec.id}
+                    </span>
+                    <span
+                      className={`badge badge-md font-black ${
+                        unlocked
+                          ? "badge-success text-white"
+                          : "badge-warning text-neutral"
+                      }`}
+                    >
+                      {unlocked ? "✅ Enrolled" : `৳${sec.price}`}
+                    </span>
                   </div>
-                  <h3 className="text-base font-black">{sec.title}</h3>
-                  <p className="text-xs">{sec.desc}</p>
+                  <h3 className="text-primary text-base font-black sm:text-lg">
+                    {sec.title}
+                  </h3>
+                  <p className="text-base-content/75 text-xs leading-relaxed font-semibold">
+                    {sec.desc}
+                  </p>
                 </div>
+
                 {unlocked ? (
-                  <button type="button" onClick={() => navigate("/job")} className="w-full">▶ ???? ????? ???? ????</button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/job")}
+                    className="btn btn-sm btn-success w-full rounded-full font-black text-white shadow-xs"
+                  >
+                    ▶ জব প্রস্তুতি শুরু করুন
+                  </button>
                 ) : (
-                  <button type="button" onClick={() => navigate(`/profile/payment?section=job&item=${sec.id}&price=${sec.price}`)} className="w-full">🛒 ????? Buy ???? (৳{sec.price})</button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(
+                        `/profile/payment?section=job&item=${sec.id}&price=${sec.price}`,
+                      )
+                    }
+                    style={{
+                      background:
+                        "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                    }}
+                    className="btn btn-sm w-full rounded-full border-amber-400/70 font-black text-white shadow-sm"
+                  >
+                    🛒 কোর্স Buy করুন (৳${sec.price})
+                  </button>
                 )}
               </div>
             );

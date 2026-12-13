@@ -2,53 +2,132 @@ import { useState, useEffect } from "react";
 import {
   collection,
   onSnapshot,
-  query,
-  orderBy,
   doc,
   updateDoc,
   deleteDoc,
-  arrayUnion,
+  getDoc,
+  getDocs,
+  setDoc,
   serverTimestamp,
 } from "firebase/firestore";
 import { db } from "../../firebase";
 
+function buildKeywordsForRequest(req) {
+  const raw =
+    `${req.courseId || ""} ${req.courseTitle || ""} ${req.studentClass || ""}`.toLowerCase();
+  const kws = new Set();
+
+  if (req.courseId) kws.add(String(req.courseId).toLowerCase().trim());
+  if (req.courseTitle) kws.add(String(req.courseTitle).toLowerCase().trim());
+
+  if (/ষষ্ঠ|class\s*6|\b6\b/.test(raw))
+    ["ষষ্ঠ", "class 6", "six"].forEach((k) => kws.add(k));
+  if (/সপ্তম|class\s*7|\b7\b/.test(raw))
+    ["সপ্তম", "class 7", "seven"].forEach((k) => kws.add(k));
+  if (/অষ্টম|class\s*8|\b8\b|jsc/.test(raw))
+    ["অষ্টম", "class 8", "eight", "jsc"].forEach((k) => kws.add(k));
+  if (/নবম|দশম|ssc|class\s*9|class\s*10/.test(raw))
+    ["নবম", "দশম", "ssc", "class 9", "class 10"].forEach((k) => kws.add(k));
+  if (/একাদশ|দ্বাদশ|hsc|class\s*11|class\s*12|xi|xii/.test(raw)) {
+    ["একাদশ", "দ্বাদশ", "hsc", "class 11", "class 12", "xi", "xii"].forEach(
+      (k) => kws.add(k),
+    );
+  }
+
+  if (/medical|মেডিকেল/.test(raw))
+    ["medical", "মেডিকেল", "admission"].forEach((k) => kws.add(k));
+  if (/engineering|ইঞ্জিনিয়ারিং/.test(raw))
+    ["engineering", "ইঞ্জিনিয়ারিং", "admission"].forEach((k) => kws.add(k));
+  if (/university|বিশ্ববিদ্যালয়|gst/.test(raw))
+    ["university", "বিশ্ববিদ্যালয়", "gst", "admission"].forEach((k) =>
+      kws.add(k),
+    );
+
+  if (/bcs|বিসিএস/.test(raw))
+    ["bcs", "বিসিএস", "job", "চাকরি"].forEach((k) => kws.add(k));
+  if (/bank|ব্যাংক/.test(raw))
+    ["bank", "ব্যাংক", "job", "চাকরি"].forEach((k) => kws.add(k));
+  if (/ntrca|নিবন্ধন/.test(raw))
+    ["ntrca", "নিবন্ধন", "job", "চাকরি"].forEach((k) => kws.add(k));
+  if (/primary|প্রাইমারি/.test(raw))
+    ["primary", "প্রাইমারি", "job", "চাকরি"].forEach((k) => kws.add(k));
+
+  return Array.from(kws).filter((k) => k.length > 1);
+}
+
+function matchSubjectsForCourse(allSubjects, req) {
+  const keywords = buildKeywordsForRequest(req);
+  const rawReq = `${req.courseId || ""} ${req.courseTitle || ""}`.toLowerCase();
+
+  const wantScience = /বিজ্ঞান|science/.test(rawReq);
+  const wantHumanities = /মানবিক|humanities|arts/.test(rawReq);
+  const wantBusiness = /ব্যবসা|business|commerce/.test(rawReq);
+  const hasGroupFilter = wantScience || wantHumanities || wantBusiness;
+
+  const strictMatched = allSubjects.filter((sub) => {
+    const targetStr = (
+      Array.isArray(sub.targetClasses)
+        ? sub.targetClasses.join(" ")
+        : String(sub.targetClass || "")
+    ).toLowerCase();
+
+    if (targetStr.includes("all")) return true;
+
+    const levelMatched = keywords.some((kw) => targetStr.includes(kw));
+    if (!levelMatched) return false;
+
+    if (hasGroupFilter) {
+      const subHasGroup =
+        /বিজ্ঞান|science|মানবিক|humanities|ব্যবসা|business|সব বিভাগ/.test(
+          targetStr,
+        );
+      if (!subHasGroup || targetStr.includes("সব বিভাগ")) return true;
+      if (wantScience && /বিজ্ঞান|science/.test(targetStr)) return true;
+      if (wantHumanities && /মানবিক|humanities/.test(targetStr)) return true;
+      if (wantBusiness && /ব্যবসা|business/.test(targetStr)) return true;
+      return false;
+    }
+
+    return true;
+  });
+
+  if (strictMatched.length > 0) return strictMatched;
+
+  return allSubjects.filter((sub) => {
+    const targetStr = (
+      Array.isArray(sub.targetClasses)
+        ? sub.targetClasses.join(" ")
+        : String(sub.targetClass || "")
+    ).toLowerCase();
+    return (
+      targetStr.includes("all") || keywords.some((kw) => targetStr.includes(kw))
+    );
+  });
+}
+
 export default function AdminPaymentsTab() {
   const [requests, setRequests] = useState([]);
   const [filterStatus, setFilterStatus] = useState("all");
-  const [loading, setLoading] = useState(true);
-  const [processingId, setProcessingId] = useState(null);
+  const [processingId, setProcessingId] = useState("");
 
   useEffect(() => {
-    const q = query(
-      collection(db, "paymentRequests"),
-      orderBy("createdAt", "desc"),
-    );
-
-    const unsub = onSnapshot(
-      q,
-      (snap) => {
-        setRequests(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-        setLoading(false);
-      },
-      (err) => {
-        console.error("Payment requests sync error:", err);
-        setLoading(false);
-      },
-    );
-
+    const unsub = onSnapshot(collection(db, "paymentRequests"), (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      list.sort(
+        (a, b) =>
+          (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0),
+      );
+      setRequests(list);
+    });
     return () => unsub();
   }, []);
 
-  // পেমেন্ট অনুমোদন (Approve) ও শিক্ষার্থীর প্রিমিয়াম অ্যাক্সেস অটো-আনলক
-  const handleApprove = async (req) => {
-    if (
-      !window.confirm(
-        `আপনি কি "${req.studentName}"-এর ৳${req.amount} (${req.trxId}) পেমেন্টটি অনুমোদন করতে চান?`,
-      )
-    ) {
-      return;
-    }
+  const handleGrantCourseAndSubjects = async (req, isResync = false) => {
+    const confirmText = isResync
+      ? `${req.studentName}-এর "${req.courseTitle}" কোর্সের সকল বিষয়ের পারমিশন ও অ্যাক্সেস পুনরায় সিঙ্ক করতে চান?`
+      : `আপনি কি ${req.studentName}-এর "${req.courseTitle}" (৳${req.amount}) পেমেন্ট Approve করে কোর্স, সব বিষয়ের পারমিশন ও প্রিমিয়াম অ্যাক্সেস চালু করতে চান?`;
 
+    if (!window.confirm(confirmText)) return;
     setProcessingId(req.id);
     try {
       await updateDoc(doc(db, "paymentRequests", req.id), {
@@ -56,257 +135,298 @@ export default function AdminPaymentsTab() {
         approvedAt: serverTimestamp(),
       });
 
-      if (req.userId) {
-        const userUpdatePayload = {
-          isApproved: true,
-          isPremium: true,
-          lastPaymentTrxId: req.trxId || "",
-          premiumActivatedAt: serverTimestamp(),
-        };
-
-        if (Array.isArray(req.subjectIds) && req.subjectIds.length > 0) {
-          userUpdatePayload.allowedSubjects = arrayUnion(...req.subjectIds);
-        }
-
-        await updateDoc(doc(db, "users", req.userId), userUpdatePayload);
+      let targetUserId = req.userId || "";
+      if (!targetUserId && req.userEmail) {
+        const usersSnap = await getDocs(collection(db, "users"));
+        const foundUser = usersSnap.docs.find(
+          (d) =>
+            String(d.data()?.email || "").toLowerCase() ===
+            String(req.userEmail).toLowerCase(),
+        );
+        if (foundUser) targetUserId = foundUser.id;
       }
 
-      alert("পেমেন্ট অনুমোদিত হয়েছে এবং শিক্ষার্থীর প্রিমিয়াম অ্যাক্সেস চালু হয়েছে!");
+      if (targetUserId) {
+        const userRef = doc(db, "users", targetUserId);
+        const userSnap = await getDoc(userRef);
+        const uData = userSnap.exists() ? userSnap.data() : {};
+
+        const subsSnap = await getDocs(collection(db, "subjects"));
+        const allSubjects = subsSnap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        }));
+        const matchedSubs = matchSubjectsForCourse(allSubjects, req);
+
+        const existingAllowed = Array.isArray(uData.allowedSubjects)
+          ? uData.allowedSubjects
+          : [];
+        const explicitIds = Array.isArray(req.subjectIds) ? req.subjectIds : [];
+        const mergedSubjects = Array.from(
+          new Set([
+            ...existingAllowed,
+            ...explicitIds,
+            ...matchedSubs.map((s) => s.id),
+          ]),
+        );
+
+        const subjectPermMap = { ...(uData.subjectPermissions || {}) };
+        mergedSubjects.forEach((sid) => {
+          subjectPermMap[sid] = true;
+        });
+
+        const existingCourses = Array.isArray(uData.enrolledCourses)
+          ? uData.enrolledCourses
+          : [];
+        const updatedCourses = Array.from(
+          new Set([...existingCourses, req.courseTitle].filter(Boolean)),
+        );
+
+        const prevSec = uData.sectionPermissions || {};
+        const nextSec = { ...prevSec };
+        const rawTitle = String(req.courseTitle || "").toLowerCase();
+        const cat = String(req.courseCategory || "").toLowerCase();
+        const cid = String(req.courseId || "").toLowerCase();
+
+        if (
+          cat === "admission" ||
+          /admission|ভর্তি|medical|engineering|university/.test(rawTitle)
+        ) {
+          nextSec.admission = true;
+          const tracks = Array.isArray(prevSec.allowedAdmissionTracks)
+            ? prevSec.allowedAdmissionTracks
+            : [];
+          const detectedTrack = rawTitle.includes("medical")
+            ? "medical"
+            : rawTitle.includes("engineering")
+              ? "engineering"
+              : "university";
+          nextSec.allowedAdmissionTracks = Array.from(
+            new Set([...tracks, cid || detectedTrack]),
+          );
+        } else if (
+          cat === "job" ||
+          /bcs|bank|ntrca|primary|বিসিএস|ব্যাংক|প্রাইমারি/.test(rawTitle)
+        ) {
+          nextSec.job = true;
+          const sectors = Array.isArray(prevSec.allowedJobSectors)
+            ? prevSec.allowedJobSectors
+            : [];
+          const detectedSector = rawTitle.includes("bank")
+            ? "bank"
+            : rawTitle.includes("ntrca")
+              ? "ntrca"
+              : rawTitle.includes("primary")
+                ? "primary"
+                : "bcs";
+          nextSec.allowedJobSectors = Array.from(
+            new Set([...sectors, cid || detectedSector]),
+          );
+        } else {
+          nextSec.academic = true;
+        }
+
+        const finalClass =
+          cat === "academic" || (!cat && !nextSec.admission && !nextSec.job)
+            ? req.courseTitle || req.courseId || uData.studentClass || ""
+            : uData.studentClass || req.courseTitle || "";
+
+        await setDoc(
+          userRef,
+          {
+            isApproved: true,
+            isPremium: true,
+            premiumMember: true,
+            membershipType: "PREMIUM MEMBER",
+            paymentStatus: "approved",
+            studentClass: finalClass,
+            allowedSubjects: mergedSubjects,
+            approvedSubjects: mergedSubjects,
+            permittedSubjects: mergedSubjects,
+            subjectPermissions: subjectPermMap,
+            enrolledCourses: updatedCourses,
+            sectionPermissions: nextSec,
+            approvedCourseTitle: req.courseTitle || "",
+            approvedAt: serverTimestamp(),
+          },
+          { merge: true },
+        );
+
+        alert(
+          `✅ সফল! "${req.courseTitle}" কোর্সের ${matchedSubs.length}টি বিষয়ের পারমিশন, শ্রেণি এবং প্রিমিয়াম অ্যাক্সেস ${req.studentName}-এর প্রোফাইলে যুক্ত হয়েছে!`,
+        );
+      }
     } catch (err) {
       alert("অনুমোদন করতে সমস্যা হয়েছে: " + err.message);
     } finally {
-      setProcessingId(null);
+      setProcessingId("");
     }
   };
 
-  // পেমেন্ট বাতিল (Reject) করা
-  const handleReject = async (req) => {
-    if (
-      !window.confirm(
-        `আপনি কি "${req.studentName}"-এর এই পেমেন্ট রিকোয়েস্টটি বাতিল (Reject) করতে চান?`,
-      )
-    ) {
+  const handleRejectPayment = async (reqId) => {
+    if (!window.confirm("আপনি কি এই পেমেন্ট রিকয়েস্টটি বাতিল (Reject) করতে চান?"))
       return;
-    }
-
-    setProcessingId(req.id);
     try {
-      await updateDoc(doc(db, "paymentRequests", req.id), {
+      await updateDoc(doc(db, "paymentRequests", reqId), {
         status: "rejected",
-        rejectedAt: serverTimestamp(),
       });
     } catch (err) {
-      alert("বাতিল করতে সমস্যা হয়েছে: " + err.message);
-    } finally {
-      setProcessingId(null);
+      alert("অপারেশন ব্যর্থ হয়েছে: " + err.message);
     }
   };
 
-  // রেকর্ড ডিলিট করা
-  const handleDelete = async (id) => {
-    if (!window.confirm("আপনি কি এই পেমেন্ট রেকর্ডটি স্থায়ীভাবে মুছে ফেলতে চান?")) {
-      return;
-    }
+  const handleDeleteRequest = async (reqId) => {
+    if (!window.confirm("এই পেমেন্ট রেকর্ডটি স্থায়ীভাবে মুছে ফেলতে চান?")) return;
     try {
-      await deleteDoc(doc(db, "paymentRequests", id));
+      await deleteDoc(doc(db, "paymentRequests", reqId));
     } catch (err) {
-      alert("মুছতে সমস্যা হয়েছে: " + err.message);
+      alert("ডিলিট করতে সমস্যা হয়েছে: " + err.message);
     }
   };
 
-  const filteredRequests = requests.filter((r) =>
-    filterStatus === "all" ? true : (r.status || "pending") === filterStatus,
+  const filtered = requests.filter(
+    (r) => filterStatus === "all" || r.status === filterStatus,
   );
+  const pendingCount = requests.filter((r) => r.status === "pending").length;
 
-  const pendingCount = requests.filter(
-    (r) => (r.status || "pending") === "pending",
-  ).length;
-
-  const totalApprovedAmount = requests
-    .filter((r) => r.status === "approved")
-    .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
   return (
-    <div className="space-y-1.5 text-left bg-transparent">
-      {/* উপরের সামারি ও ফিল্টার বার (Blue - Red - Yellow) */}
-      <div className="flex flex-col justify-between gap-1.5 border-2 -4  -red-600 p-2 shadow-md sm:p-2 md:flex-row md:items-center bg-transparent">
+    <div className="space-y-4 text-left">
+      <div className="card border-primary/15 bg-base-100 flex-col justify-between gap-3 rounded-3xl border p-4 shadow-md sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-base font-black  sm:text-lg">
-            💳 শিক্ষার্থী পেমেন্ট ভেরিফিকেশন ({requests.length}টি)
+          <h2 className="text-primary text-base font-black sm:text-lg">
+            💳 শিক্ষার্থী পেমেন্ট এবং অটো-সাবজেক্ট পারমিশন
           </h2>
-          <p className="mt-0.5 text-xs ">
-            বিকাশ, নগদ ও রকেট TrxID যাচাই করে এক ক্লিকেই কোর্স আনলক করুন।
+          <p className="text-base-content/75 mt-0.5 text-xs font-semibold">
+            অপেক্ষমান (Pending):{" "}
+            <strong className="text-error font-black">{pendingCount}টি</strong>{" "}
+            • Approve করলেই কোর্স, সব বিষয়ের পারমিশন ও প্রিমিয়াম অ্যাক্সেস
+            স্বয়ংক্রিয়ভাবে চালু হবে
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 bg-transparent">
-          <div className="border  px-3 py-1.5 text-center bg-transparent">
-            <span className="block text-[10px] font-bold ">
-              অপেক্ষমাণ (Pending)
-            </span>
-            <span className="text-sm font-black ">
-              {pendingCount}টি
-            </span>
-          </div>
-
-          <div className="border  px-3 py-1.5 text-center bg-transparent">
-            <span className="block text-[10px] font-bold ">
-              মোট অনুমোদিত আয়
-            </span>
-            <span className="text-sm font-black ">
-              ৳{totalApprovedAmount}
-            </span>
-          </div>
+        <div className="join flex-wrap">
+          {[
+            { id: "all", label: `সব (${requests.length})` },
+            { id: "pending", label: `Pending (${pendingCount})` },
+            { id: "approved", label: "Approved" },
+            { id: "rejected", label: "Rejected" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilterStatus(tab.id)}
+              className={`btn btn-xs sm:btn-sm join-item font-black ${filterStatus === tab.id ? "btn-primary text-white" : "btn-outline btn-primary"}`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* স্ট্যাটাস ফিল্টার বাটন */}
-      <div className="flex flex-wrap items-center gap-2 bg-transparent">
-        {[
-          { id: "all", label: `সবগুলো (${requests.length})` },
-          { id: "pending", label: `⏳ পেন্ডিং (${pendingCount})` },
-          { id: "approved", label: "✅ অনুমোদিত" },
-          { id: "rejected", label: "❌ বাতিল" },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setFilterStatus(tab.id)}
-            className={`cursor-pointer border-2 px-3.5 py-1.5 text-xs font-black transition ${
-              filterStatus === tab.id
-                ? " -red-600   border   "
-                : "   "
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* পেমেন্ট তালিকা */}
-      {loading ? (
-        <div className="border  p-2.5 text-center text-xs font-black  bg-transparent">
-          পেমেন্ট তথ্য লোড হচ্ছে...
-        </div>
-      ) : filteredRequests.length === 0 ? (
-        <div className="border-2 border-dashed  p-2.5 text-center text-xs font-bold  bg-transparent">
-          এই ক্যাটাগরিতে কোনো পেমেন্ট রিকোয়েস্ট পাওয়া যায়নি।
+      {filtered.length === 0 ? (
+        <div className="card border-base-300 bg-base-100 text-base-content/60 rounded-3xl border p-8 text-center text-xs font-bold">
+          এই ক্যাটাগরিতে কোনো পেমেন্ট রিকয়েস্ট নেই।
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 bg-transparent">
-          {filteredRequests.map((req) => {
-            const status = req.status || "pending";
-            const isBusy = processingId === req.id;
-
-            return (
-              <div
-                key={req.id}
-                className="flex flex-col justify-between gap-1.5 border-2 border-l-4  border-l-red-600 p-2 shadow-xs bg-transparent"
-              >
-                <div className="space-y-2 bg-transparent">
-                  <div className="flex items-start justify-between gap-2 bg-transparent">
-                    <div className="min-w-0 bg-transparent">
-                      <span className="block truncate text-sm font-black ">
-                        {req.studentName}
-                      </span>
-                      <span className="block truncate text-[11px] ">
-                        ✉️ {req.userEmail || "ইমেইল নেই"}{" "}
-                        {req.studentClass && `• 🎓 ${req.studentClass}`}
-                      </span>
-                    </div>
-
-                    <span
-                      className={`shrink-0 px-2 py-0.5 text-[10px] font-black uppercase ${
-                        status === "approved"
-                          ? "border   "
-                          : status === "rejected"
-                            ? "border   "
-                            : "border   "
-                      }`}
-                    >
-                      {status === "approved"
-                        ? "✓ অনুমোদিত"
-                        : status === "rejected"
-                          ? "✕ বাতিল"
-                          : "⏳ পেন্ডিং"}
-                    </span>
-                  </div>
-
-                  {/* কোর্স ও টাকার পরিমাণ */}
-                  <div className="flex items-center justify-between gap-2 border  p-2.5 bg-transparent">
-                    <span className="line-clamp-1 text-xs font-bold ">
-                      📦{" "}
-                      {req.packageTitle || req.courseTitle || "প্রিমিয়াম প্যাকেজ"}
-                    </span>
-                    <span className="shrink-0 text-sm font-black ">
-                      ৳{req.amount}
-                    </span>
-                  </div>
-
-                  {/* পেমেন্ট মাধ্যম ও TrxID */}
-                  <div className="grid grid-cols-3 gap-1.5 border  p-2 text-[11px] bg-transparent">
-                    <div>
-                      <span className="block text-[9px] font-bold ">
-                        মাধ্যম
-                      </span>
-                      <span className="font-black ">
-                        {req.method}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-[9px] font-bold ">
-                        সেন্ডার নম্বর
-                      </span>
-                      <span className="font-black ">
-                        {req.senderNumber}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-[9px] font-bold ">
-                        TrxID
-                      </span>
-                      <span className="font-black  select-all">
-                        {req.trxId}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* অ্যাকশন বাটনসমূহ */}
-                <div className="flex items-center justify-end gap-2 pt-2 bg-transparent">
-                  {status !== "approved" && (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleApprove(req)}
-                      className="cursor-pointer -2   px-3.5 py-1.5 text-xs font-black  transition "
-                    >
-                      {isBusy ? "..." : "✓ অনুমোদন ও আনলক"}
-                    </button>
-                  )}
-
-                  {status === "pending" && (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleReject(req)}
-                      className="cursor-pointer border   px-3 py-1.5 text-xs font-black  transition "
-                    >
-                      বাতিল
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => handleDelete(req.id)}
-                    className="cursor-pointer  px-2.5 py-1.5 text-xs font-black  transition  delete-btn-red"
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+          {filtered.map((req) => (
+            <div
+              key={req.id}
+              className="card border-primary/15 border-l-secondary bg-base-100 space-y-3 rounded-2xl border border-l-4 p-4 shadow-sm"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span
+                    className={`badge badge-xs font-black uppercase ${req.status === "approved" ? "badge-success text-white" : req.status === "rejected" ? "badge-error text-white" : "badge-warning text-neutral"}`}
                   >
-                    ✕
-                  </button>
+                    {req.status === "approved"
+                      ? "✓ APPROVED & SUBJECTS PERMITTED"
+                      : req.status === "rejected"
+                        ? "✕ REJECTED"
+                        : "⏳ PENDING REVIEW"}
+                  </span>
+                  <h3 className="text-primary mt-1.5 text-sm font-black sm:text-base">
+                    {req.studentName}
+                  </h3>
+                  <p className="text-base-content/70 text-[11px] font-semibold">
+                    {req.userEmail}
+                  </p>
+                </div>
+                <span className="badge badge-lg badge-primary font-black text-white">
+                  ৳{req.amount}
+                </span>
+              </div>
+
+              <div className="border-base-300 bg-base-200/70 space-y-1 rounded-2xl border p-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <span className="text-primary font-black">
+                    📘 নির্বাচিত কোর্স:
+                  </span>
+                  <span className="badge badge-secondary badge-sm font-black text-white">
+                    {req.courseTitle}
+                  </span>
+                </div>
+                <div className="text-base-content pt-1 font-bold">
+                  মাধ্যম: <span className="text-primary">{req.method}</span> •
+                  নম্বর: <span className="text-primary">{req.senderNumber}</span>
+                </div>
+                <div className="text-secondary font-black">
+                  TrxID:{" "}
+                  <span className="font-mono tracking-wider uppercase">
+                    {req.trxId}
+                  </span>
                 </div>
               </div>
-            );
-          })}
+
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                {req.status !== "approved" ? (
+                  <button
+                    type="button"
+                    disabled={processingId === req.id}
+                    onClick={() => handleGrantCourseAndSubjects(req, false)}
+                    className="btn btn-xs sm:btn-sm btn-success rounded-full font-black text-white shadow-xs"
+                  >
+                    {processingId === req.id
+                      ? "..."
+                      : "✅ Approve & Grant All Subjects"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={processingId === req.id}
+                    onClick={() => handleGrantCourseAndSubjects(req, true)}
+                    className="btn btn-xs sm:btn-sm btn-outline btn-primary rounded-full font-black"
+                  >
+                    {processingId === req.id
+                      ? "..."
+                      : "🔄 Re-Sync Subjects & Access"}
+                  </button>
+                )}
+
+                {req.status === "pending" && (
+                  <button
+                    type="button"
+                    onClick={() => handleRejectPayment(req.id)}
+                    className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
+                  >
+                    Reject
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleDeleteRequest(req.id)}
+                  style={{
+                    backgroundColor: "#dc2626",
+                    borderColor: "#991b1b",
+                    color: "#ffffff",
+                  }}
+                  className="btn btn-xs sm:btn-sm btn-error rounded-full font-black text-white"
+                >
+                  ডিলিট
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
