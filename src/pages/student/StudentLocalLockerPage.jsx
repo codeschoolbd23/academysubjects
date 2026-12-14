@@ -1,16 +1,12 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { signOut } from "firebase/auth";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../../firebase";
 import Footer from "../../components/shared/Footer";
-import MedhaPulseLogo from "../../components/shared/MedhaPulseLogo";
+
 const LOCKER_STORAGE_KEY = "academic_samadhan_locker_v1";
 
 export default function StudentLocalLockerPage() {
-  const navigate = useNavigate();
-  const location = useLocation();
   const [items, setItems] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(LOCKER_STORAGE_KEY) || "[]");
@@ -28,8 +24,6 @@ export default function StudentLocalLockerPage() {
   const [fileData, setFileData] = useState("");
   const [fileName, setFileName] = useState("");
   const [previewItem, setPreviewItem] = useState(null);
-
-  // কম্পোনেন্টের ভেতরে:
   const [isJobTrack, setIsJobTrack] = useState(false);
 
   useEffect(() => {
@@ -41,9 +35,7 @@ export default function StudentLocalLockerPage() {
         setIsJobTrack(
           cls.includes("job") || cls.includes("চাকরি") || cls.includes("bcs"),
         );
-      } catch (err) {
-        console.error(err);
-      }
+      } catch {}
     });
     return () => unsub();
   }, []);
@@ -56,12 +48,6 @@ export default function StudentLocalLockerPage() {
     }
   }, [items]);
 
-  const handleLogout = async () => {
-    await signOut(auth);
-    navigate("/");
-  };
-
-  // ছবি বা Word (.doc/.docx) ফাইল ডিভাইস থেকে পড়ে Base64 করা
   const handleDeviceFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -131,10 +117,9 @@ export default function StudentLocalLockerPage() {
     if (previewItem?.id === id) setPreviewItem(null);
   };
 
-  // সংরক্ষিত টেক্সট, Word (.docx), ছবি, PDF বা ভিডিও ডাউনলোড ফাংশন
   const handleDownloadItem = (item) => {
     const safeFileName = (item.title || "study-material")
-      .replace(/[^a-zA-Z0-9\u0980-\u09FF_-]/g, "_")
+      .replace(/[^a-zA-Z0-9ঀ-৿_-]/g, "_")
       .slice(0, 40);
 
     if (item.type === "text") {
@@ -183,35 +168,76 @@ export default function StudentLocalLockerPage() {
     const matchSearch = item.title.toLowerCase().includes(search.toLowerCase());
     return matchTab && matchSearch;
   });
-  return (
-    <div className="flex min-h-[100dvh] w-full flex-col overflow-x-hidden rounded-none border-0 bg-transparent font-sans shadow-none">
-      {/* রেসপন্সিভ ও পরিমিত উচ্চতার Fixed Navbar */}
 
-      {/* Main Content */}
-      <main className="m-0 w-full max-w-full flex-1 space-y-0.5 bg-transparent p-0.5 pt-[60px] text-left">
+  return (
+    <div className="bg-base-200/50 flex min-h-[100dvh] w-full flex-col overflow-x-hidden text-left font-sans">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-0 pt-2 pb-16 sm:px-6 lg:px-10">
+        {/* ???????-????????? ?????? ?????? ???? ????? ??????? */}
+        <div
+          style={{
+            background:
+              "linear-gradient(125deg, #090d3a 0%, #3b0764 52%, #86198f 100%)",
+          }}
+          className="card relative overflow-hidden rounded-none border-b-2 border-amber-400 p-4 text-white shadow-xl sm:rounded-3xl sm:border sm:p-6"
+        >
+          <div className="pointer-events-none absolute -top-10 -right-10 h-40 w-40 rounded-full bg-amber-400/20 blur-2xl" />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300/80 bg-white/15 text-2xl shadow-md">
+                🗄️
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black tracking-wider uppercase">
+                    {isJobTrack ? "JOB STUDY VAULT" : "PERSONAL STUDY VAULT"}
+                  </span>
+                  <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
+                </div>
+                <h1 className="mt-1 text-base font-black text-white sm:text-2xl">
+                  আপনার ব্যক্তিগত স্টাডি লকার
+                </h1>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-amber-300/50 bg-white/10 px-3.5 py-2 text-right backdrop-blur-xs">
+              <div className="text-[10px] font-black tracking-wider text-amber-200 uppercase">
+                সংরক্ষিত ফাইল
+              </div>
+              <div className="text-base font-black text-white sm:text-xl">
+                {items.length} টি
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ???? ???? ? ??? ??? ???? ????????? ????? */}
         <form
           onSubmit={handleAddItem}
-          className="00/20 relative overflow-hidden shadow-none"
+          className="card border-primary/20 bg-base-100 mx-2 overflow-hidden rounded-3xl border shadow-lg sm:mx-0"
         >
-          <div className="flex h-1.5 w-full rounded-none border-0 bg-transparent shadow-none">
-            <div className="flex-1 rounded-none border-0 bg-transparent shadow-none" />
-            <div className="flex-1 rounded-none border-0 bg-transparent shadow-none" />
-            <div className="flex-1 rounded-none border-0 bg-transparent shadow-none" />
+          <div className="flex h-1.5 w-full">
+            <div className="bg-primary flex-1" />
+            <div className="bg-secondary flex-1" />
+            <div className="flex-1 bg-amber-400" />
           </div>
 
-          <div className="space-y-3 rounded-none border-0 bg-transparent p-2 shadow-none">
-            <h2 className="text-base text-sm font-semibold">
-              নতুন Word ফাইল, ভিডিও, PDF, ছবি বা নোট সেভ করুন
-            </h2>
+          <div className="space-y-3.5 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-primary text-sm font-black sm:text-base">
+                ✨ নতুন Word ফাইল, ভিডিও, PDF, ছবি বা নোট সেভ করুন
+              </h2>
+              <span className="badge badge-primary badge-outline badge-xs sm:badge-sm font-black">
+                MAX 2 MB LOCAL VAULT
+              </span>
+            </div>
 
-            {/* ধরন নির্বাচন বাটনসমূহ (Word .docx সহ) */}
-            <div className="flex flex-wrap gap-0.5 rounded-none border-0 bg-transparent shadow-none">
+            <div className="flex flex-wrap gap-1.5">
               {[
                 { id: "text", label: "📝 টেক্সট নোট" },
                 { id: "word", label: "📘 Word (.docx)" },
                 { id: "pdf", label: "📄 PDF লিংক" },
                 { id: "video", label: "🎬 ভিডিও লিংক" },
-                { id: "image", label: "🖼️ ছবি (Image)" },
+                { id: "image", label: "🖼️ ছবি / নোট" },
               ].map((t) => (
                 <button
                   key={t.id}
@@ -221,8 +247,10 @@ export default function StudentLocalLockerPage() {
                     setFileData("");
                     setFileName("");
                   }}
-                  className={`px-3.5 py-2 text-xs font-medium transition ${
-                    itemType === t.id ? " shadow-none" : " "
+                  className={`btn btn-xs sm:btn-sm rounded-full font-black transition-all duration-200 ${
+                    itemType === t.id
+                      ? "btn-primary text-white shadow-sm"
+                      : "btn-outline btn-primary"
                   }`}
                 >
                   {t.label}
@@ -230,42 +258,41 @@ export default function StudentLocalLockerPage() {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 grid-cols-2 gap-3 rounded-none border-0 bg-transparent shadow-none">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="শিরোনাম লিখুন (যেমন: জীববিজ্ঞান অ্যাসাইনমেন্ট)..."
-                className="00 w-full px-3.5 py-2.5 text-sm text-xs font-bold transition-colors focus:outline-none"
+                placeholder="শিরোনাম লিখুন (যেমন: পদার্থবিজ্ঞান ২য় অধ্যায় সূত্র)..."
+                className="input input-bordered input-sm border-primary/25 text-primary w-full rounded-xl font-bold"
               />
 
-              {itemType === "word" ? (
-                <input
-                  type="file"
-                  accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                  onChange={handleDeviceFileChange}
-                  className="00 w-full px-3 py-2 text-xs font-bold"
-                />
-              ) : itemType === "image" ? (
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleDeviceFileChange}
-                  className="00 w-full px-3 py-2 text-xs font-bold"
-                />
-              ) : itemType !== "text" ? (
+              {(itemType === "pdf" || itemType === "video") && (
                 <input
                   type="url"
                   value={contentUrl}
                   onChange={(e) => setContentUrl(e.target.value)}
                   placeholder={
-                    itemType === "video"
-                      ? "YouTube বা Google Drive ভিডিও লিংক দিন..."
-                      : "Google Drive বা PDF লিংক দিন..."
+                    itemType === "pdf"
+                      ? "PDF গুগল ড্রাইভ বা ডাউনলোড লিংক দিন..."
+                      : "YouTube বা ভিডিও লিংক দিন..."
                   }
-                  className="00 w-full px-3.5 py-2.5 text-sm text-xs font-bold transition-colors focus:outline-none"
+                  className="input input-bordered input-sm border-primary/25 text-primary w-full rounded-xl font-bold"
                 />
-              ) : null}
+              )}
+
+              {(itemType === "image" || itemType === "word") && (
+                <input
+                  type="file"
+                  accept={
+                    itemType === "word"
+                      ? ".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      : "image/*"
+                  }
+                  onChange={handleDeviceFileChange}
+                  className="file-input file-input-bordered file-input-primary file-input-sm w-full rounded-xl font-bold"
+                />
+              )}
             </div>
 
             {itemType === "text" && (
@@ -273,47 +300,45 @@ export default function StudentLocalLockerPage() {
                 rows={3}
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
-                placeholder="আপনার গুরুত্বপূর্ণ পড়া, সূত্র বা নোট এখানে লিখে সেভ করুন..."
-                className="00 w-full p-3 text-sm text-xs font-medium transition-colors focus:outline-none"
+                placeholder="আপনার গুরুত্বপূর্ণ নোট, সূত্র বা সাজেশন এখানে লিখুন..."
+                className="textarea textarea-bordered border-primary/25 text-primary w-full rounded-2xl text-xs font-semibold sm:text-sm"
               />
             )}
 
-            <button
-              type="submit"
-              className="! inline-flex items-center gap-0.5 rounded-xl border-0 !bg-transparent px-2.5 py-2.5 text-xs font-medium shadow-xs transition transition-all duration-200"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                className="h-4 w-4"
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                style={{
+                  background:
+                    "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="btn btn-sm rounded-full border-amber-400/80 px-6 font-black text-white shadow-md transition-transform duration-200 hover:scale-105"
               >
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                <polyline points="17 21 17 13 7 13 7 21" />
-                <polyline points="7 3 7 8 15 8" />
-              </svg>
-              <span>ডিভাইসে সেভ করুন</span>
-            </button>
+                💾 লকারে সেভ করুন
+              </button>
+            </div>
           </div>
         </form>
-        {/* ফিল্টার ট্যাব ও সার্চ */}
-        <div className="00 00/60 flex flex-col flex-row items-center justify-between gap-3 rounded-none border-0 bg-transparent p-3.5 shadow-none transition-all duration-200">
-          <div className="flex flex-wrap gap-3 rounded-none border-0 bg-transparent shadow-none">
+
+        {/* ??????? ? ????? ??? */}
+        <div className="card border-primary/15 bg-base-100 mx-2 flex-col justify-between gap-2.5 rounded-2xl border p-3 shadow-sm sm:mx-0 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-1.5">
             {[
-              { id: "all", label: `সব (${items.length})` },
-              { id: "word", label: "📘 Word" },
-              { id: "pdf", label: "📄 PDF" },
-              { id: "video", label: "🎬 ভিডিও" },
-              { id: "image", label: "🖼️ ছবি" },
-              { id: "text", label: "📝 নোট" },
+              { id: "all", label: "সব" },
+              { id: "text", label: "নোট" },
+              { id: "word", label: "Word" },
+              { id: "pdf", label: "PDF" },
+              { id: "video", label: "ভিডিও" },
+              { id: "image", label: "ছবি" },
             ].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 text-xs font-medium transition ${
-                  activeTab === tab.id ? " 00 " : " "
+                className={`btn btn-xs rounded-full font-black ${
+                  activeTab === tab.id
+                    ? "btn-primary text-white"
+                    : "btn-ghost text-primary"
                 }`}
               >
                 {tab.label}
@@ -325,152 +350,173 @@ export default function StudentLocalLockerPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="সেভ করা ফাইল খুঁজুন..."
-            className="00 px-3 py-1.5 text-xs font-bold focus:outline-none"
+            placeholder="🔍 সংরক্ষিত ফাইল খুঁজুন..."
+            className="input input-bordered input-xs sm:input-sm border-primary/20 text-primary w-full rounded-full font-bold sm:w-60"
           />
         </div>
 
-        {/* প্রিভিউ বক্স */}
-        {previewItem && (
-          <div className="00 00/60 space-y-3 rounded-none border-0 bg-transparent p-2 shadow-none duration-200">
-            <div className="flex items-center justify-between gap-0.5 rounded-none border-0 bg-transparent pb-2 shadow-none transition-all duration-200">
-              <h3 className="truncate text-base text-sm font-semibold">
-                {previewItem.title}
-              </h3>
-              <div className="flex shrink-0 items-center gap-0.5 rounded-none border-0 bg-transparent shadow-none">
-                <button
-                  type="button"
-                  onClick={() => handleDownloadItem(previewItem)}
-                  className="px-3 py-1 text-xs font-bold"
+        {/* ???????? ???? ????? ????? */}
+        {filteredItems.length === 0 ? (
+          <div className="card border-primary/15 bg-base-100 mx-2 rounded-3xl border p-8 text-center shadow-md sm:mx-0">
+            <p className="text-primary text-sm font-black">
+              এখনো কোনো ফাইল বা নোট লকারে সেভ করা হয়নি।
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3.5 px-2 sm:grid-cols-2 sm:px-0 lg:grid-cols-3">
+            {filteredItems.map((item) => {
+              const badgeMap = {
+                text: {
+                  label: "NOTE",
+                  cls: "badge-primary text-white",
+                  icon: "📝",
+                },
+                word: {
+                  label: "WORD",
+                  cls: "badge-info text-white",
+                  icon: "📘",
+                },
+                pdf: {
+                  label: "PDF",
+                  cls: "badge-error text-white",
+                  icon: "📄",
+                },
+                video: {
+                  label: "VIDEO",
+                  cls: "badge-secondary text-white",
+                  icon: "🎬",
+                },
+                image: {
+                  label: "IMAGE",
+                  cls: "badge-success text-white",
+                  icon: "🖼️",
+                },
+              };
+              const meta = badgeMap[item.type] || badgeMap.text;
+
+              return (
+                <div
+                  key={item.id}
+                  className="card group border-primary/15 bg-base-100 relative flex flex-col justify-between overflow-hidden rounded-3xl border p-4 shadow-md transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-xl"
                 >
-                  ⬇ ডাউনলোড
-                </button>
+                  <div
+                    style={{
+                      background:
+                        "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                    }}
+                    className="absolute top-0 right-0 left-0 h-1 transition-all duration-300 group-hover:h-1.5"
+                  />
+
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`badge badge-xs font-black ${meta.cls}`}>
+                        {meta.icon} {meta.label}
+                      </span>
+                      <span className="text-base-content/60 text-[10px] font-bold">
+                        {item.savedAt}
+                      </span>
+                    </div>
+
+                    <h3 className="text-primary group-hover:text-secondary line-clamp-2 text-sm font-black">
+                      {item.title}
+                    </h3>
+
+                    {item.type === "text" && (
+                      <p className="bg-base-200/70 text-base-content/80 line-clamp-3 rounded-xl p-2.5 text-xs font-medium">
+                        {item.data}
+                      </p>
+                    )}
+
+                    {item.type === "image" && item.data && (
+                      <img
+                        src={item.data}
+                        alt={item.title}
+                        className="h-32 w-full rounded-2xl object-cover"
+                      />
+                    )}
+                  </div>
+
+                  <div className="border-base-200 mt-3.5 flex items-center justify-between gap-1.5 border-t pt-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewItem(item)}
+                      className="btn btn-xs btn-primary flex-1 rounded-full font-black text-white"
+                    >
+                      👁 দেখুন
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadItem(item)}
+                      className="btn btn-xs btn-outline btn-secondary rounded-full font-black"
+                    >
+                      ⬇
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item.id)}
+                      className="btn btn-xs btn-outline btn-error rounded-full font-black"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ??????? ???? */}
+        {previewItem && (
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-3 backdrop-blur-xs">
+            <div className="card bg-base-100 max-h-[85vh] w-full max-w-2xl overflow-hidden rounded-3xl border-2 border-amber-400 shadow-2xl">
+              <div
+                style={{
+                  background:
+                    "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="flex items-center justify-between border-b border-amber-400 px-4 py-3 text-white"
+              >
+                <h3 className="truncate text-sm font-black sm:text-base">
+                  {previewItem.title}
+                </h3>
                 <button
                   type="button"
                   onClick={() => setPreviewItem(null)}
-                  className="px-3 py-1 text-xs font-bold"
+                  className="btn btn-xs btn-circle btn-error font-black text-white"
                 >
-                  ✕ বন্ধ করুন
+                  ✕
                 </button>
+              </div>
+              <div className="max-h-[70vh] overflow-y-auto p-4 sm:p-6">
+                {previewItem.type === "text" ? (
+                  <pre className="text-primary font-sans text-xs leading-relaxed whitespace-pre-wrap sm:text-sm">
+                    {previewItem.data}
+                  </pre>
+                ) : previewItem.type === "image" ? (
+                  <img
+                    src={previewItem.data}
+                    alt={previewItem.title}
+                    className="mx-auto max-h-[60vh] rounded-2xl object-contain"
+                  />
+                ) : (
+                  <div className="space-y-3 text-center">
+                    <p className="text-primary text-sm font-bold">
+                      ফাইলটি ডাউনলোড বা ওপেন করতে নিচের বাটনে ক্লিক করুন:
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadItem(previewItem)}
+                      className="btn btn-sm btn-primary rounded-full font-black text-white"
+                    >
+                      ⬇ ওপেন / ডাউনলোড করুন
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
-
-            {previewItem.type === "word" && (
-              <div className="00 space-y-3 rounded-none border-0 bg-transparent p-2.5 text-center shadow-none">
-                <span className="block text-4xl">📘</span>
-                <p className="text-sm font-medium">
-                  Microsoft Word ফাইল:{" "}
-                  {previewItem.fileName || `${previewItem.title}.docx`}
-                </p>
-                <p className="text-xs">
-                  Word ফাইলটি আপনার ডিভাইসে ডাউনলোড করে Microsoft Word বা WPS
-                  Office দিয়ে পড়ুন ও এডিট করুন।
-                </p>
-                <button
-                  type="button"
-                  onClick={() => handleDownloadItem(previewItem)}
-                  className="px-2.5 py-2.5 text-xs font-medium transition"
-                >
-                  ⬇ এখনই Word ফাইল ডাউনলোড করুন
-                </button>
-              </div>
-            )}
-
-            {previewItem.type === "text" && (
-              <p className="p-2 text-sm whitespace-pre-line">
-                {previewItem.data}
-              </p>
-            )}
-
-            {previewItem.type === "image" && (
-              <img
-                src={previewItem.data}
-                alt={previewItem.title}
-                className="00 mx-auto max-h-[70vh]"
-              />
-            )}
-
-            {(previewItem.type === "video" || previewItem.type === "pdf") && (
-              <iframe
-                src={previewItem.data.replace("/view", "/preview")}
-                title={previewItem.title}
-                className="h-[65vh] w-full"
-                allowFullScreen
-              />
-            )}
-          </div>
-        )}
-
-        {/* সংরক্ষিত আইটেমের তালিকা */}
-        {filteredItems.length === 0 ? (
-          <div className="00 00/60 rounded-none border-0 bg-transparent p-2.5 text-center text-sm text-xs font-bold shadow-none duration-200">
-            আপনার লোকাল স্টোরেজে এই ক্যাটাগরিতে এখনো কিছু সেভ করা নেই।
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 grid-cols-2 gap-3 rounded-none border-0 bg-transparent shadow-none lg:grid-cols-3">
-            {filteredItems.map((item) => (
-              <div
-                key={item.id}
-                className="00 00/60 flex flex-col justify-between gap-3 rounded-none border-0 bg-transparent p-2 shadow-none transition-all duration-200"
-              >
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between rounded-none border-0 bg-transparent text-[10px] font-medium shadow-none transition-all duration-200">
-                    <span
-                      className={`px-2 py-0.5 uppercase ${
-                        item.type === "word" ? " " : " "
-                      }`}
-                    >
-                      {item.type === "word" ? "📘 WORD (.DOCX)" : item.type}
-                    </span>
-                    <span className="">{item.savedAt}</span>
-                  </div>
-                  <h4 className="line-clamp-2 text-sm font-semibold">
-                    {item.title}
-                  </h4>
-                  {item.fileName && (
-                    <p className="mt-1 truncate text-[11px] font-semibold">
-                      📎 {item.fileName}
-                    </p>
-                  )}
-                  {item.type === "text" && (
-                    <p className="mt-1 line-clamp-2 text-xs">{item.data}</p>
-                  )}
-                </div>
-
-                <div className="mt-0.5 flex items-center gap-3 rounded-none border-0 bg-transparent pt-0 shadow-none">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewItem(item)}
-                    className="flex-1 px-2 py-2 text-xs font-medium transition"
-                  >
-                    দেখুন / পড়ুন
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadItem(item)}
-                    title="ডিভাইসে ডাউনলোড করুন"
-                    className="inline-flex shrink-0 items-center justify-center gap-0.5 px-3 py-2 text-xs font-medium transition"
-                  >
-                    <span>⬇</span>
-                    <span>ডাউনলোড</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(item.id)}
-                    title="মুছে ফেলুন"
-                    className="delete-btn-red shrink-0 px-2.5 py-2 text-xs font-medium transition"
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            ))}
           </div>
         )}
       </main>
-
       <Footer />
     </div>
   );

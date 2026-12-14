@@ -103,9 +103,16 @@ export default function StudentAnswerSheetPage() {
                     বিষয়: {result.subjectTitle || "সাধারণ বিষয়"}
                   </p>
                 </div>
-                <span className="badge badge-lg badge-warning text-neutral px-4 py-3 text-xs font-black">
+                <div className="flex flex-wrap items-center gap-2">
+                  {(result.isBasicStudent || result.examMode === "Basic Student") && (
+                    <span className="badge badge-lg badge-info font-black text-white shadow-xs">
+                      Basic Student
+                    </span>
+                  )}
+                  <span className="badge badge-lg badge-warning text-neutral px-4 py-3 text-xs font-black">
                   নম্বর: {result.score} / {result.total}
                 </span>
+                </div>
               </div>
             </div>
 

@@ -58,7 +58,9 @@ body {
 /* END_MP_KEEP_CARD_MOTION */
 
 @media all and (display-mode: standalone) {
-  html, body, #root {
+  html,
+  body,
+  #root {
     width: 100vw !important;
     min-height: 100dvh !important;
     max-width: 100vw !important;
@@ -67,7 +69,9 @@ body {
     overflow-x: hidden !important;
   }
 }
-.mp-installed-fullscreen, .mp-installed-fullscreen body, .mp-installed-fullscreen #root {
+.mp-installed-fullscreen,
+.mp-installed-fullscreen body,
+.mp-installed-fullscreen #root {
   width: 100vw !important;
   min-height: 100dvh !important;
   max-width: 100vw !important;

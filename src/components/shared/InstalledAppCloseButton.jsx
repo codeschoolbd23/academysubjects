@@ -12,11 +12,15 @@ export default function InstalledAppCloseButton() {
           window.matchMedia("(display-mode: minimal-ui)").matches);
       const iosStandalone = window.navigator.standalone === true;
       const twaStandalone = document.referrer.includes("android-app://");
-      setIsInstalledApp(Boolean(standaloneMatch || iosStandalone || twaStandalone));
+      setIsInstalledApp(
+        Boolean(standaloneMatch || iosStandalone || twaStandalone),
+      );
     };
 
     checkStandalone();
-    const mq = window.matchMedia ? window.matchMedia("(display-mode: standalone)") : null;
+    const mq = window.matchMedia
+      ? window.matchMedia("(display-mode: standalone)")
+      : null;
     if (mq && mq.addEventListener) {
       mq.addEventListener("change", checkStandalone);
       return () => mq.removeEventListener("change", checkStandalone);

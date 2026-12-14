@@ -131,6 +131,11 @@ export default function StudentResultsPage() {
                 >
                   <div className="min-w-0 space-y-1 text-left">
                     <div className="flex flex-wrap items-center gap-2">
+                      {(r.isBasicStudent || r.examMode === "Basic Student") && (
+                        <span className="badge badge-info badge-sm font-black text-white">
+                          Basic Student
+                        </span>
+                      )}
                       <span className="badge badge-primary badge-sm font-black text-white">
                         {r.subjectTitle || "সাধারণ বিষয়"}
                       </span>

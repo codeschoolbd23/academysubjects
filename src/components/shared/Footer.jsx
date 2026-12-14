@@ -5,10 +5,13 @@ export default function Footer() {
   const email = "hossainmubarak477@gmail.com";
   const sub = "মেধাপালস পোর্টাল সংক্রান্ত তথ্য";
   const gmailUrl =
-    "https://google.com" + email + "&su=" + encodeURIComponent(sub);
+    "https://mail.google.com/mail/?view=cm&fs=1&to=" +
+    email +
+    "&su=" +
+    encodeURIComponent(sub);
   const mailtoUrl = "mailto:" + email + "?subject=" + encodeURIComponent(sub);
   const waUrl =
-    "https://whatsapp.com" +
+    "https://api.whatsapp.com/send?text=" +
     encodeURIComponent("আসসালামু আলাইকুম, মেধাপালস পোর্টাল সম্পর্কে জানতে চাই।");
 
   return (

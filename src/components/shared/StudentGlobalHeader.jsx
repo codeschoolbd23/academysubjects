@@ -1,3 +1,4 @@
+import HeaderHomeButton from "./HeaderHomeButton";
 import ThemeModeToggle from "./ThemeModeToggle.jsx";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -175,6 +176,7 @@ export default function StudentGlobalHeader() {
         </div>
 
         <div className="flex min-w-0 items-center justify-end gap-1.5">
+          <HeaderHomeButton targetPath="/home" />
           {/* ??????? ?????????? ???????? */}
           <div className="hidden items-center gap-1.5 md:flex">
             <button

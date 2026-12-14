@@ -25,13 +25,11 @@ export default function CertificateModal({ result, studentName, onClose }) {
     .toUpperCase()}`;
 
   const examDate = result.submittedAt?.toDate
-    ? result.submittedAt
-        .toDate()
-        .toLocaleDateString("bn-BD", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        })
+    ? result.submittedAt.toDate().toLocaleDateString("bn-BD", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
     : new Date().toLocaleDateString("bn-BD", {
         day: "numeric",
         month: "long",

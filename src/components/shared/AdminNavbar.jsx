@@ -1,3 +1,4 @@
+import HeaderHomeButton from "./HeaderHomeButton";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { db, auth } from "../../firebase";
@@ -66,6 +67,7 @@ export default function AdminNavbar({
         className="mr-auto flex shrink-0 cursor-pointer items-center gap-2 text-left"
       >
         <MedhaPulseLogo size="sm" />
+        <HeaderHomeButton targetPath="/home" />
         <span className="badge badge-warning badge-xs font-black tracking-widest uppercase">
           ADMIN
         </span>

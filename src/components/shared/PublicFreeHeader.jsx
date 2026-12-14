@@ -1,3 +1,4 @@
+import HeaderHomeButton from "./HeaderHomeButton";
 import MedhaPulseLogo from "./MedhaPulseLogo";
 import ThemeModeToggle from "./ThemeModeToggle.jsx";
 import { useState, useEffect } from "react";
@@ -43,6 +44,7 @@ export default function PublicFreeHeader() {
     >
       <div onClick={() => go("/")} className="mr-auto cursor-pointer">
         <MedhaPulseLogo size="sm" />
+        <HeaderHomeButton targetPath="/" />
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <div className="hidden items-center gap-1.5 md:flex">

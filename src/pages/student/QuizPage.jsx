@@ -114,6 +114,10 @@ export default function QuizPage({ defaultTab = null }) {
   const [timeLeft, setTimeLeft] = useState(30);
   const [userAnswers, setUserAnswers] = useState([]);
   const [isFinished, setIsFinished] = useState(false);
+  const [isTimerOff, setIsTimerOff] = useState(false);
+  const [isFullSetView, setIsFullSetView] = useState(false);
+  const QUIZ_SESSION_STORAGE_KEY = "mp_active_quiz_session_v1";
+  const [studentProfileInfo, setStudentProfileInfo] = useState({ name: "", college: "", studentClass: "", roll: "" });
 
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [reqName, setReqName] = useState("");
@@ -361,6 +365,10 @@ export default function QuizPage({ defaultTab = null }) {
     setUserAnswers([]);
     setTimeLeft(quizBank.timeLimit || 30);
     setIsFinished(false);
+    setIsTimerOff(false);
+    try {
+      localStorage.removeItem("mp_quiz_answers_" + quizBank.id);
+    } catch {}
   };
 
   const handleNextQuestion = async (isTimeUp = false) => {
@@ -398,6 +406,13 @@ export default function QuizPage({ defaultTab = null }) {
         if (user?.uid) {
           const userSnap = await getDoc(doc(db, "users", user.uid));
           if (userSnap.exists()) {
+            const p = userSnap.data();
+            setStudentProfileInfo({
+              name: p.name || p.fullName || p.displayName || auth.currentUser?.displayName || "",
+              college: p.college || p.institution || p.school || p.institute || "",
+              studentClass: p.studentClass || p.class || p.selectedClass || "",
+              roll: p.roll || p.studentRoll || "",
+            });
             const uData = userSnap.data();
             studentName = uData.name || studentName;
             studentRoll = uData.roll || "";
@@ -418,6 +433,8 @@ export default function QuizPage({ defaultTab = null }) {
           score: updatedScore,
           total: activeQuestions.length,
           answers: updatedAnswers,
+          isBasicStudent: Boolean(isTimerOff),
+          examMode: isTimerOff ? "Basic Student" : "Timed Exam",
           submittedAt: serverTimestamp(),
         });
       } catch (err) {
@@ -427,10 +444,21 @@ export default function QuizPage({ defaultTab = null }) {
   };
 
   useEffect(() => {
-    if (!selectedQuizBank || isFinished || activeQuestions.length === 0) return;
+    if (!selectedQuizBank || isFinished || isTimerOff || activeQuestions.length === 0) return;
 
     if (timeLeft <= 0) {
-      handleNextQuestion(true);
+      if (isFullSetView && typeof handleSubmitFullSet === "function") {
+        let latestMap = {};
+        try {
+          const rawAns = localStorage.getItem("mp_quiz_answers_" + selectedQuizBank.id);
+          if (rawAns) latestMap = JSON.parse(rawAns).fullAnswers || {};
+        } catch {}
+        handleSubmitFullSet(latestMap);
+      } else if (typeof handleNextPair === "function") {
+        handleNextPair({});
+      } else {
+        handleNextQuestion(true);
+      }
       return;
     }
 
@@ -441,6 +469,218 @@ export default function QuizPage({ defaultTab = null }) {
     return () => clearInterval(timer);
   }, [timeLeft, selectedQuizBank, isFinished, currentIndex]);
 
+  
+  const handleSubmitFullSet = async (fullSelectionMap = {}) => {
+    let totalScore = 0;
+    const updatedAnswers = activeQuestions.map((qItem, idx) => {
+      const chosen =
+        fullSelectionMap[idx] !== undefined ? fullSelectionMap[idx] : null;
+      const isCorrect = chosen !== null && chosen === qItem.answer;
+      if (isCorrect) totalScore += 1;
+      return {
+        question: qItem.question,
+        options: qItem.options,
+        selectedOption: chosen,
+        correctAnswer: qItem.answer,
+        isCorrect,
+      };
+    });
+
+    setScore(totalScore);
+    setUserAnswers(updatedAnswers);
+    setIsFinished(true);
+
+    try {
+      const user = auth.currentUser;
+      let studentName = user?.displayName || "";
+      let studentRoll = "";
+      let studentPhone = user?.phoneNumber || "";
+
+      if (user?.uid) {
+        const userSnap = await getDoc(doc(db, "users", user.uid));
+        if (userSnap.exists()) {
+          const uData = userSnap.data();
+          studentName = uData.name || studentName;
+          studentRoll = uData.roll || "";
+          studentPhone = uData.phone || studentPhone;
+        }
+      }
+
+      await addDoc(collection(db, "results"), {
+        userId: user?.uid || "",
+        studentName: studentName || "নাম যুক্ত করা হয়নি",
+        studentRoll,
+        userEmail: user?.email || "",
+        userPhone: studentPhone,
+        subjectId: selectedSubject.id,
+        subjectTitle: selectedSubject.title,
+        quizId: selectedQuizBank.id,
+        quizTitle: selectedQuizBank.title,
+        score: totalScore,
+        total: activeQuestions.length,
+        answers: updatedAnswers,
+        isBasicStudent: true,
+        examMode: "Basic Student",
+        submittedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      console.error("Full set result save error:", err);
+    }
+  };
+
+  
+  // LOAD_STUDENT_EXAM_HEADER_INFO
+  useEffect(() => {
+    const u = auth.currentUser;
+    if (!u) return;
+    getDoc(doc(db, "users", u.uid)).then((snap) => {
+      if (snap.exists()) {
+        const p = snap.data();
+        setStudentProfileInfo({
+          name: p.name || p.fullName || p.displayName || u.displayName || "",
+          college: p.college || p.institution || p.school || p.institute || "",
+          studentClass: p.studentClass || p.class || p.selectedClass || "",
+          roll: p.roll || p.studentRoll || "",
+        });
+      }
+    }).catch(() => {});
+  }, [selectedQuizBank]);
+
+  
+  const handleNextPair = async (pairSelections = {}) => {
+    const q1 = activeQuestions[currentIndex];
+    const q2 = activeQuestions[currentIndex + 1];
+    const newRecords = [];
+    let addedScore = 0;
+
+    if (q1) {
+      const c1 = pairSelections[0] !== undefined ? pairSelections[0] : null;
+      const ok1 = c1 !== null && c1 === q1.answer;
+      if (ok1) addedScore += 1;
+      newRecords.push({
+        question: q1.question,
+        options: q1.options,
+        selectedOption: c1,
+        correctAnswer: q1.answer,
+        isCorrect: ok1,
+      });
+    }
+
+    if (q2) {
+      const c2 = pairSelections[1] !== undefined ? pairSelections[1] : null;
+      const ok2 = c2 !== null && c2 === q2.answer;
+      if (ok2) addedScore += 1;
+      newRecords.push({
+        question: q2.question,
+        options: q2.options,
+        selectedOption: c2,
+        correctAnswer: q2.answer,
+        isCorrect: ok2,
+      });
+    }
+
+    const updatedScore = score + addedScore;
+    setScore(updatedScore);
+    const updatedAnswers = [...userAnswers, ...newRecords];
+    setUserAnswers(updatedAnswers);
+
+    if (currentIndex + 2 < activeQuestions.length) {
+      setCurrentIndex((prev) => prev + 2);
+      setSelectedOption(null);
+      setTimeLeft(timeLimit);
+    } else {
+      setIsFinished(true);
+      try {
+        const user = auth.currentUser;
+        let studentName = user?.displayName || "";
+        let studentRoll = "";
+        let studentPhone = user?.phoneNumber || "";
+
+        if (user?.uid) {
+          const userSnap = await getDoc(doc(db, "users", user.uid));
+          if (userSnap.exists()) {
+            const uData = userSnap.data();
+            studentName = uData.name || studentName;
+            studentRoll = uData.roll || "";
+            studentPhone = uData.phone || studentPhone;
+          }
+        }
+
+        await addDoc(collection(db, "results"), {
+          userId: user?.uid || "",
+          studentName: studentName || "নাম যুক্ত করা হয়নি",
+          studentRoll,
+          userEmail: user?.email || "",
+          userPhone: studentPhone,
+          subjectId: selectedSubject.id,
+          subjectTitle: selectedSubject.title,
+          quizId: selectedQuizBank.id,
+          quizTitle: selectedQuizBank.title,
+          score: updatedScore,
+          total: activeQuestions.length,
+          answers: updatedAnswers,
+          isBasicStudent: Boolean(isTimerOff),
+          examMode: isTimerOff ? "Basic Student" : "Timed Exam",
+          submittedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        console.error("Pair result save error:", err);
+      }
+    }
+  };
+
+  
+  // RESTORE_ACTIVE_QUIZ_ON_REFRESH
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(QUIZ_SESSION_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || saved.isFinished || !saved.selectedQuizBank) return;
+      if (subjectId && saved.subjectId && String(saved.subjectId) !== String(subjectId)) {
+        return;
+      }
+      if (saved.selectedSubject) setSelectedSubject(saved.selectedSubject);
+      setSelectedQuizBank(saved.selectedQuizBank);
+      if (typeof saved.currentIndex === "number") setCurrentIndex(saved.currentIndex);
+      if (typeof saved.score === "number") setScore(saved.score);
+      if (Array.isArray(saved.userAnswers)) setUserAnswers(saved.userAnswers);
+      if (typeof saved.timeLeft === "number" && saved.timeLeft > 0) setTimeLeft(saved.timeLeft);
+      if (typeof saved.isTimerOff === "boolean") setIsTimerOff(saved.isTimerOff);
+        if (typeof saved.isFullSetView === "boolean") setIsFullSetView(saved.isFullSetView);
+      setIsFinished(false);
+    } catch {}
+  }, [subjectId]);
+
+  // SAVE_ACTIVE_QUIZ_SESSION
+  useEffect(() => {
+    try {
+      if (isFinished) {
+        localStorage.removeItem(QUIZ_SESSION_STORAGE_KEY);
+        if (selectedQuizBank?.id) {
+          localStorage.removeItem("mp_quiz_answers_" + selectedQuizBank.id);
+        }
+        return;
+      }
+      if (selectedQuizBank && Array.isArray(activeQuestions) && activeQuestions.length > 0) {
+        localStorage.setItem(
+          QUIZ_SESSION_STORAGE_KEY,
+          JSON.stringify({
+            subjectId: selectedSubject?.id || subjectId || "",
+            selectedSubject: selectedSubject || null,
+            selectedQuizBank,
+            currentIndex,
+            score,
+            userAnswers,
+            timeLeft,
+            isTimerOff,
+            savedAt: Date.now(),
+          })
+        );
+      }
+    } catch {}
+  }, [selectedSubject, selectedQuizBank, currentIndex, score, userAnswers, timeLeft, isTimerOff, isFinished, subjectId]);
+
   const handleLogout = async () => {
     await signOut(auth);
     navigate("/");
@@ -448,12 +688,156 @@ export default function QuizPage({ defaultTab = null }) {
 
   // যখন loading === true হবে:
 
+  if (loading) {
+    return (
+      <div className="bg-base-200/50 min-h-[100dvh] w-full">
+        <div className="mx-auto w-full max-w-7xl space-y-5 px-0 pt-2 pb-10 sm:px-6 lg:px-10">
+          {/* ????????? ?????? ????? ??????? */}
+          <div
+            style={{
+              background:
+                "linear-gradient(125deg, #090d3a 0%, #3b0764 52%, #86198f 100%)",
+            }}
+            className="card relative overflow-hidden rounded-none border-b-2 border-amber-400 p-4 text-white shadow-xl sm:rounded-3xl sm:border sm:p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300/80 bg-white/10 text-amber-300 shadow-md">
+                  <span className="loading loading-spinner loading-md text-amber-300" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-base font-black text-white sm:text-xl">
+                      স্মার্ট কুইজ ও বিষয় লোড হচ্ছে...
+                    </h2>
+                    <span className="badge badge-warning badge-xs sm:badge-sm text-neutral animate-pulse font-black">
+                      LIVE SYNC
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs font-semibold text-amber-200/90">
+                    অনুগ্রহ করে একটু অপেক্ষা করুন, আপনার জন্য প্রশ্নব্যাংক প্রস্তুত হচ্ছে
+                  </p>
+                </div>
+              </div>
+              <span className="badge badge-outline hidden border-amber-300/70 font-black text-amber-200 sm:inline-flex">
+                ✨ MEDHAPULSE PRO
+              </span>
+            </div>
+          </div>
+
+          {/* ????????? ???????? ???? ????????? */}
+          <div className="grid grid-cols-1 gap-4 px-2 sm:grid-cols-2 sm:px-0 lg:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div
+                key={n}
+                className="card border-primary/15 bg-base-100 overflow-hidden rounded-3xl border shadow-md"
+              >
+                <div
+                  style={{
+                    background:
+                      "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                  }}
+                  className="flex items-center justify-between border-b-2 border-amber-400/60 px-4 py-2"
+                >
+                  <div className="skeleton h-3.5 w-20 bg-white/20" />
+                  <div className="skeleton h-3.5 w-14 bg-white/20" />
+                </div>
+                <div className="space-y-4 p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="skeleton bg-primary/15 h-12 w-12 shrink-0 rounded-2xl" />
+                    <div className="flex-1 space-y-2">
+                      <div className="skeleton bg-primary/15 h-4 w-3/4" />
+                      <div className="skeleton bg-base-300 h-3 w-1/2" />
+                    </div>
+                  </div>
+                  <div className="border-base-200 bg-base-200/50 flex justify-between gap-2 rounded-2xl border p-2.5">
+                    <div className="skeleton bg-primary/10 h-4 w-20" />
+                    <div className="skeleton bg-secondary/10 h-4 w-16" />
+                  </div>
+                  <div className="skeleton bg-primary/20 h-8 w-full rounded-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col rounded-none border-0 bg-transparent font-sans shadow-none">
       <main className="m-0 flex w-full max-w-full flex-1 flex-col items-center bg-transparent p-0 pt-0">
         {checkingApproval ? (
-          <div className="w-full max-w-md p-4 text-center">
-            <MedhaPulseLoader />
+          <div className="w-full">
+            <div className="mx-auto w-full max-w-7xl space-y-5 px-0 pt-2 pb-10 sm:px-6 lg:px-10">
+              {/* ????????? ?????? ????? ??????? */}
+              <div
+                style={{
+                  background:
+                    "linear-gradient(125deg, #090d3a 0%, #3b0764 52%, #86198f 100%)",
+                }}
+                className="card relative overflow-hidden rounded-none border-b-2 border-amber-400 p-4 text-white shadow-xl sm:rounded-3xl sm:border sm:p-6"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300/80 bg-white/10 text-amber-300 shadow-md">
+                      <span className="loading loading-spinner loading-md text-amber-300" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-base font-black text-white sm:text-xl">
+                          স্মার্ট কুইজ ও বিষয় লোড হচ্ছে...
+                        </h2>
+                        <span className="badge badge-warning badge-xs sm:badge-sm text-neutral animate-pulse font-black">
+                          LIVE SYNC
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs font-semibold text-amber-200/90">
+                        অনুগ্রহ করে একটু অপেক্ষা করুন, আপনার জন্য প্রশ্নব্যাংক প্রস্তুত হচ্ছে
+                      </p>
+                    </div>
+                  </div>
+                  <span className="badge badge-outline hidden border-amber-300/70 font-black text-amber-200 sm:inline-flex">
+                    ✨ MEDHAPULSE PRO
+                  </span>
+                </div>
+              </div>
+
+              {/* ????????? ???????? ???? ????????? */}
+              <div className="grid grid-cols-1 gap-4 px-2 sm:grid-cols-2 sm:px-0 lg:grid-cols-3">
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <div
+                    key={n}
+                    className="card border-primary/15 bg-base-100 overflow-hidden rounded-3xl border shadow-md"
+                  >
+                    <div
+                      style={{
+                        background:
+                          "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                      }}
+                      className="flex items-center justify-between border-b-2 border-amber-400/60 px-4 py-2"
+                    >
+                      <div className="skeleton h-3.5 w-20 bg-white/20" />
+                      <div className="skeleton h-3.5 w-14 bg-white/20" />
+                    </div>
+                    <div className="space-y-4 p-5">
+                      <div className="flex items-center gap-3">
+                        <div className="skeleton bg-primary/15 h-12 w-12 shrink-0 rounded-2xl" />
+                        <div className="flex-1 space-y-2">
+                          <div className="skeleton bg-primary/15 h-4 w-3/4" />
+                          <div className="skeleton bg-base-300 h-3 w-1/2" />
+                        </div>
+                      </div>
+                      <div className="border-base-200 bg-base-200/50 flex justify-between gap-2 rounded-2xl border p-2.5">
+                        <div className="skeleton bg-primary/10 h-4 w-20" />
+                        <div className="skeleton bg-secondary/10 h-4 w-16" />
+                      </div>
+                      <div className="skeleton bg-primary/20 h-8 w-full rounded-full" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         ) : !isApproved && !isAdmin ? (
           <div className="card border-primary/20 bg-base-100 my-8 w-full max-w-lg space-y-3 rounded-3xl border p-6 text-center shadow-xl">
@@ -505,11 +889,99 @@ export default function QuizPage({ defaultTab = null }) {
             isFinished={isFinished}
             isAdmin={isAdmin}
             onNextQuestion={handleNextQuestion}
-            onExitQuiz={() => setSelectedQuizBank(null)}
+          onNextPair={handleNextPair}
+            onExitQuiz={() => {
+            try {
+              localStorage.removeItem(QUIZ_SESSION_STORAGE_KEY);
+              if (selectedQuizBank?.id) {
+                localStorage.removeItem("mp_quiz_answers_" + selectedQuizBank.id);
+              }
+            } catch {}
+            setSelectedQuizBank(null);
+          }}
             onRestartQuiz={handleStartQuizBank}
+          isTimerOff={isTimerOff}
+          isFullSetView={isFullSetView}
+          onOpenFullSet={() => {
+            if (!isFullSetView) {
+              setIsFullSetView(true);
+              setTimeLeft(activeQuestions.length * (selectedQuizBank?.timeLimit || 30));
+            }
+          }}
+          onTurnOffTimer={() => setIsTimerOff(true)}
+          onSubmitFullSet={handleSubmitFullSet}
+          studentProfile={studentProfileInfo}
           />
         ) : subjectId && loading ? (
-          <MedhaPulseLoader fullScreen={false} text="বিষয়ের কুইজ লোড হচ্ছে..." />
+          <div className="mx-auto w-full max-w-7xl space-y-5 px-0 pt-2 pb-10 sm:px-6 lg:px-10">
+            {/* ????????? ?????? ????? ??????? */}
+            <div
+              style={{
+                background:
+                  "linear-gradient(125deg, #090d3a 0%, #3b0764 52%, #86198f 100%)",
+              }}
+              className="card relative overflow-hidden rounded-none border-b-2 border-amber-400 p-4 text-white shadow-xl sm:rounded-3xl sm:border sm:p-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300/80 bg-white/10 text-amber-300 shadow-md">
+                    <span className="loading loading-spinner loading-md text-amber-300" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-base font-black text-white sm:text-xl">
+                        স্মার্ট কুইজ ও বিষয় লোড হচ্ছে...
+                      </h2>
+                      <span className="badge badge-warning badge-xs sm:badge-sm text-neutral animate-pulse font-black">
+                        LIVE SYNC
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs font-semibold text-amber-200/90">
+                      অনুগ্রহ করে একটু অপেক্ষা করুন, আপনার জন্য প্রশ্নব্যাংক প্রস্তুত হচ্ছে
+                    </p>
+                  </div>
+                </div>
+                <span className="badge badge-outline hidden border-amber-300/70 font-black text-amber-200 sm:inline-flex">
+                  ✨ MEDHAPULSE PRO
+                </span>
+              </div>
+            </div>
+
+            {/* ????????? ???????? ???? ????????? */}
+            <div className="grid grid-cols-1 gap-4 px-2 sm:grid-cols-2 sm:px-0 lg:grid-cols-3">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <div
+                  key={n}
+                  className="card border-primary/15 bg-base-100 overflow-hidden rounded-3xl border shadow-md"
+                >
+                  <div
+                    style={{
+                      background:
+                        "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                    }}
+                    className="flex items-center justify-between border-b-2 border-amber-400/60 px-4 py-2"
+                  >
+                    <div className="skeleton h-3.5 w-20 bg-white/20" />
+                    <div className="skeleton h-3.5 w-14 bg-white/20" />
+                  </div>
+                  <div className="space-y-4 p-5">
+                    <div className="flex items-center gap-3">
+                      <div className="skeleton bg-primary/15 h-12 w-12 shrink-0 rounded-2xl" />
+                      <div className="flex-1 space-y-2">
+                        <div className="skeleton bg-primary/15 h-4 w-3/4" />
+                        <div className="skeleton bg-base-300 h-3 w-1/2" />
+                      </div>
+                    </div>
+                    <div className="border-base-200 bg-base-200/50 flex justify-between gap-2 rounded-2xl border p-2.5">
+                      <div className="skeleton bg-primary/10 h-4 w-20" />
+                      <div className="skeleton bg-secondary/10 h-4 w-16" />
+                    </div>
+                    <div className="skeleton bg-primary/20 h-8 w-full rounded-full" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         ) : (
           <StudentSubjectDashboard
             userClass={userClass}
