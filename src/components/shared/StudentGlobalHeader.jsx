@@ -20,10 +20,12 @@ export default function StudentGlobalHeader() {
   const navigate = useNavigate();
   const location = useLocation();
   const [openMenu, setOpenMenu] = useState(null);
+  const [quizMenuSearch, setQuizMenuSearch] = useState("");
   const [hasAccess, setHasAccess] = useState(false);
   const [hasJobAccess, setHasJobAccess] = useState(false);
   const [hasAdmissionAccess, setHasAdmissionAccess] = useState(false);
   const [avatar, setAvatar] = useState(DEFAULT_HUMAN_AVATAR);
+  const [userName, setUserName] = useState("");
   const [subjects, setSubjects] = useState([]);
   const [notifs, setNotifs] = useState([]);
   const [seenIds, setSeenIds] = useState(() => {
@@ -57,6 +59,7 @@ export default function StudentGlobalHeader() {
           return;
         }
         if (uState.photoURL) setAvatar(uState.photoURL);
+        if (uState.displayName) setUserName(uState.displayName);
         const snap = await getDoc(doc(db, "users", uState.uid)).catch(
           () => null,
         );
@@ -70,6 +73,8 @@ export default function StudentGlobalHeader() {
             low,
           );
         setHasAdmissionAccess(isAdmProfile);
+        if (d.name || d.fullName || d.displayName)
+          setUserName(d.name || d.fullName || d.displayName);
         if (d.photoURL || d.avatar || d.profileImage)
           setAvatar(d.photoURL || d.avatar || d.profileImage);
 
@@ -211,42 +216,180 @@ export default function StudentGlobalHeader() {
                   <span>◈</span>
                   <span>বিষয়ভিত্তিক কুইজ ▾</span>
                 </button>
-                {openMenu === "quiz" && (
-                  <div className="card border-primary/20 bg-base-100 text-primary absolute top-10 right-0 z-[999] w-64 overflow-hidden rounded-2xl border shadow-2xl transition-all duration-200">
-                    <div
-                      style={{
-                        background:
-                          "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-                      }}
-                      className="flex items-center justify-between border-b border-amber-400/70 px-3.5 py-2 text-white"
-                    >
-                      <span className="text-[11px] font-black tracking-wide uppercase">
-                        📘 বিষয় নির্বাচন
-                      </span>
-                      <span className="badge badge-warning badge-xs text-neutral font-black">
-                        {subjects.length}
-                      </span>
-                    </div>
-                    <ul className="menu max-h-72 overflow-y-auto p-1.5">
-                      {subjects.map((s) => (
-                        <li key={s.id}>
+                {openMenu === "quiz" &&
+                  (() => {
+                    const filteredSubs = subjects.filter((sub) =>
+                      String(sub.name || sub.title || "")
+                        .toLowerCase()
+                        .includes(quizMenuSearch.trim().toLowerCase()),
+                    );
+
+                    const iconThemes = [
+                      {
+                        bg: "bg-indigo-100 text-indigo-800 border-indigo-200",
+                        d: "M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25",
+                      },
+                      {
+                        bg: "bg-emerald-100 text-emerald-800 border-emerald-200",
+                        d: "M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5",
+                      },
+                      {
+                        bg: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200",
+                        d: "M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008Zm0 2.25h.008v.008H8.25V13.5Zm0 2.25h.008v.008H8.25v-.008Zm0 2.25h.008v.008H8.25V18Zm2.498-6.75h.007v.008h-.007v-.008Zm0 2.25h.007v.008h-.007V13.5Zm0 2.25h.007v.008h-.007v-.008Zm0 2.25h.007v.008h-.007V18Zm2.504-6.75h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V13.5Zm0 2.25h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V18Zm2.498-6.75h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V13.5ZM8.25 6h7.5v2.25h-7.5V6ZM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 0 0 2.25 2.25h10.5a2.25 2.25 0 0 0 2.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0 0 12 2.25Z",
+                      },
+                      {
+                        bg: "bg-sky-100 text-sky-800 border-sky-200",
+                        d: "M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 0 0 2.25-2.25V6.75a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5a2.25 2.25 0 0 0 2.25 2.25Zm.75-12h9v9h-9v-9Z",
+                      },
+                      {
+                        bg: "bg-amber-100 text-amber-800 border-amber-200",
+                        d: "M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5",
+                      },
+                      {
+                        bg: "bg-rose-100 text-rose-800 border-rose-200",
+                        d: "M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z",
+                      },
+                    ];
+
+                    return (
+                      <div className="card bg-base-100 text-primary absolute top-11 right-0 z-[999] w-80 max-w-[94vw] overflow-hidden rounded-3xl border border-amber-400/60 text-left shadow-2xl transition-all duration-200 md:-right-28 md:w-[680px] lg:w-[760px]">
+                        {/* ?? ???? ?????? ??????? */}
+                        <div className="flex h-1 w-full">
+                          <div className="bg-primary flex-1" />
+                          <div className="bg-secondary flex-1" />
+                          <div className="flex-1 bg-amber-400" />
+                        </div>
+
+                        {/* ???????? ?????? ????? + ??????????? ????? ??? */}
+                        <div
+                          style={{
+                            background:
+                              "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                          }}
+                          className="flex flex-wrap items-center justify-between gap-2.5 border-b-2 border-amber-400/80 px-4 py-3 text-white"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-300/60 bg-white/15 text-amber-300 shadow-xs">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                strokeWidth="2.2"
+                                stroke="currentColor"
+                                className="h-4 w-4"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342"
+                                />
+                              </svg>
+                            </div>
+                            <div>
+                              <span className="block text-xs font-black tracking-wide text-white uppercase">
+                                বিষয় নির্বাচন (SUBJECT DIRECTORY)
+                              </span>
+                              <span className="text-[10px] font-bold text-amber-200/90">
+                                যেকোনো বিষয়ে ক্লিক করে অধ্যায়ভিত্তিক কুইজ শুরু করুন
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              value={quizMenuSearch}
+                              onChange={(e) =>
+                                setQuizMenuSearch(e.target.value)
+                              }
+                              placeholder="🔍 বিষয় খুঁজুন..."
+                              className="input input-xs h-7 w-36 rounded-full border-amber-300/50 bg-white/15 px-3 text-[11px] font-bold text-white placeholder:text-white/70 focus:border-amber-300 focus:outline-none sm:w-44"
+                            />
+                            <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black shadow-2xs">
+                              {subjects.length} টি
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* ? ?????? ????????? ???? ????? */}
+                        <div className="bg-base-200/35 grid max-h-[340px] grid-cols-1 gap-2.5 overflow-y-auto p-3.5 sm:grid-cols-2 md:grid-cols-3">
+                          {filteredSubs.length === 0 ? (
+                            <div className="text-primary/70 col-span-full py-6 text-center text-xs font-black">
+                              কোনো বিষয় খুঁজে পাওয়া যায়নি।
+                            </div>
+                          ) : (
+                            filteredSubs.map((s, idx) => {
+                              const theme = iconThemes[idx % iconThemes.length];
+                              return (
+                                <button
+                                  key={s.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setQuizMenuSearch("");
+                                    go(`/quiz/subject/${s.id}`);
+                                  }}
+                                  className="group border-primary/15 bg-base-100 relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 overflow-hidden rounded-2xl border p-3 text-left shadow-2xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
+                                >
+                                  <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
+
+                                  <div className="relative z-10 flex min-w-0 items-center gap-2.5">
+                                    <span
+                                      className={`group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 group-hover:scale-110 group-hover:border-amber-300 group-hover:bg-amber-400 ${theme.bg}`}
+                                    >
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        strokeWidth="2"
+                                        stroke="currentColor"
+                                        className="h-4 w-4"
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          d={theme.d}
+                                        />
+                                      </svg>
+                                    </span>
+
+                                    <div className="min-w-0">
+                                      <div className="line-clamp-1 text-xs leading-snug font-black">
+                                        {s.name || s.title}
+                                      </div>
+                                      <div className="text-base-content/55 mt-0.5 truncate text-[10px] font-bold transition-colors group-hover:text-amber-200">
+                                        অধ্যায়ভিত্তিক কুইজ
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <span className="bg-primary/5 text-primary relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white/15 group-hover:text-amber-300">
+                                    →
+                                  </span>
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+
+                        {/* ????? ????-??????? ????? ??? */}
+                        <div className="border-base-200 bg-base-100 flex items-center justify-between border-t px-4 py-2 text-[11px]">
+                          <span className="text-base-content/65 font-bold">
+                            ✨ MedhaPulse Smart Quiz Bank
+                          </span>
                           <button
                             type="button"
-                            onClick={() => go(`/quiz/subject/${s.id}`)}
-                            className="group text-primary hover:bg-primary flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-extrabold transition-all duration-200 hover:translate-x-1 hover:text-white"
+                            onClick={() => {
+                              setQuizMenuSearch("");
+                              go("/quiz");
+                            }}
+                            className="text-secondary font-black hover:underline"
                           >
-                            <span className="truncate">
-                              {s.name || s.title}
-                            </span>
-                            <span className="opacity-60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:opacity-100">
-                              →
-                            </span>
+                            সব বিষয় দেখুন →
                           </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                        </div>
+                      </div>
+                    );
+                  })()}
               </div>
             )}
 
@@ -445,110 +588,171 @@ export default function StudentGlobalHeader() {
             </button>
 
             {openMenu === "profile" && (
-              <div className="card border-primary/20 bg-base-100 text-primary absolute top-11 right-0 z-[999] w-64 overflow-hidden rounded-3xl border text-left shadow-2xl transition-all duration-200">
-                {/* ????????? ?????? ????? ??????? */}
+              <div className="card bg-base-100 text-primary absolute top-11 right-0 z-[999] w-72 overflow-hidden rounded-3xl border border-amber-400/50 text-left shadow-2xl transition-all duration-300">
+                {/* ?? ???? ??????? */}
+                <div className="flex h-1 w-full">
+                  <div className="bg-primary flex-1" />
+                  <div className="bg-secondary flex-1" />
+                  <div className="flex-1 bg-amber-400" />
+                </div>
+
+                {/* ?????? ???????? ????? ????? */}
                 <div
                   style={{
                     background:
-                      "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                      "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                   }}
-                  className="flex items-center justify-between gap-2 border-b-2 border-amber-400 px-3.5 py-2.5 text-white"
+                  className="relative overflow-hidden border-b-2 border-amber-400/80 p-3.5 text-white"
                 >
-                  <div className="flex items-center gap-2">
-                    <img
-                      src={avatar}
-                      alt="Avatar"
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = OFFLINE_HUMAN_AVATAR;
-                      }}
-                      className="h-8 w-8 rounded-full border border-amber-300 object-cover"
-                    />
-                    <div>
-                      <span className="block text-[11px] font-black tracking-wide text-white uppercase">
-                        SMART PORTAL
-                      </span>
-                      <span className="text-[10px] font-bold text-amber-200">
-                        {hasAccess ? "✨ Active Member" : "Student Account"}
-                      </span>
+                  <div className="pointer-events-none absolute -top-6 -right-6 h-20 w-20 rounded-full bg-amber-400/20 blur-xl" />
+                  <div className="relative z-10 flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="relative shrink-0">
+                        <img
+                          src={avatar}
+                          alt="Avatar"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = OFFLINE_HUMAN_AVATAR;
+                          }}
+                          className="h-10 w-10 rounded-full border-2 border-amber-300 object-cover shadow-md"
+                        />
+                        <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-[#090d3a] bg-emerald-400" />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="block truncate text-xs font-black tracking-wide text-white">
+                          {userName || "SMART PORTAL"}
+                        </span>
+                        <span className="mt-0.5 flex items-center gap-1 text-[10px] font-bold text-amber-200">
+                          <span>
+                            {hasAccess
+                              ? "✨ Active Member"
+                              : "🎓 Student Account"}
+                          </span>
+                        </span>
+                      </div>
                     </div>
+
+                    {hasAccess && (
+                      <span className="badge badge-warning badge-xs sm:badge-sm text-neutral shrink-0 font-black shadow-xs">
+                        👑 PRO
+                      </span>
+                    )}
                   </div>
-                  {hasAccess && (
-                    <span className="badge badge-warning badge-xs text-neutral font-black">
-                      👑 PRO
-                    </span>
-                  )}
                 </div>
 
-                {/* ??????????? ???? ????????? */}
-                <ul className="menu space-y-1 p-2">
+                {/* ???????-??????? ???? ????????? */}
+                <div className="space-y-1.5 p-2.5">
                   {[
                     {
                       label: "প্রোফাইল",
-                      icon: "👤",
+                      sub: "My Account & Info",
                       path: "/profile",
-                      iconBg: "bg-primary/10 text-primary",
+                      iconBg: "bg-indigo-100 text-indigo-800",
+                      svgPath:
+                        "M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z",
                     },
                     {
                       label: "ফলাফল",
-                      icon: "📊",
+                      sub: "Results & Certificates",
                       path: "/results",
-                      iconBg: "bg-success/15 text-emerald-700",
+                      iconBg: "bg-emerald-100 text-emerald-700",
+                      svgPath:
+                        "M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z",
                     },
                     {
                       label: "লিডারবোর্ড",
-                      icon: "🏆",
+                      sub: "Class Merit Ranking",
                       path: "/leaderboard",
-                      iconBg: "bg-warning/20 text-amber-700",
+                      iconBg: "bg-amber-100 text-amber-700",
+                      svgPath:
+                        "M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0",
                     },
                     {
                       label: "স্টাডি লকার",
-                      icon: "🗄️",
+                      sub: "Saved Notes & Vault",
                       path: "/locker",
-                      iconBg: "bg-secondary/15 text-secondary",
+                      iconBg: "bg-fuchsia-100 text-fuchsia-700",
+                      svgPath:
+                        "M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z",
                     },
                   ].map((item) => {
                     const active = act(item.path);
                     return (
-                      <li key={item.path}>
-                        <button
-                          type="button"
-                          onClick={() => go(item.path)}
-                          className={`group flex items-center justify-between rounded-2xl px-3 py-2 text-xs font-black transition-all duration-200 ease-out hover:translate-x-1 sm:text-sm ${
-                            active
-                              ? "bg-primary text-white shadow-sm"
-                              : "text-primary hover:bg-base-200/80"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <span
-                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-sm transition-transform duration-200 group-hover:scale-110 ${
-                                active
-                                  ? "bg-white/20 text-amber-300"
-                                  : item.iconBg
-                              }`}
-                            >
-                              {item.icon}
-                            </span>
-                            <span>{item.label}</span>
-                          </div>
+                      <button
+                        key={item.path}
+                        type="button"
+                        onClick={() => go(item.path)}
+                        style={
+                          active
+                            ? {
+                                background:
+                                  "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                              }
+                            : undefined
+                        }
+                        className={`group relative flex w-full cursor-pointer items-center justify-between gap-2.5 overflow-hidden rounded-2xl px-3 py-2 text-left transition-all duration-200 ease-out ${
+                          active
+                            ? "border border-amber-400/70 text-white shadow-md"
+                            : "bg-base-200/50 text-primary hover:bg-primary hover:translate-x-1 hover:text-white hover:shadow-sm"
+                        }`}
+                      >
+                        <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
+
+                        <div className="relative z-10 flex min-w-0 items-center gap-2.5">
                           <span
-                            className={`text-xs transition-transform duration-200 group-hover:translate-x-1 ${
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110 ${
                               active
-                                ? "text-amber-300"
-                                : "text-primary/40 group-hover:text-secondary"
+                                ? "text-neutral bg-amber-400"
+                                : `${item.iconBg} group-hover:bg-white/20 group-hover:text-white`
                             }`}
                           >
-                            →
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              strokeWidth="2.1"
+                              stroke="currentColor"
+                              className="h-4 w-4"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d={item.svgPath}
+                              />
+                            </svg>
                           </span>
-                        </button>
-                      </li>
+
+                          <div className="min-w-0">
+                            <div className="truncate text-xs font-black">
+                              {item.label}
+                            </div>
+                            <div
+                              className={`truncate text-[9px] font-bold ${
+                                active
+                                  ? "text-amber-200"
+                                  : "text-base-content/55 group-hover:text-amber-200"
+                              }`}
+                            >
+                              {item.sub}
+                            </div>
+                          </div>
+                        </div>
+
+                        <span
+                          className={`relative z-10 text-xs font-black transition-transform duration-200 group-hover:translate-x-0.5 ${
+                            active
+                              ? "text-amber-300"
+                              : "opacity-60 group-hover:opacity-100"
+                          }`}
+                        >
+                          →
+                        </span>
+                      </button>
                     );
                   })}
 
-                  <div className="divider my-0.5" />
-
-                  <li>
+                  <div className="border-base-200 border-t pt-1.5">
                     <button
                       type="button"
                       onClick={async () => {
@@ -556,20 +760,36 @@ export default function StudentGlobalHeader() {
                         await signOut(auth);
                         navigate("/");
                       }}
-                      className="group text-error hover:bg-error flex items-center justify-between rounded-2xl px-3 py-2 text-xs font-black transition-all duration-200 ease-out hover:translate-x-1 hover:text-white sm:text-sm"
+                      className="group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-2xl border border-rose-200/80 bg-rose-50/70 px-3 py-2 text-left text-rose-600 transition-all duration-200 hover:translate-x-1 hover:bg-rose-600 hover:text-white hover:shadow-sm"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="bg-error/10 text-error flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-sm transition-transform duration-200 group-hover:scale-110 group-hover:bg-white/20 group-hover:text-white">
-                          ⏻
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 transition-colors group-hover:bg-white/20 group-hover:text-white">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth="2.2"
+                            stroke="currentColor"
+                            className="h-4 w-4"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"
+                            />
+                          </svg>
                         </span>
-                        <span>লগআউট</span>
+                        <div>
+                          <div className="text-xs font-black">লগআউট</div>
+                          <div className="text-[9px] font-bold opacity-75">
+                            Sign Out Safely
+                          </div>
+                        </div>
                       </div>
-                      <span className="text-xs opacity-60 transition-transform duration-200 group-hover:translate-x-1 group-hover:opacity-100">
-                        →
-                      </span>
+                      <span className="text-xs font-black">→</span>
                     </button>
-                  </li>
-                </ul>
+                  </div>
+                </div>
               </div>
             )}
           </div>

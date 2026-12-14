@@ -1,97 +1,265 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import MedhaPulseLogo from "./MedhaPulseLogo";
 
 export default function Footer() {
+  const location = useLocation();
+  const currentPath = location.pathname;
+
   const email = "hossainmubarak477@gmail.com";
   const sub = "মেধাপালস পোর্টাল সংক্রান্ত তথ্য";
   const gmailUrl =
-    "https://mail.google.com/mail/?view=cm&fs=1&to=" +
-    email +
-    "&su=" +
-    encodeURIComponent(sub);
+    "https://google.com" + email + "&su=" + encodeURIComponent(sub);
   const mailtoUrl = "mailto:" + email + "?subject=" + encodeURIComponent(sub);
   const waUrl =
-    "https://api.whatsapp.com/send?text=" +
+    "https://whatsapp.com" +
     encodeURIComponent("আসসালামু আলাইকুম, মেধাপালস পোর্টাল সম্পর্কে জানতে চাই।");
 
+  const isRouteActive = (to) => {
+    if (to === "/quiz") return currentPath.startsWith("/quiz");
+    if (to === "/job/model-test") return currentPath.startsWith("/job");
+    if (to === "/results") return currentPath.startsWith("/results");
+    if (to === "/profile/payment") return currentPath === "/profile/payment";
+    return currentPath === to;
+  };
+
+  const handleNavClick = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const examLinks = [
+    { label: "বিষয়ভিত্তিক স্মার্ট কুইজ", to: "/quiz" },
+    { label: "ভর্তি পরীক্ষা প্রস্তুতি", to: "/admission" },
+    { label: "জব মডেল টেস্ট ও সার্কুলার", to: "/job/model-test" },
+    { label: "শ্রেণি-ভিত্তিক লিডারবোর্ড", to: "/leaderboard" },
+    { label: "ফলাফল, উত্তরপত্র ও সনদ", to: "/results" },
+  ];
+
+  const resourceLinks = [
+    { label: "পাঠ্যবই ও গাইড লাইব্রেরি", to: "/books" },
+    { label: "লেকচার শিট PDF", to: "/lecture-pdfs" },
+    { label: "অ্যানিমেটেড ক্লাস ও ভিডিও", to: "/animated-lectures" },
+    { label: "ব্যক্তিগত স্টাডি লকার", to: "/locker" },
+    { label: "প্রিমিয়াম কোর্স অ্যাক্সেস", to: "/profile/payment" },
+  ];
+
+  const isAcademicActive =
+    currentPath === "/home" ||
+    currentPath.startsWith("/quiz") ||
+    currentPath.startsWith("/admission");
+  const isJobActive = currentPath.startsWith("/job");
+
   return (
-    <footer className="mt-auto w-full border-t-2 border-amber-400 bg-gradient-to-b from-[#000066] to-[#000044] text-slate-200">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-start gap-8 text-left md:grid-cols-12">
-          <div className="space-y-3 md:col-span-5">
-            <MedhaPulseLogo />
-            <p className="max-w-md text-xs leading-relaxed text-slate-300 sm:text-sm">
-              শিক্ষার্থীদের মেধা যাচাই, অধ্যায়ভিত্তিক অনলাইন কুইজ, পাঠ্যবই ও PDF
-              লেকচার শিটের একটি স্মার্ট ডিজিটাল প্ল্যাটফর্ম।
+    <footer
+      style={{
+        background:
+          "linear-gradient(145deg, #06092b 0%, #1a073b 52%, #090d3a 100%)",
+      }}
+      className="relative mt-auto w-full overflow-hidden border-t-2 border-amber-400 text-slate-200"
+    >
+      {/* ?? ????????? ?-??? ?????????? ??? */}
+      <div className="flex h-1 w-full">
+        <div className="bg-primary flex-1" />
+        <div className="bg-secondary flex-1" />
+        <div className="flex-1 bg-amber-400" />
+      </div>
+
+      <div className="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rounded-full bg-fuchsia-600/15 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-0 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl" />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-9 pb-16 sm:px-6 sm:pb-8 lg:px-8">
+        <div className="grid grid-cols-1 items-start gap-7 text-left sm:grid-cols-2 lg:grid-cols-12">
+          {/* ?? ????: ????????? ??????? ? ??????????????? ??????? ????? */}
+          <div className="space-y-3.5 sm:col-span-2 lg:col-span-4">
+            <div className="flex items-center justify-between gap-2">
+              <Link to="/home" onClick={handleNavClick}>
+                <MedhaPulseLogo />
+              </Link>
+              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black shadow-xs">
+                ⚡ SMART EDTECH
+              </span>
+            </div>
+
+            <p className="text-xs leading-relaxed text-slate-300/95 sm:text-sm">
+              ষষ্ঠ থেকে দ্বাদশ শ্রেণি, মেডিকেল-ইঞ্জিনিয়ারিং-বিশ্ববিদ্যালয় ভর্তি এবং
+              বিসিএস-ব্যাংক-প্রাইমারি জব প্রস্তুতির একটি সম্পূর্ণ ডিজিটাল প্ল্যাটফর্ম।
             </p>
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <div className="rounded-xl border border-white/15 bg-white/5 px-3 py-2">
-                <div className="text-xs font-black text-amber-300">
-                  🎓 একাডেমিক
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <Link
+                to="/quiz"
+                onClick={handleNavClick}
+                className={`group rounded-2xl border p-3 transition-all duration-200 hover:-translate-y-0.5 ${
+                  isAcademicActive
+                    ? "border-amber-400 bg-amber-400/15 shadow-md"
+                    : "border-amber-400/35 bg-white/5 hover:border-amber-400 hover:bg-white/10"
+                }`}
+              >
+                <div className="flex items-center justify-between text-xs font-black text-amber-300">
+                  <span>🎓 একাডেমিক ও ভর্তি</span>
+                  {isAcademicActive ? (
+                    <span className="h-2 w-2 animate-ping rounded-full bg-amber-300" />
+                  ) : (
+                    <span className="transition-transform group-hover:translate-x-0.5">
+                      →
+                    </span>
+                  )}
                 </div>
-                <div className="text-[11px] text-blue-100/80">
-                  ষষ্ঠ থেকে দ্বাদশ ও ভর্তি
+                <div className="mt-1 text-[11px] font-medium text-blue-100/80">
+                  ষষ্ঠ-দ্বাদশ, মেডিকেল ও ভার্সিটি
                 </div>
-              </div>
-              <div className="rounded-xl border border-white/15 bg-white/5 px-3 py-2">
-                <div className="text-xs font-black text-emerald-300">
-                  💼 জব পোর্টাল
+              </Link>
+
+              <Link
+                to="/job/model-test"
+                onClick={handleNavClick}
+                className={`group rounded-2xl border p-3 transition-all duration-200 hover:-translate-y-0.5 ${
+                  isJobActive
+                    ? "border-emerald-400 bg-emerald-400/15 shadow-md"
+                    : "border-emerald-400/35 bg-white/5 hover:border-emerald-400 hover:bg-white/10"
+                }`}
+              >
+                <div className="flex items-center justify-between text-xs font-black text-emerald-300">
+                  <span>💼 জব পোর্টাল</span>
+                  {isJobActive ? (
+                    <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
+                  ) : (
+                    <span className="transition-transform group-hover:translate-x-0.5">
+                      →
+                    </span>
+                  )}
                 </div>
-                <div className="text-[11px] text-blue-100/80">
-                  বিসিএস, ব্যাংক ও প্রাইমারি
+                <div className="mt-1 text-[11px] font-medium text-blue-100/80">
+                  বিসিএস, ব্যাংক ও প্রাইমারি টেস্ট
                 </div>
-              </div>
+              </Link>
             </div>
           </div>
 
-          <div className="hidden space-y-2 md:col-span-3 md:block">
-            <h3 className="text-sm font-extrabold text-amber-400">
-              গুরুত্বপূর্ণ পেজসমূহ
+          {/* ?? ????: ??????? ? ???? (????? ????? ???? ???????????????) */}
+          <div className="hidden space-y-2.5 lg:col-span-2 lg:block">
+            <h3 className="flex items-center gap-1.5 text-xs font-black tracking-wider text-amber-400 uppercase sm:text-sm">
+              <span className="h-2 w-2 rounded-full bg-amber-400" />
+              <span>পরীক্ষা ও মেধা</span>
             </h3>
-            <ul className="space-y-1.5 text-xs font-semibold">
-              <li>
-                <Link to="/home" className="hover:text-amber-300">
-                  ◆ বিষয়ভিত্তিক কুইজ ও PDF
-                </Link>
-              </li>
-              <li>
-                <Link to="/books" className="hover:text-amber-300">
-                  ◆ পাঠ্যবই ও গাইড লাইব্রেরি
-                </Link>
-              </li>
-              <li>
-                <Link to="/results" className="hover:text-amber-300">
-                  ◆ ফলাফল ও উত্তরপত্র
-                </Link>
-              </li>
-              <li>
-                <Link to="/profile" className="hover:text-amber-300">
-                  ◆ শিক্ষার্থী প্রোফাইল
-                </Link>
-              </li>
+            <ul className="space-y-1.5 text-xs font-bold">
+              {examLinks.map((item) => {
+                const active = isRouteActive(item.to);
+                return (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      onClick={handleNavClick}
+                      className={`group flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-1.5 transition-all duration-200 ${
+                        active
+                          ? "border border-amber-400/70 bg-amber-400/20 font-black text-amber-300 shadow-xs"
+                          : "text-slate-200/90 hover:translate-x-1 hover:bg-white/10 hover:text-amber-300"
+                      }`}
+                    >
+                      <span className="flex items-center gap-1.5 truncate">
+                        <span
+                          className={`text-[10px] transition-transform ${
+                            active
+                              ? "scale-125 text-amber-300"
+                              : "text-amber-400 group-hover:scale-125"
+                          }`}
+                        >
+                          {active ? "●" : "◆"}
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {active && (
+                        <span className="badge badge-warning badge-xs text-neutral shrink-0 text-[9px] font-black">
+                          LIVE
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
-          <div className="card relative overflow-hidden rounded-3xl border border-amber-400/70 bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#064e3b] p-5 shadow-2xl md:col-span-4">
-            <h3 className="text-base font-black text-amber-300">
-              যোগাযোগ ও সহায়তা
+          {/* ?? ????: ?????? ??????? ? ???? (????? ????? ???? ???????????????) */}
+          <div className="hidden space-y-2.5 lg:col-span-2 lg:block">
+            <h3 className="flex items-center gap-1.5 text-xs font-black tracking-wider text-sky-300 uppercase sm:text-sm">
+              <span className="h-2 w-2 rounded-full bg-sky-400" />
+              <span>স্টাডি রিসোর্স</span>
             </h3>
-            <div className="mt-2.5 flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white">
+            <ul className="space-y-1.5 text-xs font-bold">
+              {resourceLinks.map((item) => {
+                const active = isRouteActive(item.to);
+                return (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      onClick={handleNavClick}
+                      className={`group flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-1.5 transition-all duration-200 ${
+                        active
+                          ? "border border-sky-400/70 bg-sky-400/20 font-black text-sky-300 shadow-xs"
+                          : "text-slate-200/90 hover:translate-x-1 hover:bg-white/10 hover:text-sky-300"
+                      }`}
+                    >
+                      <span className="flex items-center gap-1.5 truncate">
+                        <span
+                          className={`text-[10px] transition-transform ${
+                            active
+                              ? "scale-125 text-sky-300"
+                              : "text-sky-400 group-hover:scale-125"
+                          }`}
+                        >
+                          {active ? "●" : "◆"}
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {active && (
+                        <span className="badge badge-info badge-xs shrink-0 text-[9px] font-black text-white">
+                          LIVE
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* ???? ????: ????????? ??????? ? ?????? ????? */}
+          <div
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(15,23,42,0.92) 0%, rgba(59,7,100,0.88) 55%, rgba(6,78,59,0.9) 100%)",
+            }}
+            className="card relative overflow-hidden rounded-3xl border border-amber-400/75 p-4 shadow-2xl backdrop-blur-md sm:col-span-2 sm:p-5 lg:col-span-4"
+          >
+            <div className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-amber-400/20 blur-2xl" />
+
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-black text-amber-300 sm:text-base">
+                🎧 যোগাযোগ ও সহায়তা
+              </h3>
+              <span className="badge badge-success badge-xs gap-1 font-black text-white">
+                <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
+                LIVE SUPPORT
+              </span>
+            </div>
+
+            <div className="relative z-10 mt-2.5 flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white">
               <span>📍</span>
               <span>নরসিংদী, ঢাকা, বাংলাদেশ</span>
             </div>
-            <div className="mt-3 space-y-2">
+
+            <div className="relative z-10 mt-3 space-y-2">
               <a
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-sm h-11 w-full justify-between rounded-xl border-[#25D366] bg-white px-3 text-emerald-950 hover:bg-emerald-50"
+                className="group btn btn-sm h-10 w-full justify-between rounded-2xl border-[#25D366] bg-white px-3.5 text-emerald-950 shadow-md transition-all duration-200 hover:scale-[1.02] hover:bg-emerald-50"
               >
                 <span className="flex items-center gap-2 text-xs font-black">
                   <svg
-                    xmlns="http://w3.org"
+                    xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 48 48"
-                    className="h-6 w-6"
+                    className="h-5 w-5 shrink-0"
                   >
                     <path
                       fill="#25D366"
@@ -104,34 +272,47 @@ export default function Footer() {
                   </svg>
                   <span>WhatsApp-এ কথা বলুন</span>
                 </span>
-                <span className="badge badge-success badge-xs text-white">
+                <span className="badge badge-success badge-xs font-black text-white transition-transform group-hover:translate-x-0.5">
                   →
                 </span>
               </a>
+
               <div className="grid grid-cols-2 gap-2">
                 <a
                   href={gmailUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-sm rounded-xl border-red-500 bg-white text-xs font-black text-red-700 hover:bg-rose-50"
+                  className="btn btn-sm rounded-2xl border-rose-400 bg-white text-xs font-black text-rose-700 shadow-xs transition-transform duration-200 hover:scale-[1.02] hover:bg-rose-50"
                 >
-                  Gmail করুন
+                  ✉ Gmail করুন
                 </a>
                 <a
                   href={mailtoUrl}
-                  className="btn btn-sm btn-warning text-neutral rounded-xl text-xs font-black"
+                  className="btn btn-sm btn-warning text-neutral rounded-2xl text-xs font-black shadow-xs transition-transform duration-200 hover:scale-[1.02]"
                 >
-                  Mail অ্যাপ
+                  📨 Mail অ্যাপ
                 </a>
               </div>
             </div>
           </div>
         </div>
-        <div className="mt-6 flex flex-col items-center justify-between gap-1 border-t border-white/15 pt-4 text-xs text-slate-400 sm:flex-row">
-          <p>© ২০২৬ মেধাপালস। সর্বস্বত্ব সংরক্ষিত।</p>
-          <p className="font-medium text-amber-300/80">
-            শিক্ষার্থীদের জন্য একটি স্মার্ট অনলাইন শিক্ষা প্ল্যাটফর্ম
-          </p>
+
+        {/* ??? ??????? ? ?????-??-?? ??????????????? ??? */}
+        <div className="mt-7 flex flex-col items-center justify-between gap-2.5 border-t border-white/15 pt-4 text-xs text-slate-300/85 sm:flex-row">
+          <p className="font-semibold">© ২০২৬ মেধাপালস। সর্বস্বত্ব সংরক্ষিত।</p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span className="font-bold text-amber-300/90">
+              ✨ শিক্ষার্থীদের জন্য একটি স্মার্ট অনলাইন শিক্ষা প্ল্যাটফর্ম
+            </span>
+            <button
+              type="button"
+              onClick={handleNavClick}
+              className="btn btn-xs btn-warning text-neutral rounded-full px-3 font-black shadow-xs transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              ↑ উপরে যান
+            </button>
+          </div>
         </div>
       </div>
     </footer>

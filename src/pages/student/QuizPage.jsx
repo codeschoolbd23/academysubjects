@@ -116,8 +116,14 @@ export default function QuizPage({ defaultTab = null }) {
   const [isFinished, setIsFinished] = useState(false);
   const [isTimerOff, setIsTimerOff] = useState(false);
   const [isFullSetView, setIsFullSetView] = useState(false);
+  const [isAutoSubmitted, setIsAutoSubmitted] = useState(false);
   const QUIZ_SESSION_STORAGE_KEY = "mp_active_quiz_session_v1";
-  const [studentProfileInfo, setStudentProfileInfo] = useState({ name: "", college: "", studentClass: "", roll: "" });
+  const [studentProfileInfo, setStudentProfileInfo] = useState({
+    name: "",
+    college: "",
+    studentClass: "",
+    roll: "",
+  });
 
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [reqName, setReqName] = useState("");
@@ -408,8 +414,14 @@ export default function QuizPage({ defaultTab = null }) {
           if (userSnap.exists()) {
             const p = userSnap.data();
             setStudentProfileInfo({
-              name: p.name || p.fullName || p.displayName || auth.currentUser?.displayName || "",
-              college: p.college || p.institution || p.school || p.institute || "",
+              name:
+                p.name ||
+                p.fullName ||
+                p.displayName ||
+                auth.currentUser?.displayName ||
+                "",
+              college:
+                p.college || p.institution || p.school || p.institute || "",
               studentClass: p.studentClass || p.class || p.selectedClass || "",
               roll: p.roll || p.studentRoll || "",
             });
@@ -444,13 +456,22 @@ export default function QuizPage({ defaultTab = null }) {
   };
 
   useEffect(() => {
-    if (!selectedQuizBank || isFinished || isTimerOff || activeQuestions.length === 0) return;
+    if (
+      !selectedQuizBank ||
+      isFinished ||
+      isTimerOff ||
+      activeQuestions.length === 0
+    )
+      return;
 
     if (timeLeft <= 0) {
+      setIsAutoSubmitted(true);
       if (isFullSetView && typeof handleSubmitFullSet === "function") {
         let latestMap = {};
         try {
-          const rawAns = localStorage.getItem("mp_quiz_answers_" + selectedQuizBank.id);
+          const rawAns = localStorage.getItem(
+            "mp_quiz_answers_" + selectedQuizBank.id,
+          );
           if (rawAns) latestMap = JSON.parse(rawAns).fullAnswers || {};
         } catch {}
         handleSubmitFullSet(latestMap);
@@ -469,7 +490,6 @@ export default function QuizPage({ defaultTab = null }) {
     return () => clearInterval(timer);
   }, [timeLeft, selectedQuizBank, isFinished, currentIndex]);
 
-  
   const handleSubmitFullSet = async (fullSelectionMap = {}) => {
     let totalScore = 0;
     const updatedAnswers = activeQuestions.map((qItem, idx) => {
@@ -528,25 +548,26 @@ export default function QuizPage({ defaultTab = null }) {
     }
   };
 
-  
   // LOAD_STUDENT_EXAM_HEADER_INFO
   useEffect(() => {
     const u = auth.currentUser;
     if (!u) return;
-    getDoc(doc(db, "users", u.uid)).then((snap) => {
-      if (snap.exists()) {
-        const p = snap.data();
-        setStudentProfileInfo({
-          name: p.name || p.fullName || p.displayName || u.displayName || "",
-          college: p.college || p.institution || p.school || p.institute || "",
-          studentClass: p.studentClass || p.class || p.selectedClass || "",
-          roll: p.roll || p.studentRoll || "",
-        });
-      }
-    }).catch(() => {});
+    getDoc(doc(db, "users", u.uid))
+      .then((snap) => {
+        if (snap.exists()) {
+          const p = snap.data();
+          setStudentProfileInfo({
+            name: p.name || p.fullName || p.displayName || u.displayName || "",
+            college:
+              p.college || p.institution || p.school || p.institute || "",
+            studentClass: p.studentClass || p.class || p.selectedClass || "",
+            roll: p.roll || p.studentRoll || "",
+          });
+        }
+      })
+      .catch(() => {});
   }, [selectedQuizBank]);
 
-  
   const handleNextPair = async (pairSelections = {}) => {
     const q1 = activeQuestions[currentIndex];
     const q2 = activeQuestions[currentIndex + 1];
@@ -629,7 +650,6 @@ export default function QuizPage({ defaultTab = null }) {
     }
   };
 
-  
   // RESTORE_ACTIVE_QUIZ_ON_REFRESH
   useEffect(() => {
     try {
@@ -637,17 +657,25 @@ export default function QuizPage({ defaultTab = null }) {
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (!saved || saved.isFinished || !saved.selectedQuizBank) return;
-      if (subjectId && saved.subjectId && String(saved.subjectId) !== String(subjectId)) {
+      if (
+        subjectId &&
+        saved.subjectId &&
+        String(saved.subjectId) !== String(subjectId)
+      ) {
         return;
       }
       if (saved.selectedSubject) setSelectedSubject(saved.selectedSubject);
       setSelectedQuizBank(saved.selectedQuizBank);
-      if (typeof saved.currentIndex === "number") setCurrentIndex(saved.currentIndex);
+      if (typeof saved.currentIndex === "number")
+        setCurrentIndex(saved.currentIndex);
       if (typeof saved.score === "number") setScore(saved.score);
       if (Array.isArray(saved.userAnswers)) setUserAnswers(saved.userAnswers);
-      if (typeof saved.timeLeft === "number" && saved.timeLeft > 0) setTimeLeft(saved.timeLeft);
-      if (typeof saved.isTimerOff === "boolean") setIsTimerOff(saved.isTimerOff);
-        if (typeof saved.isFullSetView === "boolean") setIsFullSetView(saved.isFullSetView);
+      if (typeof saved.timeLeft === "number" && saved.timeLeft > 0)
+        setTimeLeft(saved.timeLeft);
+      if (typeof saved.isTimerOff === "boolean")
+        setIsTimerOff(saved.isTimerOff);
+      if (typeof saved.isFullSetView === "boolean")
+        setIsFullSetView(saved.isFullSetView);
       setIsFinished(false);
     } catch {}
   }, [subjectId]);
@@ -662,7 +690,11 @@ export default function QuizPage({ defaultTab = null }) {
         }
         return;
       }
-      if (selectedQuizBank && Array.isArray(activeQuestions) && activeQuestions.length > 0) {
+      if (
+        selectedQuizBank &&
+        Array.isArray(activeQuestions) &&
+        activeQuestions.length > 0
+      ) {
         localStorage.setItem(
           QUIZ_SESSION_STORAGE_KEY,
           JSON.stringify({
@@ -675,11 +707,21 @@ export default function QuizPage({ defaultTab = null }) {
             timeLeft,
             isTimerOff,
             savedAt: Date.now(),
-          })
+          }),
         );
       }
     } catch {}
-  }, [selectedSubject, selectedQuizBank, currentIndex, score, userAnswers, timeLeft, isTimerOff, isFinished, subjectId]);
+  }, [
+    selectedSubject,
+    selectedQuizBank,
+    currentIndex,
+    score,
+    userAnswers,
+    timeLeft,
+    isTimerOff,
+    isFinished,
+    subjectId,
+  ]);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -889,28 +931,34 @@ export default function QuizPage({ defaultTab = null }) {
             isFinished={isFinished}
             isAdmin={isAdmin}
             onNextQuestion={handleNextQuestion}
-          onNextPair={handleNextPair}
+            onNextPair={handleNextPair}
             onExitQuiz={() => {
-            try {
-              localStorage.removeItem(QUIZ_SESSION_STORAGE_KEY);
-              if (selectedQuizBank?.id) {
-                localStorage.removeItem("mp_quiz_answers_" + selectedQuizBank.id);
-              }
-            } catch {}
-            setSelectedQuizBank(null);
-          }}
+              try {
+                localStorage.removeItem(QUIZ_SESSION_STORAGE_KEY);
+                if (selectedQuizBank?.id) {
+                  localStorage.removeItem(
+                    "mp_quiz_answers_" + selectedQuizBank.id,
+                  );
+                }
+              } catch {}
+              setSelectedQuizBank(null);
+            }}
             onRestartQuiz={handleStartQuizBank}
-          isTimerOff={isTimerOff}
-          isFullSetView={isFullSetView}
-          onOpenFullSet={() => {
-            if (!isFullSetView) {
-              setIsFullSetView(true);
-              setTimeLeft(activeQuestions.length * (selectedQuizBank?.timeLimit || 30));
-            }
-          }}
-          onTurnOffTimer={() => setIsTimerOff(true)}
-          onSubmitFullSet={handleSubmitFullSet}
-          studentProfile={studentProfileInfo}
+            isTimerOff={isTimerOff}
+            isFullSetView={isFullSetView}
+            isAutoSubmitted={isAutoSubmitted}
+            onCloseAutoSubmitModal={() => setIsAutoSubmitted(false)}
+            onOpenFullSet={() => {
+              if (!isFullSetView) {
+                setIsFullSetView(true);
+                setTimeLeft(
+                  activeQuestions.length * (selectedQuizBank?.timeLimit || 30),
+                );
+              }
+            }}
+            onTurnOffTimer={() => setIsTimerOff(true)}
+            onSubmitFullSet={handleSubmitFullSet}
+            studentProfile={studentProfileInfo}
           />
         ) : subjectId && loading ? (
           <div className="mx-auto w-full max-w-7xl space-y-5 px-0 pt-2 pb-10 sm:px-6 lg:px-10">
