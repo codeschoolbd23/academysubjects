@@ -731,15 +731,17 @@ export default function SmartHomePage() {
           setLoading(false);
           return;
         }
-        const snap = await getDoc(doc(db, "users", uState.uid)).catch(() => null);
+        const snap = await getDoc(doc(db, "users", uState.uid)).catch(
+          () => null,
+        );
         const d = snap?.exists() ? snap.data() : {};
         setClsLabel(d.studentClass || d.class || d.selectedClass || "একাডেমিক");
         setSide(detectUserSide(d));
         const autoApproved = Boolean(
           d.isPremium ||
-            d.premiumMember ||
-            d.isApproved ||
-            (Array.isArray(d.allowedSubjects) && d.allowedSubjects.length > 0),
+          d.premiumMember ||
+          d.isApproved ||
+          (Array.isArray(d.allowedSubjects) && d.allowedSubjects.length > 0),
         );
         setHasAccess(getUserAccessState(d).hasAccess || autoApproved);
         setLoading(false);
@@ -765,7 +767,7 @@ export default function SmartHomePage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-base-200/40 transition-all duration-200">
+    <div className="bg-base-200/40 flex min-h-screen flex-col justify-between transition-all duration-200">
       <SceneryBannerSlider actionLabel="⚡ কুইজ শুরু করুন" actionPath="/" />
 
       <div className="mx-auto mt-3 w-full max-w-6xl space-y-4 px-2.5 pb-14 sm:px-6 lg:px-8">
@@ -779,8 +781,8 @@ export default function SmartHomePage() {
         >
           <div className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-amber-400/20 blur-2xl" />
           <div className="flex h-1 w-full">
-            <div className="flex-1 bg-primary" />
-            <div className="flex-1 bg-secondary" />
+            <div className="bg-primary flex-1" />
+            <div className="bg-secondary flex-1" />
             <div className="flex-1 bg-amber-400" />
           </div>
 
@@ -803,7 +805,7 @@ export default function SmartHomePage() {
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="badge badge-warning badge-xs sm:badge-sm font-black text-neutral shadow-2xs">
+                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black shadow-2xs">
                     ✦ {clsLabel}
                   </span>
                   <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
@@ -818,7 +820,7 @@ export default function SmartHomePage() {
               <button
                 type="button"
                 onClick={() => navigate(cfg.cards[0]?.path || "/")}
-                className="btn btn-xs sm:btn-sm btn-warning rounded-full px-4 font-black text-neutral shadow-md transition-transform duration-200 hover:scale-105"
+                className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-4 font-black shadow-md transition-transform duration-200 hover:scale-105"
               >
                 ⚡ প্রস্তুতি শুরু করুন →
               </button>
@@ -827,15 +829,16 @@ export default function SmartHomePage() {
         </div>
 
         {!hasAccess ? (
-          <div className="card rounded-3xl border border-primary/15 bg-base-100 p-8 text-center shadow-md">
-            <div className="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-warning/20 text-lg font-black text-amber-700">
+          <div className="card border-primary/15 bg-base-100 rounded-3xl border p-8 text-center shadow-md">
+            <div className="bg-warning/20 mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl text-lg font-black text-amber-700">
               !
             </div>
-            <h2 className="text-base font-black text-primary">
+            <h2 className="text-primary text-base font-black">
               অ্যাডমিন অনুমোদনের অপেক্ষায়
             </h2>
-            <p className="mx-auto mt-1 max-w-md text-xs font-semibold text-base-content/75 sm:text-sm">
-              আপনার অ্যাকাউন্টে এখনো কোনো বিষয়ের অনুমোদন দেওয়া হয়নি। অ্যাডমিন যে বিষয়গুলোর অ্যাক্সেস দিবেন, শুধুমাত্র সেগুলোই দৃশ্যমান হবে।
+            <p className="text-base-content/75 mx-auto mt-1 max-w-md text-xs font-semibold sm:text-sm">
+              আপনার অ্যাকাউন্টে এখনো কোনো বিষয়ের অনুমোদন দেওয়া হয়নি। অ্যাডমিন যে
+              বিষয়গুলোর অ্যাক্সেস দিবেন, শুধুমাত্র সেগুলোই দৃশ্যমান হবে।
             </p>
           </div>
         ) : (
@@ -871,7 +874,7 @@ export default function SmartHomePage() {
                   key={i}
                   type="button"
                   onClick={() => navigate(c.path)}
-                  className="card group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-primary/15 bg-base-100 p-2.5 text-left shadow-md transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-xl sm:rounded-3xl sm:p-4"
+                  className="card group border-primary/15 bg-base-100 relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-2.5 text-left shadow-md transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-xl sm:rounded-3xl sm:p-4"
                 >
                   {/* ????? ???? ???? ?????????? */}
                   <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-amber-300/15 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
@@ -889,7 +892,7 @@ export default function SmartHomePage() {
                         alt={cardTitle}
                         loading="lazy"
                         style={{ objectPosition: "center 22%" }}
-                        className="h-full w-full object-fill sm:object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        className="h-full w-full object-fill transition-transform duration-500 ease-out group-hover:scale-105 sm:object-cover"
                       />
                       <span
                         style={{
@@ -916,12 +919,12 @@ export default function SmartHomePage() {
                           <path d={st.icon} />
                         </svg>
                       </div>
-                      <h2 className="line-clamp-2 text-[13px] leading-snug font-black text-primary transition-colors group-hover:text-secondary sm:line-clamp-1 sm:text-base">
+                      <h2 className="text-primary group-hover:text-secondary line-clamp-2 text-[13px] leading-snug font-black transition-colors sm:line-clamp-1 sm:text-base">
                         {cardTitle}
                       </h2>
                     </div>
 
-                    <p className="mt-1 line-clamp-2 text-[10.5px] leading-tight font-semibold text-base-content/70 sm:mt-1.5 sm:line-clamp-1 sm:text-xs">
+                    <p className="text-base-content/70 mt-1 line-clamp-2 text-[10.5px] leading-tight font-semibold sm:mt-1.5 sm:line-clamp-1 sm:text-xs">
                       {cardDesc}
                     </p>
                   </div>

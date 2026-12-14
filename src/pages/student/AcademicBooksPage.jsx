@@ -250,7 +250,15 @@ function AcademicBooksPageInner() {
     let unsubBooks = () => {};
     const unsubAuth = onAuthStateChanged(auth, async (u) => {
       if (!u) {
-        setLoading(false);
+        setUserClass("all");
+        unsubBooks = onSnapshot(
+          collection(db, "academicBooks"),
+          (snap) => {
+            setBooks(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+            setLoading(false);
+          },
+          () => setLoading(false),
+        );
         return;
       }
       const adminFlag = u.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
@@ -355,7 +363,10 @@ function AcademicBooksPageInner() {
         )
           return false;
       } else {
-        if (!isAdmin && userClass && userClass !== "all") {
+        if (selectedNctbClass !== "all") {
+          if (String(b.targetClass || "").trim() !== selectedNctbClass)
+            return false;
+        } else if (!isAdmin && userClass && userClass !== "all") {
           const target = String(b.targetClass || "all").toLowerCase();
           if (target !== "all" && target !== lowerUserClass) return false;
         }
@@ -505,28 +516,19 @@ function AcademicBooksPageInner() {
             </div>
 
             <div className="flex items-center gap-2">
-              {isNctbOpenMode && availableNctbClasses.length > 0 && (
-                <select
-                  value={selectedNctbClass}
-                  onChange={(e) => setSelectedNctbClass(e.target.value)}
-                  className="select select-bordered select-xs sm:select-sm bg-base-100 text-primary max-w-[130px] rounded-full border-amber-300/60 font-black sm:max-w-none"
-                >
-                  <option value="all">সকল শ্রেণি</option>
-                  {availableNctbClasses.map((cls) => (
-                    <option key={cls} value={cls}>
-                      {cls}
-                    </option>
-                  ))}
-                </select>
-              )}
-
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="🔍 বই বা শ্রেণি খুঁজুন..."
-                className="input input-bordered input-xs sm:input-sm bg-base-100 text-primary min-w-0 flex-1 rounded-full border-amber-300/60 font-bold sm:w-60"
-              />
+              <select
+                value={selectedNctbClass}
+                onChange={(e) => setSelectedNctbClass(e.target.value)}
+                aria-label="NCTB Class Filter"
+                className="select select-bordered select-xs sm:select-sm bg-base-100 text-primary min-w-0 flex-1 rounded-full border-2 border-amber-400/80 font-black shadow-sm focus:border-amber-300 focus:outline-none sm:w-64"
+              >
+                <option value="all">📚 সকল শ্রেণি (NCTB PDF)</option>
+                {availableNctbClasses.map((cls) => (
+                  <option key={cls} value={cls}>
+                    🎓 {cls}
+                  </option>
+                ))}
+              </select>
 
               <span className="badge badge-warning badge-sm sm:badge-md text-neutral shrink-0 font-black shadow-xs">
                 📚 {filteredBooks.length}টি

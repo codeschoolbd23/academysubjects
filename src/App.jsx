@@ -253,13 +253,10 @@ export default function App() {
               </AuthGuard>
             }
           />
+          <Route path="/job/circulars" element={<JobCircularsPage />} />
           <Route
-            path="/job/circulars"
-            element={
-              <AuthGuard>
-                <JobLayoutPage />
-              </AuthGuard>
-            }
+            path="/job/circulars/:id"
+            element={<JobCircularDetailsPage />}
           />
           <Route
             path="/payment"

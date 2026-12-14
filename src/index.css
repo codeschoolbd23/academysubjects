@@ -2,8 +2,8 @@
 
 @plugin "daisyui" {
   themes:
-    light --default,
-    dark --prefersdark;
+    medhapulse --default,
+    medhapulse-dark --prefersdark;
 }
 
 @plugin "daisyui/theme" {
@@ -22,6 +22,42 @@
   --color-base-200: #f5f7ff;
   --color-base-300: #e2e8f0;
   --color-base-content: #0f172a;
+  --color-warning: #facc15;
+  --color-warning-content: #090d3a;
+  --color-success: #059669;
+  --color-success-content: #ffffff;
+  --color-info: #0284c7;
+  --color-info-content: #ffffff;
+  --color-error: #e11d48;
+  --color-error-content: #ffffff;
+  --radius-box: 1.25rem;
+  --radius-field: 0.75rem;
+  --radius-selector: 9999px;
+}
+
+@plugin "daisyui/theme" {
+  name: "medhapulse-dark";
+  color-scheme: "dark";
+  --color-primary: #fde047;
+  --color-primary-content: #090d3a;
+  --color-secondary: #f472b6;
+  --color-secondary-content: #090d3a;
+  --color-accent: #38bdf8;
+  --color-accent-content: #06091e;
+  --color-neutral: #05081c;
+  --color-neutral-content: #f8fafc;
+  --color-base-100: #0f1538;
+  --color-base-200: #06091e;
+  --color-base-300: #1b2458;
+  --color-base-content: #f1f5f9;
+  --color-warning: #facc15;
+  --color-warning-content: #090d3a;
+  --color-success: #10b981;
+  --color-success-content: #ffffff;
+  --color-info: #0ea5e9;
+  --color-info-content: #ffffff;
+  --color-error: #f43f5e;
+  --color-error-content: #ffffff;
   --radius-box: 1.25rem;
   --radius-field: 0.75rem;
   --radius-selector: 9999px;
@@ -40,6 +76,61 @@ body {
     Roboto,
     sans-serif;
   overflow-x: hidden;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* ???????-????????? ????? ??? ????? ? ???????-?????? ?????? */
+html.dark body {
+  background: radial-gradient(
+      circle at top right,
+      #1e0b45 0%,
+      #06091e 48%,
+      #040615 100%
+    )
+    fixed;
+  color: #f8fafc;
+}
+
+html.dark .card {
+  background-color: rgba(15, 21, 56, 0.88);
+  border-color: rgba(250, 204, 21, 0.24) !important;
+  box-shadow:
+    0 12px 32px -8px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(168, 85, 247, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+html.dark .card:hover {
+  border-color: rgba(250, 204, 21, 0.65) !important;
+  box-shadow:
+    0 18px 38px -8px rgba(0, 0, 0, 0.8),
+    0 0 22px rgba(250, 204, 21, 0.16);
+}
+
+/* ????? ???? ????? ??????????????? ????? ? ???-?????????? ????????? ??? ???? */
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/75,
+html.dark .bg-emerald-50,
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-50\/80,
+html.dark .bg-indigo-50\/80,
+html.dark .bg-amber-50\/80 {
+  background-color: rgba(30, 41, 89, 0.72) !important;
+  color: #f8fafc !important;
+}
+
+html.dark .btn-warning,
+html.dark .badge-warning {
+  background-color: #facc15 !important;
+  border-color: #fde047 !important;
+  color: #090d3a !important;
+}
+html.dark .btn-warning:hover {
+  background-color: #fde047 !important;
+  color: #090d3a !important;
 }
 
 /* Google Translate banner hide */
@@ -75,4 +166,14 @@ body {
   width: 100vw !important;
   min-height: 100dvh !important;
   max-width: 100vw !important;
+}
+
+.btn-success,
+.badge-success {
+  background-color: #059669 !important;
+  border-color: #10b981 !important;
+  color: #ffffff !important;
+}
+.btn-success:hover {
+  background-color: #047857 !important;
 }

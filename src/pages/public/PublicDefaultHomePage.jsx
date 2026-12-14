@@ -424,12 +424,14 @@ export default function PublicDefaultHomePage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-transparent">
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-12 text-left">
-        <SceneryBannerSlider
-          actionLabel="⚡ কোর্স দেখুন"
-          actionPath="/profile/payment"
-        />
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-3 pt-0 pb-20 text-left sm:px-6 lg:pb-14">
+        <div className="relative right-1/2 left-1/2 -mx-[50vw] mt-0 w-screen max-w-none">
+          <SceneryBannerSlider
+            actionLabel="⚡ কোর্স দেখুন"
+            actionPath="/profile/payment"
+          />
+        </div>
+        <div className="border-primary/15 bg-base-100 mt-3 mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border p-3 shadow-xs sm:rounded-3xl sm:px-5">
           <div className="text-sm font-black uppercase">
             ✨ ডিফল্ট ফ্রি সেবাসমূহ (FREE ACCESS)
           </div>
@@ -442,18 +444,18 @@ export default function PublicDefaultHomePage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {freeResources.map((item, idx) => (
             <div
               key={idx}
               className="card border-primary/15 bg-base-100 flex flex-col justify-between rounded-2xl border p-4 shadow-md"
             >
               <div>
-                <div className="relative mb-3 h-32 w-full overflow-hidden rounded-xl border border-indigo-900/15 shadow-xs">
+                <div className="relative mb-3 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-indigo-900/15 shadow-xs sm:aspect-auto sm:h-36">
                   <img
                     src={getFreeCardMotionImage(idx)}
                     alt={item.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-fill sm:object-cover"
                   />
                   <span
                     style={{
@@ -475,7 +477,11 @@ export default function PublicDefaultHomePage() {
                 <button
                   type="button"
                   onClick={() => navigate(item.path)}
-                  className="btn btn-sm btn-outline btn-primary rounded-full px-4 text-xs font-black uppercase"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                  }}
+                  className="btn btn-sm w-full rounded-full border-amber-400/60 px-4 text-xs font-black text-white uppercase shadow-xs transition-transform duration-200 hover:scale-[1.02]"
                 >
                   ফ্রি প্রবেশ করুন →
                 </button>
@@ -484,85 +490,163 @@ export default function PublicDefaultHomePage() {
           ))}
         </div>
 
-        <div className="mt-10 rounded-2xl p-5 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="card bg-base-100 mt-7 overflow-hidden rounded-3xl border border-amber-400/50 p-4 shadow-xl sm:mt-10 sm:p-6">
+          {/* ?????? ????? ? ?-???? ??????? ??????? ?????? */}
+          <div className="flex flex-col justify-between gap-3.5 lg:flex-row lg:items-center">
             <div>
-              <div className="text-base text-lg font-black uppercase">
-                📚 কোর্স ও শ্রেণি নির্বাচন করুন
+              <div className="flex items-center gap-2">
+                <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black">
+                  COURSE & CLASS EXPLORER
+                </span>
               </div>
-              <p className="mt-0.5 text-xs opacity-80">
+              <h2 className="text-primary mt-1 text-base font-black uppercase sm:text-xl">
+                📚 কোর্স ও শ্রেণি নির্বাচন করুন
+              </h2>
+              <p className="text-base-content/75 mt-0.5 text-xs font-semibold">
                 যেকোনো ক্লাস বা কোর্সে ক্লিক করে সেই কোর্সের সব ফিচার ও বিষয়সমূহ দেখুন
                 এবং এনরোল করুন।
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(TRACK_DATA).map(([key, val]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => handleTrackChange(key)}
-                  className={`btn btn-sm rounded-full px-4 text-xs font-black uppercase ${activeTrack === key ? "btn-primary text-white shadow-sm" : "btn-outline btn-primary"}`}
-                >
-                  {val.label}
-                </button>
-              ))}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {Object.entries(TRACK_DATA).map(([key, val]) => {
+                const isActive = activeTrack === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleTrackChange(key)}
+                    style={
+                      isActive
+                        ? {
+                            background:
+                              "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                          }
+                        : undefined
+                    }
+                    className={`btn btn-sm h-10 min-h-10 rounded-2xl px-3.5 text-[11px] font-black whitespace-nowrap uppercase transition-all duration-200 sm:text-xs ${
+                      isActive
+                        ? "border-amber-400 text-white shadow-md"
+                        : "btn-outline border-primary/25 text-primary hover:bg-primary hover:border-amber-400 hover:text-white"
+                    }`}
+                  >
+                    {val.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          {/* ???????? ?????? / ????? ???????? ????? (??????? ? ????, ???????? ? ????) */}
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5">
             {currentTrackObj.items.map((item) => {
               const isSelected = selectedItem?.id === item.id;
+              const itemLower = String(item.name || "").toLowerCase();
+              const isFreeTrackItem =
+                activeTrack === "class" &&
+                /(class\s*(6|7|8|9|10)\b|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম)/.test(
+                  itemLower,
+                ) &&
+                !/(11|12|একাদশ|দ্বাদশ)/.test(itemLower);
+
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedItem(item)}
-                  className={`btn btn-xs sm:btn-sm rounded-full px-3.5 text-xs font-black ${isSelected ? "btn-secondary text-white shadow-xs" : "btn-ghost border-base-300 border"}`}
+                  style={
+                    isSelected
+                      ? {
+                          background:
+                            "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                        }
+                      : undefined
+                  }
+                  className={`group flex items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 text-left transition-all duration-200 last:odd:col-span-2 sm:last:odd:col-span-1 ${
+                    isSelected
+                      ? "border-amber-400 text-white shadow-md"
+                      : "border-primary/15 bg-base-200/55 text-primary hover:bg-base-200 hover:border-amber-400"
+                  }`}
                 >
-                  {item.name}
+                  <span className="line-clamp-2 text-[11.5px] leading-snug font-black sm:text-xs">
+                    {item.name}
+                  </span>
+                  <span
+                    className={`badge badge-xs shrink-0 font-black ${
+                      isSelected
+                        ? "badge-warning text-neutral"
+                        : isFreeTrackItem
+                          ? "badge-success text-white"
+                          : "badge-primary text-white"
+                    }`}
+                  >
+                    {isFreeTrackItem ? "FREE" : item.fee}
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          <div className="border-primary/15 bg-base-200/60 mt-5 rounded-2xl border p-4 sm:p-5">
+          {/* ????????? ??????? ????? ? ???????? */}
+          <div className="border-primary/15 bg-base-200/60 mt-5 rounded-3xl border p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-black uppercase opacity-75">
-                  SELECTED COURSE / CLASS FEATURES
+                <div className="text-secondary flex items-center gap-1.5 text-[10px] font-black tracking-wider uppercase">
+                  <span className="bg-secondary h-2 w-2 animate-ping rounded-full" />
+                  <span>SELECTED COURSE / CLASS FEATURES</span>
                 </div>
-                <div className="mt-1 text-lg font-black uppercase">
+                <div className="text-primary mt-1 text-base font-black uppercase sm:text-xl">
                   {selectedItem?.name}
                 </div>
               </div>
-              {!isClass6To10 && (
+              {!isClass6To10 ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-3 py-1.5 text-xs font-black uppercase">
+                  <span className="badge badge-warning badge-md text-neutral font-black">
                     কোর্স ফি: {selectedItem?.fee}
                   </span>
                   <button
                     type="button"
                     onClick={() => openEnrollModal(activeTrack, selectedItem)}
-                    className="btn btn-sm btn-primary rounded-full px-5 text-xs font-black text-white uppercase shadow-sm"
+                    style={{
+                      background:
+                        "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                    }}
+                    className="btn btn-sm rounded-full border-amber-400/75 px-5 text-xs font-black text-white uppercase shadow-md transition-transform duration-200 hover:scale-105"
                   >
                     🎓 এই কোর্সে ENROLL করুন →
                   </button>
                 </div>
+              ) : (
+                <span className="badge badge-success badge-md font-black text-white">
+                  ✅ সকল বিষয় সম্পূর্ণ FREE
+                </span>
               )}
             </div>
 
-            <div className="mt-4 grid grid-cols-1 grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {currentTrackObj.features.map((feat, fIdx) => (
                 <div
                   key={fIdx}
-                  className="card border-base-300 bg-base-100 rounded-xl border p-3.5 shadow-2xs"
+                  className="card group border-primary/15 bg-base-100 relative overflow-hidden rounded-2xl border p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-400 hover:shadow-lg"
                 >
-                  <div className="text-xl">{feat.icon}</div>
-                  <div className="mt-1.5 text-xs font-black uppercase">
+                  <div
+                    className={`absolute top-0 right-0 left-0 h-1 bg-gradient-to-r ${
+                      fIdx === 0
+                        ? "from-indigo-600 to-fuchsia-500"
+                        : fIdx === 1
+                          ? "from-amber-400 to-orange-500"
+                          : fIdx === 2
+                            ? "from-sky-500 to-blue-600"
+                            : "from-emerald-500 to-teal-500"
+                    }`}
+                  />
+                  <div className="bg-primary/10 flex h-9 w-9 items-center justify-center rounded-xl text-lg">
+                    {feat.icon}
+                  </div>
+                  <div className="text-primary mt-2 text-xs font-black uppercase">
                     {feat.title}
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed opacity-80">
+                  <p className="text-base-content/75 mt-1 text-[11px] leading-relaxed font-semibold">
                     {feat.desc}
                   </p>
                 </div>
@@ -571,23 +655,92 @@ export default function PublicDefaultHomePage() {
 
             {matchedSubjects.length > 0 && (
               <div className="mt-6">
-                <div className="mb-2.5 text-xs font-black uppercase">
-                  {isClass6To10
-                    ? "📖 অন্তর্ভুক্ত বিষয়সমূহ (সকল বিষয় সম্পূর্ণ FREE)"
-                    : "📖 অন্তর্ভুক্ত বিষয়সমূহ (১ম বিষয় DEFAULT FREE, বাকি PREMIUM)"}
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="text-primary text-xs font-black uppercase">
+                    {isClass6To10
+                      ? "📖 অন্তর্ভুক্ত বিষয়সমূহ (সকল বিষয় সম্পূর্ণ FREE)"
+                      : "📖 অন্তর্ভুক্ত বিষয়সমূহ (১ম বিষয় DEFAULT FREE, বাকি PREMIUM)"}
+                  </span>
+                  <span className="badge badge-primary badge-xs sm:badge-sm font-black text-white">
+                    {matchedSubjects.length} টি বিষয়
+                  </span>
                 </div>
-                <div className="grid grid-cols-1 grid-cols-2 gap-3 lg:grid-cols-4">
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {matchedSubjects.map((sub, idx) => {
                     const isFree = isClass6To10 || idx === 0;
+                    const themes = [
+                      {
+                        strip: "from-emerald-500 via-teal-400 to-cyan-500",
+                        iconBg:
+                          "bg-emerald-100 text-emerald-700 border-emerald-200",
+                        d: "M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25",
+                      },
+                      {
+                        strip: "from-indigo-600 via-purple-600 to-fuchsia-500",
+                        iconBg:
+                          "bg-indigo-100 text-indigo-800 border-indigo-200",
+                        d: "M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342",
+                      },
+                      {
+                        strip: "from-amber-400 via-orange-500 to-rose-500",
+                        iconBg: "bg-amber-100 text-amber-800 border-amber-200",
+                        d: "M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z",
+                      },
+                      {
+                        strip: "from-sky-500 via-blue-600 to-indigo-700",
+                        iconBg: "bg-sky-100 text-sky-800 border-sky-200",
+                        d: "M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+                      },
+                    ];
+                    const th = themes[idx % themes.length];
+
                     return (
                       <div
                         key={sub.id}
-                        className="card border-primary/15 bg-base-100 flex flex-col justify-between rounded-xl border p-3.5 shadow-xs"
+                        className="card group border-primary/15 bg-base-100 relative flex flex-col justify-between overflow-hidden rounded-3xl border p-4 shadow-md transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-xl"
                       >
+                        <div
+                          className={`absolute top-0 right-0 left-0 h-1 bg-gradient-to-r ${th.strip}`}
+                        />
+                        <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-amber-300/15 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
+
                         <div>
-                          <div className="flex items-center justify-between">
-                            <span>{isFree ? "✅" : "🔒"}</span>
-                            <span className="text-[10px] font-black uppercase">
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-110 ${
+                                isFree
+                                  ? th.iconBg
+                                  : "border-amber-300 bg-amber-100 text-amber-800"
+                              }`}
+                            >
+                              {isFree ? (
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  strokeWidth="2.1"
+                                  stroke="currentColor"
+                                  className="h-4 w-4"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d={th.d}
+                                  />
+                                </svg>
+                              ) : (
+                                <span className="text-xs">🔒</span>
+                              )}
+                            </span>
+
+                            <span
+                              className={`badge badge-xs font-black tracking-wide shadow-2xs ${
+                                isFree
+                                  ? "badge-success text-white"
+                                  : "badge-warning text-neutral"
+                              }`}
+                            >
                               {isClass6To10
                                 ? "FREE ACCESS"
                                 : isFree
@@ -595,11 +748,17 @@ export default function PublicDefaultHomePage() {
                                   : "PREMIUM"}
                             </span>
                           </div>
-                          <div className="mt-1.5 text-xs font-black uppercase">
+
+                          <h3 className="text-primary group-hover:text-secondary mt-3 line-clamp-2 text-xs leading-snug font-black uppercase transition-colors sm:text-[13px]">
                             {sub.title || sub.name}
-                          </div>
+                          </h3>
+
+                          <p className="text-base-content/60 mt-1 text-[10.5px] font-bold">
+                            অধ্যায়ভিত্তিক কুইজ ও মডেল টেস্ট
+                          </p>
                         </div>
-                        <div className="mt-3">
+
+                        <div className="mt-3.5 pt-1">
                           <button
                             type="button"
                             onClick={() =>
@@ -607,9 +766,21 @@ export default function PublicDefaultHomePage() {
                                 ? navigate(`/quiz/subject/${sub.id}`)
                                 : openEnrollModal(activeTrack, selectedItem)
                             }
-                            className="btn btn-xs btn-primary w-full rounded-full text-[11px] font-black text-white"
+                            style={
+                              !isFree
+                                ? {
+                                    background:
+                                      "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                                  }
+                                : undefined
+                            }
+                            className={`btn btn-xs sm:btn-sm w-full rounded-full text-[11px] font-black shadow-xs transition-transform duration-200 group-hover:scale-[1.02] ${
+                              isFree
+                                ? "btn-success text-white"
+                                : "border-amber-400/60 text-white"
+                            }`}
                           >
-                            {isFree ? "ফ্রি শুরু করুন →" : "🎓 ENROLL করুন"}
+                            {isFree ? "▶ ফ্রি শুরু করুন →" : "🎓 ENROLL করুন"}
                           </button>
                         </div>
                       </div>
@@ -623,81 +794,95 @@ export default function PublicDefaultHomePage() {
       </main>
 
       {enrollModalOpen && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center p-4">
-          <div className="card border-primary/20 bg-base-100 w-full max-w-md rounded-3xl border p-6 text-left shadow-2xl">
-            <div className="flex items-center justify-between">
-              <div className="text-base font-black uppercase">
+        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-[#06092b]/70 p-4 backdrop-blur-xs">
+          <div className="card bg-base-100 w-full max-w-md overflow-hidden rounded-3xl border-2 border-amber-400/80 text-left shadow-2xl">
+            <div
+              style={{
+                background:
+                  "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+              }}
+              className="flex items-center justify-between border-b-2 border-amber-400 px-5 py-3.5 text-white"
+            >
+              <div className="text-sm font-black uppercase sm:text-base">
                 🎓 COURSE ENROLLMENT
               </div>
               <button
                 type="button"
                 onClick={() => setEnrollModalOpen(false)}
-                className="h-8 w-8 !rounded-full !p-0 text-xs font-black"
+                className="btn btn-xs btn-circle border-white/30 bg-white/15 font-black text-white hover:bg-white/25"
               >
                 ✕
               </button>
             </div>
-            <p className="mt-1 text-xs opacity-80">
-              আপনার কাঙ্খিত ক্যাটাগরি এবং কোর্স বা শ্রেণি নির্বাচন করে এনরোল সম্পন্ন
-              করুন।
-            </p>
 
-            <div className="mt-4 space-y-3">
-              <div>
-                <label className="mb-1 block text-xs font-black uppercase">
-                  ১. ক্যাটাগরি নির্বাচন করুন (CLASS / ADMISSION / JOB)
-                </label>
-                <select
-                  value={enrollTrack}
-                  onChange={(e) => {
-                    const t = e.target.value;
-                    setEnrollTrack(t);
-                    setEnrollTarget(TRACK_DATA[t].items[0].name);
-                  }}
-                  className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-black"
-                >
-                  <option value="admission">
-                    ভর্তি পরীক্ষা (UNIVERSITY / MEDICAL / ENGINEERING)
-                  </option>
-                  <option value="job">
-                    চাকরি প্রস্তুতি (BCS / BANK / PRIMARY / NTRCA)
-                  </option>
-                </select>
-              </div>
+            <div className="p-5">
+              <p className="text-base-content/75 text-xs font-semibold">
+                আপনার কাঙ্খিত ক্যাটাগরি এবং কোর্স বা শ্রেণি নির্বাচন করে এনরোল সম্পন্ন
+                করুন।
+              </p>
 
-              <div>
-                <label className="mb-1 block text-xs font-black uppercase">
-                  ২. নির্দিষ্ট কোর্স বা শ্রেণি নির্বাচন করুন
-                </label>
-                <select
-                  value={enrollTarget}
-                  onChange={(e) => setEnrollTarget(e.target.value)}
-                  className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-black"
-                >
-                  {TRACK_DATA[enrollTrack].items.map((it) => (
-                    <option key={it.id} value={it.name}>
-                      {it.name} ({it.fee})
+              <div className="mt-4 space-y-3">
+                <div>
+                  <label className="text-primary mb-1 block text-xs font-black uppercase">
+                    ১. ক্যাটাগরি নির্বাচন করুন (CLASS / ADMISSION / JOB)
+                  </label>
+                  <select
+                    value={enrollTrack}
+                    onChange={(e) => {
+                      const t = e.target.value;
+                      setEnrollTrack(t);
+                      setEnrollTarget(TRACK_DATA[t].items[0].name);
+                    }}
+                    className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-black"
+                  >
+                    <option value="class">একাডেমিক (CLASS 6-12)</option>
+                    <option value="admission">
+                      ভর্তি পরীক্ষা (UNIVERSITY / MEDICAL / ENGINEERING)
                     </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+                    <option value="job">
+                      চাকরি প্রস্তুতি (BCS / BANK / PRIMARY / NTRCA)
+                    </option>
+                  </select>
+                </div>
 
-            <div className="mt-5 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEnrollModalOpen(false)}
-                className="btn btn-sm btn-outline btn-primary rounded-full px-4 text-xs font-black uppercase"
-              >
-                বাতিল
-              </button>
-              <button
-                type="button"
-                onClick={confirmEnrollRedirect}
-                className="btn btn-sm btn-primary rounded-full px-5 text-xs font-black text-white uppercase shadow-sm"
-              >
-                লগইন ও ENROLL সম্পন্ন করুন →
-              </button>
+                <div>
+                  <label className="text-primary mb-1 block text-xs font-black uppercase">
+                    ২. নির্দিষ্ট কোর্স বা শ্রেণি নির্বাচন করুন
+                  </label>
+                  <select
+                    value={enrollTarget}
+                    onChange={(e) => setEnrollTarget(e.target.value)}
+                    className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-black"
+                  >
+                    {TRACK_DATA[enrollTrack].items.map((it) => (
+                      <option key={it.id} value={it.name}>
+                        {it.name} ({it.fee})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEnrollModalOpen(false)}
+                  className="btn btn-sm btn-outline btn-primary rounded-full px-4 text-xs font-black uppercase"
+                >
+                  বাতিল
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmEnrollRedirect}
+                  style={{
+                    background:
+                      "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                  }}
+                  className="btn btn-sm rounded-full border-amber-400/75 px-5 text-xs font-black text-white uppercase shadow-md"
+                >
+                  লগইন ও ENROLL সম্পন্ন করুন →
+                </button>
+              </div>
             </div>
           </div>
         </div>

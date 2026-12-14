@@ -23,7 +23,8 @@ const FALLBACK_IMG =
 const SLIDES = [
   {
     id: 1,
-    image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80",
+    image:
+      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80",
     backup: FALLBACK_IMG,
     caption: "✨ ডিজিটাল লেকচার ও বই",
     gradient: "linear-gradient(115deg, #04474d 0%, #066a73 42%, #0284c7 100%)",
@@ -34,7 +35,8 @@ const SLIDES = [
   },
   {
     id: 2,
-    image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1000&q=80",
+    image:
+      "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1000&q=80",
     backup: FALLBACK_IMG,
     caption: "🎯 স্মার্ট কুইজ ও মডেল টেস্ট",
     gradient: "linear-gradient(115deg, #090d3a 0%, #3b0764 48%, #9333ea 100%)",
@@ -45,7 +47,8 @@ const SLIDES = [
   },
   {
     id: 3,
-    image: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=80",
+    image:
+      "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=80",
     backup: FALLBACK_IMG,
     caption: "📚 বোর্ড বই ও সাজেশন",
     gradient: "linear-gradient(115deg, #064e3b 0%, #0f766e 48%, #0284c7 100%)",
@@ -137,7 +140,7 @@ export default function SceneryBannerSlider({
       <div className="relative z-10 flex h-full w-[57%] flex-col justify-between p-3.5 text-left sm:w-[52%] sm:px-6 sm:py-5">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="badge badge-warning badge-xs sm:badge-sm max-w-full truncate rounded-md px-2 font-black tracking-wider text-neutral uppercase">
+            <span className="badge badge-warning badge-xs sm:badge-sm text-neutral max-w-full truncate rounded-md px-2 font-black tracking-wider uppercase">
               {cur.tag}
             </span>
             <span className="hidden text-[10px] font-black tracking-wider text-white/95 uppercase sm:inline sm:text-xs">
@@ -145,8 +148,8 @@ export default function SceneryBannerSlider({
             </span>
           </div>
 
-          <h2 className="mt-2 line-clamp-3 text-sm leading-snug font-black sm:mt-2.5 sm:line-clamp-2 sm:text-xl md:text-2xl">
-            <span className="box-decoration-clone rounded-xs bg-amber-400 px-1.5 py-0.5 text-[#090d3a]">
+          <h2 className="sm:.5 line-clamp-3 text-sm leading-snug font-black sm:line-clamp-2 sm:text-xl md:text-2xl">
+            <span className="rounded-xs bg-amber-400 box-decoration-clone px-1.5 py-0.5 text-[#090d3a]">
               {cur.title.slice(0, typedCount)}
             </span>
             <span className="ml-0.5 inline-block animate-pulse font-light text-white">
@@ -154,7 +157,7 @@ export default function SceneryBannerSlider({
             </span>
           </h2>
 
-          <p className="mt-2 line-clamp-2 text-[11px] leading-snug font-bold text-white/95 sm:text-sm">
+          <p className="line-clamp-2 text-[11px] leading-snug font-bold text-white/95 sm:text-sm">
             {cur.subtitle}
           </p>
         </div>
@@ -184,7 +187,9 @@ export default function SceneryBannerSlider({
               className="btn btn-xs sm:btn-sm rounded-full border border-amber-400/60 px-3 font-black text-white shadow-md transition-transform duration-200 hover:scale-105 sm:px-4"
             >
               <span className="text-amber-400">⚡</span>
-              <span className="truncate">{actionLabel.replace(/^⚡\s*/, "")}</span>
+              <span className="truncate">
+                {actionLabel.replace(/^⚡\s*/, "")}
+              </span>
             </button>
 
             <div className="flex shrink-0 items-center gap-1">
