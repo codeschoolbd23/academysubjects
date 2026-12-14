@@ -80,7 +80,9 @@ function getDashboardCardImage(card) {
   // ?. ?????????? / ?????????? (?????? ??? + ?? ??????? + ????????)
   if (
     pth === "/leaderboard" ||
-    /(leaderboard|ranking|লিডারবোর্ড|মেধাতালিকা)/.test(label)
+    /(leaderboard|ranking|\u09B2\u09BF\u09A1\u09BE\u09B0\u09AC\u09CB\u09B0\u09CD\u09A1|\u09AE\u09C7\u09A7\u09BE\u09A4\u09BE\u09B2\u09BF\u0995\u09BE)/.test(
+      label,
+    )
   ) {
     return makeSvg(
       "#1e0904",
@@ -91,28 +93,95 @@ function getDashboardCardImage(card) {
       `<g>
         <defs>
           <radialGradient id="mpFireGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-            <stop offset="35%" stop-color="#fde047" stop-opacity="0.65"/>
-            <stop offset="70%" stop-color="#fb923c" stop-opacity="0.2"/>
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+            <stop offset="30%" stop-color="#fde047" stop-opacity="0.82"/>
+            <stop offset="65%" stop-color="#fb923c" stop-opacity="0.32"/>
             <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
           </radialGradient>
           <linearGradient id="mpRayGold" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
-            <stop offset="45%" stop-color="#fde047" stop-opacity="0.9"/>
+            <stop offset="50%" stop-color="#fde047" stop-opacity="0.95"/>
             <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
           </linearGradient>
           <linearGradient id="mpRayPink" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
-            <stop offset="45%" stop-color="#f472b6" stop-opacity="0.9"/>
+            <stop offset="50%" stop-color="#f472b6" stop-opacity="0.95"/>
             <stop offset="100%" stop-color="#e11d48" stop-opacity="0"/>
           </linearGradient>
           <linearGradient id="mpRayCyan" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
-            <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.9"/>
+            <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.95"/>
             <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
           </linearGradient>
         </defs>
 
+        <!-- ??? ???? ??? ??? ???? ???? ? ?????? -->
+        <g transform="translate(38, -20)">
+      <animateTransform attributeName="transform" type="translate" values="38,-20; 52,195" dur="3.1s" begin="0s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-25 0 0; 25 0 0; -25 0 0" dur="1.1s" repeatCount="indefinite"/>
+        <path d="M0,0 Q6,7 0,14 Q-6,21 0,28" fill="none" stroke="#facc15" stroke-width="3.4" stroke-linecap="round"/>
+        <rect x="-4.5" y="32" width="9" height="5.5" rx="1.5" fill="#facc15"/>
+      </g>
+    </g><g transform="translate(74, -20)">
+      <animateTransform attributeName="transform" type="translate" values="74,-20; 60,195" dur="2.7s" begin="0.6s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="20 0 0; -20 0 0; 20 0 0" dur="1.1s" repeatCount="indefinite"/>
+        <path d="M0,0 Q6,7 0,14 Q-6,21 0,28" fill="none" stroke="#fb7185" stroke-width="3.4" stroke-linecap="round"/>
+        <rect x="-4.5" y="32" width="9" height="5.5" rx="1.5" fill="#fb7185"/>
+      </g>
+    </g><g transform="translate(112, -20)">
+      <animateTransform attributeName="transform" type="translate" values="112,-20; 126,195" dur="3.4s" begin="0.2s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-30 0 0; 30 0 0; -30 0 0" dur="1.1s" repeatCount="indefinite"/>
+        <path d="M0,0 Q6,7 0,14 Q-6,21 0,28" fill="none" stroke="#38bdf8" stroke-width="3.4" stroke-linecap="round"/>
+        <rect x="-4.5" y="32" width="9" height="5.5" rx="1.5" fill="#38bdf8"/>
+      </g>
+    </g><g transform="translate(148, -20)">
+      <animateTransform attributeName="transform" type="translate" values="148,-20; 134,195" dur="2.8s" begin="1.0s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="18 0 0; -25 0 0; 18 0 0" dur="1.1s" repeatCount="indefinite"/>
+        <path d="M0,0 Q6,7 0,14 Q-6,21 0,28" fill="none" stroke="#4ade80" stroke-width="3.4" stroke-linecap="round"/>
+        <rect x="-4.5" y="32" width="9" height="5.5" rx="1.5" fill="#4ade80"/>
+      </g>
+    </g><g transform="translate(192, -20)">
+      <animateTransform attributeName="transform" type="translate" values="192,-20; 206,195" dur="3.2s" begin="0.4s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-20 0 0; 22 0 0; -20 0 0" dur="1.1s" repeatCount="indefinite"/>
+        <path d="M0,0 Q6,7 0,14 Q-6,21 0,28" fill="none" stroke="#fde047" stroke-width="3.4" stroke-linecap="round"/>
+        <rect x="-4.5" y="32" width="9" height="5.5" rx="1.5" fill="#fde047"/>
+      </g>
+    </g><g transform="translate(236, -20)">
+      <animateTransform attributeName="transform" type="translate" values="236,-20; 222,195" dur="2.6s" begin="1.3s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="25 0 0; -18 0 0; 25 0 0" dur="1.1s" repeatCount="indefinite"/>
+        <path d="M0,0 Q6,7 0,14 Q-6,21 0,28" fill="none" stroke="#c084fc" stroke-width="3.4" stroke-linecap="round"/>
+        <rect x="-4.5" y="32" width="9" height="5.5" rx="1.5" fill="#c084fc"/>
+      </g>
+    </g><g transform="translate(282, -20)">
+      <animateTransform attributeName="transform" type="translate" values="282,-20; 296,195" dur="3.3s" begin="0.8s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-22 0 0; 28 0 0; -22 0 0" dur="1.1s" repeatCount="indefinite"/>
+        <path d="M0,0 Q6,7 0,14 Q-6,21 0,28" fill="none" stroke="#fb923c" stroke-width="3.4" stroke-linecap="round"/>
+        <rect x="-4.5" y="32" width="9" height="5.5" rx="1.5" fill="#fb923c"/>
+      </g>
+    </g><g transform="translate(328, -20)">
+      <animateTransform attributeName="transform" type="translate" values="328,-20; 314,195" dur="2.9s" begin="0.1s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="20 0 0; -24 0 0; 20 0 0" dur="1.1s" repeatCount="indefinite"/>
+        <path d="M0,0 Q6,7 0,14 Q-6,21 0,28" fill="none" stroke="#38bdf8" stroke-width="3.4" stroke-linecap="round"/>
+        <rect x="-4.5" y="32" width="9" height="5.5" rx="1.5" fill="#38bdf8"/>
+      </g>
+    </g><g transform="translate(372, -20)">
+      <animateTransform attributeName="transform" type="translate" values="372,-20; 386,195" dur="2.7s" begin="1.1s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-28 0 0; 20 0 0; -28 0 0" dur="1.1s" repeatCount="indefinite"/>
+        <path d="M0,0 Q6,7 0,14 Q-6,21 0,28" fill="none" stroke="#facc15" stroke-width="3.4" stroke-linecap="round"/>
+        <rect x="-4.5" y="32" width="9" height="5.5" rx="1.5" fill="#facc15"/>
+      </g>
+    </g>
+
+        <!-- ???????? ?????? ????? -->
         <g transform="translate(262, 34)">
           <rect x="0" y="0" width="126" height="44" rx="14" fill="#059669" stroke="#6ee7b7" stroke-width="2"/>
           <circle cx="22" cy="22" r="11" fill="#ffffff"/>
@@ -121,26 +190,43 @@ function getDashboardCardImage(card) {
           <text x="40" y="32" font-family="sans-serif" font-size="8.5" font-weight="900" fill="#fef08a">WINNER #1</text>
         </g>
 
-        <g transform="translate(88, 56)">
-          <circle cx="0" cy="0" r="36" fill="url(#mpFireGlow)">
-            <animate attributeName="r" values="10;44;12" dur="1.8s" repeatCount="indefinite"/>
-            <animate attributeName="opacity" values="0.2;1;0.1" dur="1.8s" repeatCount="indefinite"/>
+        <!-- ???????? ??? ???? ??? ???????? ???? ???? -->
+        <line x1="88" y1="175" x2="88" y2="60" stroke="url(#mpRayGold)" stroke-width="3" stroke-linecap="round" stroke-dasharray="26 120">
+          <animate attributeName="stroke-dashoffset" values="-120;26" dur="2.2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;1;0" keyTimes="0;0.22;0.32" dur="2.2s" repeatCount="indefinite"/>
+        </line>
+
+        <!-- ???????? ??????? ??????? ???? ????? ??????? -->
+        <g transform="translate(88, 60)">
+          <circle cx="0" cy="0" r="78" fill="url(#mpFireGlow)">
+            <animate attributeName="r" values="10;88;14" dur="2.2s" begin="0.45s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;1;0" keyTimes="0;0.35;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/>
           </circle>
-          <g transform="rotate(0)"><line x1="4" y1="0" x2="52" y2="0" stroke="url(#mpRayGold)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="52 52"><animate attributeName="stroke-dashoffset" values="52;0;-52" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line><circle cx="8" cy="0" r="1.8" fill="#ffffff"><animate attributeName="cx" values="6;57" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(22.5)"><line x1="4" y1="0" x2="36" y2="0" stroke="url(#mpRayCyan)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="36 36"><animate attributeName="stroke-dashoffset" values="36;0;-36" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line></g><g transform="rotate(45)"><line x1="4" y1="0" x2="52" y2="0" stroke="url(#mpRayPink)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="52 52"><animate attributeName="stroke-dashoffset" values="52;0;-52" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line><circle cx="8" cy="0" r="1.8" fill="#ffffff"><animate attributeName="cx" values="6;57" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(67.5)"><line x1="4" y1="0" x2="36" y2="0" stroke="url(#mpRayGold)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="36 36"><animate attributeName="stroke-dashoffset" values="36;0;-36" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line></g><g transform="rotate(90)"><line x1="4" y1="0" x2="52" y2="0" stroke="url(#mpRayCyan)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="52 52"><animate attributeName="stroke-dashoffset" values="52;0;-52" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line><circle cx="8" cy="0" r="1.8" fill="#ffffff"><animate attributeName="cx" values="6;57" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(112.5)"><line x1="4" y1="0" x2="36" y2="0" stroke="url(#mpRayPink)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="36 36"><animate attributeName="stroke-dashoffset" values="36;0;-36" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line></g><g transform="rotate(135)"><line x1="4" y1="0" x2="52" y2="0" stroke="url(#mpRayGold)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="52 52"><animate attributeName="stroke-dashoffset" values="52;0;-52" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line><circle cx="8" cy="0" r="1.8" fill="#ffffff"><animate attributeName="cx" values="6;57" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(157.5)"><line x1="4" y1="0" x2="36" y2="0" stroke="url(#mpRayCyan)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="36 36"><animate attributeName="stroke-dashoffset" values="36;0;-36" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line></g><g transform="rotate(180)"><line x1="4" y1="0" x2="52" y2="0" stroke="url(#mpRayPink)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="52 52"><animate attributeName="stroke-dashoffset" values="52;0;-52" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line><circle cx="8" cy="0" r="1.8" fill="#ffffff"><animate attributeName="cx" values="6;57" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(202.5)"><line x1="4" y1="0" x2="36" y2="0" stroke="url(#mpRayGold)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="36 36"><animate attributeName="stroke-dashoffset" values="36;0;-36" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line></g><g transform="rotate(225)"><line x1="4" y1="0" x2="52" y2="0" stroke="url(#mpRayCyan)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="52 52"><animate attributeName="stroke-dashoffset" values="52;0;-52" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line><circle cx="8" cy="0" r="1.8" fill="#ffffff"><animate attributeName="cx" values="6;57" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(247.5)"><line x1="4" y1="0" x2="36" y2="0" stroke="url(#mpRayPink)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="36 36"><animate attributeName="stroke-dashoffset" values="36;0;-36" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line></g><g transform="rotate(270)"><line x1="4" y1="0" x2="52" y2="0" stroke="url(#mpRayGold)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="52 52"><animate attributeName="stroke-dashoffset" values="52;0;-52" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line><circle cx="8" cy="0" r="1.8" fill="#ffffff"><animate attributeName="cx" values="6;57" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(292.5)"><line x1="4" y1="0" x2="36" y2="0" stroke="url(#mpRayCyan)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="36 36"><animate attributeName="stroke-dashoffset" values="36;0;-36" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line></g><g transform="rotate(315)"><line x1="4" y1="0" x2="52" y2="0" stroke="url(#mpRayPink)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="52 52"><animate attributeName="stroke-dashoffset" values="52;0;-52" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line><circle cx="8" cy="0" r="1.8" fill="#ffffff"><animate attributeName="cx" values="6;57" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(337.5)"><line x1="4" y1="0" x2="36" y2="0" stroke="url(#mpRayGold)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="36 36"><animate attributeName="stroke-dashoffset" values="36;0;-36" keyTimes="0;0.55;1" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.9;0" keyTimes="0;0.25;0.7;1" dur="1.8s" repeatCount="indefinite"/></line></g>
-          <circle cx="0" cy="0" r="4.5" fill="#ffffff">
-            <animate attributeName="r" values="2;6;2" dur="1.8s" repeatCount="indefinite"/>
+          <g transform="rotate(0)"><line x1="4" y1="0" x2="92" y2="0" stroke="url(#mpRayGold)" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 92"><animate attributeName="stroke-dashoffset" values="92;0;-92" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line><circle cx="10" cy="0" r="2.2" fill="#ffffff"><animate attributeName="cx" values="8;100" keyTimes="0;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></circle></g><g transform="rotate(15)"><line x1="4" y1="0" x2="64" y2="0" stroke="url(#mpRayCyan)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="64 64"><animate attributeName="stroke-dashoffset" values="64;0;-64" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(30)"><line x1="4" y1="0" x2="92" y2="0" stroke="url(#mpRayPink)" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 92"><animate attributeName="stroke-dashoffset" values="92;0;-92" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line><circle cx="10" cy="0" r="2.2" fill="#ffffff"><animate attributeName="cx" values="8;100" keyTimes="0;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></circle></g><g transform="rotate(45)"><line x1="4" y1="0" x2="64" y2="0" stroke="url(#mpRayGold)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="64 64"><animate attributeName="stroke-dashoffset" values="64;0;-64" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(60)"><line x1="4" y1="0" x2="92" y2="0" stroke="url(#mpRayCyan)" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 92"><animate attributeName="stroke-dashoffset" values="92;0;-92" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line><circle cx="10" cy="0" r="2.2" fill="#ffffff"><animate attributeName="cx" values="8;100" keyTimes="0;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></circle></g><g transform="rotate(75)"><line x1="4" y1="0" x2="64" y2="0" stroke="url(#mpRayPink)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="64 64"><animate attributeName="stroke-dashoffset" values="64;0;-64" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(90)"><line x1="4" y1="0" x2="92" y2="0" stroke="url(#mpRayGold)" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 92"><animate attributeName="stroke-dashoffset" values="92;0;-92" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line><circle cx="10" cy="0" r="2.2" fill="#ffffff"><animate attributeName="cx" values="8;100" keyTimes="0;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></circle></g><g transform="rotate(105)"><line x1="4" y1="0" x2="64" y2="0" stroke="url(#mpRayCyan)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="64 64"><animate attributeName="stroke-dashoffset" values="64;0;-64" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(120)"><line x1="4" y1="0" x2="92" y2="0" stroke="url(#mpRayPink)" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 92"><animate attributeName="stroke-dashoffset" values="92;0;-92" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line><circle cx="10" cy="0" r="2.2" fill="#ffffff"><animate attributeName="cx" values="8;100" keyTimes="0;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></circle></g><g transform="rotate(135)"><line x1="4" y1="0" x2="64" y2="0" stroke="url(#mpRayGold)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="64 64"><animate attributeName="stroke-dashoffset" values="64;0;-64" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(150)"><line x1="4" y1="0" x2="92" y2="0" stroke="url(#mpRayCyan)" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 92"><animate attributeName="stroke-dashoffset" values="92;0;-92" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line><circle cx="10" cy="0" r="2.2" fill="#ffffff"><animate attributeName="cx" values="8;100" keyTimes="0;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></circle></g><g transform="rotate(165)"><line x1="4" y1="0" x2="64" y2="0" stroke="url(#mpRayPink)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="64 64"><animate attributeName="stroke-dashoffset" values="64;0;-64" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(180)"><line x1="4" y1="0" x2="92" y2="0" stroke="url(#mpRayGold)" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 92"><animate attributeName="stroke-dashoffset" values="92;0;-92" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line><circle cx="10" cy="0" r="2.2" fill="#ffffff"><animate attributeName="cx" values="8;100" keyTimes="0;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></circle></g><g transform="rotate(195)"><line x1="4" y1="0" x2="64" y2="0" stroke="url(#mpRayCyan)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="64 64"><animate attributeName="stroke-dashoffset" values="64;0;-64" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(210)"><line x1="4" y1="0" x2="92" y2="0" stroke="url(#mpRayPink)" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 92"><animate attributeName="stroke-dashoffset" values="92;0;-92" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line><circle cx="10" cy="0" r="2.2" fill="#ffffff"><animate attributeName="cx" values="8;100" keyTimes="0;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></circle></g><g transform="rotate(225)"><line x1="4" y1="0" x2="64" y2="0" stroke="url(#mpRayGold)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="64 64"><animate attributeName="stroke-dashoffset" values="64;0;-64" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(240)"><line x1="4" y1="0" x2="92" y2="0" stroke="url(#mpRayCyan)" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 92"><animate attributeName="stroke-dashoffset" values="92;0;-92" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line><circle cx="10" cy="0" r="2.2" fill="#ffffff"><animate attributeName="cx" values="8;100" keyTimes="0;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></circle></g><g transform="rotate(255)"><line x1="4" y1="0" x2="64" y2="0" stroke="url(#mpRayPink)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="64 64"><animate attributeName="stroke-dashoffset" values="64;0;-64" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(270)"><line x1="4" y1="0" x2="92" y2="0" stroke="url(#mpRayGold)" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 92"><animate attributeName="stroke-dashoffset" values="92;0;-92" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line><circle cx="10" cy="0" r="2.2" fill="#ffffff"><animate attributeName="cx" values="8;100" keyTimes="0;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></circle></g><g transform="rotate(285)"><line x1="4" y1="0" x2="64" y2="0" stroke="url(#mpRayCyan)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="64 64"><animate attributeName="stroke-dashoffset" values="64;0;-64" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(300)"><line x1="4" y1="0" x2="92" y2="0" stroke="url(#mpRayPink)" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 92"><animate attributeName="stroke-dashoffset" values="92;0;-92" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line><circle cx="10" cy="0" r="2.2" fill="#ffffff"><animate attributeName="cx" values="8;100" keyTimes="0;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></circle></g><g transform="rotate(315)"><line x1="4" y1="0" x2="64" y2="0" stroke="url(#mpRayGold)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="64 64"><animate attributeName="stroke-dashoffset" values="64;0;-64" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(330)"><line x1="4" y1="0" x2="92" y2="0" stroke="url(#mpRayCyan)" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 92"><animate attributeName="stroke-dashoffset" values="92;0;-92" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line><circle cx="10" cy="0" r="2.2" fill="#ffffff"><animate attributeName="cx" values="8;100" keyTimes="0;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></circle></g><g transform="rotate(345)"><line x1="4" y1="0" x2="64" y2="0" stroke="url(#mpRayPink)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="64 64"><animate attributeName="stroke-dashoffset" values="64;0;-64" keyTimes="0;0.55;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0.95;0" keyTimes="0;0.2;0.75;1" dur="2.2s" begin="0.45s" repeatCount="indefinite"/></line></g>
+          <circle cx="0" cy="0" r="6" fill="#ffffff">
+            <animate attributeName="r" values="0;8.5;0" dur="2.2s" begin="0.45s" repeatCount="indefinite"/>
           </circle>
         </g>
 
-        <g transform="translate(234, 38)">
-          <circle cx="0" cy="0" r="22" fill="url(#mpFireGlow)">
-            <animate attributeName="r" values="6;26;8" dur="1.5s" begin="0.45s" repeatCount="indefinite"/>
-            <animate attributeName="opacity" values="0.1;0.95;0" dur="1.5s" begin="0.45s" repeatCount="indefinite"/>
+        <!-- ???????? ??? ???? ??? ???????? ???? ???? -->
+        <line x1="234" y1="175" x2="234" y2="42" stroke="url(#mpRayCyan)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="22 140">
+          <animate attributeName="stroke-dashoffset" values="-140;22" dur="2s" begin="0.35s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;1;0" keyTimes="0;0.22;0.32" dur="2s" begin="0.35s" repeatCount="indefinite"/>
+        </line>
+
+        <!-- ???????? ??????? ??????? ???? ????? ??????? -->
+        <g transform="translate(234, 42)">
+          <circle cx="0" cy="0" r="46" fill="url(#mpFireGlow)">
+            <animate attributeName="r" values="6;54;10" dur="2s" begin="0.8s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;1;0" keyTimes="0;0.35;1" dur="2s" begin="0.8s" repeatCount="indefinite"/>
           </circle>
-          <g transform="rotate(0)"><line x1="3" y1="0" x2="28" y2="0" stroke="url(#mpRayGold)" stroke-width="2" stroke-linecap="round" stroke-dasharray="28 28"><animate attributeName="stroke-dashoffset" values="28;0;-28" keyTimes="0;0.55;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(30)"><line x1="3" y1="0" x2="28" y2="0" stroke="url(#mpRayCyan)" stroke-width="2" stroke-linecap="round" stroke-dasharray="28 28"><animate attributeName="stroke-dashoffset" values="28;0;-28" keyTimes="0;0.55;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(60)"><line x1="3" y1="0" x2="28" y2="0" stroke="url(#mpRayGold)" stroke-width="2" stroke-linecap="round" stroke-dasharray="28 28"><animate attributeName="stroke-dashoffset" values="28;0;-28" keyTimes="0;0.55;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(90)"><line x1="3" y1="0" x2="28" y2="0" stroke="url(#mpRayCyan)" stroke-width="2" stroke-linecap="round" stroke-dasharray="28 28"><animate attributeName="stroke-dashoffset" values="28;0;-28" keyTimes="0;0.55;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(120)"><line x1="3" y1="0" x2="28" y2="0" stroke="url(#mpRayGold)" stroke-width="2" stroke-linecap="round" stroke-dasharray="28 28"><animate attributeName="stroke-dashoffset" values="28;0;-28" keyTimes="0;0.55;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(150)"><line x1="3" y1="0" x2="28" y2="0" stroke="url(#mpRayCyan)" stroke-width="2" stroke-linecap="round" stroke-dasharray="28 28"><animate attributeName="stroke-dashoffset" values="28;0;-28" keyTimes="0;0.55;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(180)"><line x1="3" y1="0" x2="28" y2="0" stroke="url(#mpRayGold)" stroke-width="2" stroke-linecap="round" stroke-dasharray="28 28"><animate attributeName="stroke-dashoffset" values="28;0;-28" keyTimes="0;0.55;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(210)"><line x1="3" y1="0" x2="28" y2="0" stroke="url(#mpRayCyan)" stroke-width="2" stroke-linecap="round" stroke-dasharray="28 28"><animate attributeName="stroke-dashoffset" values="28;0;-28" keyTimes="0;0.55;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(240)"><line x1="3" y1="0" x2="28" y2="0" stroke="url(#mpRayGold)" stroke-width="2" stroke-linecap="round" stroke-dasharray="28 28"><animate attributeName="stroke-dashoffset" values="28;0;-28" keyTimes="0;0.55;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(270)"><line x1="3" y1="0" x2="28" y2="0" stroke="url(#mpRayCyan)" stroke-width="2" stroke-linecap="round" stroke-dasharray="28 28"><animate attributeName="stroke-dashoffset" values="28;0;-28" keyTimes="0;0.55;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(300)"><line x1="3" y1="0" x2="28" y2="0" stroke="url(#mpRayGold)" stroke-width="2" stroke-linecap="round" stroke-dasharray="28 28"><animate attributeName="stroke-dashoffset" values="28;0;-28" keyTimes="0;0.55;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/></line></g><g transform="rotate(330)"><line x1="3" y1="0" x2="28" y2="0" stroke="url(#mpRayCyan)" stroke-width="2" stroke-linecap="round" stroke-dasharray="28 28"><animate attributeName="stroke-dashoffset" values="28;0;-28" keyTimes="0;0.55;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3;1" dur="1.5s" begin="0.45s" repeatCount="indefinite"/></line></g>
-          <circle cx="0" cy="0" r="3" fill="#ffffff"/>
+          <g transform="rotate(0)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayGold)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(22.5)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayCyan)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(45)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayGold)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(67.5)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayCyan)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(90)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayGold)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(112.5)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayCyan)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(135)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayGold)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(157.5)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayCyan)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(180)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayGold)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(202.5)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayCyan)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(225)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayGold)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(247.5)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayCyan)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(270)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayGold)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(292.5)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayCyan)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(315)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayGold)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g><g transform="rotate(337.5)"><line x1="3" y1="0" x2="54" y2="0" stroke="url(#mpRayCyan)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="54 54"><animate attributeName="stroke-dashoffset" values="54;0;-54" keyTimes="0;0.55;1" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.25;1" dur="2s" begin="0.8s" repeatCount="indefinite"/></line><circle cx="6" cy="0" r="1.6" fill="#fef08a"><animate attributeName="cx" values="5;58" dur="2s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></circle></g>
+          <circle cx="0" cy="0" r="4" fill="#ffffff">
+            <animate attributeName="r" values="0;5.5;0" dur="2s" begin="0.8s" repeatCount="indefinite"/>
+          </circle>
         </g>
 
+        <!-- ???????? ?????????? ????? ? ??????? (?, ?, ?) -->
         <g transform="translate(150, 26)">
           <g>
             <animateTransform attributeName="transform" type="translate" values="0,2; 0,-4; 0,2" dur="2.2s" repeatCount="indefinite"/>
@@ -408,6 +494,71 @@ function getDashboardCardImage(card) {
 
   // ?. ?????? ??? PDF / ?? ?????? ? ??? (Open & Close Notes Motion)
   if (
+    pth === "/videos" ||
+    pth.includes("video") ||
+    /(video|youtube|\u09AD\u09BF\u09A1\u09BF\u0993)/.test(label)
+  ) {
+    return makeSvg(
+      "#1f0518",
+      "#701a75",
+      "#be123c",
+      "#fb7185",
+      "#facc15",
+      `<g>
+        <!-- YouTube / Video Player Frame -->
+        <g transform="translate(64, 20)">
+          <rect x="0" y="0" width="292" height="136" rx="18" fill="#0f071c" stroke="#f43f5e" stroke-width="2.4"/>
+          
+          <!-- Top Live Badge & HD Pill -->
+          <rect x="16" y="13" width="66" height="18" rx="9" fill="#e11d48">
+            <animate attributeName="opacity" values="1;0.45;1" dur="1.4s" repeatCount="indefinite"/>
+          </rect>
+          <circle cx="27" cy="22" r="3.5" fill="#ffffff"/>
+          <text x="51" y="25" font-family="sans-serif" font-size="8.5" font-weight="900" fill="#ffffff" text-anchor="middle">LIVE CLASS</text>
+          
+          <rect x="234" y="13" width="42" height="18" rx="9" fill="#1e293b" stroke="#facc15" stroke-width="1.2"/>
+          <text x="255" y="25" font-family="sans-serif" font-size="8.5" font-weight="900" fill="#fde047" text-anchor="middle">HD 1080</text>
+
+          <!-- Center Pulsing Play Button & Ripple -->
+          <g transform="translate(146, 66)">
+            <circle cx="0" cy="0" r="24" fill="#f43f5e" fill-opacity="0.25">
+              <animate attributeName="r" values="20;34;20" dur="1.8s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.5;0;0.5" dur="1.8s" repeatCount="indefinite"/>
+            </circle>
+            <rect x="-26" y="-18" width="52" height="36" rx="11" fill="#ff0033" stroke="#ffffff" stroke-width="1.8">
+              <animateTransform attributeName="transform" type="scale" values="1;1.07;1" dur="1.8s" repeatCount="indefinite"/>
+            </rect>
+            <polygon points="-6,-9 11,0 -6,9" fill="#ffffff"/>
+          </g>
+
+          <!-- Left & Right Equalizer Sound Waves -->
+          <g transform="translate(46, 56)">
+            <rect x="0" y="6" width="4" height="14" rx="2" fill="#38bdf8"><animate attributeName="height" values="8;22;8" dur="0.9s" repeatCount="indefinite"/><animate attributeName="y" values="11;4;11" dur="0.9s" repeatCount="indefinite"/></rect>
+            <rect x="8" y="2" width="4" height="22" rx="2" fill="#facc15"><animate attributeName="height" values="18;6;18" dur="0.8s" repeatCount="indefinite"/><animate attributeName="y" values="6;12;6" dur="0.8s" repeatCount="indefinite"/></rect>
+            <rect x="16" y="8" width="4" height="12" rx="2" fill="#fb7185"><animate attributeName="height" values="6;20;6" dur="1.1s" repeatCount="indefinite"/><animate attributeName="y" values="12;5;12" dur="1.1s" repeatCount="indefinite"/></rect>
+          </g>
+
+          <g transform="translate(226, 56)">
+            <rect x="0" y="8" width="4" height="12" rx="2" fill="#fb7185"><animate attributeName="height" values="6;20;6" dur="1.1s" repeatCount="indefinite"/><animate attributeName="y" values="12;5;12" dur="1.1s" repeatCount="indefinite"/></rect>
+            <rect x="8" y="2" width="4" height="22" rx="2" fill="#facc15"><animate attributeName="height" values="18;6;18" dur="0.8s" repeatCount="indefinite"/><animate attributeName="y" values="6;12;6" dur="0.8s" repeatCount="indefinite"/></rect>
+            <rect x="16" y="6" width="4" height="14" rx="2" fill="#38bdf8"><animate attributeName="height" values="8;22;8" dur="0.9s" repeatCount="indefinite"/><animate attributeName="y" values="11;4;11" dur="0.9s" repeatCount="indefinite"/></rect>
+          </g>
+
+          <!-- Bottom Video Timeline & Moving Scrubber -->
+          <rect x="18" y="106" width="256" height="6" rx="3" fill="#334155"/>
+          <rect x="18" y="106" width="140" height="6" rx="3" fill="#ff0033">
+            <animate attributeName="width" values="35;235;35" dur="4.5s" repeatCount="indefinite"/>
+          </rect>
+          <circle cx="53" cy="109" r="5.5" fill="#fde047" stroke="#ffffff" stroke-width="1.5">
+            <animate attributeName="cx" values="53;253;53" dur="4.5s" repeatCount="indefinite"/>
+          </circle>
+          <text x="146" y="126" font-family="sans-serif" font-size="8.5" font-weight="900" fill="#fda4af" text-anchor="middle">VIDEO LECTURE CLASSROOM</text>
+        </g>
+      </g>`,
+    );
+  }
+
+  if (
     pth.includes("lecture") ||
     pth.includes("pdf") ||
     /(lecture|pdf|note|sheet|লেকচার|নোট|শিট)/.test(label)
@@ -575,20 +726,20 @@ export default function SmartHomePage() {
 
   useEffect(
     () =>
-      onAuthStateChanged(auth, async (u) => {
-        if (!u) {
+      onAuthStateChanged(auth, async (uState) => {
+        if (!uState) {
           setLoading(false);
           return;
         }
-        const snap = await getDoc(doc(db, "users", u.uid)).catch(() => null);
+        const snap = await getDoc(doc(db, "users", uState.uid)).catch(() => null);
         const d = snap?.exists() ? snap.data() : {};
         setClsLabel(d.studentClass || d.class || d.selectedClass || "একাডেমিক");
         setSide(detectUserSide(d));
         const autoApproved = Boolean(
           d.isPremium ||
-          d.premiumMember ||
-          d.isApproved ||
-          (Array.isArray(d.allowedSubjects) && d.allowedSubjects.length > 0),
+            d.premiumMember ||
+            d.isApproved ||
+            (Array.isArray(d.allowedSubjects) && d.allowedSubjects.length > 0),
         );
         setHasAccess(getUserAccessState(d).hasAccess || autoApproved);
         setLoading(false);
@@ -604,101 +755,94 @@ export default function SmartHomePage() {
       </div>
     );
 
+  const pillThemes = [
+    "bg-indigo-100 text-indigo-800 border-indigo-200",
+    "bg-emerald-100 text-emerald-800 border-emerald-200",
+    "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200",
+    "bg-amber-100 text-amber-800 border-amber-200",
+    "bg-sky-100 text-sky-800 border-sky-200",
+    "bg-rose-100 text-rose-800 border-rose-200",
+  ];
+
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-transparent transition-all duration-200">
+    <div className="flex min-h-screen flex-col justify-between bg-base-200/40 transition-all duration-200">
       <SceneryBannerSlider actionLabel="⚡ কুইজ শুরু করুন" actionPath="/" />
-      <div className="mx-auto mt-0.5 w-full max-w-6xl space-y-0.5 bg-transparent px-3 px-5 pt-0">
-        <div className="card border-primary/15 bg-base-100 overflow-hidden rounded-2xl border shadow-sm">
-          <div className="flex h-1 w-full bg-transparent">
-            <div className="flex-1 bg-transparent" />
-            <div className="flex-1 bg-transparent" />
-            <div className="flex-1 bg-transparent" />
+
+      <div className="mx-auto mt-3 w-full max-w-6xl space-y-4 px-2.5 pb-14 sm:px-6 lg:px-8">
+        {/* ???????-????????? ????????/?? ?????????? ????? ????? */}
+        <div
+          style={{
+            background:
+              "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+          }}
+          className="card relative overflow-hidden rounded-3xl border-2 border-amber-400/75 text-white shadow-xl"
+        >
+          <div className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-amber-400/20 blur-2xl" />
+          <div className="flex h-1 w-full">
+            <div className="flex-1 bg-primary" />
+            <div className="flex-1 bg-secondary" />
+            <div className="flex-1 bg-amber-400" />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-0.5 bg-transparent px-3.5 px-5 py-2 py-2.5 transition-all duration-200">
-            <div className="flex items-start gap-2.5 bg-transparent">
-              <div className="flex shrink-0 flex-col items-center gap-1.5 bg-transparent pt-0.5">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center bg-transparent">
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-4 w-4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.3"
-                  >
-                    <rect x="3" y="3" width="7" height="7" rx="1" />
-                    <rect x="14" y="3" width="7" height="7" rx="1" />
-                    <rect x="14" y="14" width="7" height="7" rx="1" />
-                    <rect x="3" y="14" width="7" height="7" rx="1" />
-                  </svg>
-                </div>
-                <span
-                  style={{
-                    background:
-                      "linear-gradient(180deg, #000080 0%, #6d28d9 55%, #d611d0 100%)",
-                    color: "#ffffff",
-                    WebkitTextFillColor: "#ffffff",
-                    borderTop: "1.5px solid rgba(250, 204, 21, 0.85)",
-                    borderRight: "1.5px solid rgba(250, 204, 21, 0.85)",
-                    borderBottom: "1.5px solid rgba(250, 204, 21, 0.85)",
-                    borderLeft: "none",
-                    boxShadow: "2px 4px 12px px rgba(214, 17, 208, 0.4)",
-                  }}
-                  className="mp-class-designer-badge mp-mobile-vertical-class fixed top-52 left-0 z-30 flex hidden flex-col items-center gap-1 rounded-l-none rounded-r-2xl px-1.5 py-2.5 text-[11px] leading-none font-black tracking-wide shadow-md"
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6 sm:py-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300/80 bg-white/15 text-amber-300 shadow-md">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.3"
                 >
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300" />
-                  <span className="mp-vertical-text whitespace-nowrap">
-                    {clsLabel}
-                  </span>
-                </span>
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                </svg>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 bg-transparent">
-                <h1 className="inline-flex flex-wrap items-center gap-1.5 text-base text-sm font-bold tracking-wide">
-                  <span
-                    style={{
-                      background:
-                        "linear-gradient(135deg, #000080 0%, #6d28d9 55%, #d611d0 100%)",
-                      color: "#ffffff",
-                      WebkitTextFillColor: "#ffffff",
-                      border: "1.5px solid rgba(250, 204, 21, 0.75)",
-                      boxShadow: "0 4px 14px px rgba(214, 17, 208, 0.35)",
-                    }}
-                    className="mp-class-designer-badge hidden inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-base text-sm font-black tracking-wide shadow-sm"
-                  >
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-amber-300" />
-                    {clsLabel}
+
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="badge badge-warning badge-xs sm:badge-sm font-black text-neutral shadow-2xs">
+                    ✦ {clsLabel}
                   </span>
-                  <span>{cfg.badge}</span>
+                  <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
+                </div>
+                <h1 className="mt-1 text-base font-black tracking-wide text-white sm:text-xl">
+                  {cfg.badge}
                 </h1>
               </div>
             </div>
+
             {hasAccess && (
               <button
                 type="button"
                 onClick={() => navigate(cfg.cards[0]?.path || "/")}
-                className="cursor-pointer rounded-lg px-3 py-1 text-[11px] font-semibold shadow-none brightness-105"
+                className="btn btn-xs sm:btn-sm btn-warning rounded-full px-4 font-black text-neutral shadow-md transition-transform duration-200 hover:scale-105"
               >
-                ⚡ প্রস্তুতি শুরু করুন
+                ⚡ প্রস্তুতি শুরু করুন →
               </button>
             )}
           </div>
         </div>
+
         {!hasAccess ? (
-          <div className="card border-primary/15 bg-base-100 rounded-3xl border p-8 text-center shadow-md">
-            <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-full border-0 bg-transparent text-base font-semibold">
+          <div className="card rounded-3xl border border-primary/15 bg-base-100 p-8 text-center shadow-md">
+            <div className="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-warning/20 text-lg font-black text-amber-700">
               !
             </div>
-            <h2 className="text-base font-semibold">
+            <h2 className="text-base font-black text-primary">
               অ্যাডমিন অনুমোদনের অপেক্ষায়
             </h2>
-            <p className="mx-auto mt-1 max-w-md text-sm text-xs font-medium">
-              আপনার অ্যাকাউন্টে এখনো কোনো বিষয়ের অনুমোদন দেওয়া হয়নি। অ্যাডমিন যে
-              বিষয়গুলোর অ্যাক্সেস দিবেন, শুধুমাত্র সেগুলোই দৃশ্যমান হবে।
+            <p className="mx-auto mt-1 max-w-md text-xs font-semibold text-base-content/75 sm:text-sm">
+              আপনার অ্যাকাউন্টে এখনো কোনো বিষয়ের অনুমোদন দেওয়া হয়নি। অ্যাডমিন যে বিষয়গুলোর অ্যাক্সেস দিবেন, শুধুমাত্র সেগুলোই দৃশ্যমান হবে।
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 grid-cols-2 gap-3 bg-transparent lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
             {cfg.cards.map((c, i) => {
               const st = CARD_STYLES[i % CARD_STYLES.length];
+              const pillTheme = pillThemes[i % pillThemes.length];
               const lowClsForAdm = String(clsLabel || "")
                 .normalize("NFC")
                 .toLowerCase();
@@ -721,505 +865,80 @@ export default function SmartHomePage() {
                       ? "বিশ্ববিদ্যালয় ভর্তি মডেল পরীক্ষা"
                       : c.desc
                 : c.desc;
-              const isVideoCard = /(video|\u09AD\u09BF\u09A1\u09BF\u0993)/.test(
-                `${c.title || ""} ${c.tag || ""} ${c.path || ""}`.toLowerCase(),
-              );
+
               return (
                 <button
                   key={i}
                   type="button"
                   onClick={() => navigate(c.path)}
-                  style={{
-                    border: "1.5px solid rgba(0, 0, 128, 0.14)",
-                    borderRadius: "16px",
-                  }}
-                  className="group relative flex -translate-y-1 cursor-pointer flex-col justify-between overflow-hidden rounded-2xl bg-white/95 p-3.5 text-left shadow-md shadow-sm transition-all duration-200"
+                  className="card group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-primary/15 bg-base-100 p-2.5 text-left shadow-md transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-xl sm:rounded-3xl sm:p-4"
                 >
-                  <div
-                    className={`absolute top-0 right-0 left-0 h-1 ${st.bar}`}
-                  />
+                  {/* ????? ???? ???? ?????????? */}
+                  <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-amber-300/15 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
+
                   <div>
                     <div
                       style={{
-                        clipPath: "polygon(0 0, 100% 0, 100% 84%, 0 100%)",
-                        borderRadius: "14px 14px 4px 14px",
+                        clipPath: "polygon(0 0, 100% 0, 100% 85%, 0 100%)",
+                        borderRadius: "16px 16px 6px 16px",
                       }}
-                      className="relative mb-2 h-32 h-36 w-full overflow-hidden shadow-sm"
+                      className="relative mb-2 aspect-[16/9] w-full overflow-hidden shadow-sm sm:mb-2.5 sm:aspect-auto sm:h-36"
                     >
                       <img
                         src={getDashboardCardImage({ ...c, title: cardTitle })}
                         alt={cardTitle}
                         loading="lazy"
                         style={{ objectPosition: "center 22%" }}
-                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        className="h-full w-full object-fill sm:object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       />
-                      {isVideoCard && (
-                        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between overflow-hidden px-3 pt-2.5 pb-5">
-                          {/* ?? ???: ????????? LIVE ??? 4K/HD ????? */}
-                          <div className="z-20 flex items-center justify-end gap-1.5">
-                            <span
-                              style={{
-                                background:
-                                  "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
-                                color: "#ffffff",
-                                boxShadow: "0 0 14px rgba(239, 68, 68, 0.75)",
-                              }}
-                              className="inline-flex items-center gap-1 rounded-full border border-white/30 px-2.5 py-0.5 text-[8.5px] font-black tracking-wider"
-                            >
-                              <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
-                              <span>LIVE</span>
-                            </span>
-                            <span
-                              style={{
-                                backgroundColor: "rgba(15, 23, 42, 0.88)",
-                                color: "#38bdf8",
-                                border: "1px solid rgba(56, 189, 248, 0.45)",
-                                boxShadow: "0 0 10px rgba(56, 189, 248, 0.25)",
-                              }}
-                              className="rounded-full px-2 py-0.5 text-[8px] font-black tracking-wide"
-                            >
-                              1080P HD
-                            </span>
-                          </div>
-
-                          {/* ????? ???: ???????-????????? ?????? SVG ??????? ?????? + ??????? ??????? ????? */}
-                          <div className="relative z-10 my-auto flex items-center justify-between gap-2">
-                            {/* ??????? ????????? ?????? SVG ?????? ? ?????? ???? ???? */}
-                            <div className="relative shrink-0">
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 128 104"
-                                className="h-20 h-22 w-24 w-26"
-                              >
-                                <defs>
-                                  <linearGradient
-                                    id="suitGrad"
-                                    x1="0%"
-                                    y1="0%"
-                                    x2="100%"
-                                    y2="100%"
-                                  >
-                                    <stop offset="0%" stopColor="#1e3a8a" />
-                                    <stop offset="55%" stopColor="#2563eb" />
-                                    <stop offset="100%" stopColor="#38bdf8" />
-                                  </linearGradient>
-                                  <linearGradient
-                                    id="skinGrad"
-                                    x1="0%"
-                                    y1="0%"
-                                    x2="0%"
-                                    y2="100%"
-                                  >
-                                    <stop offset="0%" stopColor="#fed7aa" />
-                                    <stop offset="100%" stopColor="#fdba74" />
-                                  </linearGradient>
-                                  <radialGradient
-                                    id="ringGlow"
-                                    cx="50%"
-                                    cy="50%"
-                                    r="50%"
-                                  >
-                                    <stop
-                                      offset="0%"
-                                      stopColor="#38bdf8"
-                                      stopOpacity="0.32"
-                                    />
-                                    <stop
-                                      offset="100%"
-                                      stopColor="#38bdf8"
-                                      stopOpacity="0"
-                                    />
-                                  </radialGradient>
-                                </defs>
-
-                                {/* ??????? ??????? ????? ??? */}
-                                <circle
-                                  cx="62"
-                                  cy="52"
-                                  r="46"
-                                  fill="url(#ringGlow)"
-                                />
-                                <circle
-                                  cx="62"
-                                  cy="52"
-                                  r="40"
-                                  fill="none"
-                                  stroke="#38bdf8"
-                                  strokeOpacity="0.45"
-                                  strokeWidth="1.5"
-                                  strokeDasharray="5 3"
-                                />
-
-                                {/* ??? ??? (?????? ?????? ????) */}
-                                <g>
-                                  <animateTransform
-                                    attributeName="transform"
-                                    type="rotate"
-                                    values="-11 38 66; 9 38 66; -11 38 66"
-                                    dur="1.7s"
-                                    repeatCount="indefinite"
-                                  />
-                                  <path
-                                    d="M40 66 L20 46"
-                                    stroke="url(#suitGrad)"
-                                    strokeWidth="8.5"
-                                    strokeLinecap="round"
-                                  />
-                                  <circle
-                                    cx="18"
-                                    cy="44"
-                                    r="4.6"
-                                    fill="url(#skinGrad)"
-                                  />
-                                </g>
-
-                                {/* ??? ??? (?????? ?????? ????) */}
-                                <g>
-                                  <animateTransform
-                                    attributeName="transform"
-                                    type="rotate"
-                                    values="11 86 66; -9 86 66; 11 86 66"
-                                    dur="1.7s"
-                                    repeatCount="indefinite"
-                                  />
-                                  <path
-                                    d="M84 66 L104 46"
-                                    stroke="url(#suitGrad)"
-                                    strokeWidth="8.5"
-                                    strokeLinecap="round"
-                                  />
-                                  <circle
-                                    cx="106"
-                                    cy="44"
-                                    r="4.6"
-                                    fill="url(#skinGrad)"
-                                  />
-                                </g>
-
-                                {/* ???????? ???????, ???? ? ??????? ??? */}
-                                <path
-                                  d="M32 96 C32 58, 92 58, 92 96 Z"
-                                  fill="url(#suitGrad)"
-                                  stroke="#bae6fd"
-                                  strokeWidth="1.1"
-                                />
-                                <polygon
-                                  points="54,56 70,56 62,72"
-                                  fill="#ffffff"
-                                />
-                                <polygon
-                                  points="59.5,61 64.5,61 66,88 62,93 58,88"
-                                  fill="#facc15"
-                                />
-
-                                {/* ????, ???????????, ??????? ???? ? ?????????? */}
-                                <g>
-                                  <animateTransform
-                                    attributeName="transform"
-                                    type="rotate"
-                                    values=" 62 36; 2 62 36;  62 36"
-                                    dur="2.4s"
-                                    repeatCount="indefinite"
-                                  />
-                                  <circle
-                                    cx="62"
-                                    cy="34"
-                                    r="16.5"
-                                    fill="url(#skinGrad)"
-                                  />
-                                  <path
-                                    d="M45.5 31 C46.5 14, 77.5 14, 78.5 31 C73 21, 51 21, 45.5 31 Z"
-                                    fill="#0f172a"
-                                  />
-                                  <rect
-                                    x="49.5"
-                                    y="29"
-                                    width="9.5"
-                                    height="6.8"
-                                    rx="2.5"
-                                    fill="#ffffff"
-                                    fillOpacity="0.45"
-                                    stroke="#0f172a"
-                                    strokeWidth="1.5"
-                                  />
-                                  <rect
-                                    x="65"
-                                    y="29"
-                                    width="9.5"
-                                    height="6.8"
-                                    rx="2.5"
-                                    fill="#ffffff"
-                                    fillOpacity="0.45"
-                                    stroke="#0f172a"
-                                    strokeWidth="1.5"
-                                  />
-                                  <line
-                                    x1="59"
-                                    y1="32.5"
-                                    x2="65"
-                                    y2="32.5"
-                                    stroke="#0f172a"
-                                    strokeWidth="1.5"
-                                  />
-                                  <circle
-                                    cx="54.2"
-                                    cy="32.5"
-                                    r="1.6"
-                                    fill="#0f172a"
-                                  />
-                                  <circle
-                                    cx="69.8"
-                                    cy="32.5"
-                                    r="1.6"
-                                    fill="#0f172a"
-                                  />
-                                  <ellipse
-                                    cx="62"
-                                    cy="42"
-                                    rx="3.6"
-                                    ry="1.6"
-                                    fill="#9a3412"
-                                  >
-                                    <animate
-                                      attributeName="ry"
-                                      values="1.4;3.2;1.4"
-                                      dur="1.1s"
-                                      repeatCount="indefinite"
-                                    />
-                                  </ellipse>
-                                </g>
-
-                                {/* ??????? ?????????? */}
-                                <rect
-                                  x="59"
-                                  y="75"
-                                  width="6"
-                                  height="11"
-                                  rx="3"
-                                  fill="#0f172a"
-                                  stroke="#38bdf8"
-                                  strokeWidth="1.2"
-                                />
-                                <line
-                                  x1="62"
-                                  y1="86"
-                                  x2="62"
-                                  y2="96"
-                                  stroke="#bae6fd"
-                                  strokeWidth="2"
-                                />
-                              </svg>
-
-                              {/* ????? ?????? ???? ???? ????? */}
-                              <div
-                                style={{
-                                  background:
-                                    "linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)",
-                                  boxShadow:
-                                    "0 6px 18px rgba(239, 68, 68, 0.8), inset 0 1px 1px rgba(255,255,255,0.5)",
-                                }}
-                                className="absolute right-0 bottom-1 flex h-6 w-8 items-center justify-center rounded-lg border border-white/60 transition-transform duration-300 group-hover:scale-110"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  viewBox="0 0 24 24"
-                                  fill="#ffffff"
-                                  className="ml-0.5 h-3.5 w-3.5"
-                                >
-                                  <polygon points="6 4 20 12 6 20 6 4" />
-                                </svg>
-                              </div>
-                            </div>
-
-                            {/* ??????? ???????-????????? ??????? ????? (????? + ???????? ????? + ???? ????) */}
-                            <div
-                              style={{
-                                background:
-                                  "linear-gradient(145deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 27, 75, 0.95) 100%)",
-                                border: "1.5px solid rgba(56, 189, 248, 0.55)",
-                                boxShadow:
-                                  "0 12px 26px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12)",
-                              }}
-                              className="w-44 w-48 rounded-xl px-3 py-2 text-left backdrop-blur-md"
-                            >
-                              <div className="mb-1 flex items-center justify-between text-[8px] font-black">
-                                <span className="text-amber-300">
-                                  লাইভ ক্লাস চলছে
-                                </span>
-                                <span className="py-0.2 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-1.5 text-[7px] text-emerald-300">
-                                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                                  REC
-                                </span>
-                              </div>
-
-                              {/* ????? ? ???? ????????? ?????? ??????? */}
-                              <div className="flex items-center justify-between gap-1.5 py-0.5">
-                                <div className="min-w-0 flex-1">
-                                  <div
-                                    style={{
-                                      color: "#ffffff",
-                                      WebkitTextFillColor: "#ffffff",
-                                      display: "inline-block",
-                                      overflow: "hidden",
-                                      whiteSpace: "nowrap",
-                                      borderRight: "2px solid #38bdf8",
-                                      animation:
-                                        "mpBoardTypingText 4s steps(12, end) infinite, mpCursorBlink 0.6s step-end infinite",
-                                    }}
-                                    className="font-mono text-xs text-[13px] font-black tracking-wider"
-                                  >
-                                    a² + b² = c²
-                                  </div>
-                                  {/* ???? ???? ???? ??? */}
-                                  <div className="mt-1 flex h-2 items-end gap-0.5">
-                                    <span className="h-1.5 w-0.5 animate-pulse rounded-full bg-sky-400" />
-                                    <span className="h-2 w-0.5 animate-bounce rounded-full bg-amber-300" />
-                                    <span className="h-1 w-0.5 animate-pulse rounded-full bg-pink-400" />
-                                    <span className="h-2 w-0.5 animate-bounce rounded-full bg-emerald-400" />
-                                    <span className="h-1.5 w-0.5 animate-pulse rounded-full bg-sky-400" />
-                                    <span className="ml-1 text-[7px] font-bold text-slate-400">
-                                      HD AUDIO
-                                    </span>
-                                  </div>
-                                </div>
-
-                                {/* ???? ????????? ??????? ????????? */}
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  viewBox="0 0 34 30"
-                                  className="h-7 w-8 shrink-0"
-                                >
-                                  <polygon
-                                    points="4,26 30,26 30,4"
-                                    fill="rgba(56,189,248,0.18)"
-                                    stroke="#fde047"
-                                    strokeWidth="1.8"
-                                  />
-                                  <rect
-                                    x="24"
-                                    y="20"
-                                    width="6"
-                                    height="6"
-                                    fill="none"
-                                    stroke="#38bdf8"
-                                    strokeWidth="1.2"
-                                  />
-                                </svg>
-                              </div>
-
-                              <div className="mt-1 flex items-center justify-between border-t border-white/10 pt-1 text-[8px] font-bold text-slate-300">
-                                <span className="text-sky-300">
-                                  জ্যামিতি - 03
-                                </span>
-                                <span>1.2K দেখছেন</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* ??? ?????? ???????? ???????? ? ??????? ??? ????????? ??? */}
-                          <div className="z-20 space-y-1">
-                            <div className="relative h-1 w-full rounded-full bg-white/25">
-                              <div
-                                style={{
-                                  background:
-                                    "linear-gradient(90deg, #ef4444 0%, #f97316 100%)",
-                                  boxShadow: "0 0 8px rgba(239, 68, 68, 0.8)",
-                                  animation:
-                                    "mpYtSeekBar 6s ease-in-out infinite",
-                                }}
-                                className="relative h-full rounded-full"
-                              >
-                                <span
-                                  style={{
-                                    backgroundColor: "#ffffff",
-                                    boxShadow: "0 0 6px #ef4444",
-                                  }}
-                                  className="absolute -top-0.5 -right-1 h-2 w-2 rounded-full border border-red-500"
-                                />
-                              </div>
-                            </div>
-                            <div className="flex items-center justify-between text-[8px] font-black text-white/95">
-                              <div className="flex items-center gap-2">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  viewBox="0 0 24 24"
-                                  fill="currentColor"
-                                  className="h-2.5 w-2.5"
-                                >
-                                  <polygon points="5 3 19 12 5 21 5 3" />
-                                </svg>
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.5"
-                                  className="h-2.5 w-2.5"
-                                >
-                                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                                </svg>
-                                <span className="inline-flex items-center gap-1 text-red-400">
-                                  <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-                                  LIVE
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-1.5 text-[7.5px] tracking-wider text-slate-300">
-                                <span className="rounded bg-white/15 px-1">
-                                  CC
-                                </span>
-                                <span className="rounded bg-white/15 px-1">
-                                  HD
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
                       <span
                         style={{
-                          backgroundColor: "rgba(255, 255, 255, 0.94)",
-                          color: "#000080",
+                          backgroundColor: "rgba(255, 255, 255, 0.95)",
+                          color: "#090d3a",
                         }}
-                        className="absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-black shadow-sm"
+                        className="absolute top-2 left-2 rounded-full px-2.5 py-0.5 text-[10px] font-black shadow-xs"
                       >
                         {c.tag}
                       </span>
                     </div>
+
                     <div className="flex items-center gap-2">
                       <div
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${st.grad}`}
+                        className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-110 sm:flex ${pillTheme}`}
                       >
                         <svg
                           viewBox="0 0 24 24"
                           className="h-4 w-4"
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="2.1"
+                          strokeWidth="2.2"
                         >
                           <path d={st.icon} />
                         </svg>
                       </div>
-                      <h2 className="text-sm text-[15px] font-black text-[#000080]">
+                      <h2 className="line-clamp-2 text-[13px] leading-snug font-black text-primary transition-colors group-hover:text-secondary sm:line-clamp-1 sm:text-base">
                         {cardTitle}
                       </h2>
                     </div>
-                    <p className="mt-1 line-clamp-1 text-[11px] font-semibold text-slate-600">
+
+                    <p className="mt-1 line-clamp-2 text-[10.5px] leading-tight font-semibold text-base-content/70 sm:mt-1.5 sm:line-clamp-1 sm:text-xs">
                       {cardDesc}
                     </p>
                   </div>
-                  <div className="mt-3 flex items-center justify-start pt-0.5">
+
+                  <div className="mt-3 flex items-center justify-between gap-2 pt-1">
                     <span
                       style={{
                         background:
-                          "linear-gradient(135deg, #000080 0%, #581c87 55%, #d611d0 100%)",
+                          "linear-gradient(135deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                         color: "#ffffff",
-                        WebkitTextFillColor: "#ffffff",
-                        borderRadius: "9999px",
                       }}
-                      className="mp-luxury-enter-pill inline-flex items-center justify-center rounded-full px-4 py-1.5 text-[11px] font-black tracking-wide shadow-sm transition-all duration-300 group-hover:scale-105"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-amber-400/50 px-3.5 py-1.5 text-[11px] font-black tracking-wide shadow-xs transition-all duration-300 group-hover:border-amber-300 group-hover:brightness-110 sm:w-auto sm:px-4"
                     >
-                      প্রবেশ করুন
+                      <span>প্রবেশ করুন</span>
+                      <span className="text-amber-300 transition-transform duration-200 group-hover:translate-x-0.5">
+                        →
+                      </span>
                     </span>
                   </div>
                 </button>
