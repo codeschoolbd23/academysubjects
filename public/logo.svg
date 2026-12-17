@@ -1,20 +1,51 @@
-<svg xmlns="http://w3.org" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#FC39CB"/>
-  <path d="M8 17H21L25 8L30 24L35 6L39 17H52" stroke="#FDE047" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M8 17H21L25 8L30 24L35 6L39 17H52" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M6 27C14 24 24 25 32 30V55C24 50 14 49 6 52V27Z" fill="#FFFFFF" fill-opacity="0.96"/>
-  <path d="M58 27C50 24 40 25 32 30V55C40 50 50 49 58 52V27Z" fill="#FEF08A" fill-opacity="0.96"/>
-  <path d="M32 30V55" stroke="#000080" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M5 53C14 50 24 51 32 56C40 51 50 50 59 53" stroke="#000080" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M11 33C17 31.5 22 32 27 34M11 39C17 37.5 22 38 27 40M11 45C16 43.8 20 44.2 24 45.5" stroke="#000080" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
-  <path d="M37 35C41 34 45 34.5 48 36" stroke="#000080" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
-  <path d="M36 42C39 40.5 42 42.5 45 41" stroke="#EA580C" stroke-width="2.8" stroke-linecap="round"/>
-  <g transform="translate(45, 41) rotate(36)">
-    <polygon points="0,0 -3.2,-7 3.2,-7" fill="#F97316"/>
-    <circle cx="0" cy="-3.5" r="0.9" fill="#FFFFFF"/>
-    <rect x="-3.2" y="-26" width="6.4" height="19" rx="1.5" fill="#000080"/>
-    <rect x="-3.2" y="-9.5" width="6.4" height="2" fill="#FDE047"/>
-    <rect x="-3.2" y="-23" width="6.4" height="2" fill="#FDE047"/>
-    <rect x="3.2" y="-22" width="1.5" height="9" rx="0.7" fill="#FDE047"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="mpRoyalBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d3a"/>
+      <stop offset="52%" stop-color="#3b0764"/>
+      <stop offset="100%" stop-color="#9d174d"/>
+    </linearGradient>
+    <radialGradient id="mpCenterGlow" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#facc15" stop-opacity="0.32"/>
+      <stop offset="65%" stop-color="#c084fc" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#090d3a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mpGoldStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ??-??-?? ?????? ????????????? -->
+  <rect width="512" height="512" fill="url(#mpRoyalBg)"/>
+  <circle cx="256" cy="245" r="220" fill="url(#mpCenterGlow)"/>
+
+  <!-- ???-????? ???? ?????????? ???????????? ???? ?????? -->
+  <g transform="translate(88, 92) scale(5.25)">
+    <!-- ???????? / ???????? ???? -->
+    <path d="M8 17H21L25 8L30 24L35 6L39 17H54" stroke="url(#mpGoldStroke)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M8 17H21L25 8L30 24L35 6L39 17H54" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- ???? ????? ??? ? ??? ???? -->
+    <path d="M7 27C15 24 24 25 32 30V54C24 49 15 48 7 51V27Z" fill="#FFFFFF"/>
+    <path d="M57 27C49 24 40 25 32 30V54C40 49 49 48 57 51V27Z" fill="#FEF08A"/>
+    <path d="M32 30V54" stroke="#090d3a" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M6 52C15 49 24 50 32 55C40 50 49 49 58 52" stroke="#FACC15" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- ????? ????? ????? ???? -->
+    <path d="M12 33C17.5 31.8 22.5 32.2 27 34M12 39C17.5 37.8 22.5 38.2 27 40M12 45C16.5 44 20.5 44.3 24 45.5" stroke="#1e1b4b" stroke-width="1.9" stroke-linecap="round" opacity="0.7"/>
+    <path d="M37 35C41 34 45 34.5 48 36" stroke="#1e1b4b" stroke-width="1.9" stroke-linecap="round" opacity="0.7"/>
+    <path d="M36 42C39 40.5 42 42.5 45 41" stroke="#EA580C" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- ??????-???? ??? -->
+    <g transform="translate(45, 41) rotate(36)">
+      <polygon points="0,0 -3.2,-7 3.2,-7" fill="#F97316"/>
+      <circle cx="0" cy="-3.5" r="0.9" fill="#FFFFFF"/>
+      <rect x="-3.2" y="-26" width="6.4" height="19" rx="1.5" fill="#090d3a"/>
+      <rect x="-3.2" y="-9.5" width="6.4" height="2" fill="#FDE047"/>
+      <rect x="-3.2" y="-23" width="6.4" height="2" fill="#FDE047"/>
+      <rect x="3.2" y="-22" width="1.5" height="9" rx="0.7" fill="#FDE047"/>
+    </g>
   </g>
 </svg>

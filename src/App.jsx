@@ -1,3 +1,5 @@
+import AdmissionModelTestPage from "./pages/student/AdmissionModelTestPage";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import InstalledAppCloseButton from "./components/shared/InstalledAppCloseButton";
 import StudentSupportChat from "./features/chat/StudentSupportChat";
 import StudentAnswerSheetPage from "./pages/profile/StudentAnswerSheetPage";
@@ -22,7 +24,7 @@ import PermissionGuard from "./components/shared/PermissionGuard";
 import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "./firebase";
+import { auth, db } from "./firebase";
 import { ADMIN_EMAIL } from "./config";
 
 // ============================================================================
@@ -49,6 +51,7 @@ import AdminReturnSwitch from "./components/shared/AdminReturnSwitch";
 // ৩. অ্যাডমিন ও প্রোফাইল পেজসমূহ
 // ============================================================================
 import AdminPage from "./pages/admin/AdminPage";
+import AdminSubjectsPage from "./pages/admin/AdminSubjectsPage";
 import AdminProfilePage from "./pages/profile/AdminProfilePage";
 import StudentProfilePage from "./pages/profile/StudentProfilePage";
 import StudentResultsPage from "./pages/profile/StudentResultsPage";
@@ -79,6 +82,32 @@ import JobModelTestPage from "./pages/job/JobModelTestPage";
 import JobExamPage from "./pages/job/JobExamPage";
 
 export default function App() {
+  useEffect(() => {
+    let iv = null;
+    const unsubAuth = onAuthStateChanged(auth, (u) => {
+      if (iv) clearInterval(iv);
+      if (u && u.email && u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        const ref = doc(db, "siteConfig", "adminPresence");
+        const ping = () =>
+          setDoc(
+            ref,
+            {
+              isOnline: true,
+              lastSeenMs: Date.now(),
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true },
+          ).catch(() => {});
+        ping();
+        iv = setInterval(ping, 25000);
+      }
+    });
+    return () => {
+      if (iv) clearInterval(iv);
+      unsubAuth();
+    };
+  }, []);
+
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -152,14 +181,7 @@ export default function App() {
             }
           />
           <Route path="/quiz/subject/:subjectId" element={<QuizPage />} />
-          <Route
-            path="/quiz"
-            element={
-              <AuthGuard>
-                <QuizPage />
-              </AuthGuard>
-            }
-          />
+          <Route path="/quiz" element={<QuizPage />} />
           <Route
             path="/admission"
             element={
@@ -321,6 +343,14 @@ export default function App() {
             element={
               <AdminGuard>
                 <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/subjects"
+            element={
+              <AdminGuard>
+                <AdminSubjectsPage />
               </AdminGuard>
             }
           />
@@ -564,6 +594,30 @@ export default function App() {
             element={
               <AuthGuard>
                 <StudentAnswerSheetPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/job/:track"
+            element={
+              <AuthGuard>
+                <JobLayoutPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/admission/:track"
+            element={
+              <AuthGuard>
+                <AdmissionPortalPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/admission/model-test"
+            element={
+              <AuthGuard>
+                <AdmissionModelTestPage />
               </AuthGuard>
             }
           />

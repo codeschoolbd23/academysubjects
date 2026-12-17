@@ -40,32 +40,5 @@ export default function InstalledAppCloseButton() {
     }
   }, [isInstalledApp]);
 
-  if (!isInstalledApp) return null;
-
-  const handleCloseApp = () => {
-    try {
-      window.close();
-    } catch {}
-    setTimeout(() => {
-      if (!window.closed) {
-        if (window.history.length > 1) {
-          window.history.back();
-        } else {
-          window.location.href = "about:blank";
-        }
-      }
-    }, 120);
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={handleCloseApp}
-      title="অ্যাপ বন্ধ করুন (Close)"
-      aria-label="Close App"
-      className="btn btn-xs sm:btn-sm btn-circle btn-error fixed top-2.5 right-2.5 z-[99999] border-2 border-amber-300 text-sm font-black text-white shadow-xl transition-transform duration-200 hover:scale-110 active:scale-95"
-    >
-      ✕
-    </button>
-  );
+  return null;
 }

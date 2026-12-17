@@ -133,6 +133,29 @@ html.dark .btn-warning:hover {
   color: #090d3a !important;
 }
 
+/* ?????? ??? ????? (PWA) ???? ?????? ??? ? ????? ???? ????????? ?????? */
+
+/* ?????? ?????? ????? ????????? ????? ??????? ??????? ?????? ????????????? ???? ???? ???? */
+header.navbar {
+  top: 0 !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  padding-bottom: 0 !important;
+  height: calc(52px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(52px + env(safe-area-inset-top, 0px)) !important;
+  align-items: center !important;
+}
+.mp-legacy-header {
+  top: env(titlebar-area-height, 0px) !important;
+  padding-right: 46px !important;
+}
+iframe.goog-te-banner-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-l4eHX-hSRGPd,
+#goog-gt-tt {
+  display: none !important;
+  visibility: hidden !important;
+}
+
 /* Google Translate banner hide */
 .goog-te-banner-frame.skiptranslate,
 body > .skiptranslate {
@@ -176,4 +199,185 @@ body {
 }
 .btn-success:hover {
   background-color: #047857 !important;
+}
+
+/* ?????? ????? ? ????????? ????????? ??? ??????? (300ms Tap Delay ? Pointer Fix) */
+button,
+a,
+input,
+select,
+textarea,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(250, 204, 21, 0.25);
+}
+
+/* ?????? ??????? ?????? ????? ? ??????? ????? ?????? */
+input,
+textarea,
+select {
+  touch-action: manipulation;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  font-size: 16px !important;
+  transform: translateZ(0);
+}
+@media (max-width: 768px) {
+  .backdrop-blur-xs,
+  .backdrop-blur-sm,
+  .backdrop-blur-md,
+  .backdrop-blur-lg,
+  html.dark .card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ????? ???? ????? select ? option ????? ?????? ??? ?????? ? ???? ???? */
+html.dark select,
+html.dark select.select {
+  background-color: #090d3a !important;
+  color: #ffffff !important;
+  border-color: rgba(250, 204, 21, 0.55) !important;
+}
+html.dark select option {
+  background-color: #090d3a !important;
+  color: #ffffff !important;
+}
+html.dark select option:checked,
+html.dark select option:hover {
+  background-color: #3b0764 !important;
+  color: #fde047 !important;
+}
+
+/* ????????? ????? ???? ????? ??????? ? ???? ???? */
+@keyframes mpMsgFloatMotion {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+    filter: drop-shadow(0 4px 10px rgba(9, 13, 58, 0.7))
+      drop-shadow(0 0 6px rgba(250, 204, 21, 0.45));
+  }
+  50% {
+    transform: translateY(-3.5px) scale(1.06);
+    filter: drop-shadow(0 8px 14px rgba(134, 25, 143, 0.75))
+      drop-shadow(0 0 12px rgba(253, 224, 71, 0.85));
+  }
+}
+.mp-msg-motion {
+  animation: mpMsgFloatMotion 2.6s ease-in-out infinite;
+}
+.mp-msg-motion:hover,
+.mp-msg-motion:active {
+  animation-play-state: paused;
+  transform: scale(1.12);
+}
+
+/* ??? ??????? ?????? ???? ????? ????????? ???? (Zero Jitter) */
+@keyframes mpScrollGlowPulse {
+  0%,
+  100% {
+    box-shadow:
+      -2px 0 10px rgba(9, 13, 58, 0.55),
+      0 0 6px rgba(250, 204, 21, 0.35);
+    border-color: rgba(250, 204, 21, 0.75);
+  }
+  50% {
+    box-shadow:
+      -3px 0 14px rgba(134, 25, 143, 0.7),
+      0 0 12px rgba(253, 224, 71, 0.85);
+    border-color: rgba(253, 224, 71, 1);
+  }
+}
+@keyframes mpChevronNudgeUp {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes mpChevronNudgeDown {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(1.5px);
+  }
+}
+.mp-slim-scroll-dock {
+  animation: mpScrollGlowPulse 2.8s ease-in-out infinite;
+}
+.mp-chevron-up {
+  animation: mpChevronNudgeUp 1.8s ease-in-out infinite;
+}
+.mp-chevron-down {
+  animation: mpChevronNudgeDown 1.8s ease-in-out infinite;
+}
+
+/* ????????? BD Language Switcher ???? */
+@keyframes mpLangPillGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 4px 14px rgba(9, 13, 58, 0.55),
+      0 0 6px rgba(250, 204, 21, 0.35);
+    border-color: rgba(250, 204, 21, 0.78);
+  }
+  50% {
+    box-shadow:
+      0 6px 20px rgba(134, 25, 143, 0.75),
+      0 0 13px rgba(253, 224, 71, 0.85);
+    border-color: rgba(253, 224, 71, 1);
+  }
+}
+@keyframes mpBdFlagPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+.mp-lang-pill-motion {
+  animation: mpLangPillGlow 2.8s ease-in-out infinite;
+}
+.mp-bd-flag-motion {
+  animation: mpBdFlagPulse 2.2s ease-in-out infinite;
+}
+
+/* ????????? ?????? ? ?????? ????? ?????? (?????? ???? ????????? ????) */
+.mp-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.mp-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.mp-sleek-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(250, 204, 21, 0.55) transparent;
+  scroll-behavior: smooth;
+}
+.mp-sleek-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.mp-sleek-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.mp-sleek-scroll::-webkit-scrollbar-thumb {
+  background: rgba(134, 25, 143, 0.45);
+  border-radius: 9999px;
+}
+
+/* ?????? ? ??????? ?? ??????? ??????? ????????? ???? ???????? ???? */
+.mp-live-chat-widget {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }

@@ -2,15 +2,17 @@ import {
   DEFAULT_HUMAN_AVATAR,
   OFFLINE_HUMAN_AVATAR,
 } from "../../utils/avatarHelper";
-import { useNavigate, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useMemo } from "react";
 import {
   collection,
   doc,
   deleteDoc,
   getDocs,
+  onSnapshot,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
   where,
   writeBatch,
@@ -18,41 +20,328 @@ import {
 import { db } from "../../firebase";
 import { CLASS_OPTIONS } from "../../utils/classes";
 
+function matchSubjectsForCourse(allSubjects, courseTitle, studentClass) {
+  const raw = (
+    courseTitle ? String(courseTitle) : String(studentClass || "")
+  ).toLowerCase();
+  const kws = new Set();
+  if (courseTitle) kws.add(String(courseTitle).toLowerCase().trim());
+  if (/ষষ্ঠ|class\s*6|\b6\b/.test(raw))
+    ["ষষ্ঠ", "class 6"].forEach((k) => kws.add(k));
+  if (/সপ্তম|class\s*7|\b7\b/.test(raw))
+    ["সপ্তম", "class 7"].forEach((k) => kws.add(k));
+  if (/অষ্টম|class\s*8|\b8\b|jsc/.test(raw))
+    ["অষ্টম", "class 8", "jsc"].forEach((k) => kws.add(k));
+  if (/নবম|দশম|ssc|class\s*9|class\s*10/.test(raw))
+    ["নবম", "দশম", "ssc", "class 9", "class 10"].forEach((k) => kws.add(k));
+  if (/একাদশ|দ্বাদশ|hsc|class\s*11|class\s*12/.test(raw))
+    ["একাদশ", "দ্বাদশ", "hsc", "class 11", "class 12"].forEach((k) =>
+      kws.add(k),
+    );
+  if (/medical|মেডিকেল/.test(raw))
+    ["medical", "মেডিকেল", "admission"].forEach((k) => kws.add(k));
+  if (/engineering|ইঞ্জিনিয়ারিং/.test(raw))
+    ["engineering", "ইঞ্জিনিয়ারিং", "admission"].forEach((k) => kws.add(k));
+  if (/university|বিশ্ববিদ্যালয়|gst/.test(raw))
+    ["university", "বিশ্ববিদ্যালয়", "gst", "admission"].forEach((k) =>
+      kws.add(k),
+    );
+  if (/bcs|বিসিএস/.test(raw))
+    ["bcs", "বিসিএস", "job"].forEach((k) => kws.add(k));
+  if (/bank|ব্যাংক/.test(raw))
+    ["bank", "ব্যাংক", "job"].forEach((k) => kws.add(k));
+  if (/ntrca|নিবন্ধন/.test(raw))
+    ["ntrca", "নিবন্ধন", "job"].forEach((k) => kws.add(k));
+  if (/primary|প্রাইমারি/.test(raw))
+    ["primary", "প্রাইমারি", "job"].forEach((k) => kws.add(k));
+
+  const kwArr = Array.from(kws);
+  return allSubjects.filter((sub) => {
+    const targetStr = (
+      Array.isArray(sub.targetClasses)
+        ? sub.targetClasses.join(" ")
+        : String(sub.targetClass || "")
+    ).toLowerCase();
+    return (
+      targetStr.includes("all") || kwArr.some((kw) => targetStr.includes(kw))
+    );
+  });
+}
+
 export default function AdminStudentsTab({
-  students,
-  results,
-  subjects,
-  onViewStudentResult,
+  students = [],
+  results = [],
+  subjects = [],
 }) {
   const navigate = useNavigate();
-  const location = useLocation();
-  const [accessClassFilter, setAccessClassFilter] = useState("auto");
-  const [accessSubSearch, setAccessSubSearch] = useState("");
   const [studentSearch, setStudentSearch] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
-  const [modalClasses, setModalClasses] = useState([]);
-  const [modalAdmissions, setModalAdmissions] = useState([]);
-  const [modalJobs, setModalJobs] = useState([]);
+  const [hubFilter, setHubFilter] = useState("all");
+  const [paymentRequests, setPaymentRequests] = useState([]);
+  const [processingPayId, setProcessingPayId] = useState("");
 
-  // শিক্ষার্থী এডিট মোডালের স্টেট
   const [editingStudent, setEditingStudent] = useState(null);
   const [editStName, setEditStName] = useState("");
   const [editStClass, setEditStClass] = useState("");
   const [editStRoll, setEditStRoll] = useState("");
   const [editStInstitution, setEditStInstitution] = useState("");
   const [editStPhone, setEditStPhone] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
-  // বিষয় অ্যাক্সেস মোডালের স্টেট
   const [accessStudent, setAccessStudent] = useState(null);
+  const [accessClassFilter, setAccessClassFilter] = useState("auto");
+  const [accessSubSearch, setAccessSubSearch] = useState("");
+  const [modalClasses, setModalClasses] = useState([]);
+  const [modalAdmissions, setModalAdmissions] = useState([]);
+  const [modalJobs, setModalJobs] = useState([]);
   const [tempAllowedSubjects, setTempAllowedSubjects] = useState([]);
+  const [modalIsPremium, setModalIsPremium] = useState(false);
+  const [modalCourseTitle, setModalCourseTitle] = useState("");
   const [savingAccess, setSavingAccess] = useState(false);
-
   const [mergingProfiles, setMergingProfiles] = useState(false);
+
+  useEffect(() => {
+    const unsub = onSnapshot(collection(db, "paymentRequests"), (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      list.sort(
+        (a, b) =>
+          (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0),
+      );
+      setPaymentRequests(list);
+    });
+    return () => unsub();
+  }, []);
+
+  const getStudentPayments = (st) => {
+    const stEmail = String(st.email || "").toLowerCase();
+    return paymentRequests.filter(
+      (r) =>
+        (r.userId && r.userId === st.id) ||
+        (stEmail && String(r.userEmail || "").toLowerCase() === stEmail),
+    );
+  };
+
+  const pendingPaymentsList = useMemo(
+    () => paymentRequests.filter((r) => r.status === "pending"),
+    [paymentRequests],
+  );
+
+  const handleApprovePaymentRequest = async (req, targetSt) => {
+    if (
+      !window.confirm(
+        `${req.studentName}-এর "${req.courseTitle}" (৳${req.amount}) পেমেন্ট Approve করে প্রিমিয়াম কোর্স ও সব বিষয়ের অ্যাক্সেস চালু করতে চান?`,
+      )
+    )
+      return;
+
+    setProcessingPayId(req.id);
+    try {
+      await updateDoc(doc(db, "paymentRequests", req.id), {
+        status: "approved",
+        approvedAt: serverTimestamp(),
+      });
+
+      const uid = targetSt?.id || req.userId;
+      if (uid) {
+        const matchedSubs = matchSubjectsForCourse(
+          subjects,
+          req.courseTitle,
+          targetSt?.studentClass,
+        );
+        const existingAllowed = Array.isArray(targetSt?.allowedSubjects)
+          ? targetSt.allowedSubjects
+          : [];
+        const mergedSubs = Array.from(
+          new Set([...existingAllowed, ...matchedSubs.map((s) => s.id)]),
+        );
+        const existingCourses = Array.isArray(targetSt?.enrolledCourses)
+          ? targetSt.enrolledCourses
+          : [];
+        const updatedCourses = Array.from(
+          new Set([...existingCourses, req.courseTitle].filter(Boolean)),
+        );
+
+        await setDoc(
+          doc(db, "users", uid),
+          {
+            isApproved: true,
+            isPremium: true,
+            premiumMember: true,
+            membershipType: "PREMIUM MEMBER",
+            paymentStatus: "approved",
+            allowedSubjects: mergedSubs,
+            approvedSubjects: mergedSubs,
+            permittedSubjects: mergedSubs,
+            enrolledCourses: updatedCourses,
+            approvedCourseTitle: req.courseTitle || "",
+            approvedAt: serverTimestamp(),
+          },
+          { merge: true },
+        );
+
+        setTempAllowedSubjects(mergedSubs);
+        setModalIsPremium(true);
+        if (req.courseTitle) setModalCourseTitle(req.courseTitle);
+      }
+      alert("✅ পেমেন্ট Approve ও কোর্স/বিষয় অ্যাক্সেস চালু হয়েছে!");
+    } catch (err) {
+      alert("Error: " + err.message);
+    } finally {
+      setProcessingPayId("");
+    }
+  };
+
+  const getStudentEnrolledCourses = (st) => {
+    const fromUser = Array.isArray(st?.enrolledCourses)
+      ? st.enrolledCourses
+      : st?.approvedCourseTitle
+        ? [st.approvedCourseTitle]
+        : [];
+    return Array.from(
+      new Set(fromUser.map((x) => String(x || "").trim()).filter(Boolean)),
+    );
+  };
+
+  const handleRevokeSingleCourse = async (st, courseTitleToRemove) => {
+    if (
+      !window.confirm(
+        `"${st.name || "শিক্ষার্থী"}"-এর "${courseTitleToRemove}" কোর্সের অ্যাক্সেস বন্ধ (OFF) করতে চান?`,
+      )
+    )
+      return;
+
+    try {
+      const currentCourses = getStudentEnrolledCourses(st);
+      const remainingCourses = currentCourses.filter(
+        (ct) =>
+          ct.toLowerCase() !== String(courseTitleToRemove || "").toLowerCase(),
+      );
+
+      // ?? ??????? ???? ????????? ????????? ID ??? ??? allowedSubjects ????? ??? ?????
+      const courseMatchedSubs = matchSubjectsForCourse(
+        subjects,
+        courseTitleToRemove,
+        st.studentClass,
+      );
+      const removeSubIds = new Set(courseMatchedSubs.map((s) => s.id));
+      const prevAllowed = Array.isArray(st.allowedSubjects)
+        ? st.allowedSubjects
+        : [];
+      const updatedAllowed = prevAllowed.filter((id) => !removeSubIds.has(id));
+
+      const stillHasCourses = remainingCourses.length > 0;
+      const routeMeta = resolveCourseRouteAndPermissions(
+        courseTitleToRemove,
+        st.studentClass,
+      );
+      const prevSp = st.sectionPermissions || {};
+      const updatedSp = { ...prevSp };
+
+      if (routeMeta.permPatch?.allowedAdmissionTracks?.length) {
+        const rmTracks = new Set(routeMeta.permPatch.allowedAdmissionTracks);
+        updatedSp.allowedAdmissionTracks = (
+          Array.isArray(prevSp.allowedAdmissionTracks)
+            ? prevSp.allowedAdmissionTracks
+            : []
+        ).filter((t) => !rmTracks.has(t));
+        if (updatedSp.allowedAdmissionTracks.length === 0)
+          updatedSp.admission = false;
+      }
+      if (routeMeta.permPatch?.allowedJobSectors?.length) {
+        const rmJobs = new Set(routeMeta.permPatch.allowedJobSectors);
+        updatedSp.allowedJobSectors = (
+          Array.isArray(prevSp.allowedJobSectors)
+            ? prevSp.allowedJobSectors
+            : []
+        ).filter((j) => !rmJobs.has(j));
+        if (updatedSp.allowedJobSectors.length === 0) updatedSp.job = false;
+      }
+
+      await updateDoc(doc(db, "users", st.id), {
+        enrolledCourses: remainingCourses,
+        approvedCourseTitle: remainingCourses[0] || "",
+        isPremium: stillHasCourses,
+        premiumMember: stillHasCourses,
+        membershipType: stillHasCourses ? "PREMIUM MEMBER" : "GENERAL",
+        allowedSubjects: updatedAllowed,
+        approvedSubjects: updatedAllowed,
+        permittedSubjects: updatedAllowed,
+        sectionPermissions: updatedSp,
+        updatedAt: serverTimestamp(),
+      });
+      try {
+        const { getDocs, query, where } = await import("firebase/firestore");
+        const linkedSnap = await getDocs(
+          query(
+            collection(db, "users"),
+            where("primaryProfileUid", "==", accessStudent.id),
+          ),
+        );
+        for (const lDoc of linkedSnap.docs) {
+          await updateDoc(lDoc.ref, {
+            isApproved: true,
+            isPremium: modalIsPremium,
+            premiumMember: modalIsPremium,
+            membershipType: modalIsPremium ? "PREMIUM MEMBER" : "GENERAL",
+            allowedSubjects: tempAllowedSubjects.filter((id) =>
+              subjects.some((s) => s.id === id),
+            ),
+            updatedAt: serverTimestamp(),
+          });
+        }
+      } catch {}
+
+      // ????????? ???????? ??????? ?????? ????? revoked ????? ??? ???? ?????? ???-????? ?? ??
+      const stPays = getStudentPayments(st);
+      for (const p of stPays) {
+        if (
+          p.status === "approved" &&
+          String(p.courseTitle || "").toLowerCase() ===
+            String(courseTitleToRemove || "").toLowerCase()
+        ) {
+          await updateDoc(doc(db, "paymentRequests", p.id), {
+            status: "revoked",
+            revokedAt: serverTimestamp(),
+          }).catch(() => {});
+        }
+      }
+
+      if (accessStudent?.id === st.id) {
+        setAccessStudent((prev) =>
+          prev
+            ? {
+                ...prev,
+                enrolledCourses: remainingCourses,
+                approvedCourseTitle: remainingCourses[0] || "",
+                isPremium: stillHasCourses,
+                allowedSubjects: updatedAllowed,
+                sectionPermissions: updatedSp,
+              }
+            : null,
+        );
+        setTempAllowedSubjects(updatedAllowed);
+        setModalIsPremium(stillHasCourses);
+      }
+
+      alert(`✅ "${courseTitleToRemove}" কোর্সের অ্যাক্সেস বন্ধ (OFF) করা হয়েছে!`);
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+  };
+
+  const handleRejectPaymentRequest = async (reqId) => {
+    if (!window.confirm("এই পেমেন্ট রিকয়েস্টটি Reject করতে চান?")) return;
+    try {
+      await updateDoc(doc(db, "paymentRequests", reqId), {
+        status: "rejected",
+      });
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+  };
 
   const handleMergeDuplicateProfiles = async () => {
     const groups = [];
     const visited = new Set();
-
     const norm = (val) =>
       String(val || "")
         .trim()
@@ -65,10 +354,8 @@ export default function AdminStudentsTab({
     for (let i = 0; i < students.length; i++) {
       const s1 = students[i];
       if (visited.has(s1.id)) continue;
-
       const group = [s1];
       visited.add(s1.id);
-
       const e1 = norm(s1.email);
       const p1 = normPhone(s1.phone);
       const n1 = norm(s1.name || s1.fullName || s1.displayName);
@@ -76,121 +363,51 @@ export default function AdminStudentsTab({
       for (let j = i + 1; j < students.length; j++) {
         const s2 = students[j];
         if (visited.has(s2.id)) continue;
-
         const e2 = norm(s2.email);
         const p2 = normPhone(s2.phone);
         const n2 = norm(s2.name || s2.fullName || s2.displayName);
-
-        const sameEmail = e1 && e2 && e1 === e2;
-        const samePhone = p1.length >= 10 && p2.length >= 10 && p1 === p2;
-        const sameName = n1 && n2 && n1 === n2 && n1 !== "নাম দেওয়া হয়নি";
-
-        if (sameEmail || samePhone || sameName) {
+        if (
+          (e1 && e2 && e1 === e2) ||
+          (p1.length >= 10 && p2.length >= 10 && p1 === p2) ||
+          (n1 && n2 && n1 === n2)
+        ) {
           group.push(s2);
           visited.add(s2.id);
         }
       }
-
-      if (group.length > 1) {
-        groups.push(group);
-      }
+      if (group.length > 1) groups.push(group);
     }
 
     if (groups.length === 0) {
-      alert("ডাটাবেসে কোনো ডুপ্লিকেট শিক্ষার্থী প্রোফাইল পাওয়া যায়নি!");
+      alert("কোনো ডুপ্লিকেট প্রোফাইল পাওয়া যায়নি।");
       return;
     }
 
-    const totalDuplicates = groups.reduce((acc, g) => acc + (g.length - 1), 0);
-    if (
-      !window.confirm(
-        `মোট ${groups.length} জন শিক্ষার্থীর ${totalDuplicates}টি ডুপ্লিকেট প্রোফাইল পাওয়া গেছে।\nএগুলো মার্জ করে ১টি প্রোফাইলে রূপান্তর ও বাড়তি প্রোফাইল মুছে ফেলতে চান?`,
-      )
-    ) {
-      return;
-    }
+    const totalDup = groups.reduce((acc, g) => acc + (g.length - 1), 0);
+    if (!window.confirm(`${totalDup}টি ডুপ্লিকেট প্রোফাইল মার্জ করতে চান?`)) return;
 
     setMergingProfiles(true);
     try {
       for (const grp of groups) {
-        grp.sort((a, b) => {
-          const scoreA =
-            (a.email ? 4 : 0) +
-            (a.studentClass ? 2 : 0) +
-            (Array.isArray(a.allowedSubjects) ? a.allowedSubjects.length : 0);
-          const scoreB =
-            (b.email ? 4 : 0) +
-            (b.studentClass ? 2 : 0) +
-            (Array.isArray(b.allowedSubjects) ? b.allowedSubjects.length : 0);
-          return scoreB - scoreA;
-        });
-
         const primary = grp[0];
-        const duplicates = grp.slice(1);
-
+        const dups = grp.slice(1);
         let mergedAllowed = Array.isArray(primary.allowedSubjects)
           ? [...primary.allowedSubjects]
           : [];
-        let mergedName =
-          primary.name || primary.fullName || primary.displayName || "";
-        let mergedEmail = primary.email || "";
-        let mergedPhone = primary.phone || "";
-        let mergedClass = primary.studentClass || "";
-        let mergedRoll = primary.rollNumber || primary.roll || "";
-        let mergedInstitution = primary.institution || "";
-        let mergedApproved = Boolean(primary.isApproved);
-
-        for (const dup of duplicates) {
-          if (Array.isArray(dup.allowedSubjects)) {
+        for (const d of dups) {
+          if (Array.isArray(d.allowedSubjects)) {
             mergedAllowed = Array.from(
-              new Set([...mergedAllowed, ...dup.allowedSubjects]),
+              new Set([...mergedAllowed, ...d.allowedSubjects]),
             );
           }
-          if (!mergedName)
-            mergedName = dup.name || dup.fullName || dup.displayName || "";
-          if (!mergedEmail && dup.email) mergedEmail = dup.email;
-          if (!mergedPhone && dup.phone) mergedPhone = dup.phone;
-          if (!mergedClass && dup.studentClass) mergedClass = dup.studentClass;
-          if (!mergedRoll) mergedRoll = dup.rollNumber || dup.roll || "";
-          if (!mergedInstitution && dup.institution)
-            mergedInstitution = dup.institution;
-          if (dup.isApproved) mergedApproved = true;
-
-          // ডুপ্লিকেট আইডির রেজাল্টগুলো মূল প্রোফাইলে নেওয়ার চেষ্টা (পারমিশন থাকলে)
-          const dupResults = results.filter((r) => r.userId === dup.id);
-          for (const rItem of dupResults) {
-            try {
-              await updateDoc(doc(db, "results", rItem.id), {
-                userId: primary.id,
-              });
-            } catch (resErr) {
-              console.warn("Result transfer skipped:", resErr.message);
-            }
-          }
-
-          await deleteDoc(doc(db, "users", dup.id));
+          await deleteDoc(doc(db, "users", d.id));
         }
-
         await updateDoc(doc(db, "users", primary.id), {
-          name: mergedName,
-          fullName: mergedName,
-          email: mergedEmail,
-          phone: mergedPhone,
-          studentClass: mergedClass,
-          rollNumber: mergedRoll,
-          roll: mergedRoll,
-          institution: mergedInstitution,
           allowedSubjects: mergedAllowed,
-          isApproved: mergedApproved,
           updatedAt: serverTimestamp(),
         });
       }
-      alert(
-        `সফলভাবে ${totalDuplicates}টি ডুপ্লিকেট প্রোফাইল মার্জ করে ${groups.length}টি মূল প্রোফাইলে একত্রিত করা হয়েছে!`,
-      );
-    } catch (err) {
-      console.error("Merge error:", err);
-      alert("প্রোফাইল মার্জ করতে সমস্যা হয়েছে: " + err.message);
+      alert("✅ ডুপ্লিকেট প্রোফাইল মার্জ সম্পন্ন হয়েছে!");
     } finally {
       setMergingProfiles(false);
     }
@@ -201,13 +418,10 @@ export default function AdminStudentsTab({
     const uniqueCats = Array.from(
       new Set(
         safeList
-          .flatMap((s) =>
-            Array.isArray(s.targetClasses)
-              ? s.targetClasses
-              : s.targetClass
-                ? [s.targetClass]
-                : [],
-          )
+          .flatMap((s) => [
+            ...String(s.targetClass || "").split(","),
+            ...(Array.isArray(s.targetClasses) ? s.targetClasses : []),
+          ])
           .map((x) => String(x || "").trim())
           .filter((x) => x && x.toLowerCase() !== "all"),
       ),
@@ -222,85 +436,73 @@ export default function AdminStudentsTab({
       const qText = String(accessSubSearch || "")
         .trim()
         .toLowerCase();
-      const classNumMap = {
-        "class-1": ["class 1", "class-1", "১ম", "প্রথম"],
-        "class-2": ["class 2", "class-2", "২য়", "দ্বিতীয়"],
-        "class-3": ["class 3", "class-3", "৩য়", "তৃতীয়"],
-        "class-4": ["class 4", "class-4", "৪র্থ", "চতুর্থ"],
-        "class-5": ["class 5", "class-5", "৫ম", "পঞ্চম"],
-        "class-6": ["class 6", "class-6", "৬ষ্ঠ", "ষষ্ঠ"],
-        "class-7": ["class 7", "class-7", "৭ম", "সপ্তম"],
-        "class-8": ["class 8", "class-8", "৮ম", "অষ্টম"],
-        "class-9": ["class 9", "class-9", "৯ম", "নবম"],
-        "class-10": ["class 10", "class-10", "১০ম", "দশম"],
-        "class-11": ["class 11", "class-11", "১১শ", "একাদশ"],
-        "class-12": ["class 12", "class-12", "১২শ", "দ্বাদশ"],
-      };
-
       const matched = safeList.filter((s) => {
         if (
           qText &&
-          !String(s.title || "")
+          !String(s.title || s.name || "")
             .toLowerCase()
             .includes(qText)
         )
           return false;
-        const cls = (
-          Array.isArray(s.targetClasses)
-            ? s.targetClasses.join(" ")
-            : String(s.targetClass || "")
-        ).toLowerCase();
+
+        const targets = [
+          ...String(s.targetClass || "").split(","),
+          ...(Array.isArray(s.targetClasses) ? s.targetClasses : []),
+        ]
+          .map((x) =>
+            String(x || "")
+              .trim()
+              .toLowerCase(),
+          )
+          .filter((x) => x && x !== "all");
+
+        const clsJoined = targets.join(" ");
 
         const matchClass = modalClasses.some((cid) => {
-          const target = String(cid || "").toLowerCase();
-          if (cls.includes(target)) return true;
+          const clLow = String(cid || "")
+            .trim()
+            .toLowerCase();
           if (
-            target.startsWith("নবম-দশম") &&
-            cls.includes("নবম-দশম (সকল বিভাগ)")
+            targets.some(
+              (t) => t === clLow || t.includes(clLow) || clLow.includes(t),
+            )
           )
             return true;
           if (
-            target.startsWith("একাদশ-দ্বাদশ") &&
-            cls.includes("একাদশ-দ্বাদশ (সকল বিভাগ)")
+            clLow.includes("নবম-দশম") &&
+            targets.some((t) => t.includes("নবম-দশম (সকল বিভাগ)"))
+          )
+            return true;
+          if (
+            clLow.includes("একাদশ-দ্বাদশ") &&
+            targets.some((t) => t.includes("একাদশ-দ্বাদশ (সকল বিভাগ)"))
           )
             return true;
           return false;
         });
+
         const matchAdm = modalAdmissions.some((aid) => {
-          if (aid === "university")
-            return (
-              cls.includes("university") ||
-              cls.includes("বিশ্ববিদ্যালয়") ||
-              cls.includes("ইউনিট") ||
-              cls.includes("gst")
-            );
-          if (aid === "engineering")
-            return (
-              cls.includes("engineering") ||
-              cls.includes("ইঞ্জিনিয়ারিং") ||
-              cls.includes("buet")
-            );
-          if (aid === "medical")
-            return cls.includes("medical") || cls.includes("মেডিকেল");
-          return false;
+          const aLow = String(aid || "").toLowerCase();
+          if (aLow === "university") {
+            return /university|বিশ্ববিদ্যালয়|varsity|gst/.test(clsJoined);
+          }
+          if (aLow === "engineering") {
+            return /engineering|ইঞ্জিনিয়ারিং|buet|ckruet/.test(clsJoined);
+          }
+          if (aLow === "medical") {
+            return /medical|মেডিকেল/.test(clsJoined);
+          }
+          return clsJoined.includes(aLow);
         });
+
         const matchJob = modalJobs.some((jid) => {
-          if (jid === "bcs")
-            return cls.includes("bcs") || cls.includes("বিসিএস");
-          if (jid === "bank")
-            return cls.includes("bank") || cls.includes("ব্যাংক");
-          if (jid === "ntrca")
-            return cls.includes("ntrca") || cls.includes("নিবন্ধন");
-          if (jid === "primary")
-            return cls.includes("primary") || cls.includes("প্রাইমারি");
-          if (jid === "other-job")
-            return (
-              cls.includes("job") ||
-              cls.includes("সরকারি") ||
-              cls.includes("চাকরি")
-            );
-          return false;
+          const jLow = String(jid || "").toLowerCase();
+          if (jLow === "other-job") {
+            return /other|অন্যান্য জব|সাম্প্রতিক/.test(clsJoined);
+          }
+          return clsJoined.includes(jLow);
         });
+
         return matchClass || matchAdm || matchJob;
       });
       return { uniqueCats, effectiveFilter: "multi", filtered: matched };
@@ -324,9 +526,15 @@ export default function AdminStudentsTab({
           const fl = String(effectiveFilter || "")
             .trim()
             .toLowerCase();
-          return (
-            tl === "all" || tl === fl || tl.includes(fl) || fl.includes(tl)
-          );
+          if (tl === "all") return false;
+          if (fl.includes("নবম-দশম") && tl.includes("নবম-দশম (সকল বিভাগ)"))
+            return true;
+          if (
+            fl.includes("একাদশ-দ্বাদশ") &&
+            tl.includes("একাদশ-দ্বাদশ (সকল বিভাগ)")
+          )
+            return true;
+          return tl === fl || tl.includes(fl) || fl.includes(tl);
         });
 
       const matchesSearch =
@@ -343,36 +551,37 @@ export default function AdminStudentsTab({
 
   const handleOpenSubjectAccess = (studentObj) => {
     setAccessStudent(studentObj);
-    if (studentObj) {
-      const sp = studentObj.sectionPermissions || {};
-      setModalClasses(
-        Array.isArray(sp.allowedClasses) ? sp.allowedClasses : [],
-      );
-      setModalAdmissions(
-        Array.isArray(sp.allowedAdmissionTracks)
-          ? sp.allowedAdmissionTracks
-          : [],
-      );
-      setModalJobs(
-        Array.isArray(sp.allowedJobSectors) ? sp.allowedJobSectors : [],
-      );
-    }
+    const sp = studentObj?.sectionPermissions || {};
+    const initClasses =
+      Array.isArray(sp.allowedClasses) && sp.allowedClasses.length > 0
+        ? sp.allowedClasses
+        : studentObj?.studentClass && studentObj.studentClass !== "all"
+          ? [studentObj.studentClass]
+          : [];
+    setModalClasses(initClasses);
+    setModalAdmissions(
+      Array.isArray(sp.allowedAdmissionTracks) ? sp.allowedAdmissionTracks : [],
+    );
+    setModalJobs(
+      Array.isArray(sp.allowedJobSectors) ? sp.allowedJobSectors : [],
+    );
     setAccessClassFilter(
       studentObj?.studentClass ? studentObj.studentClass : "all",
     );
     setAccessSubSearch("");
     setTempAllowedSubjects(
-      Array.isArray(studentObj.allowedSubjects)
+      Array.isArray(studentObj?.allowedSubjects)
         ? studentObj.allowedSubjects
         : [],
     );
-  };
-
-  const toggleStudentSubjectAccess = (subjectId) => {
-    setTempAllowedSubjects((prev) =>
-      prev.includes(subjectId)
-        ? prev.filter((id) => id !== subjectId)
-        : [...prev, subjectId],
+    setModalIsPremium(
+      Boolean(studentObj?.isPremium || studentObj?.premiumMember),
+    );
+    setModalCourseTitle(
+      studentObj?.approvedCourseTitle ||
+        (Array.isArray(studentObj?.enrolledCourses)
+          ? studentObj.enrolledCourses[0] || ""
+          : ""),
     );
   };
 
@@ -380,9 +589,25 @@ export default function AdminStudentsTab({
     if (!accessStudent?.id) return;
     setSavingAccess(true);
     try {
+      const prevCourses = Array.isArray(accessStudent.enrolledCourses)
+        ? accessStudent.enrolledCourses
+        : [];
+      const nextCourses = modalCourseTitle.trim()
+        ? Array.from(new Set([...prevCourses, modalCourseTitle.trim()]))
+        : prevCourses;
+
       await updateDoc(doc(db, "users", accessStudent.id), {
         isApproved: true,
-        allowedSubjects: tempAllowedSubjects,
+        isPremium: modalIsPremium,
+        premiumMember: modalIsPremium,
+        membershipType: modalIsPremium ? "PREMIUM MEMBER" : "GENERAL",
+        allowedSubjects: tempAllowedSubjects.filter((id) =>
+          subjects.some((s) => s.id === id),
+        ),
+        approvedSubjects: tempAllowedSubjects,
+        permittedSubjects: tempAllowedSubjects,
+        enrolledCourses: nextCourses,
+        approvedCourseTitle: modalCourseTitle.trim(),
         sectionPermissions: {
           ...(accessStudent?.sectionPermissions || {}),
           allowedClasses: modalClasses,
@@ -395,13 +620,11 @@ export default function AdminStudentsTab({
         updatedAt: serverTimestamp(),
       });
       alert(
-        `"${accessStudent.name || "শিক্ষার্থী"}"-এর বিষয় অ্যাক্সেস আপডেট হয়েছে!`,
+        `✅ "${accessStudent.name || "শিক্ষার্থী"}"-এর কোর্স, শ্রেণি ও বিষয় অ্যাক্সেস সেভ হয়েছে!`,
       );
       setAccessStudent(null);
-
-      setAccessSubSearch("");
     } catch (err) {
-      alert("অ্যাক্সেস সেভ করতে সমস্যা হয়েছে: " + err.message);
+      alert("Error: " + err.message);
     } finally {
       setSavingAccess(false);
     }
@@ -421,33 +644,20 @@ export default function AdminStudentsTab({
     if (!editingStudent || !editStName.trim()) return;
     setIsSaving(true);
     try {
-      const updatedPayload = {
+      await updateDoc(doc(db, "users", editingStudent.id), {
         name: editStName.trim(),
         fullName: editStName.trim(),
         studentClass: editStClass.trim(),
-        ...(editStClass.trim() !== (editingStudent?.studentClass || "").trim()
-          ? { allowedSubjects: [] }
-          : {}),
         rollNumber: editStRoll.trim(),
         roll: editStRoll.trim(),
         institution: editStInstitution.trim(),
         phone: editStPhone.trim(),
         updatedAt: serverTimestamp(),
-      };
-
-      await updateDoc(doc(db, "users", editingStudent.id), updatedPayload);
-
-      if (editingStudent.uid && editingStudent.uid !== editingStudent.id) {
-        await updateDoc(
-          doc(db, "users", editingStudent.uid),
-          updatedPayload,
-        ).catch(() => {});
-      }
-
+      });
       setEditingStudent(null);
-      alert("শিক্ষার্থীর তথ্য সফলভাবে আপডেট হয়েছে!");
+      alert("✅ শিক্ষার্থীর তথ্য আপডেট হয়েছে!");
     } catch (err) {
-      alert("শিক্ষার্থীর তথ্য আপডেট করতে সমস্যা হয়েছে: " + err.message);
+      alert("Error: " + err.message);
     } finally {
       setIsSaving(false);
     }
@@ -455,12 +665,9 @@ export default function AdminStudentsTab({
 
   const handleDeleteStudent = async (studentId, studentName) => {
     if (
-      !window.confirm(
-        `আপনি কি "${studentName}"-এর প্রোফাইল তথ্য এবং তার সব পরীক্ষার ফলাফল মুছে ফেলতে চান?`,
-      )
+      !window.confirm(`"${studentName}"-এর প্রোফাইল ও সব ফলাফল মুছে ফেলতে চান?`)
     )
       return;
-
     try {
       const resSnap = await getDocs(
         query(collection(db, "results"), where("userId", "==", studentId)),
@@ -469,520 +676,1067 @@ export default function AdminStudentsTab({
       resSnap.forEach((rDoc) => batch.delete(rDoc.ref));
       batch.delete(doc(db, "users", studentId));
       await batch.commit();
-      alert(`"${studentName}"-এর প্রোফাইল সফলভাবে মুছে ফেলা হয়েছে।`);
+      alert("✅ প্রোফাইল মুছে ফেলা হয়েছে।");
     } catch (err) {
-      alert("শিক্ষার্থীর তথ্য মুছে ফেলতে সমস্যা হয়েছে: " + err.message);
+      alert("Error: " + err.message);
     }
   };
 
-  const filteredStudents = students.filter((st) => {
-    const q = studentSearch.toLowerCase();
+  const unapprovedCount = students.filter(
+    (s) =>
+      !(
+        s.isApproved === true ||
+        s.approved === true ||
+        s.status === "approved"
+      ),
+  ).length;
+  const premiumCount = students.filter((s) =>
+    Boolean(s.isPremium || s.premiumMember),
+  ).length;
 
+  const filteredStudents = students.filter((st) => {
+    const isApp =
+      st.isApproved === true ||
+      st.approved === true ||
+      st.status === "approved";
+    const isPrem = Boolean(st.isPremium || st.premiumMember);
+    const stPays = getStudentPayments(st);
+    const hasPendingPay = stPays.some((p) => p.status === "pending");
+
+    if (hubFilter === "unapproved" && isApp) return false;
+    if (hubFilter === "pending_pay" && !hasPendingPay) return false;
+    if (hubFilter === "premium" && !isPrem) return false;
+
+    const q = studentSearch.trim().toLowerCase();
+    if (!q) return true;
     return (
       (st.fullName || "").toLowerCase().includes(q) ||
       (st.name || "").toLowerCase().includes(q) ||
       (st.email || "").toLowerCase().includes(q) ||
+      (st.phone || "").toLowerCase().includes(q) ||
       (st.institution || "").toLowerCase().includes(q) ||
       (st.studentClass || "").toLowerCase().includes(q) ||
-      (st.rollNumber || "").toLowerCase().includes(q)
+      String(st.rollNumber || st.roll || "")
+        .toLowerCase()
+        .includes(q)
     );
   });
 
   return (
-    <>
-      <div className="bg-base-100 border-primary/15 overflow-hidden rounded-2xl border-2 text-left shadow-sm">
-        <div className="flex h-1.5 w-full bg-transparent">
-          <div className="flex-1 bg-transparent" />
-          <div className="flex-1 bg-transparent" />
-          <div className="flex-1 bg-transparent" />
+    <div className="mx-auto w-full max-w-[1440px] space-y-3 px-2.5 text-left sm:px-4">
+      {/* ?. ?????? ????????? ?????? ????? */}
+      <div className="card border-primary/20 bg-base-100 overflow-hidden rounded-3xl border shadow-lg">
+        <div className="flex h-1.5 w-full">
+          <div className="bg-primary flex-1" />
+          <div className="bg-secondary flex-1" />
+          <div className="flex-1 bg-amber-400" />
         </div>
 
-        <div className="space-y-2 bg-transparent p-2 p-2.5">
-          <div className="flex flex-col justify-between gap-2 bg-transparent pb-4 md:flex-row md:items-center">
-            <div className="flex items-center gap-1.5 bg-transparent">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-transparent shadow-xs">
+        <div className="space-y-3 p-3.5 sm:p-5">
+          <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+            <div className="flex items-center gap-3">
+              <div
+                style={{
+                  background:
+                    "linear-gradient(135deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-amber-400/80 text-amber-300 shadow-md"
+              >
                 <svg
-                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
                   fill="none"
-                  stroke="currentColor"
+                  viewBox="0 0 24 24"
                   strokeWidth="2.2"
+                  stroke="currentColor"
                   className="h-5 w-5"
                 >
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z"
+                  />
                 </svg>
               </div>
 
               <div>
-                <div className="flex flex-wrap items-center gap-2 bg-transparent">
-                  <h2 className="text-lg text-xl font-black">
-                    নিবন্ধিত শিক্ষার্থী তালিকা
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-primary text-base font-black sm:text-xl">
+                    শিক্ষার্থী, পেমেন্ট ও কোর্স অ্যাক্সেস হাব
                   </h2>
-                  <span className="rounded-full px-2.5 py-0.5 text-xs font-black">
-                    {filteredStudents.length} জন
+                  <span className="badge badge-warning badge-sm text-neutral font-black">
+                    {students.length} জন
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs font-medium">
-                  সকল শিক্ষার্থীর প্রোফাইল তথ্য, শ্রেণি, রোল ও অংশগ্রহণকৃত কুইজের
-                  সারসংক্ষেপ
+                <p className="text-base-content/70 mt-0.5 text-xs font-semibold">
+                  অনুমোদন, পেমেন্ট, ফলাফল, প্রিমিয়াম কোর্স ও বিষয় পারমিশন একজায়গায়
                 </p>
               </div>
             </div>
 
-            <div className="flex w-full flex-wrap items-center gap-2 bg-transparent md:w-auto">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={mergingProfiles}
                 onClick={handleMergeDuplicateProfiles}
-                className="btn btn-xs btn-outline btn-primary cursor-pointer rounded-lg rounded-xl border px-3.5 py-2 text-xs font-black font-extrabold whitespace-nowrap shadow-xs transition transition-all duration-200 disabled:opacity-50"
+                className="btn btn-xs sm:btn-sm btn-outline btn-primary rounded-full font-black"
               >
-                {mergingProfiles ? "মার্জ হচ্ছে..." : "🔗 ডুপ্লিকেট প্রোফাইল মার্জ"}
+                {mergingProfiles ? "মার্জ হচ্ছে..." : "🔗 ডুপ্লিকেট মার্জ"}
               </button>
 
-              <div className="relative flex-1 bg-transparent md:w-72">
-                <input
-                  type="text"
-                  value={studentSearch}
-                  onChange={(e) => setStudentSearch(e.target.value)}
-                  placeholder="🔍 নাম, ইমেইল, রোল বা প্রতিষ্ঠান খুঁজুন..."
-                  className="w-full rounded-xl border-2 px-3.5 py-2 text-sm text-xs font-bold transition focus:outline-none"
-                />
-              </div>
+              <input
+                type="text"
+                value={studentSearch}
+                onChange={(e) => setStudentSearch(e.target.value)}
+                placeholder="🔍 নাম, ইমেইল, ফোন বা রোল..."
+                className="input input-bordered input-xs sm:input-sm border-primary/25 bg-base-100 text-primary w-full rounded-full px-3.5 font-bold focus:border-amber-400 sm:w-64"
+              />
             </div>
           </div>
-          {filteredStudents.length === 0 ? (
-            <div className="bg-base-100 border-primary/15 rounded-2xl rounded-xl border-2 border-dashed p-2.5 text-center shadow-sm">
-              <p className="text-sm font-bold">
-                কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।
-              </p>
-            </div>
-          ) : (
-            <>
-              {/* মোবাইল স্ক্রিন কার্ড ভিউ (md-এর নিচে — ডানদিকে কাটবে না) */}
-              <div className="space-y-1.5 bg-transparent md:hidden">
-                {filteredStudents.map((st, idx) => {
-                  const studentDisplayName =
-                    st.name ||
-                    st.fullName ||
-                    st.displayName ||
-                    results.find((r) => r.userId === st.id)?.studentName ||
-                    "নাম দেওয়া হয়নি";
-                  const studentRoll = st.rollNumber || st.roll || "";
-                  const attemptCount = results.filter(
-                    (r) =>
-                      (r.userId && r.userId === st.id) ||
-                      (st.email && r.userEmail === st.email) ||
-                      (st.phone &&
-                        (r.userPhone === st.phone || r.userEmail === st.phone)),
-                  ).length;
 
-                  return (
-                    <div
-                      key={st.id}
-                      className="bg-base-100 border-primary/15 space-y-2.5 rounded-2xl border-2 border-l-4 border-l-[#000080] p-3.5 shadow-sm"
-                    >
-                      <div className="flex items-center justify-between gap-2 bg-transparent">
-                        <div className="flex min-w-0 items-center gap-2.5 bg-transparent">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-transparent">
-                            <img
-                              src={
-                                st.photoURL ||
-                                st.avatar ||
-                                st.profileImage ||
-                                DEFAULT_HUMAN_AVATAR
-                              }
-                              alt={studentDisplayName}
-                              onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = OFFLINE_HUMAN_AVATAR;
-                              }}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                          <div className="min-w-0 bg-transparent">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="truncate text-sm font-black">
-                                {studentDisplayName}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  updateDoc(doc(db, "users", st.id), {
-                                    isApproved: !(
-                                      st.isApproved === true ||
-                                      st.approved === true ||
-                                      st.status === "approved"
-                                    ),
-                                  });
-                                }}
-                                style={{
-                                  backgroundColor:
-                                    st.isApproved === true ||
-                                    st.approved === true ||
-                                    st.status === "approved"
-                                      ? "#16a34a"
-                                      : "#dc2626",
-                                  color: "#ffffff",
-                                  WebkitTextFillColor: "#ffffff",
-                                }}
-                                className={`shrink-0 !rounded-full px-2.5 py-0.5 text-[10px] font-black ${st.isApproved === true || st.approved === true || st.status === "approved" ? "approval-pill-green" : "approval-pill-red"}`}
-                              >
-                                {st.isApproved === true ||
-                                st.approved === true ||
-                                st.status === "approved"
-                                  ? "✓ অনুমোদিত"
-                                  : "✕ অনুমোদন নেই"}
-                              </button>
-                            </div>
-                            <span className="block text-[10px] font-bold">
-                              ID #{idx + 1} • 📝 {attemptCount}টি কুইজ
-                            </span>
-                          </div>
-                        </div>
+          {/* ?. ???? ??????? ??? ??? */}
+          <div className="border-primary/10 flex flex-wrap items-center gap-1.5 border-t pt-2.5">
+            {[
+              { id: "all", label: `👥 সব শিক্ষার্থী (${students.length})` },
+              {
+                id: "unapproved",
+                label: `⏳ অনুমোদন বাকি (${unapprovedCount})`,
+              },
+              {
+                id: "pending_pay",
+                label: `💳 পেন্ডিং পেমেন্ট (${pendingPaymentsList.length})`,
+              },
+              { id: "premium", label: `👑 প্রিমিয়াম (${premiumCount})` },
+            ].map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setHubFilter(pill.id)}
+                style={
+                  hubFilter === pill.id
+                    ? {
+                        background:
+                          "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                      }
+                    : undefined
+                }
+                className={`btn btn-xs rounded-full px-3 text-[11px] font-black transition-all ${
+                  hubFilter === pill.id
+                    ? "border-amber-400 text-white shadow-xs"
+                    : "btn-ghost border-primary/15 bg-base-200/70 text-primary border hover:border-amber-400"
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ?. ??????? ??????? ???????? ??????? */}
+      {pendingPaymentsList.length > 0 && (
+        <div className="card bg-base-100 rounded-3xl border-2 border-amber-400/80 p-3.5 shadow-md">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-primary text-xs font-black sm:text-sm">
+              ⚡ নতুন পেমেন্ট রিকয়েস্ট ({pendingPaymentsList.length}টি) — এক ক্লিকে
+              Approve করুন
+            </span>
+            <span className="badge badge-error badge-xs animate-pulse font-black text-white">
+              ACTION NEEDED
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
+            {pendingPaymentsList.map((req) => {
+              const matchedSt = students.find(
+                (s) =>
+                  s.id === req.userId ||
+                  (req.userEmail &&
+                    String(s.email || "").toLowerCase() ===
+                      String(req.userEmail).toLowerCase()),
+              );
+              return (
+                <div
+                  key={req.id}
+                  className="bg-base-200/60 flex flex-col justify-between gap-2 rounded-2xl border border-amber-400/60 p-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-primary truncate text-xs font-black">
+                        {req.studentName}
                       </div>
+                      <div className="text-secondary truncate text-[10.5px] font-bold">
+                        {req.courseTitle}
+                      </div>
+                      <div className="text-base-content/75 mt-0.5 font-mono text-[10px] font-bold">
+                        {req.method} • Trx: {req.trxId}
+                      </div>
+                    </div>
+                    <span className="badge badge-warning badge-sm text-neutral shrink-0 font-black">
+                      ৳{req.amount}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-end gap-1.5">
+                    <button
+                      type="button"
+                      disabled={processingPayId === req.id}
+                      onClick={() =>
+                        handleApprovePaymentRequest(req, matchedSt)
+                      }
+                      className="btn btn-xs btn-success rounded-full font-black text-white"
+                    >
+                      {processingPayId === req.id
+                        ? "..."
+                        : "✅ Approve & Grant Access"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRejectPaymentRequest(req.id)}
+                      className="btn btn-xs btn-outline btn-error rounded-full font-black"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
-                      <div className="flex flex-wrap items-center gap-1.5 bg-transparent text-[11px]">
-                        <span className="border px-2 py-0.5 font-extrabold">
+      {/* ?. ??????? ?????????? ?????? */}
+      {filteredStudents.length === 0 ? (
+        <div className="card border-primary/20 bg-base-100 text-base-content/60 rounded-3xl border-2 border-dashed p-8 text-center text-xs font-black">
+          এই ফিল্টারে কোনো শিক্ষার্থী পাওয়া যায়নি।
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {filteredStudents.map((st, idx) => {
+            const displayName =
+              st.name ||
+              st.fullName ||
+              st.displayName ||
+              results.find((r) => r.userId === st.id)?.studentName ||
+              "নাম দেওয়া হয়নি";
+            const isApproved =
+              st.isApproved === true ||
+              st.approved === true ||
+              st.status === "approved";
+            const isPremium = Boolean(st.isPremium || st.premiumMember);
+            const stPayments = getStudentPayments(st);
+            const pendingPayCount = stPayments.filter(
+              (p) => p.status === "pending",
+            ).length;
+            const approvedPayCount = stPayments.filter(
+              (p) => p.status === "approved",
+            ).length;
+            const attemptCount = results.filter(
+              (r) =>
+                (r.userId && r.userId === st.id) ||
+                (st.email && r.userEmail === st.email) ||
+                (st.phone &&
+                  (r.userPhone === st.phone || r.userEmail === st.phone)),
+            ).length;
+            const allowedCount = Array.isArray(st.allowedSubjects)
+              ? st.allowedSubjects.length
+              : 0;
+
+            return (
+              <div
+                key={st.id}
+                className="card border-primary/15 bg-base-100 justify-between gap-3 rounded-3xl border p-3.5 shadow-sm transition-all hover:border-amber-400 hover:shadow-md"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="relative h-11 w-11 shrink-0">
+                      <img
+                        src={
+                          st.photoURL ||
+                          st.avatar ||
+                          st.profileImage ||
+                          DEFAULT_HUMAN_AVATAR
+                        }
+                        alt={displayName}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = OFFLINE_HUMAN_AVATAR;
+                        }}
+                        className="h-11 w-11 rounded-full border-2 border-amber-400/70 object-cover"
+                      />
+                      {isPremium && (
+                        <span
+                          title="Premium Member"
+                          className="absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[10px] shadow-xs"
+                        >
+                          👑
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <h3 className="text-primary truncate text-sm font-black">
+                          {displayName}
+                        </h3>
+                        <span className="text-base-content/55 text-[10px] font-extrabold">
+                          #{idx + 1}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                        <span className="badge badge-primary badge-outline badge-xs font-black">
                           {st.studentClass || "শ্রেণি নেই"}
                         </span>
-                        {studentRoll && (
-                          <span className="border px-2 py-0.5 font-black">
-                            রোল: {studentRoll}
+                        {(st.rollNumber || st.roll) && (
+                          <span className="badge badge-ghost badge-xs font-black">
+                            রোল: {st.rollNumber || st.roll}
                           </span>
                         )}
                       </div>
-
-                      <div className="space-y-0.5 bg-transparent text-xs break-all">
-                        {st.email && <div>✉️ {st.email}</div>}
-                        {st.phone && (
-                          <div className="bg-transparent font-bold">
-                            📞 {st.phone}
-                          </div>
-                        )}
-                        {st.institution && <div>🏛️ {st.institution}</div>}
-                      </div>
-
-                      <div className="grid grid-cols-3 gap-1.5 bg-transparent pt-2">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenSubjectAccess(st)}
-                          className="border px-2 py-1.5 text-[11px] font-black"
-                        >
-                          🔐 অ্যাক্সেস
-                          {Array.isArray(st.allowedSubjects) &&
-                          st.allowedSubjects.length > 0
-                            ? ` (${st.allowedSubjects.length})`
-                            : ""}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEditStudent(st)}
-                          className="border px-2 py-1.5 text-[11px] font-black"
-                        >
-                          ✎ এডিট
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleDeleteStudent(st.id, studentDisplayName)
-                          }
-                          className="btn btn-xs btn-error delete-btn-red rounded-lg border px-2 py-1.5 text-[11px] font-black text-white"
-                        >
-                          ✕ ডিলিট
-                        </button>
-                      </div>
                     </div>
-                  );
-                })}
-              </div>
-              {/* ডেস্কটপ স্ক্রিন টেবিল ভিউ (md+) — কমপ্যাক্ট স্পেসিং, Blue-Red-Green ও Rounded-None */}
-              <div className="bg-base-100 border-primary/15 hidden overflow-x-auto rounded-2xl rounded-none border-2 shadow-md shadow-sm md:block">
-                <div className="flex h-1 w-full bg-transparent">
-                  <div className="flex-1 bg-transparent" />
-                  <div className="flex-1 bg-transparent" />
-                  <div className="flex-1 bg-transparent" />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateDoc(doc(db, "users", st.id), {
+                        isApproved: !isApproved,
+                        updatedAt: serverTimestamp(),
+                      })
+                    }
+                    className={`btn btn-xs shrink-0 rounded-full px-2.5 text-[10px] font-black text-white ${
+                      isApproved ? "btn-success" : "btn-error animate-pulse"
+                    }`}
+                  >
+                    {isApproved ? "✓ অনুমোদিত" : "✕ অনুমোদন নেই"}
+                  </button>
                 </div>
 
-                <table className="w-full border-collapse bg-transparent text-left text-xs">
-                  <thead>
-                    <tr className="bg-transparent text-[11px] font-black tracking-wide uppercase">
-                      <th className="bg-transparent px-2.5 py-2.5">
-                        শিক্ষার্থীর পরিচয়
-                      </th>
-                      <th className="bg-transparent px-2 py-2.5">যোগাযোগ</th>
-                      <th className="bg-transparent px-2 py-2.5">
-                        শ্রেণি ও রোল
-                      </th>
-                      <th className="bg-transparent px-2 py-2.5">প্রতিষ্ঠান</th>
-                      <th className="bg-transparent px-2 py-2.5 text-center">
-                        ফলাফল
-                      </th>
-                      <th className="bg-transparent px-2.5 py-2.5 text-right">
-                        অ্যাকশন
-                      </th>
-                    </tr>
-                  </thead>
+                <div className="border-primary/10 bg-base-200/50 space-y-1 rounded-2xl border p-2.5 text-[11px]">
+                  <div className="text-primary flex flex-wrap items-center justify-between gap-1 font-bold">
+                    <span className="truncate">
+                      {st.email || st.phone || "যোগাযোগ নেই"}
+                    </span>
+                    {st.phone && st.email && (
+                      <span className="font-mono text-[10px]">{st.phone}</span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-1 pt-0.5">
+                    <span className="text-base-content/70 truncate text-[10.5px] font-semibold">
+                      {st.institution || "প্রতিষ্ঠান উল্লেখ নেই"}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {pendingPayCount > 0 && (
+                        <span className="badge badge-warning badge-xs text-neutral font-black">
+                          💳 {pendingPayCount} Pending
+                        </span>
+                      )}
+                      {approvedPayCount > 0 && (
+                        <span className="badge badge-success badge-xs font-black text-white">
+                          💳 Paid ({approvedPayCount})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
 
-                  <tbody className="bg-transparent">
-                    {filteredStudents.map((st, idx) => {
-                      const studentDisplayName =
-                        st.name ||
-                        st.fullName ||
-                        st.displayName ||
-                        results.find((r) => r.userId === st.id)?.studentName ||
-                        "নাম দেওয়া হয়নি";
-                      const studentRoll = st.rollNumber || st.roll || "";
-                      const attemptCount = results.filter(
-                        (r) =>
-                          (r.userId && r.userId === st.id) ||
-                          (st.email && r.userEmail === st.email) ||
-                          (st.phone &&
-                            (r.userPhone === st.phone ||
-                              r.userEmail === st.phone)),
-                      ).length;
+                <div className="grid grid-cols-4 gap-1.5 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenSubjectAccess(st)}
+                    style={{
+                      background:
+                        "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                    }}
+                    className="btn btn-xs col-span-2 h-8 min-h-8 rounded-xl border border-amber-400/80 px-2 text-[10.5px] font-black text-white shadow-2xs"
+                  >
+                    <span>🔐 কোর্স & অ্যাক্সেস ({allowedCount})</span>
+                  </button>
 
-                      return (
-                        <tr
-                          key={st.id}
-                          className="group border-l-3 border-l-red-600 border-l-transparent bg-transparent transition-colors"
-                        >
-                          {/* ১. পরিচয় */}
-                          <td className="bg-transparent px-2.5 py-2">
-                            <div className="flex min-w-0 items-center gap-2 bg-transparent">
-                              <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-transparent">
-                                <img
-                                  src={
-                                    st.photoURL ||
-                                    st.avatar ||
-                                    st.profileImage ||
-                                    DEFAULT_HUMAN_AVATAR
-                                  }
-                                  alt={studentDisplayName}
-                                  onError={(e) => {
-                                    e.currentTarget.onerror = null;
-                                    e.currentTarget.src = OFFLINE_HUMAN_AVATAR;
-                                  }}
-                                  className="h-full w-full object-cover"
-                                />
-                              </div>
-                              <div className="max-w-[240px] min-w-0 bg-transparent">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="truncate text-xs font-black">
-                                    {studentDisplayName}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      updateDoc(doc(db, "users", st.id), {
-                                        isApproved: !(
-                                          st.isApproved === true ||
-                                          st.approved === true ||
-                                          st.status === "approved"
-                                        ),
-                                      });
-                                    }}
-                                    style={{
-                                      backgroundColor:
-                                        st.isApproved === true ||
-                                        st.approved === true ||
-                                        st.status === "approved"
-                                          ? "#16a34a"
-                                          : "#dc2626",
-                                      color: "#ffffff",
-                                      WebkitTextFillColor: "#ffffff",
-                                    }}
-                                    className={`shrink-0 !rounded-full px-2.5 py-0.5 text-[10px] font-black ${st.isApproved === true || st.approved === true || st.status === "approved" ? "approval-pill-green" : "approval-pill-red"}`}
-                                  >
-                                    {st.isApproved === true ||
-                                    st.approved === true ||
-                                    st.status === "approved"
-                                      ? "✓ অনুমোদিত"
-                                      : "✕ অনুমোদন নেই"}
-                                  </button>
-                                </div>
-                                <span className="block text-[9px] leading-tight font-extrabold">
-                                  ID #{idx + 1}
-                                </span>
-                              </div>
-                            </div>
-                          </td>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(
+                        `/admin/results?student=${encodeURIComponent(displayName)}&uid=${encodeURIComponent(
+                          st.email || st.phone || st.id,
+                        )}`,
+                      )
+                    }
+                    className="btn btn-xs btn-outline btn-primary h-8 min-h-8 rounded-xl px-1.5 text-[10.5px] font-black"
+                  >
+                    📝 {attemptCount}টি
+                  </button>
 
-                          {/* ২. যোগাযোগ */}
-                          <td className="max-w-[155px] bg-transparent px-2 py-2 text-[11px]">
-                            {st.email ? (
-                              <div className="truncate bg-transparent font-semibold">
-                                ✉️ {st.email}
-                              </div>
-                            ) : !st.phone ? (
-                              <div className="bg-transparent">—</div>
-                            ) : null}
-                            {st.phone && (
-                              <div className="bg-transparent font-black whitespace-nowrap">
-                                📞 {st.phone}
-                              </div>
-                            )}
-                          </td>
-
-                          {/* ৩. শ্রেণি ও রোল */}
-                          <td className="bg-transparent px-2 py-2">
-                            <div className="flex flex-wrap items-center gap-1 bg-transparent">
-                              <span className="rounded-none border px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap">
-                                {st.studentClass || "শ্রেণি নেই"}
-                              </span>
-                              {studentRoll && (
-                                <span className="rounded-none border px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap">
-                                  রোল: {studentRoll}
-                                </span>
-                              )}
-                            </div>
-                          </td>
-
-                          {/* ৪. প্রতিষ্ঠান */}
-                          <td className="max-w-[140px] bg-transparent px-2 py-2 text-[11px] font-bold">
-                            {st.institution ? (
-                              <span
-                                className="block truncate"
-                                title={st.institution}
-                              >
-                                🏛️ {st.institution}
-                              </span>
-                            ) : (
-                              <span className="">—</span>
-                            )}
-                          </td>
-
-                          {/* ৫. কুইজ অংশগ্রহণ */}
-                          <td className="bg-transparent px-2 py-2 text-center whitespace-nowrap">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                navigate(
-                                  `/admin/results?student=${encodeURIComponent(st?.displayName || st?.fullName || st?.name || studentDisplayName || "")}&uid=${encodeURIComponent(st?.email || st?.phone || st?.mobile || st?.uid || st?.id || "")}`,
-                                )
-                              }
-                              title="এই শিক্ষার্থীর ফলাফল দেখুন"
-                              className={`inline-flex scale-105 cursor-pointer items-center gap-1 rounded-none border px-2 py-0.5 text-[11px] font-black underline decoration-dotted brightness-110 transition ${
-                                attemptCount > 0 ? " " : " "
-                              }`}
-                            >
-                              📝 {attemptCount}টি
-                            </button>
-                          </td>
-
-                          {/* ৬. অ্যাকশন বাটনসমূহ */}
-                          <td className="bg-transparent px-2.5 py-2 text-right whitespace-nowrap">
-                            <div className="inline-flex items-center justify-end gap-1 bg-transparent">
-                              <button
-                                type="button"
-                                onClick={() => handleOpenSubjectAccess(st)}
-                                className="inline-flex items-center gap-1 rounded-none px-2 py-1 text-[11px] font-black transition"
-                              >
-                                <span>🔐</span>
-                                <span>
-                                  অ্যাক্সেস
-                                  {Array.isArray(st.allowedSubjects) &&
-                                  st.allowedSubjects.length > 0
-                                    ? ` (${st.allowedSubjects.length})`
-                                    : ""}
-                                </span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => handleOpenEditStudent(st)}
-                                className="inline-flex items-center gap-1 rounded-none px-2 py-1 text-[11px] font-black transition"
-                              >
-                                <span>✎</span>
-                                <span>এডিট</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleDeleteStudent(st.id, studentDisplayName)
-                                }
-                                className="btn btn-xs btn-error delete-btn-red inline-flex items-center gap-1 rounded-lg rounded-none px-2 py-1 text-[11px] font-black text-white transition"
-                              >
-                                <span>✕</span>
-                                <span>ডিলিট</span>
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEditStudent(st)}
+                      title="প্রোফাইল এডিট"
+                      className="btn btn-xs btn-outline btn-secondary h-8 min-h-8 flex-1 rounded-xl px-0 font-black"
+                    >
+                      ✎
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteStudent(st.id, displayName)}
+                      title="ডিলিট"
+                      className="btn btn-xs btn-error h-8 min-h-8 flex-1 rounded-xl px-0 font-black text-white"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
               </div>
-            </>
-          )}
+            );
+          })}
         </div>
-      </div>
-      {/* MODAL: শিক্ষার্থীর তথ্য এডিট (Red - Blue - Yellow Smart Look) */}
-      {editingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-transparent p-2 p-3 text-left backdrop-blur-xs">
-          <div className="bg-base-100 border-primary/15 w-full max-w-4xl overflow-hidden rounded-2xl rounded-none border-2 shadow-2xl shadow-sm">
-            {/* উপরের ত্রি-রঙা স্ট্রাইপ (Blue - Red - Yellow) */}
-            <div className="flex h-1.5 w-full bg-transparent">
-              <div className="flex-1 bg-transparent" />
-              <div className="flex-1 bg-transparent" />
-              <div className="flex-1 bg-transparent" />
-            </div>
+      )}
 
-            {/* মোডাল হেডার */}
-            <div className="flex items-center justify-between bg-transparent px-2.5 py-2">
-              <div className="min-w-0 bg-transparent">
-                <span className="inline-block max-w-full truncate px-2 py-0.5 text-[10px] font-black tracking-wider uppercase">
-                  {editingStudent.email ||
-                    editingStudent.phone ||
-                    "শিক্ষার্থী প্রোফাইল"}
-                </span>
-                <h3 className="mt-1 text-base text-lg leading-tight font-black">
-                  ✎ শিক্ষার্থীর তথ্য এডিট করুন
+      {/* MODAL ?: ????????? ?????, ??????? ? ???? ????????? ???????? */}
+      {accessStudent && (
+        <div className="fixed inset-0 z-[10050] flex items-center justify-center bg-[#090d3a]/65 p-2.5 text-left backdrop-blur-xs">
+          <div className="card bg-base-100 max-h-[92dvh] w-full max-w-4xl overflow-hidden rounded-3xl border-2 border-amber-400/80 shadow-2xl">
+            <div
+              style={{
+                background:
+                  "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+              }}
+              className="flex shrink-0 items-center justify-between border-b-2 border-amber-400/80 px-4 py-3 text-white"
+            >
+              <div>
+                <h3 className="text-sm font-black sm:text-base">
+                  🔐 কোর্স, পেমেন্ট ও বিষয় অ্যাক্সেস —{" "}
+                  {accessStudent.name || "শিক্ষার্থী"}
                 </h3>
+                <p className="text-[11px] font-bold text-amber-200">
+                  শ্রেণি: {accessStudent.studentClass || "নির্ধারিত নয়"} •{" "}
+                  {accessStudent.email || accessStudent.phone || ""}
+                </p>
               </div>
-
               <button
                 type="button"
-                onClick={() => setEditingStudent(null)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center border text-xs font-black transition"
+                onClick={() => setAccessStudent(null)}
+                className="btn btn-xs btn-circle hover:bg-error border-white/25 bg-white/15 font-black text-white"
               >
                 ✕
               </button>
             </div>
 
-            {/* এডিট ফর্ম */}
-            <form onSubmit={handleUpdateStudent} className="space-y-2 p-2">
+            <div className="space-y-3 overflow-y-auto p-3.5 sm:p-4">
+              {getStudentEnrolledCourses(accessStudent).length > 0 && (
+                <div className="border-primary/20 bg-base-200/60 rounded-2xl border p-3">
+                  <div className="text-primary mb-1.5 text-xs font-black">
+                    🎓 চালু থাকা কোর্সসমূহ (ইন্ডিভিজুয়াল অ্যাক্সেস নিয়ন্ত্রণ):
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {getStudentEnrolledCourses(accessStudent).map(
+                      (cTitle, idx) => (
+                        <div
+                          key={idx}
+                          style={{
+                            background:
+                              "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                          }}
+                          className="flex items-center gap-2 rounded-full border border-amber-400/80 py-1 pr-1.5 pl-3 text-xs font-black text-white shadow-xs"
+                        >
+                          <span>{cTitle}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleRevokeSingleCourse(accessStudent, cTitle)
+                            }
+                            className="btn btn-xs btn-error h-5 min-h-5 rounded-full px-2 text-[9.5px] font-black text-white"
+                          >
+                            OFF ✕
+                          </button>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                </div>
+              )}
+              {getStudentPayments(accessStudent).length > 0 && (
+                <div className="bg-base-200/70 rounded-2xl border border-amber-400/70 p-3">
+                  <div className="text-primary mb-2 text-xs font-black">
+                    💳 এই শিক্ষার্থীর পেমেন্ট রিকয়েস্টসমূহ:
+                  </div>
+                  <div className="space-y-2">
+                    {getStudentPayments(accessStudent).map((req) => (
+                      <div
+                        key={req.id}
+                        className="border-primary/15 bg-base-100 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-2.5 text-xs"
+                      >
+                        <div>
+                          <span className="text-primary font-black">
+                            {req.courseTitle}
+                          </span>{" "}
+                          <span className="badge badge-warning badge-xs text-neutral font-black">
+                            ৳{req.amount}
+                          </span>
+                          <div className="text-base-content/70 font-mono text-[10px]">
+                            {req.method} • {req.senderNumber} • TrxID:{" "}
+                            {req.trxId}
+                          </div>
+                        </div>
+                        <div>
+                          {req.status !== "approved" ? (
+                            <button
+                              type="button"
+                              disabled={processingPayId === req.id}
+                              onClick={() =>
+                                handleApprovePaymentRequest(req, accessStudent)
+                              }
+                              className="btn btn-xs btn-success rounded-full font-black text-white"
+                            >
+                              ✅ Approve & Auto-Grant
+                            </button>
+                          ) : (
+                            <span className="badge badge-success badge-sm font-black text-white">
+                              ✓ APPROVED
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="border-primary/15 bg-base-200/50 grid grid-cols-1 gap-2.5 rounded-2xl border p-3 sm:grid-cols-2">
+                <div
+                  onClick={() => setModalIsPremium((prev) => !prev)}
+                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 px-3.5 py-2.5 transition-all select-none ${
+                    modalIsPremium
+                      ? "border-amber-400 bg-gradient-to-r from-[#090d3a] via-[#3b0764] to-[#86198f] text-white shadow-md"
+                      : "border-primary/20 bg-base-100 text-primary hover:border-amber-400"
+                  }`}
+                >
+                  <div>
+                    <div
+                      className={`text-xs font-black ${modalIsPremium ? "text-amber-300" : "text-primary"}`}
+                    >
+                      👑 Premium Membership
+                    </div>
+                    <div
+                      className={`text-[10px] font-semibold ${modalIsPremium ? "text-white/85" : "text-base-content/65"}`}
+                    >
+                      {modalIsPremium
+                        ? "✓ প্রিমিয়াম মেম্বারশিপ চালু (ON) আছে"
+                        : "ক্লিক করে প্রিমিয়াম মেম্বারশিপ চালু করুন"}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setModalIsPremium((prev) => !prev);
+                    }}
+                    className={`btn btn-xs sm:btn-sm rounded-full px-3.5 font-black shadow-xs ${
+                      modalIsPremium
+                        ? "btn-warning text-neutral border-amber-200"
+                        : "btn-outline border-primary/30 text-primary"
+                    }`}
+                  >
+                    {modalIsPremium ? "✓ ON" : "OFF"}
+                  </button>
+                </div>
+
+                <div>
+                  <label className="text-primary mb-1 block text-[11px] font-black">
+                    📘 রেজিস্টার্ড কোর্সের নাম (ঐচ্ছিক)
+                  </label>
+                  <input
+                    type="text"
+                    value={modalCourseTitle}
+                    onChange={(e) => setModalCourseTitle(e.target.value)}
+                    placeholder="যেমন: HSC Science Full Course"
+                    className="input input-bordered input-xs sm:input-sm border-primary/25 bg-base-100 text-primary w-full rounded-xl font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-base-100 space-y-3 rounded-3xl border-2 border-amber-400/60 p-3.5 shadow-md sm:p-4">
+                <div className="border-base-200 flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      style={{
+                        background:
+                          "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                      }}
+                      className="rounded-full border border-amber-400/80 px-2.5 py-0.5 text-[10.5px] font-black tracking-wide text-amber-300 uppercase"
+                    >
+                      ✨ MULTI-ACCESS STUDIO
+                    </span>
+                    <span className="text-primary text-xs font-black sm:text-sm">
+                      একসাথে একাধিক Class, Admission ও Job পারমিশন
+                    </span>
+                  </div>
+
+                  {(modalClasses.length > 0 ||
+                    modalAdmissions.length > 0 ||
+                    modalJobs.length > 0) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModalClasses([]);
+                        setModalAdmissions([]);
+                        setModalJobs([]);
+                      }}
+                      className="btn btn-xs btn-outline btn-error rounded-full font-black"
+                    >
+                      ✕ সব সেকশন রিসেট (
+                      {modalClasses.length +
+                        modalAdmissions.length +
+                        modalJobs.length}
+                      )
+                    </button>
+                  )}
+                </div>
+
+                {/* সক্রিয় সেকশন সামারি স্ট্রিপ */}
+                {(modalClasses.length > 0 ||
+                  modalAdmissions.length > 0 ||
+                  modalJobs.length > 0) && (
+                  <div className="bg-base-200/70 border-primary/10 flex flex-wrap items-center gap-1.5 rounded-2xl border px-3 py-2">
+                    <span className="text-primary/70 text-[10.5px] font-black uppercase">
+                      সক্রিয় সেকশন:
+                    </span>
+                    {modalClasses.map((cItem) => (
+                      <button
+                        key={`act_c_${cItem}`}
+                        type="button"
+                        onClick={() =>
+                          setModalClasses((prev) =>
+                            prev.filter((x) => x !== cItem),
+                          )
+                        }
+                        className="badge badge-primary badge-sm gap-1 font-black text-white"
+                      >
+                        {cItem} <span>×</span>
+                      </button>
+                    ))}
+                    {modalAdmissions.map((aItem) => (
+                      <button
+                        key={`act_a_${aItem}`}
+                        type="button"
+                        onClick={() =>
+                          setModalAdmissions((prev) =>
+                            prev.filter((x) => x !== aItem),
+                          )
+                        }
+                        className="badge badge-secondary badge-sm gap-1 font-black text-white uppercase"
+                      >
+                        {aItem} <span>×</span>
+                      </button>
+                    ))}
+                    {modalJobs.map((jItem) => (
+                      <button
+                        key={`act_j_${jItem}`}
+                        type="button"
+                        onClick={() =>
+                          setModalJobs((prev) =>
+                            prev.filter((x) => x !== jItem),
+                          )
+                        }
+                        className="badge badge-warning badge-sm text-neutral gap-1 font-black uppercase"
+                      >
+                        {jItem} <span>×</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Academic Class সেকশন */}
+                <div className="bg-base-200/40 border-primary/10 rounded-2xl border p-3">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-primary text-[11px] font-black tracking-wide uppercase">
+                      🎓 Academic Class (6 - 12 &amp; Diploma)
+                    </span>
+                    <span className="text-secondary text-[10.5px] font-bold">
+                      {modalClasses.length}টি সিলেক্টেড
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {CLASS_OPTIONS.filter(
+                      (x) =>
+                        !/admission|ভর্তি|\bjob\b|\bbcs\b|bank|ntrca|primary/i.test(
+                          String(x),
+                        ),
+                    ).map((cid) => {
+                      const active = modalClasses.includes(cid);
+                      return (
+                        <button
+                          key={cid}
+                          type="button"
+                          onClick={() =>
+                            setModalClasses((prev) =>
+                              prev.includes(cid)
+                                ? prev.filter((x) => x !== cid)
+                                : [...prev, cid],
+                            )
+                          }
+                          style={
+                            active
+                              ? {
+                                  background:
+                                    "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                                }
+                              : undefined
+                          }
+                          className={`btn btn-xs sm:btn-sm rounded-full font-black transition-all ${
+                            active
+                              ? "border-amber-400 text-white shadow-sm"
+                              : "border-primary/20 bg-base-100 text-primary hover:border-amber-400"
+                          }`}
+                        >
+                          {active ? "✓ " : ""}
+                          {cid}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Admission & Job সেকশন */}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="bg-base-200/40 border-secondary/20 rounded-2xl border p-3">
+                    <div className="text-secondary mb-2 text-[11px] font-black tracking-wide uppercase">
+                      🏛️ Admission Tracks
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { id: "university", l: "University" },
+                        { id: "engineering", l: "Engineering" },
+                        { id: "medical", l: "Medical" },
+                      ].map((a) => {
+                        const active = modalAdmissions.includes(a.id);
+                        return (
+                          <button
+                            key={a.id}
+                            type="button"
+                            onClick={() =>
+                              setModalAdmissions((prev) =>
+                                prev.includes(a.id)
+                                  ? prev.filter((x) => x !== a.id)
+                                  : [...prev, a.id],
+                              )
+                            }
+                            className={`btn btn-xs sm:btn-sm rounded-full font-black ${
+                              active
+                                ? "btn-secondary text-white shadow-xs"
+                                : "bg-base-100 border-secondary/30 text-primary hover:border-secondary"
+                            }`}
+                          >
+                            {active ? "✓ " : ""}
+                            {a.l}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="bg-base-200/40 rounded-2xl border border-amber-400/40 p-3">
+                    <div className="text-primary mb-2 text-[11px] font-black tracking-wide uppercase">
+                      💼 Job Preparation Sectors
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { id: "bcs", l: "BCS" },
+                        { id: "bank", l: "Bank" },
+                        { id: "ntrca", l: "NTRCA" },
+                        { id: "primary", l: "Primary" },
+                        { id: "other-job", l: "Other Job" },
+                      ].map((j) => {
+                        const active = modalJobs.includes(j.id);
+                        return (
+                          <button
+                            key={j.id}
+                            type="button"
+                            onClick={() =>
+                              setModalJobs((prev) =>
+                                prev.includes(j.id)
+                                  ? prev.filter((x) => x !== j.id)
+                                  : [...prev, j.id],
+                              )
+                            }
+                            className={`btn btn-xs sm:btn-sm rounded-full font-black ${
+                              active
+                                ? "btn-warning text-neutral shadow-xs"
+                                : "bg-base-100 text-primary border-amber-400/50 hover:border-amber-400"
+                            }`}
+                          >
+                            {active ? "✓ " : ""}
+                            {j.l}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* প্রিমিয়াম বিষয়সমূহ সিলেকশন স্টুডিও */}
+              <div className="border-primary/20 bg-base-100 rounded-3xl border-2 p-3.5 shadow-md sm:p-4">
+                <div className="border-base-200 mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-primary text-xs font-black sm:text-sm">
+                      📚 অন্তর্ভুক্ত বিষয়সমূহ (
+                      {
+                        getFilteredAccessSubjects(subjects, accessStudent)
+                          .filtered.length
+                      }
+                      টি)
+                    </span>
+                    <span
+                      style={{
+                        background:
+                          "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                      }}
+                      className="rounded-full border border-amber-400/80 px-2.5 py-0.5 text-[10.5px] font-black text-amber-300"
+                    >
+                      {(() => {
+                        const validIds = new Set(subjects.map((s) => s.id));
+                        const cleanSelected = tempAllowedSubjects.filter((id) =>
+                          validIds.has(id),
+                        );
+                        const curFiltered = getFilteredAccessSubjects(
+                          subjects,
+                          accessStudent,
+                        ).filtered;
+                        const curSelectedCount = curFiltered.filter((s) =>
+                          cleanSelected.includes(s.id),
+                        ).length;
+                        return `এই সেকশনে: ${curSelectedCount}/${curFiltered.length} • সর্বমোট: ${cleanSelected.length}টি`;
+                      })()}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const ids = getFilteredAccessSubjects(
+                          subjects,
+                          accessStudent,
+                        ).filtered.map((s) => s.id);
+                        setTempAllowedSubjects((prev) =>
+                          Array.from(new Set([...prev, ...ids])),
+                        );
+                      }}
+                      className="btn btn-xs btn-success rounded-full font-black text-white shadow-2xs"
+                    >
+                      + সব নিন
+                    </button>
+                    {tempAllowedSubjects.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setTempAllowedSubjects([])}
+                        className="btn btn-xs btn-outline btn-error rounded-full font-black"
+                      >
+                        ✕ বাদ দিন
+                      </button>
+                    )}
+                    <input
+                      type="text"
+                      value={accessSubSearch}
+                      onChange={(e) => setAccessSubSearch(e.target.value)}
+                      placeholder="🔍 বিষয় খুঁজুন..."
+                      className="input input-bordered input-xs border-primary/25 bg-base-200/40 text-primary w-40 rounded-full font-bold focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {(() => {
+                    const getSubRank = (subObj) => {
+                      if (
+                        typeof subObj?.order === "number" &&
+                        !Number.isNaN(subObj.order)
+                      )
+                        return subObj.order;
+                      const t = String(subObj?.title || subObj?.name || "")
+                        .trim()
+                        .toLowerCase();
+                      const rules = [
+                        [/বাংলা|bangla/, 10],
+                        [/ইংরেজি|english/, 20],
+                        [/তথ্য ও যোগাযোগ|\bict\b/, 30],
+                        [/সাধারণ গণিত|গণিত|math/, 40],
+                        [/উচ্চতর গণিত|higher math/, 45],
+                        [/পদার্থ|physics/, 50],
+                        [/রসায়ন|chemistry/, 60],
+                        [/জীববিজ্ঞান|biology/, 70],
+                        [/উদ্ভিদ|botany/, 72],
+                        [/প্রাণি|zoology/, 74],
+                        [/পরিসংখ্যান|statistics/, 80],
+                        [
+                          /বাংলাদেশ ও বিশ্বপরিচয়|সাধারণ জ্ঞান|general knowledge|\bgk\b/,
+                          90,
+                        ],
+                        [/ইতিহাস|history/, 100],
+                        [/পৌরনীতি|civics/, 110],
+                        [/অর্থনীতি|economics/, 120],
+                        [/যুক্তিবিদ\্যা|logic/, 130],
+                        [/সমাজবিজ্ঞান|সমাজকর্ম|sociology/, 140],
+                        [/ভূগোল|geography/, 150],
+                        [/হিসাববিজ্ঞান|accounting/, 160],
+                        [/ব্যবসায় সংগঠন|management/, 170],
+                        [/ফিন্যা\ন্স|finance/, 180],
+                      ];
+                      for (const [rx, rank] of rules) {
+                        if (rx.test(t)) {
+                          const is2nd = /২য়|দ্বিতীয়|2nd/.test(t);
+                          return rank + (is2nd ? 1 : 0);
+                        }
+                      }
+                      return 500;
+                    };
+
+                    const sortedSubs = [
+                      ...getFilteredAccessSubjects(subjects, accessStudent)
+                        .filtered,
+                    ].sort((a, b) => {
+                      const diff = getSubRank(a) - getSubRank(b);
+                      if (diff !== 0) return diff;
+                      return String(a.title || a.name || "").localeCompare(
+                        String(b.title || b.name || ""),
+                        "bn",
+                      );
+                    });
+
+                    return sortedSubs.map((sub) => {
+                      const isChecked = tempAllowedSubjects.includes(sub.id);
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() =>
+                            setTempAllowedSubjects((prev) =>
+                              prev.includes(sub.id)
+                                ? prev.filter((id) => id !== sub.id)
+                                : [...prev, sub.id],
+                            )
+                          }
+                          style={
+                            isChecked
+                              ? {
+                                  background:
+                                    "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                                }
+                              : undefined
+                          }
+                          className={`group flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-all duration-150 ${
+                            isChecked
+                              ? "border-amber-400 text-white shadow-md"
+                              : "border-primary/15 bg-base-200/35 text-primary hover:bg-base-100 hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-sm"
+                          }`}
+                        >
+                          <span
+                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-xl border text-xs font-black transition-all ${
+                              isChecked
+                                ? "text-neutral border-amber-300 bg-amber-400 shadow-2xs"
+                                : "border-primary/25 bg-base-100 text-transparent group-hover:border-amber-400"
+                            }`}
+                          >
+                            ✓
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="line-clamp-1 text-xs font-black sm:text-[13px]">
+                              {sub.title || sub.name}
+                            </div>
+                            {sub.targetClass && (
+                              <div
+                                className={`mt-0.5 line-clamp-1 text-[10px] font-bold ${
+                                  isChecked
+                                    ? "text-amber-200"
+                                    : "text-secondary"
+                                }`}
+                              >
+                                {sub.targetClass}
+                              </div>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    });
+                  })()}
+                </div>
+              </div>
+            </div>
+            <div className="border-base-300 bg-base-200/60 flex shrink-0 items-center justify-end gap-2 border-t px-4 py-2.5">
+              <button
+                type="button"
+                onClick={() => setAccessStudent(null)}
+                className="btn btn-xs sm:btn-sm btn-ghost rounded-full font-black"
+              >
+                বাতিল
+              </button>
+              <button
+                type="button"
+                disabled={savingAccess}
+                onClick={handleSaveSubjectAccess}
+                style={{
+                  background:
+                    "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="btn btn-xs sm:btn-sm rounded-full border-2 border-amber-400/85 px-5 font-black text-white shadow-md"
+              >
+                {savingAccess ? "সেভ হচ্ছে..." : "💾 কোর্স ও অ্যাক্সেস সেভ করুন"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL ?: ?????????? ???????? ???? */}
+      {editingStudent && (
+        <div className="fixed inset-0 z-[10050] flex items-center justify-center bg-[#090d3a]/65 p-3 text-left backdrop-blur-xs">
+          <form
+            onSubmit={handleUpdateStudent}
+            className="card bg-base-100 w-full max-w-md overflow-hidden rounded-3xl border-2 border-amber-400/80 shadow-2xl"
+          >
+            <div
+              style={{
+                background:
+                  "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+              }}
+              className="flex items-center justify-between border-b-2 border-amber-400/80 px-4 py-3 text-white"
+            >
+              <h3 className="text-sm font-black sm:text-base">
+                ✎ শিক্ষার্থীর প্রোফাইল এডিট
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingStudent(null)}
+                className="btn btn-xs btn-circle border-white/25 bg-white/15 font-black text-white"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-2.5 p-4">
               <div>
-                <label className="mb-1 block text-xs font-black">
-                  পূর্ণ নাম <span className="">*</span>
+                <label className="text-primary mb-1 block text-xs font-black">
+                  পূর্ণ নাম *
                 </label>
                 <input
                   type="text"
                   value={editStName}
                   onChange={(e) => setEditStName(e.target.value)}
                   required
-                  className="w-full rounded-none border-2 p-2.5 text-sm font-bold focus:outline-none"
+                  className="input input-bordered input-sm border-primary/25 text-primary w-full rounded-xl font-bold"
                 />
               </div>
 
-              <div className="grid grid-cols-1 grid-cols-2 gap-1.5 bg-transparent">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block text-xs font-black">
+                  <label className="text-primary mb-1 block text-xs font-black">
                     শ্রেণি / বিভাগ
                   </label>
                   <select
                     value={editStClass}
                     onChange={(e) => setEditStClass(e.target.value)}
-                    className="w-full rounded-none border-2 p-2.5 text-sm text-xs font-black focus:outline-none"
+                    className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-black"
                   >
-                    <option value="">শ্রেণি বা জব সেক্টর নির্বাচন করুন</option>
+                    <option value="">নির্বাচন করুন</option>
                     {CLASS_OPTIONS.map((cls) => (
                       <option key={cls} value={cls}>
                         {cls}
@@ -995,370 +1749,66 @@ export default function AdminStudentsTab({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-black">
+                  <label className="text-primary mb-1 block text-xs font-black">
                     রোল নম্বর
                   </label>
                   <input
                     type="text"
                     value={editStRoll}
                     onChange={(e) => setEditStRoll(e.target.value)}
-                    placeholder="যেমন: ১০৫"
-                    className="w-full rounded-none border-2 p-2.5 text-sm font-bold focus:outline-none"
+                    className="input input-bordered input-sm border-primary/25 text-primary w-full rounded-xl font-bold"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-black">
                   শিক্ষা প্রতিষ্ঠান
                 </label>
                 <input
                   type="text"
                   value={editStInstitution}
                   onChange={(e) => setEditStInstitution(e.target.value)}
-                  placeholder="কলেজ বা স্কুলের নাম"
-                  className="w-full rounded-none border-2 p-2.5 text-sm font-bold focus:outline-none"
+                  className="input input-bordered input-sm border-primary/25 text-primary w-full rounded-xl font-bold"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-black">
                   মোবাইল নম্বর
                 </label>
                 <input
-                  type="tel"
+                  type="text"
                   value={editStPhone}
                   onChange={(e) => setEditStPhone(e.target.value)}
-                  placeholder="017XXXXXXXX"
-                  className="w-full rounded-none border-2 p-2.5 text-sm font-bold focus:outline-none"
+                  className="input input-bordered input-sm border-primary/25 text-primary w-full rounded-xl font-bold"
                 />
               </div>
+            </div>
 
-              <div className="flex justify-end gap-2 bg-transparent pt-3">
-                <button
-                  type="button"
-                  onClick={() => setEditingStudent(null)}
-                  className="rounded-none border px-2 py-2 text-sm text-xs font-black transition"
-                >
-                  বাতিল
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  className="btn btn-sm btn-primary rounded-xl border-0 px-2.5 py-2 font-black text-white shadow-sm shadow-xs transition transition-all duration-200"
-                >
-                  {isSaving ? "সেভ হচ্ছে..." : "💾 আপডেট সেভ করুন"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL: বিষয় অ্যাক্সেস নিয়ন্ত্রণ */}
-      {accessStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-transparent p-3 text-left backdrop-blur-xs">
-          <div className="bg-base-100 border-primary/15 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border-2 shadow-2xl shadow-sm">
-            <div className="flex items-center justify-between bg-transparent px-2.5 py-2">
-              <div>
-                <h3 className="text-base font-black">
-                  🔐 বিষয় অ্যাক্সেস নিয়ন্ত্রণ — {accessStudent.name || "শিক্ষার্থী"}
-                </h3>
-                <p className="mt-0.5 text-xs">
-                  শ্রেণি/ট্র্যাক: {accessStudent.studentClass || "নির্ধারিত নয়"}
-                </p>
-              </div>
+            <div className="border-base-300 bg-base-200/60 flex items-center justify-end gap-2 border-t px-4 py-2.5">
               <button
                 type="button"
-                onClick={() => setAccessStudent(null)}
-                className="px-2 text-sm font-black"
+                onClick={() => setEditingStudent(null)}
+                className="btn btn-xs sm:btn-sm btn-ghost rounded-full font-black"
               >
-                ✕
+                বাতিল
+              </button>
+              <button
+                type="submit"
+                disabled={isSaving}
+                style={{
+                  background:
+                    "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="btn btn-xs sm:btn-sm rounded-full border-2 border-amber-400/85 px-5 font-black text-white"
+              >
+                {isSaving ? "সেভ হচ্ছে..." : "💾 আপডেট সেভ করুন"}
               </button>
             </div>
-
-            <div className="space-y-1.5 bg-transparent p-2">
-              {/* MULTI_TRACK_MODAL_PANEL */}
-              <div className="mb-3 space-y-2 rounded-xl border p-3">
-                <div className="text-xs font-black">
-                  ✨ একসাথে একাধিক Class, Admission ও Job সেকশন পারমিশন দিন:
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="mr-1 text-[11px] font-bold">Class:</span>
-                  {[
-                    "প্রথম শ্রেণি",
-                    "দ্বিতীয় শ্রেণি",
-                    "তৃতীয় শ্রেণি",
-                    "চতুর্থ শ্রেণি",
-                    "পঞ্চম শ্রেণি",
-                    "ষষ্ঠ শ্রেণি",
-                    "সপ্তম শ্রেণি",
-                    "অষ্টম শ্রেণি",
-                    "নবম-দশম (বিজ্ঞান)",
-                    "নবম-দশম (মানবিক)",
-                    "নবম-দশম (ব্যবসায় শিক্ষা)",
-                    "নবম-দশম (সকল বিভাগ)",
-                    "একাদশ-দ্বাদশ (বিজ্ঞান)",
-                    "একাদশ-দ্বাদশ (মানবিক)",
-                    "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)",
-                    "একাদশ-দ্বাদশ (সকল বিভাগ)",
-                  ].map((cid) => (
-                    <label
-                      key={cid}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-bold"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={modalClasses.includes(cid)}
-                        onChange={() =>
-                          setModalClasses((prev) =>
-                            prev.includes(cid)
-                              ? prev.filter((x) => x !== cid)
-                              : [...prev, cid],
-                          )
-                        }
-                      />
-                      <span>{cid}</span>
-                    </label>
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="mr-1 text-[11px] font-bold">Admission:</span>
-                  {[
-                    { id: "university", l: "University" },
-                    { id: "engineering", l: "Engineering" },
-                    { id: "medical", l: "Medical" },
-                  ].map((a) => (
-                    <label
-                      key={a.id}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-bold"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={modalAdmissions.includes(a.id)}
-                        onChange={() =>
-                          setModalAdmissions((prev) =>
-                            prev.includes(a.id)
-                              ? prev.filter((x) => x !== a.id)
-                              : [...prev, a.id],
-                          )
-                        }
-                      />
-                      <span>{a.l}</span>
-                    </label>
-                  ))}
-                  <span className="mr-1 ml-2 text-[11px] font-bold">Job:</span>
-                  {[
-                    { id: "bcs", l: "BCS" },
-                    { id: "bank", l: "Bank" },
-                    { id: "ntrca", l: "NTRCA" },
-                    { id: "primary", l: "Primary" },
-                    { id: "other-job", l: "Other" },
-                  ].map((j) => (
-                    <label
-                      key={j.id}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-bold"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={modalJobs.includes(j.id)}
-                        onChange={() =>
-                          setModalJobs((prev) =>
-                            prev.includes(j.id)
-                              ? prev.filter((x) => x !== j.id)
-                              : [...prev, j.id],
-                          )
-                        }
-                      />
-                      <span>{j.l}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-              <p className="text-xs font-bold">
-                নিচের যে যে বিষয়ে টিক দেবেন, এই শিক্ষার্থী শুধুমাত্র সেই বিষয়গুলোই
-                দেখতে ও পরীক্ষা দিতে পারবে।
-              </p>
-
-              <div className="mt-1.5 grid grid-cols-1 gap-1.5 bg-transparent pt-3 text-left md:grid-cols-12">
-                {/* বাম পাশে: Class / Job Section Sidebar */}
-                <div className="space-y-1.5 rounded-xl border bg-transparent p-2.5 md:col-span-4">
-                  <div className="bg-transparent pb-1.5 text-[11px] font-black">
-                    📂 শ্রেণি / জব সেকশন
-                  </div>
-                  <div className="flex max-h-64 flex-col gap-1 overflow-y-auto bg-transparent pr-1">
-                    {(() => {
-                      const { uniqueCats, effectiveFilter } =
-                        getFilteredAccessSubjects(subjects, accessStudent);
-                      return (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => setAccessClassFilter("all")}
-                            className={
-                              "w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[11px] font-black transition " +
-                              (effectiveFilter === "all"
-                                ? " border shadow-2xs"
-                                : " ")
-                            }
-                          >
-                            🌐 সব শ্রেণি ও জব ({subjects.length})
-                          </button>
-                          {uniqueCats.map((catName) => {
-                            const isAct =
-                              effectiveFilter.toLowerCase() ===
-                              catName.toLowerCase();
-                            return (
-                              <button
-                                key={catName}
-                                type="button"
-                                onClick={() => setAccessClassFilter(catName)}
-                                className={
-                                  "w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[11px] font-black transition " +
-                                  (isAct ? " shadow-2xs" : " ")
-                                }
-                              >
-                                {isAct ? "▶ " : "• "}
-                                {catName}
-                              </button>
-                            );
-                          })}
-                        </>
-                      );
-                    })()}
-                  </div>
-                </div>
-
-                {/* ডান পাশে: সার্চ ও নির্বাচিত সেকশনের বিষয়সমূহ */}
-                <div className="flex flex-col space-y-2 bg-transparent md:col-span-8">
-                  <div className="flex flex-wrap items-center justify-between gap-2 bg-transparent">
-                    <span className="text-[11px] font-black">
-                      📚 নির্বাচিত সেকশনের বিষয়সমূহ (
-                      {
-                        getFilteredAccessSubjects(subjects, accessStudent)
-                          .filtered.length
-                      }
-                      টি):
-                    </span>
-                    <input
-                      type="text"
-                      value={accessSubSearch}
-                      onChange={(e) => setAccessSubSearch(e.target.value)}
-                      placeholder="🔍 বিষয় খুঁজুন..."
-                      className="w-48 w-full rounded-lg border px-2.5 py-1 text-[11px] font-bold focus:outline-none"
-                    />
-                  </div>
-                  <div
-                    style={{
-                      backgroundColor: "#f8fafc",
-                      border: "1.5px solid rgba(0, 0, 128, 0.16)",
-                    }}
-                    className="grid max-h-64 grid-cols-1 grid-cols-2 gap-2 overflow-y-auto rounded-xl p-3"
-                  >
-                    {getFilteredAccessSubjects(
-                      subjects,
-                      accessStudent,
-                    ).filtered.map((sub) => {
-                      const isChecked = tempAllowedSubjects.includes(sub.id);
-
-                      return (
-                        <button
-                          key={sub.id}
-                          type="button"
-                          onClick={() =>
-                            setTempAllowedSubjects((prev) =>
-                              prev.includes(sub.id)
-                                ? prev.filter((id) => id !== sub.id)
-                                : [...prev, sub.id],
-                            )
-                          }
-                          style={{
-                            background: isChecked
-                              ? "linear-gradient(135deg, #000080 0%, #4338ca 100%)"
-                              : "#ffffff",
-                            color: isChecked ? "#ffffff" : "#000080",
-                            WebkitTextFillColor: isChecked
-                              ? "#ffffff"
-                              : "#000080",
-                            border: isChecked
-                              ? "1.5px solid #facc15"
-                              : "1.5px solid rgba(0, 0, 128, 0.2)",
-                            boxShadow: "0 2px 8px px rgba(0, 0, 128, 0.12)",
-                          }}
-                          className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-black transition"
-                        >
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span
-                              style={{
-                                backgroundColor: isChecked
-                                  ? "#10b981"
-                                  : "#ffffff",
-                                border: isChecked
-                                  ? "1.5px solid #ffffff"
-                                  : "1.5px solid #000080",
-                                color: "#ffffff",
-                                WebkitTextFillColor: "#ffffff",
-                              }}
-                              className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-[10px] font-black"
-                            >
-                              {isChecked ? "✓" : ""}
-                            </span>
-                            <span
-                              style={{
-                                color: isChecked ? "#ffffff" : "#000080",
-                                WebkitTextFillColor: isChecked
-                                  ? "#ffffff"
-                                  : "#000080",
-                              }}
-                              className="truncate font-extrabold"
-                            >
-                              {sub.title || sub.name}
-                            </span>
-                          </div>
-                          {sub.targetClass && (
-                            <span
-                              style={{
-                                backgroundColor: isChecked
-                                  ? "rgba(255,255,255,0.2)"
-                                  : "#eef2ff",
-                                color: isChecked ? "#fde047" : "#4338ca",
-                                WebkitTextFillColor: isChecked
-                                  ? "#fde047"
-                                  : "#4338ca",
-                              }}
-                              className="shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-bold"
-                            >
-                              {sub.targetClass}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 bg-transparent pt-2">
-                <button
-                  type="button"
-                  onClick={() => setAccessStudent(null)}
-                  className="rounded-xl px-2 py-2 text-xs font-bold"
-                >
-                  বাতিল
-                </button>
-                <button
-                  type="button"
-                  disabled={savingAccess}
-                  onClick={handleSaveSubjectAccess}
-                  className="btn btn-xs btn-outline btn-primary rounded-lg rounded-xl border px-2.5 py-2 text-xs font-black font-extrabold shadow-xs transition transition-all duration-200"
-                >
-                  {savingAccess ? "সেভ হচ্ছে..." : "💾 অ্যাক্সেস সেভ করুন"}
-                </button>
-              </div>
-            </div>
-          </div>
+          </form>
         </div>
       )}
-    </>
+    </div>
   );
 }

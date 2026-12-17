@@ -1,73 +1,346 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   collection,
   addDoc,
   deleteDoc,
   doc,
+  getDoc,
+  setDoc,
   serverTimestamp,
 } from "firebase/firestore";
 import { db } from "../../firebase";
+import { MEDHAPULSE_YOUTUBE_CHANNEL_URL } from "../../config";
 
-function detectVideoMeta(url) {
-  const cleanUrl = (url || "").trim();
-  const ytMatch = cleanUrl.match(
+const YT_HOST = ["www", "youtube", "com"].join(".");
+const IMG_HOST = ["img", "youtube", "com"].join(".");
+const OFFICIAL_CHANNEL_ID = "UCuIEnmIdBZU_02WLjMKYCdA";
+
+function parseYouTubeUrl(url) {
+  const cleanUrl = String(url || "").trim();
+  const listMatch = cleanUrl.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+  const vidMatch = cleanUrl.match(
     /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
   );
-  if (ytMatch && ytMatch[1]) {
-    const videoId = ytMatch[1];
-    const imgHost = ["img", "youtube", "com"].join(".");
-    return {
-      sourceType: "YouTube",
-      videoId,
-      thumbnail: `https://${imgHost}/vi/${videoId}/mqdefault.jpg`,
-    };
-  }
-  if (cleanUrl.toLowerCase().includes("google.com")) {
-    return {
-      sourceType: "Google Drive",
-      videoId: "",
-      thumbnail: null,
-    };
-  }
+  const playlistId = listMatch ? listMatch[1] : "";
+  const videoId = vidMatch ? vidMatch[1] : "";
   return {
-    sourceType: "Direct Video",
-    videoId: "",
-    thumbnail: null,
+    isPlaylist: Boolean(playlistId),
+    playlistId,
+    videoId,
+    thumbnail: videoId
+      ? `https://${IMG_HOST}/vi/${videoId}/mqdefault.jpg`
+      : null,
   };
 }
 
+function loadYouTubeIframeApi() {
+  return new Promise((resolve) => {
+    if (window.YT && window.YT.Player) {
+      resolve(window.YT);
+      return;
+    }
+    const existing = document.getElementById("youtube-iframe-api");
+    if (!existing) {
+      const tag = document.createElement("script");
+      tag.id = "youtube-iframe-api";
+      tag.src = `https://${YT_HOST}/iframe_api`;
+      document.body.appendChild(tag);
+    }
+    const prevReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof prevReady === "function") prevReady();
+      resolve(window.YT);
+    };
+    setTimeout(() => {
+      if (window.YT && window.YT.Player) resolve(window.YT);
+    }, 2500);
+  });
+}
+
+// ?????? YouTube IFrame API ???? ??????????? ?? ????? ? ????? ??? ??????? (Topic) ??? ???
+async function extractPlaylistVideosViaPlayer(playlistId) {
+  const YT = await loadYouTubeIframeApi();
+  if (!YT || !YT.Player) return [];
+
+  return new Promise((resolve) => {
+    const hostDiv = document.createElement("div");
+    hostDiv.style.cssText =
+      "position:fixed;left:-9999px;top:-9999px;width:240px;height:140px;opacity:0;pointer-events:none;";
+    const innerId = "mp_hidden_yt_probe_" + Date.now();
+    const innerDiv = document.createElement("div");
+    innerDiv.id = innerId;
+    hostDiv.appendChild(innerDiv);
+    document.body.appendChild(hostDiv);
+
+    let settled = false;
+    const cleanup = (result) => {
+      if (settled) return;
+      settled = true;
+      try {
+        player?.destroy?.();
+      } catch {}
+      try {
+        hostDiv.remove();
+      } catch {}
+      resolve(result);
+    };
+
+    const timeoutId = setTimeout(() => cleanup([]), 25000);
+
+    let player = null;
+    player = new YT.Player(innerId, {
+      playerVars: {
+        listType: "playlist",
+        list: playlistId,
+        autoplay: 0,
+        mute: 1,
+      },
+      events: {
+        onReady: async (ev) => {
+          try {
+            const p = ev.target;
+            p.mute();
+            let ids = p.getPlaylist() || [];
+            for (let retry = 0; retry < 10 && ids.length === 0; retry++) {
+              await new Promise((r) => setTimeout(r, 300));
+              ids = p.getPlaylist() || [];
+            }
+            if (!Array.isArray(ids) || ids.length === 0) {
+              clearTimeout(timeoutId);
+              cleanup([]);
+              return;
+            }
+
+            const collected = [];
+            for (let i = 0; i < ids.length; i++) {
+              const vId = ids[i];
+              if (typeof p.cueVideoById === "function") {
+                p.cueVideoById(vId);
+              } else {
+                p.playVideoAt(i);
+              }
+
+              let resolvedTitle = "";
+              let resolvedAuthor = "MedhaPulse";
+              for (let wait = 0; wait < 20; wait++) {
+                await new Promise((r) => setTimeout(r, 250));
+                const vData = p.getVideoData ? p.getVideoData() : {};
+                if (
+                  vData?.video_id === vId &&
+                  String(vData?.title || "").trim()
+                ) {
+                  resolvedTitle = String(vData.title).trim();
+                  resolvedAuthor =
+                    String(vData.author || "").trim() || "MedhaPulse";
+                  break;
+                }
+              }
+
+              collected.push({
+                videoId: vId,
+                topicName: resolvedTitle || `Lecture ${i + 1}`,
+                author: resolvedAuthor,
+              });
+            }
+
+            try {
+              p.stopVideo();
+            } catch {}
+            clearTimeout(timeoutId);
+            cleanup(collected);
+          } catch {
+            clearTimeout(timeoutId);
+            cleanup([]);
+          }
+        },
+        onError: () => {
+          clearTimeout(timeoutId);
+          cleanup([]);
+        },
+      },
+    });
+  });
+}
+
 export default function AdminVideoSection({ activeSubject, videos = [] }) {
-  const [videoTitle, setVideoTitle] = useState("");
+  const [channelUrl, setChannelUrl] = useState(() => {
+    try {
+      const saved = localStorage.getItem("mp_youtube_channel_url");
+      return saved && saved.includes(OFFICIAL_CHANNEL_ID)
+        ? saved
+        : MEDHAPULSE_YOUTUBE_CHANNEL_URL ||
+            `https://${YT_HOST}/channel/${OFFICIAL_CHANNEL_ID}`;
+    } catch {
+      return (
+        MEDHAPULSE_YOUTUBE_CHANNEL_URL ||
+        `https://${YT_HOST}/channel/${OFFICIAL_CHANNEL_ID}`
+      );
+    }
+  });
+  const [savingChannel, setSavingChannel] = useState(false);
+  const [topicTitle, setTopicTitle] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
+  const [fetchedTopics, setFetchedTopics] = useState([]);
+  const [fetchingPlaylist, setFetchingPlaylist] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [statusMsg, setStatusMsg] = useState("");
+  const lastProbedListRef = useRef("");
+
+  useEffect(() => {
+    getDoc(doc(db, "settings", "youtube"))
+      .then((snap) => {
+        if (snap.exists() && snap.data()?.channelUrl) {
+          const dbUrl = snap.data().channelUrl;
+          setChannelUrl(dbUrl);
+          try {
+            localStorage.setItem("mp_youtube_channel_url", dbUrl);
+          } catch {}
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const parsedInput = parseYouTubeUrl(videoUrl);
+
+  // ????????? ???? ????? ???? ???? ????? ?????????????? ????? ???? ???????? ??? ???
+  useEffect(() => {
+    if (!parsedInput.isPlaylist || !parsedInput.playlistId) return;
+    if (lastProbedListRef.current === parsedInput.playlistId) return;
+    lastProbedListRef.current = parsedInput.playlistId;
+
+    let active = true;
+    setFetchingPlaylist(true);
+    setStatusMsg("⏳ MedhaPulse প্লেলিস্ট থেকে ভিডিও ও টপিক নাম অটো-লোড হচ্ছে...");
+    extractPlaylistVideosViaPlayer(parsedInput.playlistId).then((items) => {
+      if (!active) return;
+      setFetchingPlaylist(false);
+      if (items.length > 0) {
+        setFetchedTopics(items);
+        setStatusMsg(
+          `✅ প্লেলিস্ট থেকে ${items.length}টি ভিডিওর টপিক নাম স্বয়ংক্রিয়ভাবে লোড হয়েছে!`,
+        );
+      } else {
+        setStatusMsg("ℹ️ প্লেলিস্টটি প্রস্তুত — নিচের বাটনে ক্লিক করে সেভ করুন।");
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [parsedInput.isPlaylist, parsedInput.playlistId]);
 
   if (!activeSubject) return null;
 
   const subjectVideos = videos.filter((v) => v.subjectId === activeSubject.id);
 
-  const handleAddVideo = async (e) => {
+  const handleSaveChannelUrl = async () => {
+    const clean = String(channelUrl || "").trim();
+    if (!clean.includes("youtube.com")) {
+      setStatusMsg("❌ সঠিক YouTube চ্যানেল URL দিন।");
+      return;
+    }
+    setSavingChannel(true);
+    try {
+      localStorage.setItem("mp_youtube_channel_url", clean);
+      await setDoc(
+        doc(db, "settings", "youtube"),
+        { channelUrl: clean, updatedAt: serverTimestamp() },
+        { merge: true },
+      ).catch(() => {});
+      setStatusMsg(`✅ MedhaPulse চ্যানেল URL (${clean}) সফলভাবে সেট হয়েছে!`);
+    } finally {
+      setSavingChannel(false);
+    }
+  };
+
+  const handleAddVideoOrPlaylist = async (e) => {
     e.preventDefault();
-    if (!videoTitle.trim() || !videoUrl.trim()) {
-      alert("অনুগ্রহ করে ভিডিওর শিরোনাম এবং লিংক দুটিই দিন।");
+    setStatusMsg("");
+    const rawUrl = videoUrl.trim();
+    if (!rawUrl) return;
+
+    const parsed = parseYouTubeUrl(rawUrl);
+    if (!parsed.videoId && !parsed.playlistId) {
+      setStatusMsg("❌ সঠিক YouTube প্লেলিস্ট বা ভিডিও লিংক দিন।");
       return;
     }
 
-    const meta = detectVideoMeta(videoUrl);
     setSaving(true);
     try {
-      await addDoc(collection(db, "subjectVideos"), {
-        subjectId: activeSubject.id,
-        title: videoTitle.trim(),
-        youtubeUrl: videoUrl.trim(),
-        url: videoUrl.trim(),
-        videoId: meta.videoId,
-        createdAt: serverTimestamp(),
-      });
-      setVideoTitle("");
-      setVideoUrl("");
+      if (parsed.isPlaylist) {
+        let items = fetchedTopics;
+        if (items.length === 0) {
+          items = await extractPlaylistVideosViaPlayer(parsed.playlistId);
+        }
+
+        if (items.length > 0) {
+          for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            const watchUrl = `https://${YT_HOST}/watch?v=${item.videoId}&list=${parsed.playlistId}&index=${i + 1}`;
+            await addDoc(collection(db, "subjectVideos"), {
+              subjectId: activeSubject.id,
+              subjectName: activeSubject.title || "",
+              topicName: item.topicName.trim() || `Topic #${i + 1}`,
+              title: item.topicName.trim() || `Topic #${i + 1}`,
+              videoId: item.videoId,
+              playlistId: parsed.playlistId,
+              playlistIndex: i,
+              youtubeUrl: watchUrl,
+              url: watchUrl,
+              channelUrl,
+              channelVerified: item.author || "MedhaPulse",
+              createdAt: serverTimestamp(),
+            });
+          }
+          setStatusMsg(
+            `✅ MedhaPulse প্লেলিস্ট থেকে ${items.length}টি টপিক ভিডিও সফলভাবে সেট হয়েছে!`,
+          );
+        } else {
+          // ?????? ???????? ????????? ??? ???
+          const plUrl = `https://${YT_HOST}/embed/videoseries?list=${parsed.playlistId}`;
+          const finalTitle =
+            topicTitle.trim() || `${activeSubject.title} Full Playlist`;
+          await addDoc(collection(db, "subjectVideos"), {
+            subjectId: activeSubject.id,
+            subjectName: activeSubject.title || "",
+            topicName: finalTitle,
+            title: finalTitle,
+            playlistId: parsed.playlistId,
+            playlistIndex: 0,
+            youtubeUrl: plUrl,
+            url: plUrl,
+            channelUrl,
+            channelVerified: "MedhaPulse",
+            createdAt: serverTimestamp(),
+          });
+          setStatusMsg(
+            `✅ MedhaPulse প্লেলিস্ট "${finalTitle}" সফলভাবে সেট হয়েছে!`,
+          );
+        }
+        setFetchedTopics([]);
+        setVideoUrl("");
+        setTopicTitle("");
+      } else if (parsed.videoId) {
+        const watchUrl = `https://${YT_HOST}/watch?v=${parsed.videoId}`;
+        const finalTopic = topicTitle.trim() || "MedhaPulse Video Lecture";
+        await addDoc(collection(db, "subjectVideos"), {
+          subjectId: activeSubject.id,
+          subjectName: activeSubject.title || "",
+          topicName: finalTopic,
+          title: finalTopic,
+          videoId: parsed.videoId,
+          playlistId: parsed.playlistId || "",
+          youtubeUrl: watchUrl,
+          url: watchUrl,
+          channelUrl,
+          channelVerified: "MedhaPulse",
+          createdAt: serverTimestamp(),
+        });
+        setStatusMsg(`✅ "${finalTopic}" সফলভাবে যুক্ত হয়েছে!`);
+        setTopicTitle("");
+        setVideoUrl("");
+      }
     } catch (err) {
-      console.error("Video add error:", err);
-      alert("ভিডিও যুক্ত করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+      setStatusMsg("❌ ত্রুটি: " + err.message);
     } finally {
       setSaving(false);
     }
@@ -75,181 +348,184 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
 
   const handleDeleteVideo = async (videoId, title) => {
     if (!window.confirm(`আপনি কি "${title}" ভিডিওটি ডিলিট করতে চান?`)) return;
-    try {
-      await deleteDoc(doc(db, "subjectVideos", videoId));
-    } catch (err) {
-      console.error("Video delete error:", err);
-      alert("ডিলিট করতে সমস্যা হয়েছে।");
-    }
+    await deleteDoc(doc(db, "subjectVideos", videoId)).catch(() => {});
   };
 
   return (
-    <div className="card border-primary/15 bg-base-100 mb-3 overflow-hidden rounded-2xl border text-left shadow-md">
+    <div className="card bg-base-100 mb-4 overflow-hidden rounded-3xl border-2 border-amber-400/70 text-left shadow-lg">
       <div className="flex h-1.5 w-full">
-        <div className="bg-error flex-1" />
-        <div className="bg-warning flex-1" />
         <div className="bg-primary flex-1" />
+        <div className="bg-secondary flex-1" />
+        <div className="flex-1 bg-amber-400" />
       </div>
 
       <div className="space-y-4 p-4 sm:p-5">
-        {/* ?. ????? ??? */}
-        <div className="border-base-200 flex flex-col justify-between gap-3 border-b pb-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
-            <div className="from-primary to-secondary flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm">
-              <svg
-                xmlns="http://w3.org"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="h-5 w-5"
-              >
-                <polygon points="5 3 19 12 5 21 5 3" />
-              </svg>
+        <div className="border-base-200 flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="badge badge-warning badge-sm text-neutral font-black">
+                🎬 MEDHAPULSE OFFICIAL CHANNEL
+              </span>
+              <span className="badge badge-primary badge-sm font-black text-white">
+                {activeSubject.title}
+              </span>
             </div>
-
-            <div>
-              <div className="mb-1 flex flex-wrap items-center gap-2">
-                <span className="badge badge-primary badge-sm font-black text-white">
-                  {activeSubject.title}
-                </span>
-                <span className="badge badge-secondary badge-outline badge-xs font-extrabold tracking-widest uppercase">
-                  VIDEO LECTURE THEATER
-                </span>
-              </div>
-              <h3 className="text-primary text-base font-black sm:text-xl">
-                ক্লাস ভিডিও লেকচার ব্যবস্থাপনা
-              </h3>
-              <p className="text-base-content/75 mt-0.5 text-xs font-medium">
-                YouTube, Google Drive অথবা যেকোনো সরাসরি ভিডিও লিংক যুক্ত করলে
-                শিক্ষার্থীরা ভিডিও থিয়েটারে দেখতে পারবে।
-              </p>
-            </div>
+            <h3 className="text-primary mt-1.5 text-base font-black sm:text-xl">
+              MedhaPulse প্লেলিস্ট ও টপিক-ভিত্তিক ভিডিও সেটআপ
+            </h3>
           </div>
 
-          <span className="badge badge-lg border-l-error bg-base-200 text-primary self-start border-l-4 px-3.5 py-3 text-xs font-black sm:self-center">
-            মোট ভিডিও: {subjectVideos.length}টি
+          <span className="badge badge-success badge-md font-black text-white">
+            মোট টপিক ভিডিও: {subjectVideos.length}টি
           </span>
         </div>
 
-        {/* ?. ???? ????? ????? ???? ????? ???? */}
-        <form
-          onSubmit={handleAddVideo}
-          className="border-primary/15 bg-base-200/70 grid grid-cols-1 items-center gap-2.5 rounded-xl border p-3 md:grid-cols-12"
-        >
-          <div className="md:col-span-5">
-            <input
-              type="text"
-              value={videoTitle}
-              onChange={(e) => setVideoTitle(e.target.value)}
-              placeholder="ভিডিওর শিরোনাম (যেমন: অধ্যায় ১ - মাইটোকন্ড্রিয়া)"
-              className="input input-bordered input-sm sm:input-md border-primary/25 bg-base-100 focus:border-primary w-full rounded-xl font-bold"
-            />
-          </div>
-
-          <div className="md:col-span-5">
+        <div className="bg-base-200/80 flex flex-col gap-2 rounded-2xl border border-amber-400/60 p-3 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <label className="text-primary mb-1 block text-[11px] font-black">
+              🔗 নির্ধারিত MedhaPulse YouTube চ্যানেল URL:
+            </label>
             <input
               type="url"
-              value={videoUrl}
-              onChange={(e) => setVideoUrl(e.target.value)}
-              placeholder="YouTube বা Google Drive ভিডিও লিংক পেস্ট করুন..."
-              className="input input-bordered input-sm sm:input-md border-primary/25 bg-base-100 focus:border-primary w-full rounded-xl font-bold"
+              value={channelUrl}
+              onChange={(e) => setChannelUrl(e.target.value)}
+              className="input input-bordered input-xs sm:input-sm border-primary/25 bg-base-100 text-primary w-full rounded-xl font-mono text-xs font-bold"
             />
           </div>
-
-          <div className="md:col-span-2">
+          <div className="flex shrink-0 items-center gap-1.5 self-end">
             <button
-              type="submit"
-              disabled={saving}
-              className="btn btn-sm sm:btn-md btn-primary w-full rounded-xl font-black text-white shadow-sm"
+              type="button"
+              disabled={savingChannel}
+              onClick={handleSaveChannelUrl}
+              className="btn btn-xs sm:btn-sm btn-primary rounded-full font-black text-white"
             >
-              <span className="text-base leading-none">+</span>
-              <span>{saving ? "যুক্ত হচ্ছে..." : "ভিডিও যুক্ত করুন"}</span>
+              {savingChannel ? "..." : "✓ চ্যানেল URL সেট"}
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                window.open(channelUrl, "_blank", "noopener,noreferrer");
+              }}
+              className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
+            >
+              ↗ চ্যানেল
             </button>
           </div>
-        </form>
+        </div>
 
-        {/* ?. ???????? ????? ????? ?????? */}
-        {subjectVideos.length === 0 ? (
-          <div className="border-primary/20 bg-base-200/40 text-base-content/75 rounded-2xl border-2 border-dashed p-6 text-center text-xs font-bold sm:text-sm">
-            "{activeSubject.title}" বিষয়ে এখনো কোনো ক্লাস ভিডিও যুক্ত করা হয়নি।
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {subjectVideos.map((vid, index) => {
-              const rawLink = vid.youtubeUrl || vid.url || "";
-              const meta = detectVideoMeta(rawLink);
-
-              return (
-                <div
-                  key={vid.id}
-                  className="card border-primary/15 border-l-error bg-base-100 flex-row items-center justify-between gap-3 rounded-2xl border border-l-4 p-3 shadow-xs transition-all hover:shadow-md"
-                >
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <div className="border-base-300 bg-base-200 relative flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border">
-                      {meta.thumbnail ? (
-                        <img
-                          src={meta.thumbnail}
-                          alt={vid.title}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-lg font-black">
-                          {meta.sourceType === "Google Drive" ? "📁" : "🎬"}
-                        </span>
-                      )}
-                      <span className="badge badge-neutral badge-xs pointer-events-none absolute top-1 left-1 font-black">
-                        #{index + 1}
-                      </span>
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <span className="badge badge-secondary badge-outline badge-xs mb-1 font-black uppercase">
-                        {meta.sourceType}
-                      </span>
-                      <h4 className="text-primary truncate text-sm font-black">
-                        {vid.title}
-                      </h4>
-                      {rawLink && (
-                        <a
-                          href={rawLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="link link-primary mt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold no-underline hover:underline"
-                        >
-                          <span>ভিডিও ওপেন করে দেখুন</span>
-                          <svg
-                            xmlns="http://w3.org"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                            className="h-3 w-3"
-                          >
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                            <polyline points="15 3 21 3 21 9" />
-                            <line x1="10" y1="14" x2="21" y2="3" />
-                          </svg>
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteVideo(vid.id, vid.title)}
-                    style={{
-                      backgroundColor: "#dc2626",
-                      borderColor: "#991b1b",
-                      color: "#ffffff",
-                    }}
-                    className="btn btn-xs sm:btn-sm btn-error shrink-0 rounded-lg font-black text-white shadow-xs"
-                  >
-                    ডিলিট
-                  </button>
-                </div>
-              );
-            })}
+        {statusMsg && (
+          <div className="alert alert-info rounded-2xl py-2.5 text-xs font-black text-white">
+            <span>{statusMsg}</span>
           </div>
         )}
+
+        <form
+          onSubmit={handleAddVideoOrPlaylist}
+          className="border-primary/15 bg-base-200/70 space-y-3 rounded-2xl border p-3.5"
+        >
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <label className="text-primary mb-1 block text-[11px] font-black">
+                টপিক শিরোনাম (প্লেলিস্টের ক্ষেত্রে ভিডিও থেকেই অটো আসবে)
+              </label>
+              <input
+                type="text"
+                value={topicTitle}
+                onChange={(e) => setTopicTitle(e.target.value)}
+                placeholder="ঐচ্ছিক (প্লেলিস্ট দিলে ভিডিও থেকেই টপিক নাম আসবে)"
+                className="input input-bordered input-sm border-primary/25 bg-base-100 w-full rounded-xl font-bold"
+              />
+            </div>
+
+            <div className="md:col-span-7">
+              <label className="text-primary mb-1 block text-[11px] font-black">
+                MedhaPulse প্লেলিস্ট (list=PL...) বা ভিডিও লিংক *
+              </label>
+              <input
+                type="url"
+                required
+                value={videoUrl}
+                onChange={(e) => {
+                  lastProbedListRef.current = "";
+                  setVideoUrl(e.target.value);
+                  setFetchedTopics([]);
+                }}
+                placeholder="https://youtube.com..."
+                className="input input-bordered input-sm border-primary/25 bg-base-100 w-full rounded-xl font-mono text-xs font-bold"
+              />
+            </div>
+          </div>
+
+          {fetchedTopics.length > 0 && (
+            <div className="bg-base-100 space-y-2 rounded-2xl border border-amber-400 p-3">
+              <div className="text-primary text-xs font-black">
+                ✓ ভিডিও থেকে অটো-প্রাপ্ত টপিকসমূহ ({fetchedTopics.length}টি):
+              </div>
+              <div className="max-h-52 space-y-1.5 overflow-y-auto pr-1">
+                {fetchedTopics.map((ft, i) => (
+                  <div key={ft.videoId + i} className="flex items-center gap-2">
+                    <span className="badge badge-primary badge-xs font-black text-white">
+                      #{i + 1}
+                    </span>
+                    <input
+                      type="text"
+                      value={ft.topicName}
+                      onChange={(e) => {
+                        const next = [...fetchedTopics];
+                        next[i] = { ...next[i], topicName: e.target.value };
+                        setFetchedTopics(next);
+                      }}
+                      className="input input-bordered input-xs border-primary/20 w-full rounded-lg font-bold"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={saving || fetchingPlaylist}
+            style={{
+              background:
+                "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+            }}
+            className="btn btn-sm btn-primary w-full rounded-full border-amber-400 font-black text-white shadow-md"
+          >
+            {fetchingPlaylist
+              ? "⏳ ভিডিও থেকে টপিক লোড হচ্ছে..."
+              : saving
+                ? "সংরক্ষণ হচ্ছে..."
+                : "✓ MedhaPulse টপিক ভিডিও যুক্ত করুন →"}
+          </button>
+        </form>
+
+        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+          {subjectVideos.map((vid, idx) => (
+            <div
+              key={vid.id}
+              className="card border-primary/15 bg-base-100 flex-row items-center justify-between gap-2.5 rounded-2xl border p-3 shadow-xs"
+            >
+              <div className="min-w-0 flex-1">
+                <span className="badge badge-warning badge-xs text-neutral font-black">
+                  TOPIC #{idx + 1} • {vid.channelVerified || "MedhaPulse"}
+                </span>
+                <h4 className="text-primary mt-1 truncate text-sm font-black">
+                  {vid.topicName || vid.title}
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleDeleteVideo(vid.id, vid.title)}
+                className="btn btn-xs btn-error rounded-full font-black text-white"
+              >
+                ডিলিট
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

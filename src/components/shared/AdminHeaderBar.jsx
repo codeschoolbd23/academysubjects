@@ -5,6 +5,7 @@ import { auth } from "../../firebase";
 import AdminNavbar from "./AdminNavbar";
 
 const TABS = [
+  { id: "subjects", icon: "🗂️", label: "সকল বিষয়", path: "/admin/subjects" },
   { id: "quizzes", icon: "📚", label: "প্রশ্ন ব্যাংক", path: "/admin/quizzes" },
   {
     id: "circulars",
@@ -12,9 +13,12 @@ const TABS = [
     label: "নিয়োগ বিজ্ঞপ্তি",
     path: "/admin/circulars",
   },
-  { id: "students", icon: "👥", label: "শিক্ষার্থী", path: "/admin/students" },
-  { id: "messages", icon: "✉️", label: "মেসেজ ইনবক্স", path: "/admin/messages" },
-  { id: "payments", icon: "💳", label: "পেমেন্ট", path: "/admin/payments" },
+  {
+    id: "students",
+    icon: "👥",
+    label: "শিক্ষার্থী ও অ্যাক্সেস",
+    path: "/admin/students",
+  },
   { id: "pdfs", icon: "📄", label: "PDF লেকচার", path: "/admin/pdfs" },
   { id: "videos", icon: "🎬", label: "ভিডিও লেকচার", path: "/admin/videos" },
   { id: "books", icon: "📖", label: "পাঠ্যবই ও গাইড", path: "/admin/books" },
@@ -52,6 +56,9 @@ export default function AdminHeaderBar({
         }
         CLASS_OPTIONS={normalizedClasses}
         pendingCount={pendingCount}
+        tabs={TABS}
+        counts={counts}
+        onTabSelect={onTabSelect}
         onOpenProfile={() => navigate("/admin/profile")}
         onGoStudentView={() => navigate("/home")}
         onLogout={async () => {
@@ -59,7 +66,7 @@ export default function AdminHeaderBar({
           navigate("/");
         }}
       />
-      <div className="bg-base-200/95 border-base-300 fixed top-[52px] right-0 left-0 z-40 w-full overflow-x-auto border-b px-2 py-1.5 backdrop-blur-md">
+      <div className="bg-base-200/95 border-base-300 fixed top-[52px] right-0 left-0 z-40 hidden w-full overflow-x-auto border-b px-2 py-1.5 backdrop-blur-md lg:block">
         <div className="flex w-full min-w-max items-center justify-between gap-1.5">
           {TABS.map((t) => {
             const isActive =
@@ -92,6 +99,7 @@ export default function AdminHeaderBar({
           })}
         </div>
       </div>
+      <div className="hidden h-[40px] w-full shrink-0 lg:block" />
     </>
   );
 }

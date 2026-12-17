@@ -140,18 +140,26 @@ const ADMISSION_TRACKS = [
 export default function AdmissionPortalPage() {
   const [permittedAdmissionIds, setPermittedAdmissionIds] = useState(null);
   const [rawUserDoc, setRawUserDoc] = useState(null);
+  const [isAdminUser, setIsAdminUser] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
     let unsubUser = null;
     const unsubA = onAuthStateChanged(auth, (u) => {
       if (unsubUser) unsubUser();
-      if (!u) return;
+      if (!u) {
+        setAuthChecked(true);
+        return;
+      }
       if (u.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        setIsAdminUser(true);
         setPermittedAdmissionIds(null);
+        setAuthChecked(true);
         return;
       }
       unsubUser = onSnapshot(doc(db, "users", u.uid), (snap) => {
         setRawUserDoc(snap.exists() ? snap.data() : {});
+        setAuthChecked(true);
       });
     });
     return () => {
@@ -169,11 +177,6 @@ export default function AdmissionPortalPage() {
 
   useEffect(() => {
     if (!rawUserDoc) return;
-    const allowedSubIds = new Set(
-      Array.isArray(rawUserDoc.allowedSubjects)
-        ? rawUserDoc.allowedSubjects
-        : [],
-    );
     const trackSet = new Set(
       Array.isArray(rawUserDoc?.sectionPermissions?.allowedAdmissionTracks)
         ? rawUserDoc.sectionPermissions.allowedAdmissionTracks.map((x) =>
@@ -181,40 +184,33 @@ export default function AdmissionPortalPage() {
           )
         : [],
     );
-    (typeof subjects !== "undefined" && Array.isArray(subjects)
-      ? subjects
-      : []
-    ).forEach((s) => {
-      if (!allowedSubIds.has(s.id)) return;
-      const cls = (
-        Array.isArray(s.targetClasses)
-          ? s.targetClasses.join(" ")
-          : String(s.targetClass || "")
-      ).toLowerCase();
-      if (cls.includes("medical") || cls.includes("মেডিকেল"))
-        trackSet.add("medical");
-      if (
-        cls.includes("engineering") ||
-        cls.includes("buet") ||
-        cls.includes("ইঞ্জিনিয়ারিং")
-      )
-        trackSet.add("engineering");
-      if (
-        cls.includes("university") ||
-        cls.includes("du") ||
-        cls.includes("gst") ||
-        cls.includes("বিশ্ববিদ্যালয়") ||
-        cls.includes("ইউনিট")
-      ) {
-        trackSet.add("du-a");
-        trackSet.add("gst-a");
-        trackSet.add("b-unit");
-        trackSet.add("c-unit");
-        trackSet.add("university");
-      }
-    });
+
+    const ownedTitles = [
+      ...(Array.isArray(rawUserDoc?.enrolledCourses)
+        ? rawUserDoc.enrolledCourses
+        : []),
+      rawUserDoc?.approvedCourseTitle || "",
+      rawUserDoc?.activeCourseTitle || "",
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    if (/medical|মেডিকেল/.test(ownedTitles)) {
+      trackSet.add("medical");
+    }
+    if (/engineering|ইঞ্জিনিয়ারিং|buet|ckruet/.test(ownedTitles)) {
+      trackSet.add("engineering");
+    }
+    if (/university|বিশ্ববিদ্যালয়|gst/.test(ownedTitles)) {
+      trackSet.add("unit_a");
+      trackSet.add("gst_a");
+      trackSet.add("unit_b");
+      trackSet.add("unit_c");
+      trackSet.add("university");
+    }
+
     setPermittedAdmissionIds(Array.from(trackSet));
-  }, [rawUserDoc, subjects]);
+  }, [rawUserDoc]);
 
   const [questions, setQuestions] = useState([]);
 
@@ -280,9 +276,39 @@ export default function AdmissionPortalPage() {
     const joined = rawTargets.join(" ").toLowerCase();
     return (
       joined.includes(currentTrack.matchKey.toLowerCase()) ||
-      (joined.includes("ভর্তি পরীক্ষা") && !joined.includes("—"))
+      joined.includes("ভর্তি") ||
+      joined.includes("admission")
     );
   });
+
+  // ??? ??????? ???? ??????? ???????? ?????? ?????? ?????? (?????? ?????/??????? ????, ?? ???? HSC/??? ????????? ?? ????? ???? ????)
+  const getQuestionsForBreakdownItem = (item) => {
+    const matchByKey = (sub) => {
+      const titleLow = String(sub.title || sub.name || "").toLowerCase();
+      return item.keys.some((k) => titleLow.includes(String(k).toLowerCase()));
+    };
+
+    const specificMatchedSubs = trackSubjects.filter(matchByKey);
+    const specificSubIds = new Set(specificMatchedSubs.map((s) => s.id));
+    const specificQs = questions.filter((q) => specificSubIds.has(q.subjectId));
+
+    if (specificQs.length > 0) return specificQs;
+
+    // ???????: ??? ????????? ?? ?????? ????? ?? ????? (??????????, ?????, ?????????????, ??????, ?????? ?????) ?????? ?????
+    const allMatchedSubs = subjects.filter(matchByKey);
+    const allSubIds = new Set(allMatchedSubs.map((s) => s.id));
+    const directQs = questions.filter((q) => allSubIds.has(q.subjectId));
+
+    if (directQs.length > 0) return directQs;
+
+    // ??? ???????: ???????? subjectName ?? category ?????? ??? ????? ?? ?????
+    return questions.filter((q) => {
+      const qSub = String(
+        q.subjectName || q.subject || q.category || "",
+      ).toLowerCase();
+      return item.keys.some((k) => qSub.includes(String(k).toLowerCase()));
+    });
+  };
 
   const startCombinedAdmissionExam = (
     targetMarks,
@@ -293,23 +319,22 @@ export default function AdmissionPortalPage() {
 
     for (const item of currentTrack.marksBreakdown) {
       const needed = Math.max(1, Math.round(item.marks * ratio));
-      const matchedSub = trackSubjects.find((s) =>
-        item.keys.some((k) => s.title.toLowerCase().includes(k.toLowerCase())),
-      );
-      if (matchedSub) {
-        const subQs = questions
-          .filter((q) => q.subjectId === matchedSub.id)
+      const itemPool = getQuestionsForBreakdownItem(item);
+      if (itemPool.length > 0) {
+        const picked = [...itemPool]
           .sort(() => Math.random() - 0.5)
           .slice(0, needed);
-        combinedPool = [...combinedPool, ...subQs];
+        combinedPool = [...combinedPool, ...picked];
       }
     }
 
     if (combinedPool.length < targetMarks) {
       const usedIds = new Set(combinedPool.map((q) => q.id));
-      const subIds = new Set(trackSubjects.map((s, idx) => s.id));
-      const extraQs = questions
-        .filter((q) => subIds.has(q.subjectId) && !usedIds.has(q.id))
+      const allTrackPool = currentTrack.marksBreakdown.flatMap((it) =>
+        getQuestionsForBreakdownItem(it),
+      );
+      const extraQs = allTrackPool
+        .filter((q) => !usedIds.has(q.id))
         .sort(() => Math.random() - 0.5)
         .slice(0, targetMarks - combinedPool.length);
       combinedPool = [...combinedPool, ...extraQs];
@@ -340,8 +365,12 @@ export default function AdmissionPortalPage() {
     });
   };
 
-  const totalAvailableQs = questions.filter((q) =>
-    trackSubjects.some((s) => s.id === q.subjectId),
+  const totalAvailableQs = Array.from(
+    new Set(
+      currentTrack.marksBreakdown
+        .flatMap((it) => getQuestionsForBreakdownItem(it))
+        .map((q) => q.id),
+    ),
   ).length;
 
   const examSets = [
@@ -367,165 +396,242 @@ export default function AdmissionPortalPage() {
       highlight: false,
     },
   ];
+  if (!isAdminUser && (!authChecked || permittedAdmissionIds === null)) {
+    return (
+      <div className="bg-base-200 flex min-h-screen flex-col items-center justify-center gap-3 p-6">
+        <span className="loading loading-spinner loading-lg text-primary" />
+        <p className="text-primary text-xs font-black">
+          আপনার ভর্তি কোর্স লোড হচ্ছে...
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen flex-col rounded-none border-0 bg-transparent font-sans shadow-none">
-      <main className="m-0 w-full max-w-full flex-1 space-y-4 bg-transparent p-0.5">
-        <div
-          style={{
-            background:
-              "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-          }}
-          className="flex flex-col justify-between gap-3 border-b-2 border-amber-400 px-4 py-4 text-left text-white shadow-md md:flex-row md:items-center"
-        >
-          <div className="min-w-0 flex-1 rounded-none border-0 bg-transparent shadow-none">
-            <span className="badge badge-warning badge-xs sm:badge-sm text-neutral mb-1 font-black uppercase">
-              🎯 MY DREAM • {currentTrack.badge}
-            </span>
-            <div
-              style={{ fontSize: "clamp(15px, 2vw, 22px)", lineHeight: 1.25 }}
-              className="truncate rounded-none border-0 bg-transparent font-semibold tracking-tight shadow-none"
-            >
-              {currentTrack.icon} {currentTrack.label} ভর্তি পরীক্ষা
-            </div>
-            <p className="mt-0.5 text-xs">{currentTrack.desc}</p>
+    <div className="bg-base-200/60 flex min-h-screen flex-col font-sans">
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-3 pt-3 pb-10 sm:px-5">
+        {/* ?. ?????? ????????? ???? ??????? */}
+        <div className="card bg-base-100 overflow-hidden rounded-3xl border-2 border-amber-400/80 shadow-xl">
+          <div className="flex h-1.5 w-full">
+            <div className="bg-primary flex-1" />
+            <div className="bg-secondary flex-1" />
+            <div className="flex-1 bg-amber-400" />
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5 self-start rounded-none border-0 bg-transparent shadow-none md:self-center">
-            <div className="/10 00/60 flex items-center gap-2.5 rounded-none border-0 bg-transparent px-3 py-1.5 shadow-none duration-200">
-              <label className="text-[11px] font-semibold whitespace-nowrap">
-                পূর্ণমান:
-              </label>
-              <select
-                value={questionCount}
-                onChange={(e) => setQuestionCount(Number(e.target.value))}
-                className="00 cursor-pointer px-2.5 py-1 text-xs font-semibold focus:outline-none"
-              >
-                {Array.from(
-                  new Set([currentTrack.totalMarks, 20, 30, 50, 60, 100]),
-                )
-                  .sort((a, b) => a - b)
-                  .map((n) => (
-                    <option key={n} value={n}>
-                      {n}টি প্রশ্ন{" "}
-                      {n === currentTrack.totalMarks ? "(পূর্ণমান)" : ""}
-                    </option>
-                  ))}
-              </select>
+          <div
+            style={{
+              background:
+                "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+            }}
+            className="flex flex-col justify-between gap-4 p-4 text-left text-white sm:p-6 md:flex-row md:items-center"
+          >
+            <div className="min-w-0 flex-1">
+              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral mb-1.5 font-black uppercase shadow-xs">
+                🎯 MY DREAM • {currentTrack.badge}
+              </span>
+              <h1 className="text-lg leading-tight font-black tracking-tight text-white sm:text-2xl">
+                {currentTrack.icon} {currentTrack.label} ভর্তি পরীক্ষা
+              </h1>
+              <p className="mt-1 text-xs font-semibold text-amber-100/90 sm:text-sm">
+                {currentTrack.desc}
+              </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                startCombinedAdmissionExam(questionCount, "কম্বাইন্ড ভর্তি পরীক্ষা")
-              }
-              className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
-            >
-              ⚡ পরীক্ষা শুরু করুন ({questionCount} নম্বর)
-            </button>
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5 self-start rounded-2xl border border-amber-400/40 bg-white/10 p-2.5 backdrop-blur-xs md:self-center">
+              <div className="flex items-center gap-2">
+                <label className="text-xs font-black whitespace-nowrap text-amber-200">
+                  পূর্ণমান:
+                </label>
+                <select
+                  value={questionCount}
+                  onChange={(e) => setQuestionCount(Number(e.target.value))}
+                  className="select select-bordered select-xs sm:select-sm bg-base-100 text-primary rounded-full border-amber-400 font-black focus:outline-none"
+                >
+                  {Array.from(
+                    new Set([currentTrack.totalMarks, 20, 30, 50, 60, 100]),
+                  )
+                    .sort((a, b) => a - b)
+                    .map((n) => (
+                      <option key={n} value={n}>
+                        {n}টি প্রশ্ন{" "}
+                        {n === currentTrack.totalMarks ? "(পূর্ণমান)" : ""}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  startCombinedAdmissionExam(
+                    questionCount,
+                    "কম্বাইন্ড ভর্তি পরীক্ষা",
+                  )
+                }
+                className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-4 font-black shadow-md transition-transform hover:scale-105"
+              >
+                ⚡ পরীক্ষা শুরু করুন ({questionCount} নম্বর)
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="00 flex flex-wrap items-center gap-2.5 rounded-none border-0 bg-transparent bg-white/90 p-4 p-5 shadow-none duration-200">
-          {(Array.isArray(permittedAdmissionIds)
+        {/* ?. ???????? ??????? ????? ??? (?????? ??????? ????? ??????) */}
+        {(() => {
+          const availableTracks = Array.isArray(permittedAdmissionIds)
             ? ADMISSION_TRACKS.filter(
                 (t) =>
                   permittedAdmissionIds.includes(t.id) ||
                   (permittedAdmissionIds.includes("university") &&
                     (t.id.includes("unit") || t.id.includes("-a"))),
               )
-            : ADMISSION_TRACKS
-          ).map((trk) => {
-            const active = trk.id === selectedTrackId;
-            return (
-              <button
-                key={trk.id}
-                type="button"
-                data-active={active ? "true" : "false"}
-                onClick={() => {
-                  setSelectedTrackId(trk.id);
-                  setQuestionCount(trk.totalMarks);
-                  setSearchParams({ track: trk.id });
-                }}
-                className={`cursor-pointer px-3 py-1.5 text-xs font-semibold transition ${
-                  active ? "00 00 " : " "
-                }`}
-              >
-                {trk.icon} {trk.label}
-              </button>
-            );
-          })}
+            : ADMISSION_TRACKS;
 
-          <div className="ml-auto flex items-center gap-2.5 rounded-none border-0 bg-transparent shadow-none"></div>
-        </div>
+          if (availableTracks.length <= 1) return null;
 
-        <div className="00 space-y-4 rounded-none border-0 bg-transparent bg-white/90 p-5 text-left shadow-none duration-200">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-0 bg-transparent shadow-none transition-all duration-200">
-            <h3 className="text-sm text-xs font-semibold">
+          return (
+            <div className="card border-primary/15 bg-base-100 flex-row flex-wrap items-center gap-2 rounded-3xl border p-3 shadow-sm">
+              {availableTracks.map((trk) => {
+                const active = trk.id === selectedTrackId;
+                return (
+                  <button
+                    key={trk.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTrackId(trk.id);
+                      setQuestionCount(trk.totalMarks);
+                      setSearchParams({ track: trk.id });
+                    }}
+                    style={
+                      active
+                        ? {
+                            background:
+                              "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                          }
+                        : undefined
+                    }
+                    className={`btn btn-xs sm:btn-sm rounded-full px-3.5 font-black transition-all ${
+                      active
+                        ? "border-amber-400 text-white shadow-sm"
+                        : "btn-outline border-primary/25 text-primary hover:border-amber-400"
+                    }`}
+                  >
+                    {trk.icon} {trk.label}
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })()}
+
+        {/* ?. ???????????? ???????? ? ???????? ????????? ????? */}
+        <div className="card border-primary/15 bg-base-100 space-y-3.5 rounded-3xl border p-4 text-left shadow-md sm:p-5">
+          <div className="border-primary/10 flex flex-wrap items-center justify-between gap-2.5 border-b pb-3">
+            <h2 className="text-primary text-sm font-black sm:text-base">
               📋 {currentTrack.label} — প্রশ্নপত্রের মানবণ্টন ও নিয়মাবলি
-            </h3>
-            <div className="flex flex-wrap items-center gap-2.5 rounded-none border-0 bg-transparent text-[11px] font-semibold shadow-none">
-              <span className="px-2.5 py-0.5">
+            </h2>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="badge badge-primary badge-outline badge-sm font-black">
                 ⏱ সময়: {currentTrack.durationMin} মিনিট
               </span>
-              <span className="px-2.5 py-0.5">⚠️ নেগেটিভ মার্কিং: -০.২৫</span>
-              <span className="px-2.5 py-0.5">
+              <span className="badge badge-error badge-outline badge-sm font-black">
+                ⚠️ নেগেটিভ: -০.২৫
+              </span>
+              <span className="badge badge-success badge-sm font-black text-white shadow-2xs">
                 📚 প্রশ্ন ভাণ্ডার: {totalAvailableQs} MCQ
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 rounded-none border-0 bg-transparent pt-1 shadow-none">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
             {currentTrack.marksBreakdown.map((item) => {
-              const matchedSub = trackSubjects.find((s) =>
-                item.keys.some((k) =>
-                  s.title.toLowerCase().includes(k.toLowerCase()),
-                ),
-              );
-              const qCount = matchedSub
-                ? questions.filter((q) => q.subjectId === matchedSub.id).length
-                : 0;
+              const qCount = getQuestionsForBreakdownItem(item).length;
               return (
                 <div
                   key={item.subject}
-                  className="00 flex items-center gap-3 rounded-none border-0 bg-transparent px-3 py-1.5 text-xs shadow-none"
+                  className="border-primary/15 bg-base-200/65 flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 shadow-2xs transition-colors hover:border-amber-400"
                 >
-                  <span className="font-semibold">{item.subject}:</span>
-                  <span className="font-semibold">{item.marks} নম্বর</span>
-                  <span className="text-[10px] font-bold">({qCount} প্রশ্ন)</span>
+                  <div>
+                    <div className="text-primary text-xs font-black">
+                      {item.subject}
+                    </div>
+                    <div className="text-secondary text-[10.5px] font-bold">
+                      ভাণ্ডার: {qCount} প্রশ্ন
+                    </div>
+                  </div>
+                  <span className="badge badge-warning badge-sm text-neutral font-black">
+                    {item.marks} নম্বর
+                  </span>
                 </div>
               );
             })}
           </div>
         </div>
 
-        <div className="mx-3 grid grid-cols-1 gap-3.5 pb-8 md:grid-cols-3">
+        {/* ?. ????? ????? ???????? ????????? ????? ????? */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {examSets.map((set) => (
             <div
               key={set.title}
-              className={`flex flex-col justify-between gap-3 p-2 text-left shadow-none ${
-                set.highlight ? " " : "00 "
+              style={
+                set.highlight
+                  ? {
+                      background:
+                        "linear-gradient(145deg, #090d3a 0%, #3b0764 60%, #86198f 100%)",
+                    }
+                  : undefined
+              }
+              className={`card justify-between gap-4 rounded-3xl border-2 p-5 text-left shadow-lg transition-all duration-200 hover:-translate-y-1 hover:shadow-xl ${
+                set.highlight
+                  ? "border-amber-400 text-white"
+                  : "border-primary/15 bg-base-100 text-primary hover:border-amber-400"
               }`}
             >
               <div>
-                <div className="mb-2 flex items-center justify-between gap-2.5 rounded-none border-0 bg-transparent shadow-none transition-all duration-200">
+                <div className="mb-3 flex items-center justify-between gap-2">
                   <span
-                    className={`px-2.5 py-0.5 text-[10px] font-semibold ${
-                      set.highlight ? " " : " "
+                    className={`badge badge-xs font-black ${
+                      set.highlight
+                        ? "badge-warning text-neutral"
+                        : "badge-primary badge-outline"
                     }`}
                   >
                     {set.badge}
                   </span>
-                  <span className="text-xs font-semibold">{set.marks} MCQ</span>
+                  <span
+                    className={`badge badge-xs font-black ${
+                      set.highlight
+                        ? "border-amber-300/60 bg-white/15 text-amber-200"
+                        : "badge-ghost text-secondary"
+                    }`}
+                  >
+                    {set.marks} MCQ
+                  </span>
                 </div>
-                <h3 className="text-base font-semibold">{set.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed">{set.subtitle}</p>
+
+                <h3
+                  className={`text-base leading-snug font-black sm:text-lg ${
+                    set.highlight ? "text-white" : "text-primary"
+                  }`}
+                >
+                  {set.title}
+                </h3>
+                <p
+                  className={`mt-1.5 text-xs leading-relaxed font-semibold ${
+                    set.highlight ? "text-amber-100/90" : "text-base-content/75"
+                  }`}
+                >
+                  {set.subtitle}
+                </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => startCombinedAdmissionExam(set.marks, set.title)}
-                className={`w-full cursor-pointer py-2.5 text-xs font-semibold transition ${
-                  set.highlight ? "00 " : "00 00 "
+                className={`btn btn-sm w-full rounded-full font-black shadow-md transition-transform hover:scale-[1.02] ${
+                  set.highlight
+                    ? "btn-warning text-neutral"
+                    : "btn-primary text-white"
                 }`}
               >
                 ⚡ ভর্তি পরীক্ষা শুরু করুন →

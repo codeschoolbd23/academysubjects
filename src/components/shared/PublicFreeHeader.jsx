@@ -41,11 +41,10 @@ export default function PublicFreeHeader() {
           background:
             "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
         }}
-        className="navbar fixed top-0 right-0 left-0 z-[999] h-[54px] min-h-[54px] w-full justify-between border-b border-amber-400/50 px-3 py-1.5 text-white shadow-md sm:px-4"
+        className="navbar fixed top-0 right-0 left-0 z-[10030] h-[52px] min-h-[52px] w-full justify-between border-b border-amber-400/50 px-3 py-1.5 text-white shadow-md sm:px-4"
       >
         <div onClick={() => go("/")} className="mr-auto cursor-pointer">
           <MedhaPulseLogo size="sm" />
-          <HeaderHomeButton targetPath="/" />
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <div className="hidden items-center gap-1.5 md:flex">
@@ -99,7 +98,10 @@ export default function PublicFreeHeader() {
           </div>
         </div>
       </header>
-      <div className="h-[54px] w-full" />
+      <div
+        style={{ height: "calc(52px + env(safe-area-inset-top, 0px))" }}
+        className="w-full shrink-0"
+      />
     </>
   );
 }

@@ -1,13 +1,39 @@
 import { useState, useEffect, useRef } from "react";
 
 function parseVideoSource(vid) {
-  if (!vid) return { type: "none", id: null, embedUrl: "", downloadUrl: "#" };
+  if (!vid)
+    return {
+      type: "none",
+      id: null,
+      playlistId: "",
+      playlistIndex: 0,
+      embedUrl: "",
+      downloadUrl: "#",
+    };
   const rawUrl = vid.youtubeUrl || vid.url || "";
+
+  const listMatch = rawUrl.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+  const idxMatch = rawUrl.match(/[?&]index=(\d+)/);
+  const playlistId = vid.playlistId || (listMatch && listMatch[1]) || "";
+  const playlistIndex =
+    Number(vid.playlistIndex ?? (idxMatch ? idxMatch[1] : 0)) || 0;
 
   const ytMatch = rawUrl.match(
     /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
   );
   const ytId = vid.videoId || (ytMatch && ytMatch.at(1)) || null;
+
+  if (playlistId && !ytId) {
+    return {
+      type: "youtube_playlist",
+      id: null,
+      playlistId,
+      playlistIndex,
+      embedUrl: `https://youtube.com{playlistId}&index=${playlistIndex}&rel=0`,
+      downloadUrl: `https://youtube.com{playlistId}&index=${playlistIndex}`,
+      thumbnail: null,
+    };
+  }
 
   const isDemoItem =
     String(vid.title || "").includes("_DEMO") ||
@@ -18,14 +44,14 @@ function parseVideoSource(vid) {
     /^[a-zA-Z0-9_-]{11}$/.test(String(ytId)) &&
     !rawUrl.includes("google.com")
   ) {
-    const ytHost = ["www", "youtube", "com"].join(".");
-    const imgHost = ["img", "youtube", "com"].join(".");
     return {
       type: "youtube",
       id: ytId,
-      embedUrl: `https://${ytHost}/embed/${ytId}`,
-      downloadUrl: `https://${ytHost}/watch?v=${ytId}`,
-      thumbnail: `https://${imgHost}/vi/${ytId}/mqdefault.jpg`,
+      playlistId,
+      playlistIndex,
+      embedUrl: `https://youtube.com{ytId}`,
+      downloadUrl: `https://youtube.com{ytId}`,
+      thumbnail: `https://img.youtube.com/vi/${ytId}/mqdefault.jpg`,
     };
   }
 
@@ -36,12 +62,13 @@ function parseVideoSource(vid) {
 
   if (driveMatch && driveMatch.at(1)) {
     const id = driveMatch.at(1);
-    const driveHost = ["drive", "google", "com"].join(".");
     return {
       type: "drive",
       id,
-      embedUrl: `https://${driveHost}/file/d/${id}/preview`,
-      downloadUrl: `https://${driveHost}/uc?export=download&id=${id}`,
+      playlistId: "",
+      playlistIndex: 0,
+      embedUrl: `https://google.com{id}/preview`,
+      downloadUrl: `https://google.com{id}`,
       thumbnail: null,
     };
   }
@@ -49,6 +76,8 @@ function parseVideoSource(vid) {
   return {
     type: "direct",
     id: null,
+    playlistId: "",
+    playlistIndex: 0,
     embedUrl: rawUrl,
     downloadUrl: rawUrl || "#",
     thumbnail: null,
@@ -84,15 +113,26 @@ export default function YouTubeStylePlayer({ videos = [] }) {
     setIsPlaying(false);
     setPlaybackRate(1);
     setShowSpeedMenu(false);
-    if (source.type !== "youtube" || !source.id) return;
+    if (
+      (source.type !== "youtube" && source.type !== "youtube_playlist") ||
+      (!source.id && !source.playlistId)
+    )
+      return;
 
     const initPlayer = () => {
       if (ytPlayerRef.current && ytPlayerRef.current.destroy) {
         ytPlayerRef.current.destroy();
       }
       ytPlayerRef.current = new window.YT.Player(playerContainerId, {
-        videoId: source.id,
+        ...(source.id ? { videoId: source.id } : {}),
         playerVars: {
+          ...(source.playlistId
+            ? {
+                listType: "playlist",
+                list: source.playlistId,
+                index: source.playlistIndex,
+              }
+            : {}),
           rel: 0,
           modestbranding: 1,
           controls: 0,
@@ -131,7 +171,14 @@ export default function YouTubeStylePlayer({ videos = [] }) {
         ytPlayerRef.current = null;
       }
     };
-  }, [source.type, source.id, ccEnabled, ccLang]);
+  }, [
+    source.type,
+    source.id,
+    source.playlistId,
+    source.playlistIndex,
+    ccEnabled,
+    ccLang,
+  ]);
 
   if (!videos || videos.length === 0) {
     return (
@@ -268,7 +315,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
             isTheaterMode ? "h-[55vh] sm:h-[75vh]" : "aspect-video"
           }`}
         >
-          {source.type === "youtube" ? (
+          {source.type === "youtube" || source.type === "youtube_playlist" ? (
             <div id={playerContainerId} className="h-full w-full" />
           ) : source.type === "drive" ? (
             <iframe
@@ -549,7 +596,9 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                           : "badge-ghost border-base-300 text-base-content/75"
                       }`}
                     >
-                      {vid.subjectName || `Class ${idx + 1}`}
+                      {vid.topicName
+                        ? `Topic #${idx + 1} • MedhaPulse`
+                        : vid.subjectName || `Topic #${idx + 1}`}
                     </span>
                   </div>
                 </div>

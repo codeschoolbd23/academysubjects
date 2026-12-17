@@ -100,7 +100,10 @@ export default function GlobalBrandWrapper({ children }) {
               <ThemeModeToggle />
             </div>
           </header>
-          <div className="h-[58px]" />
+          <div
+            style={{ height: "calc(52px + env(safe-area-inset-top, 0px))" }}
+            className="w-full shrink-0"
+          />
         </>
       )}
       {showStuHeader && <StudentGlobalHeader />}

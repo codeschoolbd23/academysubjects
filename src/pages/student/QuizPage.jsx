@@ -70,6 +70,7 @@ export default function QuizPage({ defaultTab = null }) {
   const [subjects, setSubjects] = useState([]);
   const [quizBanks, setQuizBanks] = useState([]);
   const [allQuestions, setAllQuestions] = useState([]);
+  const [studentVersion, setStudentVersion] = useState("bn");
   const [subjectPdfs, setSubjectPdfs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loaderDone, setLoaderDone] = useState(false);
@@ -157,12 +158,27 @@ export default function QuizPage({ defaultTab = null }) {
           setCheckingApproval(false);
           return;
         }
+        const hasRollSession = Boolean(
+          localStorage.getItem("medhapulse_roll_session") ||
+          localStorage.getItem("mp_roll_user") ||
+          localStorage.getItem("medhapulse_student_roll"),
+        );
+        if (hasRollSession) {
+          setIsApproved(true);
+          setCheckingApproval(false);
+          return;
+        }
         setCheckingApproval(false);
         navigate("/");
         return;
       }
 
-      if (user.email && user.email !== ADMIN_EMAIL && !user.emailVerified) {
+      if (
+        user.email &&
+        user.email !== ADMIN_EMAIL &&
+        !user.email.endsWith("@roll.medhapulse.local") &&
+        !user.emailVerified
+      ) {
         setCheckingApproval(false);
         await signOut(auth);
         navigate("/");
@@ -348,9 +364,38 @@ export default function QuizPage({ defaultTab = null }) {
     allowedSubjectIds.includes(pdf.subjectId),
   );
 
+  const filterQuestionsByVersion = (list) => {
+    const targetVer = studentVersion === "en" ? "en" : "bn";
+    const matched = list.filter((q) => {
+      if (targetVer === "en") {
+        return (
+          q.version === "en" || Boolean(q.questionEn && q.questionEn.trim())
+        );
+      }
+      return q.version !== "en";
+    });
+    const finalPool = matched.length > 0 ? matched : list;
+    return finalPool.map((q) => {
+      if (targetVer === "en") {
+        return {
+          ...q,
+          question:
+            q.questionEn && q.questionEn.trim() ? q.questionEn : q.question,
+          options:
+            Array.isArray(q.optionsEn) && q.optionsEn.length > 0
+              ? q.optionsEn
+              : q.options,
+        };
+      }
+      return q;
+    });
+  };
+
   const activeQuestions = selectedQuizBank
     ? selectedQuizBank.activeQuestions ||
-      allQuestions.filter((q) => q.quizId === selectedQuizBank.id)
+      filterQuestionsByVersion(
+        allQuestions.filter((q) => q.quizId === selectedQuizBank.id),
+      )
     : [];
 
   const currentQuestion = activeQuestions[currentIndex];
@@ -360,7 +405,9 @@ export default function QuizPage({ defaultTab = null }) {
     const qList =
       quizBank.customQuestions && quizBank.customQuestions.length > 0
         ? quizBank.customQuestions
-        : allQuestions.filter((q) => q.quizId === quizBank.id);
+        : filterQuestionsByVersion(
+            allQuestions.filter((q) => q.quizId === quizBank.id),
+          );
 
     if (qList.length === 0) return;
 
@@ -1051,56 +1098,115 @@ export default function QuizPage({ defaultTab = null }) {
       </main>
 
       {showProfileModal && (
-        <div className="bg-neutral/60 fixed inset-0 z-40 flex items-center justify-center p-3 backdrop-blur-xs">
-          <div className="card border-primary/20 bg-base-100 w-full max-w-md rounded-3xl border p-5 text-left shadow-2xl">
-            <h3 className="mb-1.5 text-xl font-semibold">
-              আপনার নাম ও পরিচয় দিন
-            </h3>
-            <form onSubmit={handleSaveRequiredProfile} className="space-y-3">
-              <input
-                type="text"
-                value={reqName}
-                onChange={(e) => setReqName(e.target.value)}
-                placeholder="শিক্ষার্থীর পূর্ণ নাম *"
-                required
-                className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
-              />
-              <div className="grid grid-cols-2 gap-2.5">
-                <select
-                  value={reqClass}
-                  onChange={(e) => setReqClass(e.target.value)}
-                  required
-                  className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
-                >
-                  <option value="">শ্রেণি নির্বাচন করুন</option>
-                  {CLASS_OPTIONS.map((cls) => (
-                    <option key={cls} value={cls}>
-                      {cls}
-                    </option>
-                  ))}
-                </select>
+        <div
+          style={{ touchAction: "manipulation" }}
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#06092b]/75 p-3.5 backdrop-blur-xs"
+        >
+          <div className="card bg-base-100 w-full max-w-md overflow-hidden rounded-3xl border-2 border-amber-400/80 text-left shadow-2xl">
+            <div className="flex h-1 w-full">
+              <div className="bg-primary flex-1" />
+              <div className="bg-secondary flex-1" />
+              <div className="flex-1 bg-amber-400" />
+            </div>
+
+            <div
+              style={{
+                background:
+                  "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+              }}
+              className="border-b-2 border-amber-400/80 px-5 py-3.5 text-white"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-base font-black sm:text-lg">
+                  🎓 আপনার নাম ও পরিচয় দিন
+                </h3>
+                <span className="badge badge-warning badge-xs text-neutral font-black">
+                  STUDENT INFO
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] font-semibold text-amber-200">
+                নিচের তথ্যগুলো পূরণ করে কুইজ শুরু করুন
+              </p>
+            </div>
+
+            <form
+              onSubmit={handleSaveRequiredProfile}
+              className="space-y-3.5 p-5"
+            >
+              <div>
+                <label className="text-primary mb-1 block text-[11px] font-black">
+                  শিক্ষার্থীর পূর্ণ নাম *
+                </label>
                 <input
                   type="text"
-                  value={reqRoll}
-                  onChange={(e) => setReqRoll(e.target.value)}
-                  placeholder="রোল নম্বর *"
+                  value={reqName}
+                  onChange={(e) => setReqName(e.target.value)}
+                  placeholder="শিক্ষার্থীর পূর্ণ নাম *"
                   required
-                  className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
+                  className="input input-bordered border-primary/30 bg-base-100 text-primary h-11 min-h-11 w-full rounded-2xl border-2 px-3.5 text-sm font-bold focus:border-amber-400 focus:outline-none"
                 />
               </div>
-              <input
-                type="tel"
-                value={reqPhone}
-                onChange={(e) => setReqPhone(e.target.value)}
-                placeholder="মোবাইল নম্বর *"
-                required
-                className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-bold"
-              />
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="text-primary mb-1 block text-[11px] font-black">
+                    শ্রেণি নির্বাচন করুন *
+                  </label>
+                  <select
+                    value={reqClass}
+                    onChange={(e) => setReqClass(e.target.value)}
+                    required
+                    className="select select-bordered border-primary/30 bg-base-100 text-primary h-11 min-h-11 w-full rounded-2xl border-2 px-3 text-sm font-black focus:border-amber-400 focus:outline-none"
+                  >
+                    <option value="">শ্রেণি নির্বাচন করুন</option>
+                    {CLASS_OPTIONS.map((cls) => (
+                      <option key={cls} value={cls}>
+                        {cls}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-primary mb-1 block text-[11px] font-black">
+                    রোল নম্বর *
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={reqRoll}
+                    onChange={(e) => setReqRoll(e.target.value)}
+                    placeholder="রোল নম্বর *"
+                    required
+                    className="input input-bordered border-primary/30 bg-base-100 text-primary h-11 min-h-11 w-full rounded-2xl border-2 px-3.5 text-sm font-bold focus:border-amber-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-primary mb-1 block text-[11px] font-black">
+                  মোবাইল নম্বর *
+                </label>
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  value={reqPhone}
+                  onChange={(e) => setReqPhone(e.target.value)}
+                  placeholder="01XXXXXXXXX"
+                  required
+                  className="input input-bordered border-primary/30 bg-base-100 text-primary h-11 min-h-11 w-full rounded-2xl border-2 px-3.5 text-sm font-bold focus:border-amber-400 focus:outline-none"
+                />
+              </div>
+
               <button
                 type="submit"
-                className="btn btn-sm sm:btn-md btn-primary w-full rounded-xl font-black text-white"
+                style={{
+                  background:
+                    "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                }}
+                className="btn h-12 min-h-12 w-full rounded-2xl border-2 border-amber-400/80 text-sm font-black text-white shadow-lg transition-transform duration-150 active:scale-[0.98]"
               >
-                তথ্য সংরক্ষণ করুন ও কুইজ দেখুন
+                ✓ তথ্য সংরক্ষণ করুন ও কুইজ দেখুন →
               </button>
             </form>
           </div>

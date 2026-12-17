@@ -104,211 +104,228 @@ export default function AdminQuizBankSection({
   };
 
   return (
-    <div className="m-0 flex h-full flex-1 flex-col justify-between overflow-hidden border-0 bg-transparent p-0 text-left shadow-none">
-      <div className="flex h-full flex-1 flex-col justify-between space-y-1.5 bg-transparent p-0">
-        <div className="flex flex-col flex-row items-center justify-between gap-1.5 bg-transparent pb-1">
-          <div className="flex min-w-0 flex-wrap items-center gap-1 bg-transparent">
-            <h3 className="shrink-0 text-sm text-xs font-black whitespace-nowrap">
+    <div className="flex h-full flex-1 flex-col justify-between space-y-3 p-3.5 text-left">
+      {/* ?. ?????? ????? ??? ? ??????? ???? */}
+      <div className="border-primary/15 flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+        <div className="flex items-center gap-2">
+          <span className="bg-secondary/15 text-secondary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-lg font-black">
+            📘
+          </span>
+          <div>
+            <span className="text-secondary text-[10px] font-black tracking-wider uppercase">
+              CHAPTER & QUIZ BANK
+            </span>
+            <h2 className="text-primary text-sm leading-tight font-black sm:text-base">
               MCQ ({mergedChapters.length}টি অধ্যায়)
-            </h3>
-            <input
-              type="text"
-              value={chapterSearch}
-              onChange={(e) => setChapterSearch(e.target.value)}
-              placeholder="🔍 অধ্যায়..."
-              className="h-7 w-20 rounded-md border px-2 text-[10.5px] font-bold focus:outline-none xl:w-24"
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-1 bg-transparent">
-            <button
-              type="button"
-              onClick={() => setShowBulkChapters((p) => !p)}
-              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border px-1.5 text-[10px] font-black whitespace-nowrap"
-            >
-              <span>📋</span>
-              <span>সব অধ্যায় (JSON)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/admin/add-chapter")}
-              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border px-1.5 text-[10px] font-black whitespace-nowrap"
-            >
-              <span>+</span>
-              <span>নতুন অধ্যায়</span>
-            </button>
+            </h2>
           </div>
         </div>
 
-        {showBulkChapters && (
-          <div className="bg-base-100 border-primary/15 space-y-1.5 rounded-2xl border-2 p-1.5 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-1 bg-transparent">
-              <span className="text-xs font-black">
-                📑 "{activeSubject.title}"-এ JSON অধ্যায়:
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setBulkChapterText(
-                    '[\n  "অধ্যায় ১: নাম",\n  "অধ্যায় ২: নাম"\n]',
-                  )
-                }
-                className="border px-1.5 py-0.5 text-xs font-extrabold"
-              >
-                ✨ উদাহরণ JSON
-              </button>
-            </div>
-            <textarea
-              rows={3}
-              value={bulkChapterText}
-              onChange={(e) => setBulkChapterText(e.target.value)}
-              className="w-full border-2 p-1 font-mono text-xs focus:outline-none"
-            />
-            <div className="flex justify-end gap-1 bg-transparent">
-              <button
-                type="button"
-                onClick={() => setShowBulkChapters(false)}
-                className="px-1.5 py-0.5 text-xs font-black"
-              >
-                বন্ধ করুন
-              </button>
-              <button
-                type="button"
-                disabled={savingBulk}
-                onClick={handleBulkChapterSave}
-                className="btn btn-xs btn-outline btn-primary rounded-lg rounded-xl border px-1.5 py-0.5 text-xs font-black font-extrabold shadow-xs transition-all duration-200 active:scale-[0.99]"
-              >
-                {savingBulk ? "সেভ হচ্ছে..." : "💾 সেভ করুন"}
-              </button>
-            </div>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowBulkChapters((prev) => !prev)}
+            className={`btn btn-xs rounded-full font-black transition-all ${
+              showBulkChapters
+                ? "btn-warning text-neutral"
+                : "btn-outline btn-primary"
+            }`}
+          >
+            <span>📋 সব অধ্যায় (JSON)</span>
+          </button>
 
-        {mergedChapters.length === 0 ? (
-          <div className="bg-base-100 border-primary/15 space-y-1.5 rounded-2xl border-2 border-dashed p-2 text-center shadow-sm">
-            <p className="text-xs font-bold">
-              "{activeSubject.title}" বিষয়ে কোনো অধ্যায় নেই।
-            </p>
+          <button
+            type="button"
+            onClick={() => navigate("/admin/add-chapter")}
+            style={{
+              background:
+                "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+            }}
+            className="btn btn-xs sm:btn-sm rounded-full border-amber-400/75 px-3 font-black text-white shadow-sm transition-transform hover:scale-105"
+          >
+            <span>+ নতুন অধ্যায়</span>
+          </button>
+        </div>
+      </div>
+
+      {/* ?. ????? JSON ?????? ??? ???? ?????? */}
+      {showBulkChapters && (
+        <div className="bg-base-200/75 rounded-2xl border border-amber-400/70 p-3 shadow-inner">
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="text-primary text-[11px] font-black">
+              একসাথে অনেক অধ্যায় (JSON Array)
+            </span>
             <button
               type="button"
-              onClick={() => navigate("/admin/add-chapter")}
-              className="px-2.5 py-1 text-xs font-black"
+              onClick={() =>
+                setBulkChapterText(
+                  JSON.stringify(["১ম অধ্যায়", "২য় অধ্যায়"], null, 2),
+                )
+              }
+              className="btn btn-xs btn-ghost text-secondary font-black"
             >
-              + প্রথম অধ্যায় তৈরি করুন
+              উদাহরণ দিন
             </button>
           </div>
+          <textarea
+            value={bulkChapterText}
+            onChange={(e) => setBulkChapterText(e.target.value)}
+            placeholder='["১ম অধ্যায়", "২য় অধ্যায়"]'
+            className="textarea textarea-bordered border-primary/25 bg-base-100 text-primary h-20 w-full rounded-xl p-2.5 font-mono text-xs focus:border-amber-400"
+          />
+          <button
+            type="button"
+            disabled={savingBulk}
+            onClick={handleBulkChapterSave}
+            style={{
+              background:
+                "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+            }}
+            className="btn btn-xs sm:btn-sm mt-2 w-full rounded-full border-amber-400/75 font-black text-white"
+          >
+            {savingBulk ? "সংরক্ষণ হচ্ছে..." : "✓ সব অধ্যায় সেভ করুন"}
+          </button>
+        </div>
+      )}
+
+      {/* ?. ?????? ????? ??? */}
+      <div className="relative">
+        <input
+          type="text"
+          value={chapterSearch}
+          onChange={(e) => {
+            setChapterSearch(e.target.value);
+            setCurrentPage(1);
+          }}
+          placeholder="🔍 অধ্যায় খুঁজুন..."
+          className="input input-bordered input-xs sm:input-sm border-primary/20 bg-base-100 text-primary w-full rounded-full border-2 px-3.5 font-bold focus:border-amber-400 focus:outline-none"
+        />
+      </div>
+
+      {/* ?. ????????? ?????? ????? */}
+      <div className="space-y-2.5">
+        {paginatedChapters.length === 0 ? (
+          <div className="border-primary/25 text-base-content/60 rounded-2xl border border-dashed p-5 text-center text-xs font-black">
+            কোনো অধ্যায় পাওয়া যায়নি
+          </div>
         ) : (
-          <>
-            <div className="grid flex-1 grid-cols-1 gap-1.5 bg-transparent">
-              {paginatedChapters.map((group) => {
-                const isGroupActive = group.banks.some(
-                  (b) => b.id === selectedQuizId,
-                );
-                const primaryBank = group.banks.at(0);
-                return (
-                  <div
-                    key={group.chapterName}
-                    onClick={() =>
-                      primaryBank && setSelectedQuizId(primaryBank.id)
-                    }
-                    className={`overflow-hidden border-2 border-b-4 text-left transition-all ${isGroupActive ? " shadow-md" : " shadow-sm "}`}
-                  >
-                    <div className="flex h-1.5 w-full bg-transparent">
-                      <div className="flex-1 bg-transparent" />
-                      <div className="flex-1 bg-transparent" />
-                      <div className="flex-1 bg-transparent" />
-                    </div>
-                    <div className="space-y-1 bg-transparent p-2">
-                      <div
-                        className="flex w-full items-center justify-between gap-1 bg-transparent"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <span
-                          className={`inline-flex h-7 items-center border px-2 text-xs font-black ${isGroupActive ? " " : " "}`}
-                        >
-                          {group.totalQuestions} MCQ
-                        </span>
-                        <div className="flex items-center gap-1 bg-transparent">
-                          {primaryBank && setEditingQuizBank && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setEditingQuizBank(primaryBank);
-                                navigate("/admin/edit-chapter");
-                              }}
-                              className="flex h-7 w-7 cursor-pointer items-center justify-center text-xs font-black"
-                            >
-                              ✎
-                            </button>
-                          )}
-                          {primaryBank && handleDeleteQuizBank && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDeleteQuizBank(primaryBank.id);
-                              }}
-                              className="btn btn-xs btn-error delete-btn-red flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-xs font-black text-white"
-                            >
-                              ✕
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      <h4
-                        className={`line-clamp-1 text-sm text-xs font-black ${isGroupActive ? "" : ""}`}
-                      >
-                        {group.chapterName}
-                      </h4>
-                      <div
-                        className={`flex items-center justify-between text-[11px] font-bold ${isGroupActive ? "" : ""}`}
-                      >
-                        <span>{group.totalQuestions}টি</span>
-                        <span>⏱ {group.timeLimit}s</span>
-                      </div>
-                    </div>
+          paginatedChapters.map((group) => {
+            const primaryBank = group.banks[0];
+            const isSelected = group.banks.some((b) => b.id === selectedQuizId);
+
+            return (
+              <div
+                key={group.chapterName}
+                onClick={() => setSelectedQuizId(primaryBank.id)}
+                className={`card cursor-pointer overflow-hidden rounded-2xl border-2 p-3.5 transition-all duration-200 ${
+                  isSelected
+                    ? "bg-base-200/75 border-amber-400 shadow-md"
+                    : "border-primary/15 bg-base-100 hover:border-amber-400/70"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black shadow-2xs">
+                      {group.totalQuestions} MCQ
+                    </span>
+                    <span className="badge badge-primary badge-outline badge-xs sm:badge-sm font-black">
+                      ⏱ {group.timeLimit}s
+                    </span>
                   </div>
-                );
-              })}
-            </div>
-            {totalPages > 1 && (
-              <div className="flex flex-wrap items-center gap-1 bg-transparent pt-1">
-                <button
-                  type="button"
-                  disabled={safePage === 1}
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="border px-2 py-1 text-xs font-black disabled:opacity-40"
-                >
-                  পূর্ববর্তী
-                </button>
-                {Array.from(
-                  { length: Math.min(7, totalPages) },
-                  (_, idx) => idx + 1,
-                ).map((pageNum) => (
-                  <button
-                    key={pageNum}
-                    type="button"
-                    onClick={() => setCurrentPage(pageNum)}
-                    className={`h-7 min-w-7 px-1.5 text-xs font-black ${safePage === pageNum ? " " : "border "}`}
+
+                  <div
+                    className="flex shrink-0 items-center gap-1.5"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    {pageNum}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  disabled={safePage === totalPages}
-                  onClick={() =>
-                    setCurrentPage((p) => Math.min(totalPages, p + 1))
-                  }
-                  className="px-2 py-1 text-xs font-black disabled:opacity-40"
-                >
-                  পরবর্তী
-                </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditingQuizBank(primaryBank);
+                        navigate("/admin/edit-chapter");
+                      }}
+                      title="অধ্যায় এডিট করুন"
+                      className="btn btn-xs btn-circle border-primary/20 bg-base-200 text-primary hover:border-amber-400"
+                    >
+                      ✏️
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={(e) => handleDeleteQuizBank(primaryBank.id)}
+                      title="অধ্যায় ডিলিট করুন"
+                      className="btn btn-xs btn-circle btn-error font-black text-white"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+
+                <h3 className="text-primary mt-2.5 line-clamp-2 text-xs leading-snug font-black sm:text-sm">
+                  {group.chapterName}
+                </h3>
+
+                <div className="border-primary/10 text-base-content/70 mt-2.5 flex items-center justify-between border-t pt-2 text-[11px] font-extrabold">
+                  <span>মোট প্রশ্ন: {group.totalQuestions}টি</span>
+                  <span className="text-secondary font-black">
+                    {isSelected ? "✓ নির্বাচিত" : "সিলেক্ট করুন →"}
+                  </span>
+                </div>
               </div>
-            )}
-          </>
+            );
+          })
         )}
       </div>
+
+      {/* ?. ????? DaisyUI ???????? */}
+      {totalPages > 1 && (
+        <div className="border-primary/10 flex flex-wrap items-center justify-between gap-1.5 border-t pt-2.5">
+          <span className="badge badge-secondary badge-xs sm:badge-sm font-black text-white">
+            {mergedChapters.length}টি অধ্যায়
+          </span>
+
+          <div className="join">
+            <button
+              type="button"
+              disabled={safePage === 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="btn btn-xs join-item border-primary/20 bg-base-200 text-primary font-black disabled:opacity-40"
+            >
+              ‹
+            </button>
+            {(() => {
+              const maxShow = 5;
+              let start = Math.max(1, safePage - Math.floor(maxShow / 2));
+              let end = Math.min(totalPages, start + maxShow - 1);
+              start = Math.max(1, end - maxShow + 1);
+              const arr = [];
+              for (let p = start; p <= end; p++) arr.push(p);
+              return arr;
+            })().map((pg) => (
+              <button
+                key={pg}
+                type="button"
+                onClick={() => setCurrentPage(pg)}
+                className={`btn btn-xs join-item font-black ${
+                  safePage === pg
+                    ? "btn-warning text-neutral"
+                    : "border-primary/20 bg-base-100 text-primary"
+                }`}
+              >
+                {pg}
+              </button>
+            ))}
+            <button
+              type="button"
+              disabled={safePage === totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              className="btn btn-xs join-item border-primary/20 bg-base-200 text-primary font-black disabled:opacity-40"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

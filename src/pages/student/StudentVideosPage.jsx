@@ -13,6 +13,13 @@ import { auth, db } from "../../firebase";
 import { ADMIN_EMAIL } from "../../config";
 import YouTubeStylePlayer from "../../features/misc/YouTubeStylePlayer";
 import Footer from "../../components/shared/Footer";
+import {
+  fetchLatestMedhaPulseChannelVideos,
+  detectCategoryFromPlaylistName,
+  detectClassLevelFromPlaylistName,
+  detectSubjectKey,
+  extractVideoOrderIndex,
+} from "../../utils/youtubeChannelSync";
 
 const DRIVE_SCRIPT_URL = atob(
   "aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J5MmJPV2xrdHdsQVA1bjZ3Q0JROGN6Z0dnOG0tTlZwY3Y3R2NxOVdXM2xjMElhcEhESWhXUTFBeXB4WDdabHNkdksveGVj",
@@ -27,6 +34,17 @@ function extractDriveFolderId(url) {
 
 export default function StudentVideosPage() {
   const [videos, setVideos] = useState([]);
+  const [autoSyncedVideos, setAutoSyncedVideos] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    fetchLatestMedhaPulseChannelVideos().then((items) => {
+      if (active && Array.isArray(items)) setAutoSyncedVideos(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [subjects, setSubjects] = useState([]);
   const [permittedSubjectIds, setPermittedSubjectIds] = useState([]);
   const [userClass, setUserClass] = useState("all");
@@ -109,21 +127,136 @@ export default function StudentVideosPage() {
   }, [navigate]);
 
   const lowerUserClass = String(userClass || "").toLowerCase();
-  const validSubjects = subjects.filter((s) => {
-    if (isAdminUser) return true;
-    if (permittedSubjectIds.length > 0) {
-      return permittedSubjectIds.includes(s.id);
+
+  // ??????? ?????? ?????/??? (localStorage ?? userClass) ??? ???
+  let activeLayoutStr = lowerUserClass;
+  try {
+    const rawCache = localStorage.getItem("mp_active_course_layout");
+    if (rawCache) {
+      const parsed = JSON.parse(rawCache);
+      activeLayoutStr =
+        `${parsed?.title || ""} ${parsed?.track || ""} ${parsed?.category || ""} ${lowerUserClass}`.toLowerCase();
+    } else {
+      const savedCls = localStorage.getItem("medhapulse_student_class") || "";
+      if (savedCls)
+        activeLayoutStr = `${savedCls} ${lowerUserClass}`.toLowerCase();
     }
+  } catch {}
+
+  const matchesActiveCourse = (s) => {
+    const title = String(s.title || s.name || "").toLowerCase();
     const targets = Array.isArray(s.targetClasses)
       ? s.targetClasses.join(" ").toLowerCase()
-      : String(s.targetClass || "all").toLowerCase();
-    return (
-      targets.includes("all") ||
-      !lowerUserClass ||
-      lowerUserClass === "all" ||
-      targets.includes(lowerUserClass)
-    );
-  });
+      : String(s.targetClass || "").toLowerCase();
+
+    if (/medical|মেডিকেল/.test(activeLayoutStr)) {
+      return /জীববিজ্ঞান|উদ্ভিদ|প্রাণি|রসায়ন|পদার্থ|ইংরেজি|সাধারণ জ্ঞান|biology|chemistry|physics|english|gk/.test(
+        title,
+      );
+    }
+    if (/engineering|ইঞ্জিনিয়ারিং|buet|ckruet/.test(activeLayoutStr)) {
+      return /গণিত|রসায়ন|পদার্থ|ইংরেজি|math|chemistry|physics|english/.test(
+        title,
+      );
+    }
+    if (/university|বিশ্ববিদ্যালয়|gst|admission|ভর্তি/.test(activeLayoutStr)) {
+      return (
+        /university|বিশ্ববিদ্যালয়|admission|ভর্তি/.test(targets) ||
+        /বাংলা|ইংরেজি|সাধারণ জ্ঞান|পদার্থ|রসায়ন|জীববিজ্ঞান/.test(title)
+      );
+    }
+    if (/bcs|বিসিএস/.test(activeLayoutStr)) {
+      return /bcs|বিসিএস/.test(targets) || /bcs|বিসিএস/.test(title);
+    }
+    if (/bank|ব্যাংক/.test(activeLayoutStr)) {
+      return /bank|ব্যাংক/.test(targets) || /bank|ব্যাংক/.test(title);
+    }
+    if (/ntrca|নিবন্ধন/.test(activeLayoutStr)) {
+      return /ntrca|নিবন্ধন/.test(targets) || /ntrca|নিবন্ধন/.test(title);
+    }
+    if (/primary|প্রাইমারি/.test(activeLayoutStr)) {
+      return /primary|প্রাইমারি/.test(targets) || /primary|প্রাইমারি/.test(title);
+    }
+    if (/একাদশ|দ্বাদশ|hsc/.test(activeLayoutStr)) {
+      return /একাদশ|দ্বাদশ|hsc/.test(targets) && !/admission|job/.test(targets);
+    }
+    if (/নবম|দশম|ssc/.test(activeLayoutStr)) {
+      return /নবম|দশম|ssc/.test(targets);
+    }
+    if (/অষ্টম|8/.test(activeLayoutStr)) return /অষ্টম|8/.test(targets);
+    if (/সপ্তম|7/.test(activeLayoutStr)) return /সপ্তম|7/.test(targets);
+    if (/ষষ্ঠ|6/.test(activeLayoutStr)) return /ষষ্ঠ|6/.test(targets);
+
+    if (!isAdminUser && permittedSubjectIds.length > 0) {
+      return permittedSubjectIds.includes(s.id);
+    }
+    return true;
+  };
+
+  const rawCourseSubjects = subjects.filter(matchesActiveCourse);
+  const poolForDedupe =
+    rawCourseSubjects.length > 0 ? rawCourseSubjects : subjects;
+
+  // ??? ????? ????????? ???? (???? ? ??? ??????, ? ??? ??????????) ??? ???? ????? ?????? ????
+  const seenSubNames = new Set();
+  const getSubjectCurriculumOrder = (subObj) => {
+    if (typeof subObj?.order === "number" && !Number.isNaN(subObj.order))
+      return subObj.order;
+    const t = String(subObj?.title || subObj?.name || "")
+      .trim()
+      .toLowerCase();
+    const orderRules = [
+      [/বাংলা|bangla/, 10],
+      [/ইংরেজি|english/, 20],
+      [/তথ্য ও যোগাযোগ|\bict\b/, 30],
+      [/সাধারণ গণিত|গণিত|math/, 40],
+      [/উচ্চতর গণিত|higher math/, 45],
+      [/পদার্থ|physics/, 50],
+      [/রসায়ন|chemistry/, 60],
+      [/জীববিজ্ঞান|biology/, 70],
+      [/উদ্ভিদ|botany/, 72],
+      [/প্রাণি|zoology/, 74],
+      [/পরিসংখ্যান|statistics/, 80],
+      [/বাংলাদেশ ও বিশ্বপরিচয়|সাধারণ জ্ঞান|general knowledge|\bgk\b/, 90],
+      [/ইতিহাস|history/, 100],
+      [/পৌরনীতি|civics/, 110],
+      [/অর্থনীতি|economics/, 120],
+      [/যুক্তিবিদ্যা|logic/, 130],
+      [/সমাজবিজ্ঞান|সমাজকর্ম|sociology/, 140],
+      [/ভূগোল|geography/, 150],
+      [/হিসাববিজ্ঞান|accounting/, 160],
+      [/ব্যবসায় সংগঠন|management/, 170],
+      [/ফিন্যান্স|finance/, 180],
+      [/উৎপাদন ব্যবস্থাপনা|marketing/, 190],
+      [/ইসলাম|ধর্ম|religion/, 200],
+      [/কৃষি|গার্হস্থ্য|agriculture/, 210],
+    ];
+    for (const [rx, rank] of orderRules) {
+      if (rx.test(t)) {
+        const isSecondPaper = /২য়|দ্বিতীয়|2nd/.test(t);
+        return rank + (isSecondPaper ? 1 : 0);
+      }
+    }
+    return 500;
+  };
+
+  const validSubjects = poolForDedupe
+    .filter((s) => {
+      const key = String(s.title || s.name || "")
+        .trim()
+        .toLowerCase();
+      if (!key || seenSubNames.has(key)) return false;
+      seenSubNames.add(key);
+      return true;
+    })
+    .sort((a, b) => {
+      const diff = getSubjectCurriculumOrder(a) - getSubjectCurriculumOrder(b);
+      if (diff !== 0) return diff;
+      return String(a.title || a.name || "").localeCompare(
+        String(b.title || b.name || ""),
+        "bn",
+      );
+    });
 
   const activeSubjectId =
     selectedSubjectFilter !== "all" &&
@@ -131,13 +264,84 @@ export default function StudentVideosPage() {
       ? selectedSubjectFilter
       : validSubjects[0]?.id || "all";
 
-  const filteredVideos = videos.filter((v) => {
-    if (activeSubjectId === "all") {
-      if (isAdminUser) return true;
-      return validSubjects.some((s) => s.id === v.subjectId);
+  const activeSubObj = validSubjects.find((s) => s.id === activeSubjectId);
+  const activeSubNameLow = String(
+    activeSubObj?.title || activeSubObj?.name || "",
+  )
+    .trim()
+    .toLowerCase();
+
+  // ??? ?: ?????? ??? ??? (Class / Job / Admission) ????????
+  const activeModeCategory = (() => {
+    try {
+      const raw = localStorage.getItem("mp_active_course_layout");
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed?.mode === "job" || parsed?.mode === "admission")
+        return parsed.mode;
+    } catch {}
+    const clsLow = String(userClass || "").toLowerCase();
+    if (/job|bcs|bank|ntrca|primary/.test(clsLow)) return "job";
+    if (/admission|medical|engineering|varsity/.test(clsLow))
+      return "admission";
+    return "class";
+  })();
+
+  const allCombinedVideos = (() => {
+    const seenVidIds = new Set();
+    const merged = [];
+    for (const v of [...videos, ...autoSyncedVideos]) {
+      const vidKey = String(v.videoId || v.id || "").trim();
+      if (vidKey && seenVidIds.has(vidKey)) continue;
+      if (vidKey) seenVidIds.add(vidKey);
+      merged.push(v);
     }
-    return v.subjectId === activeSubjectId;
-  });
+    return merged;
+  })();
+
+  const activeSubjectKey = detectSubjectKey(activeSubNameLow);
+
+  const filteredVideos = allCombinedVideos
+    .filter((v) => {
+      // ?????? ??????????? ??? (Playlist Name) ???? Class / Job / Admission ?????
+      const plName = String(
+        v.playlistName || v.playlistTitle || v.title || "",
+      ).trim();
+      const vidCat = v.categoryMode || detectCategoryFromPlaylistName(plName);
+      if (vidCat !== activeModeCategory) return false;
+
+      if (activeModeCategory === "class") {
+        const vidClass =
+          v.classLevel || detectClassLevelFromPlaylistName(plName);
+        const activeClassLevel = detectClassLevelFromPlaylistName(
+          `${userClass || ""} ${activeSubObj?.targetClass || ""} ${activeSubNameLow}`,
+        );
+        if (
+          vidClass !== "all" &&
+          activeClassLevel !== "all" &&
+          vidClass !== activeClassLevel
+        ) {
+          return false;
+        }
+      }
+
+      // ???? ?????? ???? ? ??????? ??????? ??????? ?????? ???? ??????
+      if (activeSubjectId === "all") return true;
+      if (v.subjectId === activeSubjectId) return true;
+
+      const vSubName = String(v.subjectName || "")
+        .trim()
+        .toLowerCase();
+      if (activeSubNameLow && vSubName && vSubName === activeSubNameLow)
+        return true;
+
+      const vidSubKey =
+        v.detectedSubjectKey ||
+        detectSubjectKey(`${plName} ${v.subjectName || ""} ${v.title || ""}`);
+      return Boolean(
+        activeSubjectKey && vidSubKey && activeSubjectKey === vidSubKey,
+      );
+    })
+    .sort((a, b) => extractVideoOrderIndex(a) - extractVideoOrderIndex(b));
 
   const handleAddDriveVideos = async (e) => {
     e.preventDefault();

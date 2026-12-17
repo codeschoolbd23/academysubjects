@@ -11,6 +11,7 @@ import {
   where,
   collection,
   updateDoc,
+  setDoc,
   doc,
   onSnapshot,
   serverTimestamp,
@@ -61,7 +62,7 @@ export default function AdminPage() {
       "/admin/results": "results",
       "/admin/students": "students",
       "/admin/messages": "messages",
-      "/admin/payments": "payments",
+      "/admin/payments": "students",
       "/admin/pdfs": "pdfs",
       "/admin/videos": "videos",
       "/admin/books": "books",
@@ -285,10 +286,21 @@ export default function AdminPage() {
   }, [activeSubject?.id, quizBanks.length]);
 
   const handleDeleteSubject = async (subId) => {
-    if (!window.confirm("এই বিষয়টি মুছে ফেলতে চান?")) return;
-    const batch = writeBatch(db);
-    batch.delete(doc(db, "subjects", subId));
-    await batch.commit();
+    const cleanId = typeof subId === "string" ? subId.trim() : "";
+    if (!cleanId) return;
+    if (
+      !window.confirm(
+        "এই বিষয়টি এবং এর সাথে যুক্ত কুইজ, PDF ও স্টুডেন্ট অ্যাক্সেস সব জায়গা থেকে মুছে ফেলতে চান?",
+      )
+    )
+      return;
+    try {
+      const { deleteSubjectEverywhere } =
+        await import("../../utils/subjectMasterSync");
+      await deleteSubjectEverywhere(cleanId);
+    } catch (err) {
+      alert("ডিলিট করতে সমস্যা হয়েছে: " + (err?.message || "Error"));
+    }
   };
 
   const handleUpdateSubjectClass = async (subId, updatedClasses) => {
@@ -308,6 +320,36 @@ export default function AdminPage() {
     batch.delete(doc(db, "quizBanks", qbId));
     await batch.commit();
   };
+
+  // ???? ???????? ?????? ???????? (Admin Presence Heartbeat)
+  useEffect(() => {
+    const presenceRef = doc(db, "siteConfig", "adminPresence");
+    const pingOnline = () => {
+      setDoc(
+        presenceRef,
+        {
+          isOnline: true,
+          lastSeenMs: Date.now(),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true },
+      ).catch(() => {});
+    };
+    pingOnline();
+    const iv = setInterval(pingOnline, 25000);
+    return () => {
+      clearInterval(iv);
+      setDoc(
+        presenceRef,
+        {
+          isOnline: false,
+          lastSeenMs: Date.now(),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true },
+      ).catch(() => {});
+    };
+  }, []);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -344,7 +386,7 @@ export default function AdminPage() {
           }
         }}
       />
-      <main className="m-0 w-full max-w-full bg-transparent p-0 pt-[102px] sm:pt-[98px]">
+      <main className="m-0 w-full max-w-full bg-transparent p-0 pt-[52px]">
         <div className="mb-5 w-full">
           <AdminBannerSlider />
         </div>
@@ -357,10 +399,10 @@ export default function AdminPage() {
           !selectedResultForReview && (
             <>
               {activeTab === "quizzes" && (
-                <div className="flex w-full flex-col gap-3 bg-transparent">
+                <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-2.5 sm:px-4">
                   {/* ????? ????: ???? (? ????) + ?????? (? ????) + ???? ?????? ??? ???? (? ????) */}
                   <div className="grid w-full grid-cols-1 items-stretch gap-2.5 bg-transparent lg:grid-cols-12">
-                    <div className="flex h-full min-w-0 flex-col justify-between overflow-hidden border-2 border-b-4 bg-transparent shadow-md lg:col-span-4">
+                    <div className="card border-primary/20 bg-base-100 flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-3xl border shadow-lg lg:col-span-4">
                       <div className="flex h-1.5 w-full shrink-0 bg-transparent">
                         <div className="flex-1 bg-transparent" />
                         <div className="flex-1 bg-transparent" />
@@ -368,6 +410,7 @@ export default function AdminPage() {
                       </div>
                       <div className="flex flex-1 flex-col justify-between bg-transparent p-2">
                         <AdminSubjectSelector
+                          adminSector={adminSector}
                           filteredAdminSubjects={filteredAdminSubjects}
                           questions={questions}
                           allQuestions={questions}
@@ -382,12 +425,12 @@ export default function AdminPage() {
                           setEditingSubject={setEditingSubject}
                           handleDeleteSubject={handleDeleteSubject}
                           handleUpdateSubjectClass={handleUpdateSubjectClass}
-                          CLASS_OPTIONS={CLASS_OPTIONS}
+                          CLASS_OPTIONS={activeSectorOptions}
                         />
                       </div>
                     </div>
 
-                    <div className="flex h-full min-w-0 flex-col justify-between overflow-hidden border-2 border-b-4 bg-transparent shadow-md lg:col-span-4">
+                    <div className="card border-primary/20 bg-base-100 flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-3xl border shadow-lg lg:col-span-4">
                       <div className="flex h-1.5 w-full shrink-0 bg-transparent">
                         <div className="flex-1 bg-transparent" />
                         <div className="flex-1 bg-transparent" />
@@ -464,17 +507,16 @@ export default function AdminPage() {
               )}
 
               {/* TAB 4: MESSAGES */}
-              {activeTab === "messages" && <AdminChatInbox />}
-              {activeTab === "payments" && <AdminPaymentsTab />}
+
               {activeTab === "pdfs" && (
                 <div className="w-full bg-transparent">
-                  <div className="bg-gradient- ] px-[3px].5 bg-transparent py-0.5 shadow-md">
+                  <div className="card border-primary/15 bg-base-100 mx-auto mb-3 max-w-[1440px] rounded-2xl border p-3 shadow-sm">
                     <div className="max-shrink-0 mx-auto flex shrink-0 flex-wrap items-center justify-between gap-1.5 bg-transparent whitespace-nowrap">
                       <div className="flex flex-wrap items-center gap-1 bg-transparent">
                         <select
                           value={adminClassFilter}
                           onChange={(e) => setAdminClassFilter(e.target.value)}
-                          className="cursor-pointer border px-1.5 py-1 text-[10.5px] font-black focus:outline-none"
+                          className="select select-bordered select-xs sm:select-sm border-primary/25 text-primary rounded-xl font-black"
                         >
                           <option value="all">🎓 সকল শ্রেণি</option>
                           {CLASS_OPTIONS.map((opt) => (
@@ -483,7 +525,7 @@ export default function AdminPage() {
                             </option>
                           ))}
                         </select>
-                        <span className="border px-1.5 py-1 text-xs font-black">
+                        <span className="badge badge-primary badge-md font-black text-white">
                           মোট PDF: {pdfs.length}টি
                         </span>
                       </div>
@@ -492,6 +534,7 @@ export default function AdminPage() {
 
                   <div className="mx-auto w-full max-w-full space-y-1 bg-transparent p-1 sm:p-1">
                     <AdminSubjectSelector
+                      adminSector={adminSector}
                       filteredAdminSubjects={filteredAdminSubjects}
                       questions={questions}
                       allQuestions={questions}
@@ -504,7 +547,7 @@ export default function AdminPage() {
                       setEditingSubject={setEditingSubject}
                       handleDeleteSubject={handleDeleteSubject}
                       handleUpdateSubjectClass={handleUpdateSubjectClass}
-                      CLASS_OPTIONS={CLASS_OPTIONS}
+                      CLASS_OPTIONS={activeSectorOptions}
                     />
 
                     {activeSubject && (
@@ -519,13 +562,13 @@ export default function AdminPage() {
 
               {activeTab === "videos" && (
                 <div className="w-full bg-transparent">
-                  <div className="bg-gradient- ] bg-transparent px-1.5 py-0.5 shadow-md">
+                  <div className="card border-primary/15 bg-base-100 mx-auto mb-3 max-w-[1440px] rounded-2xl border p-3 shadow-sm">
                     <div className="mx-auto flex w-full max-w-full flex-wrap items-center justify-between gap-1.5 bg-transparent">
                       <div className="flex flex-wrap items-center gap-1 bg-transparent">
                         <select
                           value={adminClassFilter}
                           onChange={(e) => setAdminClassFilter(e.target.value)}
-                          className="cursor-pointer border px-1.5 py-1 text-xs font-black focus:outline-none"
+                          className="select select-bordered select-xs sm:select-sm border-primary/25 text-primary rounded-xl font-black"
                         >
                           <option value="all">🎓 সকল শ্রেণি</option>
                           {CLASS_OPTIONS.map((opt) => (
@@ -534,7 +577,7 @@ export default function AdminPage() {
                             </option>
                           ))}
                         </select>
-                        <span className="border px-1.5 py-1 text-xs font-black">
+                        <span className="badge badge-primary badge-md font-black text-white">
                           মোট ভিডিও: {videos.length}টি
                         </span>
                       </div>
@@ -543,6 +586,7 @@ export default function AdminPage() {
 
                   <div className="mx-auto w-full max-w-full space-y-1 bg-transparent p-1 sm:p-1">
                     <AdminSubjectSelector
+                      adminSector={adminSector}
                       filteredAdminSubjects={filteredAdminSubjects}
                       questions={questions}
                       allQuestions={questions}
@@ -555,7 +599,7 @@ export default function AdminPage() {
                       setEditingSubject={setEditingSubject}
                       handleDeleteSubject={handleDeleteSubject}
                       handleUpdateSubjectClass={handleUpdateSubjectClass}
-                      CLASS_OPTIONS={CLASS_OPTIONS}
+                      CLASS_OPTIONS={activeSectorOptions}
                     />
 
                     {activeSubject && (
@@ -570,9 +614,9 @@ export default function AdminPage() {
 
               {activeTab === "books" && (
                 <div className="w-full bg-transparent">
-                  <div className="bg-gradient- ] bg-transparent px-1.5 py-0.5 shadow-md">
+                  <div className="card border-primary/15 bg-base-100 mx-auto mb-3 max-w-[1440px] rounded-2xl border p-3 shadow-sm">
                     <div className="mx-auto flex w-full max-w-full flex-wrap items-center justify-between gap-1.5 bg-transparent">
-                      <span className="border px-1.5 py-1 text-xs font-black">
+                      <span className="badge badge-primary badge-md font-black text-white">
                         মোট বই: {books.length}টি
                       </span>
                     </div>

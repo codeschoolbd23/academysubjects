@@ -1,3 +1,4 @@
+import { filterSubjectsByActiveCourse } from "../../utils/courseAccessHelper";
 import { drawExactMedhaClassroom } from "../../utils/medhaClassroomRenderer";
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
