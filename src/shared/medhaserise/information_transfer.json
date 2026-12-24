@@ -1,0 +1,127 @@
+{
+  "item2_informationTransfer": {
+    "marks": 5,
+    "markPerGap": 1,
+    "instruction": "Read the passage and complete the table below with information from the passage.",
+    "headers": [
+      "Who / What",
+      "Event / Activity",
+      "Where / Place",
+      "When / Time"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "type": "text",
+            "value": "Nelson Mandela"
+          },
+          {
+            "type": "text",
+            "value": "was born"
+          },
+          {
+            "type": "gap",
+            "gapId": "i",
+            "answers": ["South Africa", "in South Africa"]
+          },
+          {
+            "type": "text",
+            "value": "in 1918"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "type": "text",
+            "value": "He"
+          },
+          {
+            "type": "gap",
+            "gapId": "ii",
+            "answers": [
+              "fought against white minority rule",
+              "struggled against apartheid"
+            ]
+          },
+          {
+            "type": "text",
+            "value": "in South Africa"
+          },
+          {
+            "type": "text",
+            "value": "throughout his life"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "type": "text",
+            "value": "Mandela"
+          },
+          {
+            "type": "text",
+            "value": "was imprisoned"
+          },
+          {
+            "type": "text",
+            "value": "in jail"
+          },
+          {
+            "type": "gap",
+            "gapId": "iii",
+            "answers": [
+              "for nearly three decades",
+              "for about 30 years",
+              "nearly three decades"
+            ]
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "type": "gap",
+            "gapId": "iv",
+            "answers": ["Nelson Mandela", "Mandela"]
+          },
+          {
+            "type": "text",
+            "value": "was awarded the Nobel Peace Prize"
+          },
+          {
+            "type": "text",
+            "value": "—"
+          },
+          {
+            "type": "text",
+            "value": "in 1993"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "type": "text",
+            "value": "He"
+          },
+          {
+            "type": "text",
+            "value": "became the first black president"
+          },
+          {
+            "type": "text",
+            "value": "of South Africa"
+          },
+          {
+            "type": "gap",
+            "gapId": "v",
+            "answers": ["in 1994", "1994"]
+          }
+        ]
+      }
+    ]
+  }
+}

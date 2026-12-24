@@ -469,7 +469,7 @@ export default function StudentSupportChat() {
       }
       className={`mp-live-chat-widget fixed z-[10020] flex flex-col ${bubblePos.side === "left" ? "items-start" : "items-end"} print:hidden`}
     >
-      {/* ???? ????? ?????????? ????? ???? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       {liveToastMsg && (
         <div
           style={{ touchAction: "auto" }}
@@ -536,14 +536,14 @@ export default function StudentSupportChat() {
           style={{ touchAction: "auto" }}
           className="bg-base-100 fixed inset-0 z-[10050] flex h-[100dvh] w-screen flex-col overflow-hidden rounded-none border-0 shadow-2xl"
         >
-          {/* ?-??? ?????? ????????? ?? ?????????? ??????? */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="flex h-1 w-full shrink-0">
             <div className="bg-primary flex-1" />
             <div className="bg-secondary flex-1" />
             <div className="flex-1 bg-amber-400" />
           </div>
 
-          {/* ?????? ????????? ????? */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div
             style={{
               background:
@@ -781,7 +781,7 @@ export default function StudentSupportChat() {
 
                 {adminThreads.length > 0 && (
                   <div className="border-base-200 bg-base-100 relative border-b py-2">
-                    {/* ??? ?????? ??????? ?????? (???? ?????? ???? ??????) */}
+                    {/* সেকশন ও কম্পোনেন্ট অংশ */}
                     {storyArrows.left && (
                       <button
                         type="button"
@@ -812,55 +812,7 @@ export default function StudentSupportChat() {
                       </button>
                     )}
 
-                    {/* Meta Messenger Active Stories Strip */}
-                    <div
-                      ref={storyScrollRef}
-                      onScroll={updateStoryArrows}
-                      className="mp-no-scrollbar flex items-center gap-2.5 overflow-x-auto px-3"
-                    >
-                      {adminThreads.map((st) => {
-                        const isSel = st.studentId === selectedStudentId;
-                        const firstName = (st.studentName || "User").split(
-                          " ",
-                        )[0];
-                        return (
-                          <button
-                            key={st.studentId}
-                            type="button"
-                            onClick={() => {
-                              setSelectedStudentId(st.studentId);
-                              setMobileSideDrawer(false);
-                            }}
-                            className="group flex w-11 shrink-0 flex-col items-center gap-1 text-center"
-                          >
-                            <div className="relative p-[2px]">
-                              <div
-                                style={{
-                                  background: isSel
-                                    ? "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)"
-                                    : "linear-gradient(135deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-                                }}
-                                className={`flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] text-xs font-black shadow-xs transition-transform duration-150 group-hover:scale-105 ${
-                                  isSel
-                                    ? "text-neutral border-white ring-2 ring-amber-400"
-                                    : "border-amber-400/85 text-amber-300"
-                                }`}
-                              >
-                                {(st.studentName || "S")
-                                  .slice(0, 1)
-                                  .toUpperCase()}
-                              </div>
-                              <span className="border-base-100 absolute right-0.5 bottom-0.5 h-2.5 w-2.5 rounded-full border-2 bg-emerald-500" />
-                            </div>
-                            <span className="text-primary w-full truncate text-[9.5px] leading-tight font-extrabold">
-                              {firstName}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* ??? ?????? ??????? ?????? (????? ???????? ????? ????) */}
+                    {/* সেকশন ও কম্পোনেন্ট অংশ */}
                     {storyArrows.right && adminThreads.length > 4 && (
                       <button
                         type="button"

@@ -1,3 +1,7 @@
+const u = (s) =>
+  s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) =>
+    String.fromCharCode(parseInt(h, 16)),
+  );
 import SmartScrollDock from "../../components/shared/SmartScrollDock";
 import { useState } from "react";
 import {
@@ -121,9 +125,10 @@ export default function AdminQuestionManagerSection({
 
   if (!activeSubject || !selectedQuizBank) return null;
 
-  const bankQuestions = questions.filter(
-    (q) => q.quizId === selectedQuizBank.id,
-  );
+  const bankQuestions =
+    selectedQuizBank.id === "__UNASSIGNED__"
+      ? questions.filter((q) => q.subjectId === activeSubject.id && !q.quizId)
+      : questions.filter((q) => q.quizId === selectedQuizBank.id);
 
   const bnCount = bankQuestions.filter((q) => q.version !== "en").length;
   const enCount = bankQuestions.filter(
@@ -160,7 +165,8 @@ export default function AdminQuestionManagerSection({
       const ref = doc(collection(db, "quizzes"));
       batch.set(ref, {
         subjectId: activeSubject.id,
-        quizId: selectedQuizBank.id,
+        quizId:
+          selectedQuizBank.id === "__UNASSIGNED__" ? "" : selectedQuizBank.id,
         question: manualQuestion.trim(),
         options: cleanOpts,
         answer: Number(manualAnswer) || 0,
@@ -313,7 +319,7 @@ export default function AdminQuestionManagerSection({
               <div className="flex-1 bg-transparent" />
             </div>
             <div className="bg-transparent p-2">
-              {/* ????? ?????? ? English Version ??-?????? ????????? ??? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div className="border-primary/20 bg-base-200/80 mb-2.5 flex items-center gap-1.5 rounded-2xl border p-1.5 shadow-2xs">
                 <span className="text-primary shrink-0 pl-1.5 text-[11px] font-black">
                   🌐 ভার্সন:
@@ -576,155 +582,54 @@ export default function AdminQuestionManagerSection({
                 </div>
               ) : (
                 <>
-                  <div className="mp-json-example-box bg-base-100 mb-3 overflow-hidden rounded-2xl border-2 border-amber-400/80 text-left shadow-md">
-                    {/* ?????? ????? ??? */}
-                    <div
-                      style={{
-                        background:
-                          "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                  <div className="mb-2.5 flex items-center justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const sample =
+                          uploadVersion === "en"
+                            ? JSON.stringify(
+                                [
+                                  {
+                                    question:
+                                      "What is the SI unit of electric current?",
+                                    options: ["Ampere", "Volt", "Ohm", "Watt"],
+                                    answer: 0,
+                                    explanation:
+                                      "Ampere (A) is the SI base unit.",
+                                  },
+                                ],
+                                null,
+                                2,
+                              )
+                            : JSON.stringify(
+                                [
+                                  {
+                                    question: u(
+                                      "মানবদেহের সবচেয়ে বড় গ্রন্থি কোনটি?",
+                                    ),
+                                    options: [
+                                      u("যকৃত (Liver)"),
+                                      u("অগ্ন্যাশয়"),
+                                      u("থাইরয়েড"),
+                                      u("পিটুইটারি"),
+                                    ],
+                                    answer: 0,
+                                    explanation: u("যকৃত হলো সবচেয়ে বড় গ্রন্থি।"),
+                                  },
+                                ],
+                                null,
+                                2,
+                              );
+                        setJsonText(sample);
                       }}
-                      className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-400/50 px-3.5 py-2 text-white"
+                      className="btn btn-xs btn-warning text-neutral rounded-full px-3.5 font-black shadow-xs transition-transform hover:scale-105"
                     >
-                      <div className="flex items-center gap-1.5">
-                        <span className="badge badge-warning badge-xs text-neutral font-black">
-                          ✨ JSON
-                        </span>
-                        <span className="text-xs font-black tracking-wide text-amber-100">
-                          {uploadVersion === "en"
-                            ? "English JSON Example"
-                            : "বাংলা JSON উদাহরণ"}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            const sample =
-                              uploadVersion === "en"
-                                ? JSON.stringify(
-                                    [
-                                      {
-                                        question:
-                                          "What is the SI unit of electric current?",
-                                        options: [
-                                          "Ampere",
-                                          "Volt",
-                                          "Ohm",
-                                          "Watt",
-                                        ],
-                                        answer: 0,
-                                        explanation:
-                                          "Ampere (A) is the SI base unit.",
-                                      },
-                                    ],
-                                    null,
-                                    2,
-                                  )
-                                : JSON.stringify(
-                                    [
-                                      {
-                                        question:
-                                          "মানবদেহের সবচেয়ে বড় গ্রন্থি কোনটি?",
-                                        options: [
-                                          "যকৃত (Liver)",
-                                          "অগ্ন্যাশয়",
-                                          "থাইরয়েড",
-                                          "পিটুইটারি",
-                                        ],
-                                        answer: 0,
-                                        explanation: "যকৃত হলো সবচেয়ে বড় গ্রন্থি।",
-                                      },
-                                    ],
-                                    null,
-                                    2,
-                                  );
-                            navigator.clipboard?.writeText(sample);
-                            const btn = e.currentTarget;
-                            const orig = btn.textContent;
-                            btn.textContent = "✓ Copied!";
-                            setTimeout(() => {
-                              if (btn) btn.textContent = orig;
-                            }, 1400);
-                          }}
-                          className="btn btn-xs rounded-full border border-amber-300/60 bg-white/15 px-3 font-black text-white hover:bg-white/25"
-                        >
-                          📋 Copy
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const sample =
-                              uploadVersion === "en"
-                                ? JSON.stringify(
-                                    [
-                                      {
-                                        question:
-                                          "What is the SI unit of electric current?",
-                                        options: [
-                                          "Ampere",
-                                          "Volt",
-                                          "Ohm",
-                                          "Watt",
-                                        ],
-                                        answer: 0,
-                                        explanation:
-                                          "Ampere (A) is the SI base unit.",
-                                      },
-                                    ],
-                                    null,
-                                    2,
-                                  )
-                                : JSON.stringify(
-                                    [
-                                      {
-                                        question:
-                                          "মানবদেহের সবচেয়ে বড় গ্রন্থি কোনটি?",
-                                        options: [
-                                          "যকৃত (Liver)",
-                                          "অগ্ন্যাশয়",
-                                          "থাইরয়েড",
-                                          "পিটুইটারি",
-                                        ],
-                                        answer: 0,
-                                        explanation: "যকৃত হলো সবচেয়ে বড় গ্রন্থি।",
-                                      },
-                                    ],
-                                    null,
-                                    2,
-                                  );
-                            setJsonText(sample);
-                          }}
-                          className="btn btn-xs btn-warning text-neutral rounded-full px-3 font-black shadow-xs transition-transform hover:scale-105"
-                        >
-                          ⚡ বক্সে বসান
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* ????? ????????? ??? ??????? */}
-                    <pre className="mp-sleek-scroll max-h-28 overflow-x-auto bg-[#090d2e] px-3.5 py-2.5 font-mono text-[10.5px] leading-relaxed text-emerald-300">
                       {uploadVersion === "en"
-                        ? `[
-  {
-    "question": "What is the SI unit of electric current?",
-    "options": ["Ampere", "Volt", "Ohm", "Watt"],
-    "answer": 0,
-    "explanation": "Ampere (A) is the SI base unit."
-  }
-]`
-                        : `[
-  {
-    "question": "মানবদেহের সবচেয়ে বড় গ্রন্থি কোনটি?",
-    "options": ["যকৃত (Liver)", "অগ্ন্যাশয়", "থাইরয়েড", "পিটুইটারি"],
-    "answer": 0,
-    "explanation": "যকৃত হলো সবচেয়ে বড় গ্রন্থি।"
-  }
-]`}
-                    </pre>
+                        ? "? English JSON Example"
+                        : u("✨ JSON উদাহরণ")}
+                    </button>
                   </div>
-
-                  {/* ??????? JSON ????? ????? */}
                   <div className="border-primary/20 bg-base-100 overflow-hidden rounded-2xl border-2 shadow-sm transition-colors focus-within:border-amber-400">
                     <div className="bg-base-200/75 border-primary/10 flex items-center justify-between gap-2 border-b px-3 py-1.5">
                       {(() => {
@@ -804,7 +709,7 @@ export default function AdminQuestionManagerSection({
           </div>
 
           <div className="space-y-3 p-3.5 sm:p-5">
-            {/* ????????? ????? + ????? / English Version ??????? ??? + ????? */}
+            {/* সেকশন ও কম্পোনেন্ট অংশ */}
             <div className="border-primary/15 flex flex-col justify-between gap-3 border-b pb-3.5 lg:flex-row lg:items-center">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-primary text-base font-black sm:text-lg">
@@ -816,7 +721,7 @@ export default function AdminQuestionManagerSection({
                 </span>
               </div>
 
-              {/* ????? ? English Version ????? ???? ??? ???? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div className="flex flex-wrap items-center gap-2">
                 <div className="join border-primary/20 bg-base-200/80 rounded-2xl border p-1">
                   <button
@@ -873,7 +778,7 @@ export default function AdminQuestionManagerSection({
               </div>
             </div>
 
-            {/* ????? ??????? ? ????? ????? ??? */}
+            {/* সেকশন ও কম্পোনেন্ট অংশ */}
             <div className="border-primary/15 bg-base-200/60 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-primary text-xs font-black">রেঞ্জ:</span>
@@ -924,7 +829,7 @@ export default function AdminQuestionManagerSection({
               )}
             </div>
 
-            {/* ?????? ????? ????? */}
+            {/* সেকশন ও কম্পোনেন্ট অংশ */}
             <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredQuestions.length === 0 ? (
                 <div className="border-primary/25 text-base-content/60 col-span-full rounded-2xl border border-dashed p-8 text-center text-sm font-black">

@@ -1,18 +1,38 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { getAuth } from "firebase/auth";
+import {
+  initializeAuth,
+  browserSessionPersistence,
+  browserPopupRedirectResolver,
+} from "firebase/auth";
 
-// Your web app's Firebase configuration
+try {
+  if (typeof indexedDB !== "undefined" && indexedDB.databases) {
+    indexedDB
+      .databases()
+      .then((dbs) => {
+        dbs.forEach((d) => {
+          if (d.name && d.name.startsWith("firestore/")) {
+            indexedDB.deleteDatabase(d.name);
+          }
+        });
+      })
+      .catch(() => {});
+  }
+} catch {}
+
 const firebaseConfig = {
-  apiKey: "AIzaSyBa56xU5Htpmf8Fm0AqQYhkkIttWZwc-VM",
-  authDomain: "noton-sohopathi.firebaseapp.com",
-  projectId: "noton-sohopathi",
-  storageBucket: "noton-sohopathi.firebasestorage.app",
-  messagingSenderId: "450085492627",
-  appId: "1:450085492627:web:ae7873739fc142885d3a66",
+  apiKey: "AIzaSyAVhERz-j8PUI6OdcY0ywe1NEcuD2w1HLg",
+  authDomain: "medhapuls.firebaseapp.com",
+  projectId: "medhapuls",
+  storageBucket: "medhapuls.firebasestorage.app",
+  messagingSenderId: "72492020447",
+  appId: "1:72492020447:web:490b6ea98f295b9576ef6a",
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
-export const auth = getAuth(app);
+export const auth = initializeAuth(app, {
+  persistence: browserSessionPersistence,
+  popupRedirectResolver: browserPopupRedirectResolver,
+});

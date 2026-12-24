@@ -61,7 +61,7 @@ export default function AdminBannerSlider() {
       className="relative mb-3 w-full overflow-hidden rounded-none border-b-2 border-amber-400 shadow-lg"
       style={{ background: cur.gradient }}
     >
-      {/* ?????? ???: ????????? ???? ??????? ?? ?????? ??????? ADMIN ????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div
         style={{
           background:
@@ -73,7 +73,7 @@ export default function AdminBannerSlider() {
           ADMIN
         </span>
       </div>
-      {/* ????? ?????? ????? (Slanted Line) ??????? ??? ? ??????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div
         className="pointer-events-none absolute top-0 right-0 bottom-0 w-[44%] overflow-hidden sm:w-[50%]"
         style={{ clipPath: "polygon(18% 0%, 100% 0%, 100% 100%, 0% 100%)" }}
@@ -107,7 +107,7 @@ export default function AdminBannerSlider() {
         </div>
       </div>
 
-      {/* ?????? ?????? ?????? ???? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div
         className="pointer-events-none absolute top-0 right-0 bottom-0 w-[44%] sm:w-[50%]"
         style={{
@@ -116,7 +116,7 @@ export default function AdminBannerSlider() {
         }}
       />
 
-      {/* ????? ????? ??????? ?????????? ?????? ?????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div className="relative z-10 flex w-[60%] flex-col justify-between gap-2 py-3.5 pr-3.5 pl-7 text-left sm:min-h-[180px] sm:w-[54%] sm:px-6 sm:py-5 lg:p-5">
         <div>
           <span

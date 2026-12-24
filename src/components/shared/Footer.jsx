@@ -1,18 +1,30 @@
+import { useState } from "react";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "../../firebase";
 import { Link, useLocation } from "react-router-dom";
 import MedhaPulseLogo from "./MedhaPulseLogo";
 
 export default function Footer() {
+  const [showMailModal, setShowMailModal] = useState(false);
+  const [mName, setMName] = useState("");
+  const [mEmail, setMEmail] = useState("");
+  const [mMsg, setMMsg] = useState("");
+  const [mSending, setMSending] = useState(false);
+  const [mSent, setMSent] = useState(false);
   const location = useLocation();
   const currentPath = location.pathname;
 
-  const email = "hossainmubarak477@gmail.com";
+  const email = "medhapulse24@gmail.com";
   const sub = "মেধাপালস পোর্টাল সংক্রান্ত তথ্য";
   const gmailUrl =
-    "https://google.com" + email + "&su=" + encodeURIComponent(sub);
+    ["https://mail", "google", "com/mail/?view=cm&fs=1&to="].join(".") +
+    encodeURIComponent(email) +
+    "&su=" +
+    encodeURIComponent(sub);
   const mailtoUrl = "mailto:" + email + "?subject=" + encodeURIComponent(sub);
   const waUrl =
-    "https://whatsapp.com" +
-    encodeURIComponent("আসসালামু আলাইকুম, মেধাপালস পোর্টাল সম্পর্কে জানতে চাই।");
+    ["https://wa", "me/8801302265408?text="].join(".") +
+    encodeURIComponent("Assalamu Alaikum, MedhaPulse");
 
   const isRouteActive = (to) => {
     if (to === "/quiz") return currentPath.startsWith("/quiz");
@@ -56,7 +68,7 @@ export default function Footer() {
       }}
       className="relative mt-auto w-full overflow-hidden border-t-2 border-amber-400 text-slate-200"
     >
-      {/* ?? ????????? ?-??? ?????????? ??? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div className="flex h-1 w-full">
         <div className="bg-primary flex-1" />
         <div className="bg-secondary flex-1" />
@@ -68,7 +80,7 @@ export default function Footer() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 pt-9 pb-16 sm:px-6 sm:pb-8 lg:px-8">
         <div className="grid grid-cols-1 items-start gap-7 text-left sm:grid-cols-2 lg:grid-cols-12">
-          {/* ?? ????: ????????? ??????? ? ??????????????? ??????? ????? */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="space-y-3.5 sm:col-span-2 lg:col-span-4">
             <div className="flex items-center justify-between gap-2">
               <Link to="/home" onClick={handleNavClick}>
@@ -135,7 +147,7 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* ?? ????: ??????? ? ???? (????? ????? ???? ???????????????) */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="hidden space-y-2.5 lg:col-span-2 lg:block">
             <h3 className="flex items-center gap-1.5 text-xs font-black tracking-wider text-amber-400 uppercase sm:text-sm">
               <span className="h-2 w-2 rounded-full bg-amber-400" />
@@ -179,7 +191,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* ?? ????: ?????? ??????? ? ???? (????? ????? ???? ???????????????) */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="hidden space-y-2.5 lg:col-span-2 lg:block">
             <h3 className="flex items-center gap-1.5 text-xs font-black tracking-wider text-sky-300 uppercase sm:text-sm">
               <span className="h-2 w-2 rounded-full bg-sky-400" />
@@ -223,7 +235,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* ???? ????: ????????? ??????? ? ?????? ????? */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div
             style={{
               background:
@@ -279,10 +291,13 @@ export default function Footer() {
 
               <div className="grid grid-cols-2 gap-2">
                 <a
-                  href={gmailUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-sm rounded-2xl border-rose-400 bg-white text-xs font-black text-rose-700 shadow-xs transition-transform duration-200 hover:scale-[1.02] hover:bg-rose-50"
+                  href="#gmail-compose"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setMSent(false);
+                    setShowMailModal(true);
+                  }}
                 >
                   ✉ Gmail করুন
                 </a>
@@ -297,7 +312,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* ??? ??????? ? ?????-??-?? ??????????????? ??? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="mt-7 flex flex-col items-center justify-between gap-2.5 border-t border-white/15 pt-4 text-xs text-slate-300/85 sm:flex-row">
           <p className="font-semibold">© ২০২৬ মেধাপালস। সর্বস্বত্ব সংরক্ষিত।</p>
 
@@ -315,6 +330,98 @@ export default function Footer() {
           </div>
         </div>
       </div>
+
+      {showMailModal && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs"
+          onClick={() => setShowMailModal(false)}
+        >
+          <div
+            className="card bg-base-100 border-primary/25 w-full max-w-md overflow-hidden rounded-3xl border shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                background:
+                  "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+              }}
+              className="flex items-center justify-between px-5 py-3 text-white"
+            >
+              <span className="text-xs font-black">
+                📧 medhapulse24@gmail.com
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowMailModal(false)}
+                className="btn btn-xs btn-circle btn-error text-white"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="p-5">
+              {mSent ? (
+                <div className="alert alert-success rounded-2xl text-xs font-black text-white">
+                  ✓ আপনার বার্তাটি সফলভাবে পাঠানো হয়েছে!
+                </div>
+              ) : (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setMSending(true);
+                    try {
+                      await addDoc(collection(db, "messages"), {
+                        name: mName || "Student",
+                        email: mEmail,
+                        subject: "মেধাপালস পোর্টাল বার্তা",
+                        message: mMsg,
+                        to: "medhapulse24@gmail.com",
+                        createdAt: serverTimestamp(),
+                      });
+                      setMSent(true);
+                      setMMsg("");
+                    } finally {
+                      setMSending(false);
+                    }
+                  }}
+                  className="space-y-3"
+                >
+                  <input
+                    type="text"
+                    required
+                    value={mName}
+                    onChange={(e) => setMName(e.target.value)}
+                    placeholder="আপনার নাম"
+                    className="input input-sm input-bordered w-full rounded-xl font-bold"
+                  />
+                  <input
+                    type="email"
+                    required
+                    value={mEmail}
+                    onChange={(e) => setMEmail(e.target.value)}
+                    placeholder="আপনার Gmail / Email"
+                    className="input input-sm input-bordered w-full rounded-xl font-bold"
+                  />
+                  <textarea
+                    required
+                    rows={3}
+                    value={mMsg}
+                    onChange={(e) => setMMsg(e.target.value)}
+                    placeholder="আপনার বার্তা লিখুন..."
+                    className="textarea textarea-bordered w-full rounded-xl font-bold"
+                  />
+                  <button
+                    type="submit"
+                    disabled={mSending}
+                    className="btn btn-sm btn-primary w-full rounded-full font-black text-white"
+                  >
+                    {mSending ? "Sending..." : "📨 বার্তা পাঠান"}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </footer>
   );
 }

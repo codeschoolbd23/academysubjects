@@ -34,47 +34,49 @@ function extractCleanClassTokens(sub) {
   return Array.from(
     new Set(
       rawList
-        .map((x) => x.trim())
+        .map((x) => x.normalize("NFC").replace(/য়/g, "য়").trim())
         .filter((x) => x && x !== "all" && x !== "ভর্তি পরীক্ষা (Admission)"),
     ),
   );
 }
 
 function getCurriculumRank(subObj) {
-  if (typeof subObj?.order === "number" && !Number.isNaN(subObj.order))
-    return subObj.order;
   const t = String(subObj?.title || subObj?.name || "")
     .trim()
     .toLowerCase();
-  const rules = [
-    [/বাংলা|bangla/, 10],
-    [/ইংরেজি|english/, 20],
-    [/তথ্য ও যোগাযোগ|\bict\b/, 30],
-    [/সাধারণ গণিত|গণিত|math/, 40],
-    [/উচ্চতর গণিত|higher math/, 45],
-    [/পদার্থ|physics/, 50],
-    [/রসায়ন|chemistry/, 60],
-    [/জীববিজ্ঞান|biology/, 70],
-    [/উদ্ভিদ|botany/, 72],
-    [/প্রাণি|zoology/, 74],
-    [/পরিসংখ্যান|statistics/, 80],
-    [/বাংলাদেশ ও বিশ্বপরিচয়|সাধারণ জ্ঞান|general knowledge|\bgk\b/, 90],
-    [/ইতিহাস|history/, 100],
-    [/পৌরনীতি|civics/, 110],
-    [/অর্থনীতি|economics/, 120],
-    [/যুক্তিবিদ্যা|logic/, 130],
-    [/সমাজবিজ্ঞান|সমাজকর্ম|sociology/, 140],
-    [/ভূগোল|geography/, 150],
-    [/হিসাববিজ্ঞান|accounting/, 160],
-    [/ব্যবসায় সংগঠন|management/, 170],
-    [/ফিন্যান্স|finance/, 180],
-  ];
-  for (const [rx, rank] of rules) {
-    if (rx.test(t)) {
-      const is2nd = /২য়|দ্বিতীয়|2nd/.test(t);
-      return rank + (is2nd ? 1 : 0);
-    }
-  }
+  if (
+    /বাংলা\s*সাহিত্য|সাহিত্য\s*পাঠ|চারুপাঠ|সপ্তবর্ণা|সাহিত্য\s*কণিকা|বাংলা\s*১ম/.test(
+      t,
+    )
+  )
+    return 10;
+  if (/সহপাঠ|আনন্দপাঠ/.test(t)) return 11;
+  if (/ব্যাকরণ|বাংলা\s*২য়/.test(t)) return 12;
+  if (/english\s*for\s*today|english\s*1st/.test(t)) return 20;
+  if (/english\s*grammar|english\s*2nd/.test(t)) return 21;
+  if (/উচ্চতর\s*গণিত|higher\s*math/.test(t)) return 54;
+  if (/গণিত|math/.test(t)) return 30;
+  if (/তথ্য\s*ও\s*যোগাযোগ|\bict\b/.test(t)) return 35;
+  if (/বাংলাদেশ\s*ও\s*বিশ্বপরিচয়/.test(t)) return 40;
+  if (/সাধারণ\s*বিজ্ঞান/.test(t)) return 45;
+  if (/পদার্থ|physics/.test(t)) return 50;
+  if (/রসায়ন|chemistry/.test(t)) return 51;
+  if (/জীববিজ্ঞান|biology/.test(t)) return 52;
+  if (/উদ্ভিদ|botany/.test(t)) return 53;
+  if (/প্রাণি|zoology/.test(t)) return 54;
+  if (/হিসাববিজ্ঞান|accounting/.test(t)) return 60;
+  if (/ফিন্যান্স|finance/.test(t)) return 61;
+  if (/ব্যবসা|business/.test(t)) return 62;
+  if (/ইতিহাস|history/.test(t)) return 70;
+  if (/পৌরনীতি|civics/.test(t)) return 71;
+  if (/অর্থনীতি|economics/.test(t)) return 72;
+  if (/ভূগোল|geography/.test(t)) return 73;
+  if (/কৃষি/.test(t)) return 80;
+  if (/গার্হস্থ্য/.test(t)) return 81;
+  if (/ইসলাম/.test(t)) return 90;
+  if (/হিন্দু/.test(t)) return 91;
+  if (/বৌদ্ধ/.test(t)) return 92;
+  if (/খ্রিষ্ট/.test(t)) return 93;
   return 500;
 }
 
@@ -86,7 +88,7 @@ export default function AdminSubjectsPage() {
   const [selectedClass, setSelectedClass] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  // ???? ????? ?????
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newClasses, setNewClasses] = useState(["একাদশ-দ্বাদশ (সকল বিভাগ)"]);
@@ -94,7 +96,7 @@ export default function AdminSubjectsPage() {
   const [newOrder, setNewOrder] = useState("");
   const [creating, setCreating] = useState(false);
 
-  // ?????? ???? ?????
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   const [editingId, setEditingId] = useState(null);
   const [editTitle, setEditTitle] = useState("");
   const [editClasses, setEditClasses] = useState([]);
@@ -121,7 +123,9 @@ export default function AdminSubjectsPage() {
   }, [navigate]);
 
   const categorizedGroups = useMemo(() => {
-    const academic = new Set(ACADEMIC_CLASSES);
+    const academic = new Set(
+      ACADEMIC_CLASSES.map((x) => x.normalize("NFC").replace(/য়/g, "য়").trim()),
+    );
     const admission = new Set();
     const job = new Set();
 
@@ -316,7 +320,7 @@ export default function AdminSubjectsPage() {
             </div>
           </div>
 
-          {/* ???? ????? ???? (??? ? ??????? ???? ??? ???? ????) */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           {showQuickAdd && (
             <form
               onSubmit={handleQuickCreate}
@@ -430,7 +434,7 @@ export default function AdminSubjectsPage() {
             </form>
           )}
 
-          {/* ?????? ?????? + ????? */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="mt-4 flex flex-col gap-3 border-t border-white/15 pt-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-1.5">
               {[

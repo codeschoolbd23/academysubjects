@@ -53,7 +53,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
   return (
     <>
       <div className="card border-primary/20 bg-base-100 mb-4 w-full overflow-hidden rounded-3xl border text-left shadow-xl">
-        {/* ???????-????????? ?????? ????? ??????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div
           style={{
             background:
@@ -94,7 +94,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                       : "border-primary/15 bg-base-100 hover:border-secondary shadow-sm"
                   }`}
                 >
-                  {/* ?? ??????????? ????? ??? */}
+                  {/* সেকশন ও কম্পোনেন্ট অংশ */}
                   <div
                     style={{
                       background: isEven
@@ -104,10 +104,10 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                     className="absolute top-0 right-0 left-0 h-1 transition-all duration-300 group-hover:h-1.5"
                   />
 
-                  {/* ????? ???? ???? ?????????? */}
+                  {/* সেকশন ও কম্পোনেন্ট অংশ */}
                   <div className="via-primary/5 pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
 
-                  {/* ???????? ???? ? ??????? */}
+                  {/* সেকশন ও কম্পোনেন্ট অংশ */}
                   <div
                     onClick={() => setActivePdf(pdf)}
                     className="relative z-10 flex cursor-pointer items-start gap-3 pt-1"
@@ -140,7 +140,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                     </div>
                   </div>
 
-                  {/* ??????? ???? ??? */}
+                  {/* সেকশন ও কম্পোনেন্ট অংশ */}
                   <div className="border-base-200 relative z-10 mt-3.5 flex items-center justify-between gap-2 border-t pt-2.5">
                     <button
                       type="button"

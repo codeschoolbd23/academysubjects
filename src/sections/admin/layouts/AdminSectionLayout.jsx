@@ -70,7 +70,7 @@ export default function AdminSectionLayout() {
       };
       const hasAny = nextSp.student || nextSp.admission || nextSp.job;
 
-      // ????????? ??????????? ???? ?????? ?????????????? ?????? ???? (subjects) ????? ???
+      // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
       const subsSnap = await getDocs(collection(db, "subjects"));
       const allSubjects = subsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
       const tokens = [...draftClasses, ...draftAdmission, ...draftJob].map(
@@ -130,7 +130,7 @@ export default function AdminSectionLayout() {
       isAdmin={isAdmin}
     >
       <div className="grid grid-cols-1 gap-4 text-left lg:grid-cols-12">
-        {/* ??? ????: ????? ?????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="space-y-3 lg:col-span-5">
           <div className="card border-primary/15 bg-base-100 space-y-2.5 rounded-2xl border p-3.5 shadow-sm">
             <div className="flex items-center justify-between gap-2">
@@ -199,7 +199,7 @@ export default function AdminSectionLayout() {
           </div>
         </div>
 
-        {/* ??? ????: ??????-????? ??????? ????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="lg:col-span-7">
           {!selectedUser ? (
             <div className="card border-primary/30 bg-base-100 text-base-content/75 rounded-3xl border border-dashed p-10 text-center text-xs font-bold shadow-sm sm:text-sm">
@@ -230,120 +230,7 @@ export default function AdminSectionLayout() {
                 </button>
               </div>
 
-              {/* ?. Student Classes */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-primary text-xs font-black">
-                    ১. Student Classes (ষষ্ঠ - দ্বাদশ শ্রেণি):
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDraftClasses(
-                        draftClasses.length === STUDENT_CLASSES.length
-                          ? []
-                          : STUDENT_CLASSES.map((c) => c.id),
-                      )
-                    }
-                    className="btn btn-xs btn-ghost text-secondary font-black"
-                  >
-                    {draftClasses.length === STUDENT_CLASSES.length
-                      ? "সব বাদ দিন"
-                      : "সব সিলেক্ট করুন"}
-                  </button>
-                </div>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {STUDENT_CLASSES.map((c) => {
-                    const checked = draftClasses.includes(c.id);
-                    return (
-                      <label
-                        key={c.id}
-                        className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${
-                          checked
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-base-300 bg-base-100 text-base-content hover:bg-base-200"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() =>
-                            toggleItem(draftClasses, setDraftClasses, c.id)
-                          }
-                          className="checkbox checkbox-primary checkbox-xs"
-                        />
-                        <span className="truncate">{c.title}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* ?. Admission Tracks */}
-              <div className="space-y-2">
-                <span className="text-primary block text-xs font-black">
-                  ২. Admission Section (University, Engineering, Medical):
-                </span>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  {ADMISSION_TRACKS.map((t) => {
-                    const checked = draftAdmission.includes(t.id);
-                    return (
-                      <label
-                        key={t.id}
-                        className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${
-                          checked
-                            ? "border-secondary bg-secondary/10 text-secondary"
-                            : "border-base-300 bg-base-100 text-base-content hover:bg-base-200"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() =>
-                            toggleItem(draftAdmission, setDraftAdmission, t.id)
-                          }
-                          className="checkbox checkbox-secondary checkbox-xs"
-                        />
-                        <span>{t.title}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* ?. Job Sectors */}
-              <div className="space-y-2">
-                <span className="text-primary block text-xs font-black">
-                  ৩. Job Section (BCS, Bank, NTRCA, Primary):
-                </span>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {JOB_SECTORS.map((j) => {
-                    const checked = draftJob.includes(j.id);
-                    return (
-                      <label
-                        key={j.id}
-                        className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${
-                          checked
-                            ? "border-accent bg-accent/15 text-primary"
-                            : "border-base-300 bg-base-100 text-base-content hover:bg-base-200"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() =>
-                            toggleItem(draftJob, setDraftJob, j.id)
-                          }
-                          className="checkbox checkbox-accent checkbox-xs"
-                        />
-                        <span className="truncate">{j.title}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* ??? ? ????? ???? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div className="border-base-200 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
                 <div>
                   {savedMsg && (

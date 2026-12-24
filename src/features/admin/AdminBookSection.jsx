@@ -34,10 +34,10 @@ const ALL_CLASS_NAMES = [
   "Job — NTRCA নিবন্ধন",
   "Job — সাম্প্রতিক ও সাধারণ জ্ঞান",
 
-  "\u09B7\u09B7\u09CD\u09A0 \u09B6\u09CD\u09B0\u09C7\u09A3\u09BF (English Version)",
-  "\u09B8\u09AA\u09CD\u09A4\u09AE \u09B6\u09CD\u09B0\u09C7\u09A3\u09BF (English Version)",
-  "\u0985\u09B7\u09CD\u099F\u09AE \u09B6\u09CD\u09B0\u09C7\u09A3\u09BF (English Version)",
-  "\u09A8\u09AC\u09AE-\u09A6\u09B6\u09AE (English Version)",
+  "ষষ্ঠ শ্রেণি (English Version)",
+  "সপ্তম শ্রেণি (English Version)",
+  "অষ্টম শ্রেণি (English Version)",
+  "নবম-দশম (English Version)",
 ];
 
 const CLASS_OPTIONS = [
@@ -370,9 +370,7 @@ export default function AdminBookSection({ books = [] }) {
 
         <div className="flex flex-wrap items-center justify-between gap-2 border bg-transparent px-3 py-2">
           <span className="text-xs font-black">
-            {
-              "\u09AD\u09BE\u09B0\u09CD\u09B8\u09A8 \u09A8\u09BF\u09B0\u09CD\u09AC\u09BE\u099A\u09A8 (\u0986\u09AA\u09B2\u09CB\u09A1 \u0993 \u09AB\u09BF\u09B2\u09CD\u099F\u09BE\u09B0):"
-            }
+            {"ভার্সন নির্বাচন (আপলোড ও ফিল্টার):"}
           </span>
           <select
             value={bookVersion}
@@ -382,11 +380,7 @@ export default function AdminBookSection({ books = [] }) {
             }}
             className="border-2 px-2.5 py-1 text-xs font-black backdrop-blur-xs"
           >
-            <option value="bn">
-              {
-                "\u09AC\u09BE\u0982\u09B2\u09BE \u09AD\u09BE\u09B0\u09CD\u09B8\u09A8 (Bangla Version)"
-              }
-            </option>
+            <option value="bn">{"বাংলা ভার্সন (Bangla Version)"}</option>
             <option value="en">English Version</option>
           </select>
         </div>
@@ -541,9 +535,7 @@ export default function AdminBookSection({ books = [] }) {
             if (list.length === 0)
               return (
                 <div className="bg-base-100 border-primary/15 rounded-2xl border-2 border-dashed p-2.5 text-center text-xs font-bold shadow-sm">
-                  {
-                    "\u098F\u0987 \u09B6\u09CD\u09B0\u09C7\u09A3\u09BF\u09A4\u09C7 \u0995\u09CB\u09A8\u09CB \u09AC\u0987 \u09A8\u09C7\u0987\u0964"
-                  }
+                  {"এই শ্রেণিতে কোনো বই নেই।"}
                 </div>
               );
 
@@ -646,9 +638,7 @@ export default function AdminBookSection({ books = [] }) {
                                 className="mt-1.5 w-full border px-2 py-1 text-xs font-extrabold backdrop-blur-xs focus:outline-none"
                               >
                                 <option value="bn">
-                                  {
-                                    "\u09AC\u09BE\u0982\u09B2\u09BE \u09AD\u09BE\u09B0\u09CD\u09B8\u09A8 (Bangla Version)"
-                                  }
+                                  {"বাংলা ভার্সন (Bangla Version)"}
                                 </option>
                                 <option value="en">English Version</option>
                               </select>

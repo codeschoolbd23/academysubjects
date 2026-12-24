@@ -117,7 +117,7 @@ export default function LeaderboardPage() {
       `}</style>
 
       <div className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-0 pt-2 pb-16 sm:px-6 lg:px-10">
-        {/* ???????-????????? ?????? ?????????? ????? ??????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div
           style={{
             background:
@@ -213,7 +213,7 @@ export default function LeaderboardPage() {
           </div>
         ) : (
           <div className="space-y-5 px-2.5 sm:px-0">
-            {/* ??-? ?????????? ??????? (??, ??, ?? ?????) */}
+            {/* সেকশন ও কম্পোনেন্ট অংশ */}
             <div className="grid grid-cols-3 items-end gap-2.5 pt-4 sm:gap-4">
               {[ranked[1], ranked[0], ranked[2]].map((st, idx) => {
                 if (!st) return <div key={idx} />;
@@ -238,7 +238,7 @@ export default function LeaderboardPage() {
                     key={st.uid}
                     className={`card group relative flex flex-col items-center overflow-hidden rounded-3xl px-2 text-center transition-all duration-300 ease-out hover:-translate-y-2.5 hover:shadow-2xl sm:px-4 ${podiumStyle}`}
                   >
-                    {/* ?? ????? ??????? */}
+                    {/* সেকশন ও কম্পোনেন্ট অংশ */}
                     <div
                       className={`absolute top-0 right-0 left-0 h-1.5 ${
                         actualRank === 1
@@ -249,7 +249,7 @@ export default function LeaderboardPage() {
                       }`}
                     />
 
-                    {/* ????? ???? ???? */}
+                    {/* সেকশন ও কম্পোনেন্ট অংশ */}
                     <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
 
                     {actualRank === 1 && (
@@ -311,7 +311,7 @@ export default function LeaderboardPage() {
                       {st.score} নম্বর
                     </div>
 
-                    {/* ??????? ????????? ??? */}
+                    {/* সেকশন ও কম্পোনেন্ট অংশ */}
                     <div className="mt-1.5 w-full max-w-[110px]">
                       <div className="mb-0.5 flex justify-between text-[9px] font-black opacity-85">
                         <span>সঠিকতা</span>
@@ -331,7 +331,7 @@ export default function LeaderboardPage() {
               })}
             </div>
 
-            {/* ???? ???? ??????? ???? ?????? */}
+            {/* সেকশন ও কম্পোনেন্ট অংশ */}
             {ranked.length > 3 && (
               <div className="card border-primary/15 bg-base-100 overflow-hidden rounded-3xl border shadow-lg">
                 <div

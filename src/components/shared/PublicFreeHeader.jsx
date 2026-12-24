@@ -1,4 +1,3 @@
-import HeaderHomeButton from "./HeaderHomeButton";
 import MedhaPulseLogo from "./MedhaPulseLogo";
 import ThemeModeToggle from "./ThemeModeToggle.jsx";
 import { useState, useEffect } from "react";
@@ -9,13 +8,18 @@ import { auth } from "../../firebase";
 export default function PublicFreeHeader() {
   const [isLoggedOut, setIsLoggedOut] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dropOpen, setDropOpen] = useState(false);
+  const [activeLbl, setActiveLbl] = useState(() => {
+    try {
+      return localStorage.getItem("medhapulse_student_class") || "";
+    } catch {
+      return "";
+    }
+  });
   const navigate = useNavigate();
   const location = useLocation();
 
-  useEffect(
-    () => onAuthStateChanged(auth, (uState) => setIsLoggedOut(!uState)),
-    [],
-  );
+  useEffect(() => onAuthStateChanged(auth, (u) => setIsLoggedOut(!u)), []);
   if (
     !isLoggedOut ||
     location.pathname.startsWith("/admin") ||
@@ -23,40 +27,194 @@ export default function PublicFreeHeader() {
   )
     return null;
 
-  const go = (p) => {
+  const go = (p, lbl = "") => {
     setMenuOpen(false);
+    setDropOpen(false);
+    if (lbl) {
+      try {
+        localStorage.setItem("medhapulse_student_class", lbl);
+        localStorage.setItem(
+          "mp_active_course_layout",
+          JSON.stringify({ title: lbl, className: lbl }),
+        );
+        setActiveLbl(lbl);
+        window.dispatchEvent(new Event("mp_course_layout_changed"));
+      } catch {}
+    }
     navigate(p);
   };
-  const navItems = [
-    { path: "/", icon: "🏠", label: "হোম" },
-    { path: "/job/circulars", icon: "📢", label: "নিয়োগ" },
-    { path: "/locker", icon: "🗄️", label: "লকার" },
-    { path: "/books", icon: "📚", label: "NCTB" },
+
+  const isJobActive = /job|bcs|bank|ntrca|primary/i.test(
+    `${location.pathname} ${activeLbl}`,
+  );
+
+  const cols = [
+    {
+      h: "🏫 একাডেমিক ক্লাস (6-12)",
+      items: [
+        "ষষ্ঠ শ্রেণি",
+        "সপ্তম শ্রেণি",
+        "অষ্টম শ্রেণি",
+        "নবম-দশম (বিজ্ঞান)",
+        "নবম-দশম (মানবিক)",
+        "নবম-দশম (ব্যবসায় শিক্ষা)",
+        "একাদশ-দ্বাদশ (বিজ্ঞান)",
+        "একাদশ-দ্বাদশ (মানবিক)",
+        "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)",
+      ].map((v) => ({
+        label: v,
+        val: v,
+        path: `/home?class=${encodeURIComponent(v)}`,
+      })),
+    },
+    {
+      h: "🎯 ভর্তি পরীক্ষা (Admission)",
+      items: [
+        {
+          label: "Medical (মেডিকেল)",
+          val: "Admission: Medical",
+          path: "/admission/medical",
+        },
+        {
+          label: "Engineering (ইঞ্জিনিয়ারিং)",
+          val: "Admission: Engineering",
+          path: "/admission/engineering",
+        },
+        {
+          label: "University (বিশ্ববিদ্যালয়)",
+          val: "Admission: Varsity",
+          path: "/admission/varsity",
+        },
+        {
+          label: "All Admission (সব ভর্তি)",
+          val: "Admission",
+          path: "/admission",
+        },
+      ],
+    },
+    {
+      h: "💼 চাকরি প্রস্তুতি (Job)",
+      items: [
+        {
+          label: "BCS (বিসিএস)",
+          val: "Job: BCS",
+          path: "/job/bcs",
+        },
+        {
+          label: "Bank (ব্যাংক)",
+          val: "Job: Bank",
+          path: "/job/bank",
+        },
+        {
+          label: "NTRCA (শিক্ষক নিবন্ধন)",
+          val: "Job: NTRCA",
+          path: "/job/ntrca",
+        },
+        {
+          label: "Primary (প্রাইমারি)",
+          val: "Job: Primary",
+          path: "/job/primary",
+        },
+        {
+          label: "All Job (সব চাকরি)",
+          val: "Job",
+          path: "/job",
+        },
+      ],
+    },
+  ];
+
+  const extraButtons = [
+    {
+      path: "/books",
+      label: "📚 পাঠ্যবই ও গাইড",
+    },
+    {
+      path: "/lecture-pdfs",
+      label: "📄 লেকচার শিট",
+    },
+    {
+      path: "/videos",
+      label: "🎬 স্মার্ট ক্লাসরুম",
+    },
+    ...(isJobActive
+      ? [
+          {
+            path: "/job/circulars",
+            label: "📢 নিয়োগ",
+          },
+        ]
+      : []),
+    { path: "/quiz", label: "🎯 কুইজ" },
   ];
 
   return (
     <>
       <header
         style={{
-          background:
-            "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+          background: "linear-gradient(90deg, #090d3a, #3b0764, #86198f)",
         }}
-        className="navbar fixed top-0 right-0 left-0 z-[10030] h-[52px] min-h-[52px] w-full justify-between border-b border-amber-400/50 px-3 py-1.5 text-white shadow-md sm:px-4"
+        className="navbar fixed top-0 right-0 left-0 z-[10030] h-[52px] min-h-[52px] w-full justify-between border-b border-amber-400/50 px-3 text-white shadow-md"
       >
-        <div onClick={() => go("/")} className="mr-auto cursor-pointer">
+        <div onClick={() => go("/")} className="mr-auto cursor-pointer pr-2">
           <MedhaPulseLogo size="sm" />
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="hidden items-center gap-1.5 md:flex">
-            {navItems.map((item) => (
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div className="hidden items-center gap-1 lg:flex">
+            <button
+              type="button"
+              onClick={() => go("/")}
+              className="btn btn-xs rounded-full border-white/25 bg-white/15 font-black text-white"
+            >
+              {"🏠 হোম"}
+            </button>
+            <div className="relative">
               <button
-                key={item.path}
                 type="button"
-                onClick={() => go(item.path)}
-                className="btn btn-xs sm:btn-sm rounded-full border-white/25 bg-white/15 font-black text-white hover:border-amber-400 hover:bg-white/25"
+                onClick={() => setDropOpen((v) => !v)}
+                className="btn btn-xs hover:text-neutral rounded-full border border-amber-400 bg-amber-400/20 font-black text-amber-200 hover:bg-amber-400"
               >
-                <span>{item.icon}</span>
-                <span>{item.label}</span>
+                {"🎓"} {activeLbl ? `কোর্স: ${activeLbl}` : "কোর্স"} {"▾"}
+              </button>
+              {dropOpen && (
+                <div
+                  style={{
+                    background:
+                      "linear-gradient(135deg, #090d3a, #3b0764, #86198f)",
+                  }}
+                  className="fixed top-[54px] right-4 left-4 z-[10050] mx-auto grid max-w-4xl grid-cols-1 gap-3 rounded-lg border border-t-4 border-amber-400/80 p-3.5 text-white shadow-2xl backdrop-blur-xl md:grid-cols-3"
+                >
+                  {cols.map((col) => (
+                    <div
+                      key={col.h}
+                      className="space-y-1 rounded-md border border-white/15 bg-white/[0.06] p-2.5"
+                    >
+                      <div className="border-b border-amber-400/40 pb-1 text-xs font-black text-amber-300">
+                        {col.h}
+                      </div>
+                      {col.items.map((it) => (
+                        <button
+                          key={it.path}
+                          type="button"
+                          onClick={() => go(it.path, it.val)}
+                          className="hover:text-neutral block w-full rounded-md px-2.5 py-1.5 text-left text-xs font-bold text-white hover:bg-amber-400"
+                        >
+                          {it.label}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            {extraButtons.map((b) => (
+              <button
+                key={b.path}
+                type="button"
+                onClick={() => go(b.path)}
+                className="btn btn-xs rounded-full border-white/25 bg-white/15 font-black text-white hover:border-amber-400 hover:bg-white/25"
+              >
+                {b.label}
               </button>
             ))}
           </div>
@@ -64,44 +222,65 @@ export default function PublicFreeHeader() {
           <button
             type="button"
             onClick={() => go("/login")}
-            title="লগইন"
-            className="btn btn-circle btn-xs sm:btn-sm border-amber-400 bg-white/15 text-white"
+            className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-3 font-black"
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
-              <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
-            </svg>
+            {"লগইন"}
           </button>
-          <div className="relative md:hidden">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((p) => !p)}
-              className="btn btn-circle btn-xs border-amber-400 bg-white/15 font-black text-white"
-            >
-              {menuOpen ? "✕" : "☰"}
-            </button>
-            {menuOpen && (
-              <ul className="menu rounded-box border-base-300 bg-base-100 text-primary absolute right-0 z-[995] mt-2 w-44 border p-1.5 shadow-2xl">
-                {navItems.map((item) => (
-                  <li key={item.path}>
-                    <button
-                      type="button"
-                      onClick={() => go(item.path)}
-                      className="text-xs font-black"
-                    >
-                      <span>{item.icon}</span>
-                      <span>{item.label}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            className="btn btn-xs sm:btn-sm btn-ghost border border-white/25 text-white lg:hidden"
+          >
+            {menuOpen ? "✕" : "☰"}
+          </button>
         </div>
       </header>
-      <div
-        style={{ height: "calc(52px + env(safe-area-inset-top, 0px))" }}
-        className="w-full shrink-0"
-      />
+      <div className="h-[52px] w-full shrink-0" />
+      {menuOpen && (
+        <div
+          style={{
+            background: "linear-gradient(135deg, #090d3a, #3b0764, #86198f)",
+          }}
+          className="fixed top-[52px] right-0 left-0 z-[10025] max-h-[82vh] space-y-2 overflow-y-auto border-b-2 border-amber-400 p-4 text-white shadow-2xl lg:hidden"
+        >
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => go("/")}
+              className="btn btn-xs rounded-full bg-white/15 font-black text-white"
+            >
+              {"🏠 হোম"}
+            </button>
+            {extraButtons.map((b) => (
+              <button
+                key={b.path}
+                type="button"
+                onClick={() => go(b.path)}
+                className="btn btn-xs rounded-full bg-white/15 font-black text-white"
+              >
+                {b.label}
+              </button>
+            ))}
+          </div>
+          {cols.map((col) => (
+            <div key={col.h} className="rounded-xl bg-white/5 p-2">
+              <div className="mb-1 text-xs font-black text-amber-300">
+                {col.h}
+              </div>
+              {col.items.map((it) => (
+                <button
+                  key={it.path}
+                  type="button"
+                  onClick={() => go(it.path, it.val)}
+                  className="hover:text-neutral block w-full rounded-lg px-2 py-1 text-left text-xs font-bold text-white hover:bg-amber-400"
+                >
+                  {it.label}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }

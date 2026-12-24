@@ -9,41 +9,65 @@ const TRACK_DATA = {
   class: {
     label: "🎓 একাডেমিক (CLASS 6-12)",
     items: [
-      { id: "c6", name: "ষষ্ঠ শ্রেণি (CLASS 6)", match: "ষষ্ঠ", fee: "৳২৪৯" },
-      { id: "c7", name: "সপ্তম শ্রেণি (CLASS 7)", match: "সপ্তম", fee: "৳২৪৯" },
-      { id: "c8", name: "অষ্টম শ্রেণি (CLASS 8)", match: "অষ্টম", fee: "৳২৪৯" },
+      {
+        id: "c6",
+        icon: "📘",
+        name: "ষষ্ঠ শ্রেণি (CLASS 6)",
+        match: "ষষ্ঠ",
+        fee: "৳২৪৯",
+      },
+      {
+        id: "c7",
+        icon: "📗",
+        name: "সপ্তম শ্রেণি (CLASS 7)",
+        match: "সপ্তম",
+        fee: "৳২৪৯",
+      },
+      {
+        id: "c8",
+        icon: "📙",
+        name: "অষ্টম শ্রেণি (CLASS 8)",
+        match: "অষ্টম",
+        fee: "৳২৪৯",
+      },
       {
         id: "c9",
+        icon: "🔬",
         name: "নবম-দশম (বিজ্ঞান)",
         match: "নবম-দশম (বিজ্ঞান)",
         fee: "৳২৯৯",
       },
       {
         id: "c10",
+        icon: "🏛️",
         name: "নবম-দশম (মানবিক)",
         match: "নবম-দশম (মানবিক)",
         fee: "৳২৯৯",
       },
       {
         id: "c11",
+        icon: "📊",
         name: "নবম-দশম (ব্যবসায়)",
         match: "নবম-দশম (ব্যবসায়",
         fee: "৳২৯৯",
       },
       {
         id: "c12",
+        icon: "⚛️",
         name: "একাদশ-দ্বাদশ (বিজ্ঞান)",
         match: "একাদশ-দ্বাদশ (বিজ্ঞান)",
         fee: "৳২৯৯",
       },
       {
         id: "c13",
+        icon: "🎭",
         name: "একাদশ-দ্বাদশ (মানবিক)",
         match: "একাদশ-দ্বাদশ (মানবিক)",
         fee: "৳২৯৯",
       },
       {
         id: "c14",
+        icon: "💼",
         name: "একাদশ-দ্বাদশ (ব্যবসায়)",
         match: "একাদশ-দ্বাদশ (ব্যবসায়",
         fee: "৳২৯৯",
@@ -77,18 +101,21 @@ const TRACK_DATA = {
     items: [
       {
         id: "univ",
+        icon: "🎓",
         name: "বিশ্ববিদ্যালয় (UNIVERSITY A/B/C/GST)",
         match: "university",
         fee: "৳৩৯৯",
       },
       {
         id: "med",
+        icon: "🩺",
         name: "মেডিকেল ও ডেন্টাল (MEDICAL)",
         match: "medical",
         fee: "৳৩৯৯",
       },
       {
         id: "eng",
+        icon: "⚙️",
         name: "ইঞ্জিনিয়ারিং (BUET/CKRUET)",
         match: "engineering",
         fee: "৳৩৯৯",
@@ -120,16 +147,30 @@ const TRACK_DATA = {
   job: {
     label: "💼 চাকরি প্রস্তুতি (JOB)",
     items: [
-      { id: "bcs", name: "বিসিএস প্রিলি (BCS)", match: "bcs", fee: "৳৩৯৯" },
-      { id: "bank", name: "ব্যাংক জব (BANK)", match: "bank", fee: "৳৩৪৯" },
+      {
+        id: "bcs",
+        icon: "🏆",
+        name: "বিসিএস প্রিলি (BCS)",
+        match: "bcs",
+        fee: "৳৩৯৯",
+      },
+      {
+        id: "bank",
+        icon: "🏦",
+        name: "ব্যাংক জব (BANK)",
+        match: "bank",
+        fee: "৳৩৪৯",
+      },
       {
         id: "primary",
+        icon: "🏫",
         name: "প্রাইমারি শিক্ষক (PRIMARY)",
         match: "primary",
         fee: "৳২৯৯",
       },
       {
         id: "ntrca",
+        icon: "📋",
         name: "শিক্ষক নিবন্ধন (NTRCA)",
         match: "ntrca",
         fee: "৳২৯৯",
@@ -283,7 +324,7 @@ function getFreeCardMotionImage(idx) {
       <rect x="109" y="34" width="66" height="5.5" rx="2.7" fill="#94a3b8"/>
       <rect x="109" y="46" width="58" height="5.5" rx="2.7" fill="#cbd5e1"/>
       <circle cx="142" cy="84" r="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-      <text x="142" y="88" font-family="sans-serif" font-size="9" font-weight="900" fill="#b45309" text-anchor="middle">NCTB</text>
+      <text x="142" y="88" font-family="sans-serif" font-size="9" font-weight="900" fill="#b45309" text-anchor="middle">পাঠ্যবই ও গাইড</text>
 
       <!-- ???? ?: ????? ?????? (x=98) ????? ???? ??? (scaleX=1) ???? ???? (scaleX=-1) ??????? -->
       <g transform="translate(98, 7)">
@@ -431,67 +472,15 @@ export default function PublicDefaultHomePage() {
             actionPath="/profile/payment"
           />
         </div>
-        <div className="border-primary/15 bg-base-100 mt-3 mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border p-3 shadow-xs sm:rounded-3xl sm:px-5">
-          <div className="text-sm font-black uppercase">
-            ✨ ডিফল্ট ফ্রি সেবাসমূহ (FREE ACCESS)
-          </div>
-          <button
-            type="button"
-            onClick={() => openEnrollModal()}
-            className="btn btn-sm btn-primary rounded-full px-5 text-xs font-black text-white uppercase shadow-sm"
-          >
-            🎓 COURSE ENROLL (এনরোল করুন)
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-          {freeResources.map((item, idx) => (
-            <div
-              key={idx}
-              className="card border-primary/15 bg-base-100 flex flex-col justify-between rounded-2xl border p-4 shadow-md"
-            >
-              <div>
-                <div className="relative mb-3 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-indigo-900/15 shadow-xs sm:aspect-auto sm:h-36">
-                  <img
-                    src={getFreeCardMotionImage(idx)}
-                    alt={item.title}
-                    className="h-full w-full object-fill sm:object-cover"
-                  />
-                  <span
-                    style={{
-                      backgroundColor: "#059669",
-                      color: "#ffffff",
-                      WebkitTextFillColor: "#ffffff",
-                    }}
-                    className="absolute top-2 right-2 rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase shadow-sm"
-                  >
-                    FREE
-                  </span>
-                </div>
-                <div className="mt-2.5 text-base font-black uppercase">
-                  {item.title}
-                </div>
-                <p className="mt-1 text-xs opacity-80">{item.desc}</p>
-              </div>
-              <div className="mt-4">
-                <button
-                  type="button"
-                  onClick={() => navigate(item.path)}
-                  style={{
-                    background:
-                      "linear-gradient(135deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-                  }}
-                  className="btn btn-sm w-full rounded-full border-amber-400/60 px-4 text-xs font-black text-white uppercase shadow-xs transition-transform duration-200 hover:scale-[1.02]"
-                >
-                  ফ্রি প্রবেশ করুন →
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="card bg-base-100 mt-7 overflow-hidden rounded-3xl border border-amber-400/50 p-4 shadow-xl sm:mt-10 sm:p-6">
-          {/* ?????? ????? ? ?-???? ??????? ??????? ?????? */}
+        <div className="card bg-base-100 bg-base-100/95 relative mt-7 overflow-hidden rounded-none border border-amber-400/60 p-4 shadow-none backdrop-blur-md sm:mt-10 sm:p-7">
+          <div
+            style={{
+              background:
+                "linear-gradient(90deg, #090d3a 0%, #4c1d95 50%, #f59e0b 100%)",
+            }}
+            className="absolute top-0 right-0 left-0 h-1.5"
+          />
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="flex flex-col justify-between gap-3.5 lg:flex-row lg:items-center">
             <div>
               <div className="flex items-center gap-2">
@@ -508,7 +497,7 @@ export default function PublicDefaultHomePage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="bg-base-200/80 border-primary/10 grid grid-cols-1 gap-2 rounded-2xl border p-1.5 shadow-inner sm:grid-cols-3">
               {Object.entries(TRACK_DATA).map(([key, val]) => {
                 const isActive = activeTrack === key;
                 return (
@@ -537,7 +526,7 @@ export default function PublicDefaultHomePage() {
             </div>
           </div>
 
-          {/* ???????? ?????? / ????? ???????? ????? (??????? ? ????, ???????? ? ????) */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5">
             {currentTrackObj.items.map((item) => {
               const isSelected = selectedItem?.id === item.id;
@@ -568,27 +557,38 @@ export default function PublicDefaultHomePage() {
                       : "border-primary/15 bg-base-200/55 text-primary hover:bg-base-200 hover:border-amber-400"
                   }`}
                 >
-                  <span className="line-clamp-2 text-[11.5px] leading-snug font-black sm:text-xs">
-                    {item.name}
-                  </span>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-base shadow-xs transition-transform duration-200 group-hover:scale-110 ${
+                        isSelected
+                          ? "border border-amber-400/70 bg-white/15 text-amber-300"
+                          : "border-primary/15 bg-base-100 text-primary border"
+                      }`}
+                    >
+                      {item.icon || "📘"}
+                    </span>
+                    <span className="line-clamp-2 text-[11.5px] leading-snug font-black sm:text-[13px]">
+                      {item.name}
+                    </span>
+                  </div>
                   <span
-                    className={`badge badge-xs shrink-0 font-black ${
+                    className={`badge badge-sm sm:badge-md shrink-0 rounded-full px-3 py-2.5 text-[11px] font-black tracking-wide shadow-xs ${
                       isSelected
-                        ? "badge-warning text-neutral"
+                        ? "badge-warning text-neutral border-amber-200"
                         : isFreeTrackItem
                           ? "badge-success text-white"
                           : "badge-primary text-white"
                     }`}
                   >
-                    {isFreeTrackItem ? "FREE" : item.fee}
+                    {isFreeTrackItem ? "✓ FREE" : `👑 ${item.fee}`}
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {/* ????????? ??????? ????? ? ???????? */}
-          <div className="border-primary/15 bg-base-200/60 mt-5 rounded-3xl border p-4 sm:p-5">
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
+          <div className="from-base-200/70 to-base-100 mt-5 rounded-3xl border border-amber-400/35 bg-gradient-to-b p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-secondary flex items-center gap-1.5 text-[10px] font-black tracking-wider uppercase">
@@ -735,17 +735,25 @@ export default function PublicDefaultHomePage() {
                             </span>
 
                             <span
-                              className={`badge badge-xs font-black tracking-wide shadow-2xs ${
+                              style={
+                                !isFree
+                                  ? {
+                                      background:
+                                        "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                                    }
+                                  : undefined
+                              }
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase shadow-sm ${
                                 isFree
-                                  ? "badge-success text-white"
-                                  : "badge-warning text-neutral"
+                                  ? "badge badge-success badge-sm text-white"
+                                  : "border border-amber-400/90 text-amber-300"
                               }`}
                             >
                               {isClass6To10
                                 ? "FREE ACCESS"
                                 : isFree
                                   ? "DEFAULT FREE"
-                                  : "PREMIUM"}
+                                  : "👑 PREMIUM"}
                             </span>
                           </div>
 
@@ -780,7 +788,7 @@ export default function PublicDefaultHomePage() {
                                 : "border-amber-400/60 text-white"
                             }`}
                           >
-                            {isFree ? "▶ ফ্রি শুরু করুন →" : "🎓 ENROLL করুন"}
+                            {isFree ? "▶ ফ্রি শুরু করুন →" : "🔒 লক করা আছে"}
                           </button>
                         </div>
                       </div>
@@ -790,6 +798,65 @@ export default function PublicDefaultHomePage() {
               </div>
             )}
           </div>
+        </div>
+
+        <div className="border-primary/15 bg-base-100 mt-8 mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border p-3 shadow-xs sm:rounded-3xl sm:px-5">
+          <div className="text-sm font-black uppercase">
+            ✨ ডিফল্ট ফ্রি সেবাসমূহ (FREE ACCESS)
+          </div>
+          <button
+            type="button"
+            onClick={() => openEnrollModal()}
+            className="btn btn-sm btn-primary rounded-full px-5 text-xs font-black text-white uppercase shadow-sm"
+          >
+            🎓 COURSE ENROLL (এনরোল করুন)
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          {freeResources.map((item, idx) => (
+            <div
+              key={idx}
+              className="card border-primary/15 bg-base-100 flex flex-col justify-between rounded-2xl border p-4 shadow-md"
+            >
+              <div>
+                <div className="relative mb-3 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-indigo-900/15 shadow-xs sm:aspect-auto sm:h-36">
+                  <img
+                    src={getFreeCardMotionImage(idx)}
+                    alt={item.title}
+                    className="h-full w-full object-fill sm:object-cover"
+                  />
+                  <span
+                    style={{
+                      backgroundColor: "#059669",
+                      color: "#ffffff",
+                      WebkitTextFillColor: "#ffffff",
+                    }}
+                    className="absolute top-2 right-2 rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase shadow-sm"
+                  >
+                    FREE
+                  </span>
+                </div>
+                <div className="mt-2.5 text-base font-black uppercase">
+                  {item.title}
+                </div>
+                <p className="mt-1 text-xs opacity-80">{item.desc}</p>
+              </div>
+              <div className="mt-4">
+                <button
+                  type="button"
+                  onClick={() => navigate(item.path)}
+                  style={{
+                    background:
+                      "linear-gradient(135deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+                  }}
+                  className="btn btn-sm w-full rounded-full border-amber-400/60 px-4 text-xs font-black text-white uppercase shadow-xs transition-transform duration-200 hover:scale-[1.02]"
+                >
+                  ফ্রি প্রবেশ করুন →
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       </main>
 

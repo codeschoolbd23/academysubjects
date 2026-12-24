@@ -25,7 +25,13 @@ export default function AdminCircularsTab() {
       orderBy("createdAt", "desc"),
     );
     const unsub = onSnapshot(q, (snap) => {
-      setCirculars(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setCirculars(
+        snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter(
+            (item) => item.id !== "medha_voice_config" && !item.isSystemConfig,
+          ),
+      );
     });
     return () => unsub();
   }, []);

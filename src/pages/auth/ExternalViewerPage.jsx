@@ -2,7 +2,16 @@ import StudentGlobalHeader from "../../components/shared/StudentGlobalHeader.jsx
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "../../firebase";
+
 export default function ExternalViewerPage() {
+  const [mailName, setMailName] = useState("");
+  const [mailFrom, setMailFrom] = useState("");
+  const [mailSubject, setMailSubject] = useState("মেধাপালস পোর্টাল সংক্রান্ত তথ্য");
+  const [mailBody, setMailBody] = useState("");
+  const [mailSentOk, setMailSentOk] = useState(false);
+  const [mailSending, setMailSending] = useState(false);
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -54,6 +63,107 @@ export default function ExternalViewerPage() {
   }, [targetUrl]);
 
   if (!targetUrl) {
+    const isGmailTarget = /mail\.google\.com|mailto:/i.test(
+      String(rawUrl || ""),
+    );
+
+    if (isGmailTarget) {
+      return (
+        <div className="bg-base-200 min-h-screen px-3 pt-16 pb-10">
+          <div className="card bg-base-100 border-primary/20 mx-auto max-w-xl overflow-hidden rounded-3xl border shadow-xl">
+            <div
+              style={{
+                background:
+                  "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+              }}
+              className="flex items-center justify-between px-5 py-3.5 text-white"
+            >
+              <button
+                type="button"
+                onClick={() => window.history.back()}
+                className="btn btn-xs btn-warning text-neutral rounded-full font-black"
+              >
+                ← ফিরে যান
+              </button>
+              <span className="text-xs font-black">
+                📧 Gmail বার্তা পাঠান (medhapulse24@gmail.com)
+              </span>
+            </div>
+            <div className="space-y-3 p-5">
+              {mailSentOk ? (
+                <div className="alert alert-success rounded-2xl text-xs font-black text-white">
+                  ✓ আপনার বার্তাটি সফলভাবে medhapulse24@gmail.com-এ পাঠানো হয়েছে!
+                </div>
+              ) : (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setMailSending(true);
+                    try {
+                      await addDoc(collection(db, "messages"), {
+                        name: mailName || "Student",
+                        email: mailFrom,
+                        subject: mailSubject,
+                        message: mailBody,
+                        to: "medhapulse24@gmail.com",
+                        createdAt: serverTimestamp(),
+                      });
+                      setMailSentOk(true);
+                    } finally {
+                      setMailSending(false);
+                    }
+                  }}
+                  className="space-y-3"
+                >
+                  <div className="bg-base-200 text-primary rounded-xl px-3 py-2 text-xs font-black">
+                    To: medhapulse24@gmail.com
+                  </div>
+                  <input
+                    type="text"
+                    required
+                    value={mailName}
+                    onChange={(e) => setMailName(e.target.value)}
+                    placeholder="আপনার নাম"
+                    className="input input-sm input-bordered w-full rounded-xl font-bold"
+                  />
+                  <input
+                    type="email"
+                    required
+                    value={mailFrom}
+                    onChange={(e) => setMailFrom(e.target.value)}
+                    placeholder="আপনার Gmail / Email"
+                    className="input input-sm input-bordered w-full rounded-xl font-bold"
+                  />
+                  <input
+                    type="text"
+                    required
+                    value={mailSubject}
+                    onChange={(e) => setMailSubject(e.target.value)}
+                    className="input input-sm input-bordered w-full rounded-xl font-bold"
+                  />
+                  <textarea
+                    required
+                    rows={4}
+                    value={mailBody}
+                    onChange={(e) => setMailBody(e.target.value)}
+                    placeholder="আপনার বিস্তারিত বার্তা লিখুন..."
+                    className="textarea textarea-bordered w-full rounded-xl font-bold"
+                  />
+                  <button
+                    type="submit"
+                    disabled={mailSending}
+                    className="btn btn-sm btn-primary w-full rounded-full font-black text-white"
+                  >
+                    {mailSending ? "Sending..." : "📨 বার্তা পাঠান (Send)"}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="bg-base-200 flex min-h-screen flex-col items-center justify-center p-4 text-center">
         <StudentGlobalHeader />

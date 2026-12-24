@@ -1,3 +1,5 @@
+import { subjectMatchesSection } from "../../constants/portalSections";
+import { compareChaptersNaturally } from "../../utils/chapterSorter";
 const SMART_ICON_GRADIENTS = ["  ", "  ", "  ", "  ", "  ", "  "];
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
@@ -6,10 +8,12 @@ import {
   collection,
   onSnapshot,
   query,
+  where,
   orderBy,
   addDoc,
   doc,
   getDoc,
+  getDocs,
   setDoc,
   serverTimestamp,
 } from "firebase/firestore";
@@ -66,17 +70,82 @@ const isPureJobSubject = (sub) => {
   return hasJobTag && !hasAcademicTag;
 };
 
+const getSubjectCurriculumRank = (title = "") => {
+  const t = String(title).toLowerCase();
+  if (
+    /বাংলা\s*সাহিত্য|সাহিত্য\s*পাঠ|চারুপাঠ|সপ্তবর্ণা|সাহিত্য\s*কণিকা|বাংলা\s*১ম/.test(
+      t,
+    )
+  )
+    return 1;
+  if (/সহপাঠ|আনন্দপাঠ/.test(t)) return 2;
+  if (/ব্যাকরণ|বাংলা\s*২য়/.test(t)) return 3;
+  if (/english\s*for\s*today|english\s*1st/.test(t)) return 4;
+  if (/english\s*grammar|english\s*2nd/.test(t)) return 5;
+  if (/উচ্চতর\s*গণিত|higher\s*math/.test(t)) return 14;
+  if (/গণিত|math/.test(t)) return 6;
+  if (/তথ্য\s*ও\s*যোগাযোগ|ict/.test(t)) return 7;
+  if (/বাংলাদেশ\s*ও\s*বিশ্বপরিচয়/.test(t)) return 8;
+  if (/সাধারণ\s*বিজ্ঞান/.test(t)) return 9;
+  if (/পদার্থ|physics/.test(t)) return 11;
+  if (/রসায়ন|chemistry/.test(t)) return 12;
+  if (/জীববিজ্ঞান|biology/.test(t)) return 13;
+  if (/হিসাববিজ্ঞান|accounting/.test(t)) return 15;
+  if (/ফিন্যান্স|finance/.test(t)) return 16;
+  if (/ব্যবসা|business/.test(t)) return 17;
+  if (/ইতিহাস|history/.test(t)) return 18;
+  if (/পৌরনীতি|civics/.test(t)) return 19;
+  if (/অর্থনীতি|economics/.test(t)) return 20;
+  if (/ভূগোল|geography/.test(t)) return 21;
+  if (/কৃষি/.test(t)) return 25;
+  if (/গার্হস্থ্য/.test(t)) return 26;
+  if (/ইসলাম/.test(t)) return 30;
+  if (/হিন্দু/.test(t)) return 31;
+  if (/বৌদ্ধ/.test(t)) return 32;
+  if (/খ্রিষ্ট/.test(t)) return 33;
+  return 50;
+};
+
 export default function QuizPage({ defaultTab = null }) {
-  const [subjects, setSubjects] = useState([]);
-  const [quizBanks, setQuizBanks] = useState([]);
+  const [subjects, setSubjects] = useState(() => {
+    try {
+      const cached = localStorage.getItem("mp_subjects_cache_v1");
+      return cached ? JSON.parse(cached) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [quizBanks, setQuizBanks] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("mp_quiz_banks_cache_v1") || "[]");
+    } catch {
+      return [];
+    }
+  });
   const [allQuestions, setAllQuestions] = useState([]);
   const [studentVersion, setStudentVersion] = useState("bn");
-  const [subjectPdfs, setSubjectPdfs] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [subjectPdfs, setSubjectPdfs] = useState(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem("mp_subject_pdfs_cache_v1") || "[]",
+      );
+    } catch {
+      return [];
+    }
+  });
+  const [loading, setLoading] = useState(() => {
+    try {
+      const cached = localStorage.getItem("mp_subjects_cache_v1");
+      return !(cached && JSON.parse(cached).length > 0);
+    } catch {
+      return true;
+    }
+  });
   const [loaderDone, setLoaderDone] = useState(false);
 
   const { subjectId } = useParams();
   const navigate = useNavigate();
+  const [noAccessToast, setNoAccessToast] = useState("");
   const [selectedSubject, setSelectedSubject] = useState(null);
   const [selectedQuizBank, setSelectedQuizBank] = useState(null);
 
@@ -132,10 +201,50 @@ export default function QuizPage({ defaultTab = null }) {
   const [reqRoll, setReqRoll] = useState("");
   const [reqPhone, setReqPhone] = useState("");
 
-  const [userClass, setUserClass] = useState("");
-  const [allowedSubjects, setAllowedSubjects] = useState([]);
-  const [isApproved, setIsApproved] = useState(false);
-  const [checkingApproval, setCheckingApproval] = useState(true);
+  const [userClass, setUserClass] = useState(() => {
+    try {
+      return (
+        JSON.parse(localStorage.getItem("mp_user_access_cache_v1") || "{}")
+          .userClass || ""
+      );
+    } catch {
+      return "";
+    }
+  });
+  const [allowedSubjects, setAllowedSubjects] = useState(() => {
+    try {
+      return (
+        JSON.parse(localStorage.getItem("mp_user_access_cache_v1") || "{}")
+          .allowedSubjects || []
+      );
+    } catch {
+      return [];
+    }
+  });
+  const [isApproved, setIsApproved] = useState(() => {
+    try {
+      return Boolean(
+        JSON.parse(localStorage.getItem("mp_user_access_cache_v1") || "{}")
+          .isApproved,
+      );
+    } catch {
+      return false;
+    }
+  });
+  const [checkingApproval, setCheckingApproval] = useState(() => {
+    if (subjectId) return false;
+    try {
+      const cached = JSON.parse(
+        localStorage.getItem("mp_user_access_cache_v1") || "{}",
+      );
+      return !(
+        Array.isArray(cached.allowedSubjects) &&
+        cached.allowedSubjects.length > 0
+      );
+    } catch {
+      return true;
+    }
+  });
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const location = useLocation();
   const currentUser = auth.currentUser;
@@ -169,19 +278,17 @@ export default function QuizPage({ defaultTab = null }) {
           return;
         }
         setCheckingApproval(false);
-        navigate("/");
-        return;
-      }
-
-      if (
-        user.email &&
-        user.email !== ADMIN_EMAIL &&
-        !user.email.endsWith("@roll.medhapulse.local") &&
-        !user.emailVerified
-      ) {
-        setCheckingApproval(false);
-        await signOut(auth);
-        navigate("/");
+        if (
+          defaultTab === "pdf" ||
+          window.location.pathname.startsWith("/lecture-pdfs")
+        ) {
+          setIsApproved(true);
+          return;
+        }
+        try {
+          localStorage.setItem("mp_post_login_redirect", "/quiz");
+        } catch {}
+        navigate("/login");
         return;
       }
 
@@ -204,9 +311,20 @@ export default function QuizPage({ defaultTab = null }) {
           setCheckingApproval(false);
           const cls = data.studentClass || "";
           setUserClass(cls);
-          setAllowedSubjects(
-            Array.isArray(data.allowedSubjects) ? data.allowedSubjects : [],
-          );
+          const nextAllowed = Array.isArray(data.allowedSubjects)
+            ? data.allowedSubjects
+            : [];
+          setAllowedSubjects(nextAllowed);
+          try {
+            localStorage.setItem(
+              "mp_user_access_cache_v1",
+              JSON.stringify({
+                userClass: cls,
+                allowedSubjects: nextAllowed,
+                isApproved: hasPerm,
+              }),
+            );
+          } catch {}
           if (user.email !== ADMIN_EMAIL) {
             const hasPerm = Boolean(
               data.isApproved ||
@@ -216,6 +334,48 @@ export default function QuizPage({ defaultTab = null }) {
                 data.allowedSubjects.length > 0),
             );
             setIsApproved(hasPerm);
+            getDoc(doc(db, "portalSettings", "courseAccessSwitches"))
+              .then((swSnap) => {
+                const sw = swSnap?.exists() ? swSnap.data() : {};
+                let activeScope = "";
+                try {
+                  activeScope =
+                    localStorage.getItem("medhapulse_student_class") || "";
+                } catch {}
+                const scLow = (activeScope + " " + cls).toLowerCase();
+                const isJobSc =
+                  /job|bcs|bank|ntrca|primary|চাকরি|বিসিএস|ব্যাংক/.test(scLow);
+                const isAdmSc =
+                  /admission|medical|engineering|varsity|university|ভর্তি|মেডিকেল|ইঞ্জিনিয়ারিং/.test(
+                    scLow,
+                  );
+                const isOpenBySwitch =
+                  (isJobSc && sw.jobPermissionRequired === false) ||
+                  (isAdmSc && sw.admissionPermissionRequired === false) ||
+                  (!isJobSc &&
+                    !isAdmSc &&
+                    sw.classPermissionRequired === false);
+                if (isOpenBySwitch) {
+                  setIsApproved(true);
+                  if (
+                    !Array.isArray(data.allowedSubjects) ||
+                    data.allowedSubjects.length === 0
+                  ) {
+                    setAllowedSubjects(["__OPEN_ALL__"]);
+                    try {
+                      localStorage.setItem(
+                        "mp_user_access_cache_v1",
+                        JSON.stringify({
+                          userClass: cls,
+                          allowedSubjects: ["__OPEN_ALL__"],
+                          isApproved: true,
+                        }),
+                      );
+                    } catch {}
+                  }
+                }
+              })
+              .catch(() => {});
           }
 
           const clsLower = String(cls || data.track || "").toLowerCase();
@@ -230,7 +390,7 @@ export default function QuizPage({ defaultTab = null }) {
           if (user.email !== ADMIN_EMAIL && (!data.name || !data.name.trim())) {
             setReqName(user.displayName || "");
             setReqPhone(user.phoneNumber || "");
-            setShowProfileModal(true);
+            setShowProfileModal(false);
           }
         } else if (user.email !== ADMIN_EMAIL) {
           setIsApproved(false);
@@ -246,39 +406,128 @@ export default function QuizPage({ defaultTab = null }) {
   }, [navigate]);
   // বিষয়, কুইজ সেট, PDF এবং প্রশ্ন লোড
   useEffect(() => {
+    if (subjectId) {
+      getDoc(doc(db, "subjects", subjectId))
+        .then((dSnap) => {
+          if (dSnap.exists()) {
+            const subObj = { id: dSnap.id, ...dSnap.data() };
+            setSubjects((prev) =>
+              prev.some((x) => x.id === subObj.id) ? prev : [subObj, ...prev],
+            );
+            setSelectedSubject(subObj);
+          }
+          setLoading(false);
+        })
+        .catch(() => setLoading(false));
+
+      const unsubBanks = onSnapshot(
+        query(collection(db, "quizBanks"), where("subjectId", "==", subjectId)),
+        (snap) => {
+          setQuizBanks(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          setLoading(false);
+        },
+        () => setLoading(false),
+      );
+      const unsubPdfs = onSnapshot(
+        query(
+          collection(db, "subjectPdfs"),
+          where("subjectId", "==", subjectId),
+        ),
+        (snap) =>
+          setSubjectPdfs(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      );
+      const unsubQs = onSnapshot(
+        query(collection(db, "quizzes"), where("subjectId", "==", subjectId)),
+        (snap) =>
+          setAllQuestions(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      );
+      return () => {
+        unsubBanks();
+        unsubPdfs();
+        unsubQs();
+      };
+    }
+
+    let cancelled = false;
     const unsubSub = onSnapshot(
-      query(collection(db, "subjects"), orderBy("createdAt", "asc")),
+      collection(db, "subjects"),
       (snap) => {
-        setSubjects(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        if (cancelled) return;
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setSubjects(list);
+        try {
+          localStorage.setItem("mp_subjects_cache_v1", JSON.stringify(list));
+        } catch {}
         setLoading(false);
       },
-      (err) => {
-        console.error("Subjects load error:", err);
-        setLoading(false);
+      () => {
+        if (!cancelled) setLoading(false);
       },
-    );
-    const unsubBanks = onSnapshot(
-      query(collection(db, "quizBanks"), orderBy("createdAt", "asc")),
-      (snap) => setQuizBanks(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-    );
-    const unsubPdfs = onSnapshot(
-      query(collection(db, "subjectPdfs"), orderBy("createdAt", "desc")),
-      (snap) =>
-        setSubjectPdfs(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-    );
-    const unsubQs = onSnapshot(
-      query(collection(db, "quizzes"), orderBy("createdAt", "asc")),
-      (snap) =>
-        setAllQuestions(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
     );
 
+    getDocs(collection(db, "quizBanks"))
+      .then((snap) => {
+        if (cancelled) return;
+        const bList = snap.docs.map((d) => ({
+          id: d.id,
+          subjectId: d.data().subjectId || "",
+          title: d.data().title || "",
+          questionsCount: Number(
+            d.data().questionsCount ??
+              d.data().questionCount ??
+              (Array.isArray(d.data().questions)
+                ? d.data().questions.length
+                : 0),
+          ),
+        }));
+        setQuizBanks(bList);
+        try {
+          localStorage.setItem("mp_quiz_banks_cache_v1", JSON.stringify(bList));
+        } catch {}
+      })
+      .catch(() => {});
+
+    getDocs(collection(db, "subjectPdfs"))
+      .then((snap) => {
+        if (cancelled) return;
+        const pList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setSubjectPdfs(pList);
+        try {
+          localStorage.setItem(
+            "mp_subject_pdfs_cache_v1",
+            JSON.stringify(pList),
+          );
+        } catch {}
+      })
+      .catch(() => {});
+
+    const bgTimer = setTimeout(() => {
+      if (cancelled) return;
+      getDocs(collection(db, "quizzes"))
+        .then((qSnap) => {
+          if (cancelled) return;
+          const counts = {};
+          qSnap.docs.forEach((d) => {
+            const sid = d.data().subjectId;
+            if (sid) counts[sid] = (counts[sid] || 0) + 1;
+          });
+          try {
+            localStorage.setItem(
+              "mp_mcq_counts_map_v1",
+              JSON.stringify(counts),
+            );
+          } catch {}
+          setSubjects((prev) => [...prev]);
+        })
+        .catch(() => {});
+    }, 200);
+
     return () => {
+      cancelled = true;
+      clearTimeout(bgTimer);
       unsubSub();
-      unsubBanks();
-      unsubPdfs();
-      unsubQs();
     };
-  }, []);
+  }, [subjectId]);
 
   const handleSaveRequiredProfile = async (e) => {
     e.preventDefault();
@@ -307,6 +556,7 @@ export default function QuizPage({ defaultTab = null }) {
       typeof allQuestions !== "undefined" ? allQuestions : []
     ).filter(
       (q) =>
+        q.quizId === qb.id ||
         q.quizBankId === qb.id ||
         q.chapterId === qb.id ||
         q.topicName === qb.title,
@@ -316,16 +566,71 @@ export default function QuizPage({ defaultTab = null }) {
         qb.questionCount ??
         (Array.isArray(qb.questions) ? qb.questions.length : 0),
     );
-    if (_qCnt === 0 && _mCnt === 0) return false;
-    return allQuestions.some((q) => q.quizId === qb.id);
+
+    return true;
   });
 
+  const isPdfTabMode =
+    defaultTab === "pdf" ||
+    window.location.pathname.startsWith("/lecture-pdfs");
   const validSubjects = subjects.filter((sub) => {
+    if (isPdfTabMode) {
+      const hasAnyPdf = subjectPdfs.some(
+        (pdf) =>
+          pdf.subjectId === sub.id ||
+          (pdf.subjectName &&
+            sub.name &&
+            String(pdf.subjectName).trim().toLowerCase() ===
+              String(sub.name).trim().toLowerCase()),
+      );
+      if (!hasAnyPdf) return false;
+      let activeScope = "";
+      try {
+        activeScope = localStorage.getItem("medhapulse_student_class") || "";
+      } catch {}
+      const scLow = activeScope.toLowerCase();
+      const tLow = (
+        Array.isArray(sub.targetClasses)
+          ? sub.targetClasses.join(" ")
+          : String(sub.targetClass || "")
+      ).toLowerCase();
+      if (/bcs|বিসিএস/.test(scLow)) return /bcs|বিসিএস/.test(tLow);
+      if (/bank|ব্যাংক/.test(scLow)) return /bank|ব্যাংক/.test(tLow);
+      if (/ntrca|নিবন্ধন/.test(scLow)) return /ntrca|নিবন্ধন/.test(tLow);
+      if (/primary|প্রাইমারি/.test(scLow)) return /primary|প্রাইমারি/.test(tLow);
+      if (/medical|মেডিকেল/.test(scLow)) return /medical|মেডিকেল/.test(tLow);
+      if (/engineering|ইঞ্জিনিয়ারিং/.test(scLow))
+        return /engineering|ইঞ্জিনিয়ারিং/.test(tLow);
+      if (/varsity|university|admission|ভর্তি/.test(scLow))
+        return /varsity|university|admission|ভর্তি/.test(tLow);
+      const baseC = scLow.split("(")[0].trim();
+      if (baseC && !tLow.includes(baseC)) return false;
+      const isSciSel = /বিজ্ঞান|science/.test(scLow);
+      const isArtSel = /মানবিক|arts/.test(scLow);
+      const isComSel = /ব্যবসায়|commerce/.test(scLow);
+      const tIsSci = /বিজ্ঞান|science/.test(tLow);
+      const tIsArt = /মানবিক|arts/.test(tLow);
+      const tIsCom = /ব্যবসায়|commerce/.test(tLow);
+      if (isArtSel && (tIsSci || tIsCom)) return false;
+      if (isComSel && (tIsSci || tIsArt)) return false;
+      if (isSciSel && (tIsArt || tIsCom)) return false;
+      return true;
+    }
     const rawTargets = Array.isArray(sub.targetClasses)
       ? sub.targetClasses
       : [sub.targetClass || sub.studentClass || ""];
     const joinedTargets = rawTargets.join(" ").trim();
-    const curCls = String(userClass || "").trim();
+    const curCls = String(
+      (() => {
+        try {
+          return localStorage.getItem("medhapulse_student_class");
+        } catch {
+          return "";
+        }
+      })() ||
+        userClass ||
+        "",
+    ).trim();
 
     // বর্তমান শ্রেণির সাথে মিল আছে কি না তা যাচাই
     let matchesCurrentClass = true;
@@ -349,13 +654,77 @@ export default function QuizPage({ defaultTab = null }) {
       return curCls ? matchesCurrentClass : true;
     }
 
+    if (
+      defaultTab === "pdf" ||
+      window.location.pathname.startsWith("/lecture-pdfs")
+    ) {
+      let activeScope = "";
+      try {
+        activeScope = localStorage.getItem("medhapulse_student_class") || "";
+      } catch {}
+      if (!activeScope) return true;
+      const scLow = activeScope.toLowerCase();
+      const sAll =
+        `${sub.name || sub.title || ""} ${joinedTargets}`.toLowerCase();
+      if (/bcs|বিসিএস/.test(scLow))
+        return /bcs|বিসিএস|মানসিক|বাংলা|ইংরেজি|সাধারণ জ্ঞান|গণিত/.test(sAll);
+      if (/bank|ব্যাংক/.test(scLow))
+        return /bank|ব্যাংক|english|math|gk/.test(sAll);
+      if (/ntrca|নিবন্ধন/.test(scLow)) return /ntrca|নিবন্ধন/.test(sAll);
+      if (/primary|প্রাইমারি/.test(scLow)) return /primary|প্রাইমারি/.test(sAll);
+      if (/medical|মেডিকেল/.test(scLow))
+        return /medical|মেডিকেল|biology|chemistry|physics|english|gk/.test(
+          sAll,
+        );
+      if (/engineering|ইঞ্জিনিয়ারিং/.test(scLow))
+        return /engineering|ইঞ্জিনিয়ারিং|math|physics|chemistry|english/.test(
+          sAll,
+        );
+      if (/varsity|university|admission|ভর্তি/.test(scLow))
+        return /varsity|university|admission|ভর্তি/.test(sAll);
+      const baseC = scLow.split("(")[0].trim();
+      return !baseC || sAll.includes(baseC);
+    }
+    if (
+      Array.isArray(allowedSubjects) &&
+      allowedSubjects.includes("__OPEN_ALL__")
+    ) {
+      let activeScope = "";
+      try {
+        activeScope = localStorage.getItem("medhapulse_student_class") || "";
+      } catch {}
+      if (!activeScope) return matchesCurrentClass;
+      const scLow = activeScope.toLowerCase();
+      const tLow = joinedTargets.toLowerCase();
+      if (/bcs|বিসিএস/.test(scLow)) return /bcs|বিসিএস/.test(tLow);
+      if (/bank|ব্যাংক/.test(scLow)) return /bank|ব্যাংক/.test(tLow);
+      if (/ntrca|নিবন্ধন/.test(scLow)) return /ntrca|নিবন্ধন/.test(tLow);
+      if (/primary|প্রাইমারি/.test(scLow)) return /primary|প্রাইমারি/.test(tLow);
+      if (/medical|মেডিকেল/.test(scLow)) return /medical|মেডিকেল/.test(tLow);
+      if (/engineering|ইঞ্জিনিয়ারিং/.test(scLow))
+        return /engineering|ইঞ্জিনিয়ারিং/.test(tLow);
+      if (/varsity|university|admission|ভর্তি/.test(scLow))
+        return /varsity|university|admission|ভর্তি/.test(tLow);
+      const baseC = scLow.split("(")[0].trim();
+      return !baseC || tLow.includes(baseC);
+    }
     if (!Array.isArray(allowedSubjects) || allowedSubjects.length === 0) {
-      return false;
+      return curCls ? subjectMatchesSection(sub, curCls) : true;
     }
 
-    return matchesCurrentClass && allowedSubjects.includes(sub.id);
+    return curCls
+      ? subjectMatchesSection(sub, curCls)
+      : matchesCurrentClass && allowedSubjects.includes(sub.id);
   });
 
+  validSubjects.sort(
+    (a, b) =>
+      getSubjectCurriculumRank(a.title || a.name) -
+      getSubjectCurriculumRank(b.title || b.name),
+  );
+  validQuizBanks.sort((a, b) =>
+    compareChaptersNaturally(a.title || a.chapter, b.title || b.chapter),
+  );
   const allowedSubjectIds = validSubjects.map((sub, idx) => sub.id);
   const allowedQuizBanksForNotif = validQuizBanks.filter((qb) =>
     allowedSubjectIds.includes(qb.subjectId),
@@ -401,13 +770,28 @@ export default function QuizPage({ defaultTab = null }) {
   const currentQuestion = activeQuestions[currentIndex];
   const timeLimit = selectedQuizBank?.timeLimit || 30;
 
-  const handleStartQuizBank = (quizBank) => {
+  const handleStartQuizBank = async (quizBank) => {
+    let rawPool =
+      quizBank.customQuestions && quizBank.customQuestions.length > 0
+        ? quizBank.customQuestions
+        : allQuestions.filter((q) => q.quizId === quizBank.id);
+
+    if (rawPool.length === 0) {
+      try {
+        const qSnap = await getDocs(
+          query(collection(db, "quizzes"), where("quizId", "==", quizBank.id)),
+        );
+        rawPool = qSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (rawPool.length > 0) {
+          setAllQuestions((prev) => [...prev, ...rawPool]);
+        }
+      } catch {}
+    }
+
     const qList =
       quizBank.customQuestions && quizBank.customQuestions.length > 0
         ? quizBank.customQuestions
-        : filterQuestionsByVersion(
-            allQuestions.filter((q) => q.quizId === quizBank.id),
-          );
+        : filterQuestionsByVersion(rawPool);
 
     if (qList.length === 0) return;
 
@@ -771,8 +1155,8 @@ export default function QuizPage({ defaultTab = null }) {
   ]);
 
   const handleLogout = async () => {
-    await signOut(auth);
-    navigate("/");
+    setCheckingApproval(false);
+    return;
   };
 
   // যখন loading === true হবে:
@@ -781,7 +1165,7 @@ export default function QuizPage({ defaultTab = null }) {
     return (
       <div className="bg-base-200/50 min-h-[100dvh] w-full">
         <div className="mx-auto w-full max-w-7xl space-y-5 px-0 pt-2 pb-10 sm:px-6 lg:px-10">
-          {/* ????????? ?????? ????? ??????? */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div
             style={{
               background:
@@ -814,7 +1198,7 @@ export default function QuizPage({ defaultTab = null }) {
             </div>
           </div>
 
-          {/* ????????? ???????? ???? ????????? */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="grid grid-cols-1 gap-4 px-2 sm:grid-cols-2 sm:px-0 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
@@ -855,11 +1239,24 @@ export default function QuizPage({ defaultTab = null }) {
 
   return (
     <div className="flex min-h-screen flex-col rounded-none border-0 bg-transparent font-sans shadow-none">
+      {noAccessToast && (
+        <div className="toast toast-top toast-center z-[99999] mt-14">
+          <div
+            style={{
+              background:
+                "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+            }}
+            className="flex items-center gap-2 rounded-2xl border-2 border-amber-400 px-5 py-3 text-xs font-black text-white shadow-2xl"
+          >
+            <span>{noAccessToast}</span>
+          </div>
+        </div>
+      )}
       <main className="m-0 flex w-full max-w-full flex-1 flex-col items-center bg-transparent p-0 pt-0">
         {checkingApproval ? (
           <div className="w-full">
             <div className="mx-auto w-full max-w-7xl space-y-5 px-0 pt-2 pb-10 sm:px-6 lg:px-10">
-              {/* ????????? ?????? ????? ??????? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div
                 style={{
                   background:
@@ -892,7 +1289,7 @@ export default function QuizPage({ defaultTab = null }) {
                 </div>
               </div>
 
-              {/* ????????? ???????? ???? ????????? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div className="grid grid-cols-1 gap-4 px-2 sm:grid-cols-2 sm:px-0 lg:grid-cols-3">
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <div
@@ -928,7 +1325,7 @@ export default function QuizPage({ defaultTab = null }) {
               </div>
             </div>
           </div>
-        ) : !isApproved && !isAdmin ? (
+        ) : false ? (
           <div className="card border-primary/20 bg-base-100 my-8 w-full max-w-lg space-y-3 rounded-3xl border p-6 text-center shadow-xl">
             <div className="bg-error/10 mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-3xl">
               🔒
@@ -1009,7 +1406,7 @@ export default function QuizPage({ defaultTab = null }) {
           />
         ) : subjectId && loading ? (
           <div className="mx-auto w-full max-w-7xl space-y-5 px-0 pt-2 pb-10 sm:px-6 lg:px-10">
-            {/* ????????? ?????? ????? ??????? */}
+            {/* সেকশন ও কম্পোনেন্ট অংশ */}
             <div
               style={{
                 background:
@@ -1042,7 +1439,7 @@ export default function QuizPage({ defaultTab = null }) {
               </div>
             </div>
 
-            {/* ????????? ???????? ???? ????????? */}
+            {/* সেকশন ও কম্পোনেন্ট অংশ */}
             <div className="grid grid-cols-1 gap-4 px-2 sm:grid-cols-2 sm:px-0 lg:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div
@@ -1078,26 +1475,63 @@ export default function QuizPage({ defaultTab = null }) {
             </div>
           </div>
         ) : (
-          <StudentSubjectDashboard
-            userClass={userClass}
-            validSubjects={validSubjects}
-            validQuizBanks={validQuizBanks}
-            subjectPdfs={subjectPdfs}
-            allQuestions={allQuestions}
-            selectedSubject={
-              subjectId
-                ? selectedSubject ||
-                  subjects.find((s) => String(s.id) === String(subjectId)) ||
-                  null
-                : null
-            }
-            onSelectSubject={handleRouteSelectSubject}
-            onStartQuizBank={handleStartQuizBank}
-          />
+          <>
+            <StudentSubjectDashboard
+              userClass={userClass}
+              validSubjects={validSubjects}
+              validQuizBanks={validQuizBanks}
+              subjectPdfs={subjectPdfs.filter((p) => {
+                const t = String(p.title || "").toLowerCase();
+                let m = "";
+                try {
+                  const cObj = JSON.parse(
+                    localStorage.getItem("mp_active_course_layout") || "{}",
+                  );
+                  m =
+                    `${cObj?.title || ""} ${localStorage.getItem("medhapulse_student_class") || ""}`
+                      .normalize("NFC")
+                      .toLowerCase();
+                } catch {}
+                if (!m) return true;
+                const isMed = /medical|মেডিকেল/.test(m);
+                const isUni = /university|varsity|বিশ্ববিদ্যালয়/.test(m);
+                const isEng = /engineering|ইঞ্জিনিয়ারিং/.test(m);
+                const isHsc =
+                  /hsc|একাদশ|দ্বাদশ/.test(m) && !isMed && !isUni && !isEng;
+                if (isMed)
+                  return !/(^|[^a-z])(hsc|university|varsity|engineering)([^a-z]|$)/.test(
+                    t,
+                  );
+                if (isUni)
+                  return !/(^|[^a-z])(hsc|medical|engineering)([^a-z]|$)/.test(
+                    t,
+                  );
+                if (isEng)
+                  return !/(^|[^a-z])(hsc|medical|university|varsity)([^a-z]|$)/.test(
+                    t,
+                  );
+                if (isHsc)
+                  return !/(^|[^a-z])(medical|university|varsity|engineering)([^a-z]|$)/.test(
+                    t,
+                  );
+                return true;
+              })}
+              allQuestions={allQuestions}
+              selectedSubject={
+                subjectId
+                  ? selectedSubject ||
+                    subjects.find((s) => String(s.id) === String(subjectId)) ||
+                    null
+                  : null
+              }
+              onSelectSubject={handleRouteSelectSubject}
+              onStartQuizBank={handleStartQuizBank}
+            />
+          </>
         )}
       </main>
 
-      {showProfileModal && (
+      {false && showProfileModal && (
         <div
           style={{ touchAction: "manipulation" }}
           className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#06092b]/75 p-3.5 backdrop-blur-xs"

@@ -97,12 +97,17 @@ export function resolveCourseRouteAndPermissions(
   }
 
   let cleanClass = String(courseTitle || fallbackClass || "").trim();
-  if (/hsc|একাদশ|দ্বাদশ/i.test(cleanClass))
-    cleanClass = "একাদশ-দ্বাদশ শ্রেণি (HSC)";
-  else if (/ssc|নবম|দশম/i.test(cleanClass)) cleanClass = "নবম-দশম শ্রেণি (SSC)";
-  else if (/class\s*8|অষ্টম/i.test(cleanClass)) cleanClass = "অষ্টম শ্রেণি";
-  else if (/class\s*7|সপ্তম/i.test(cleanClass)) cleanClass = "সপ্তম শ্রেণি";
-  else if (/class\s*6|ষষ্ঠ/i.test(cleanClass)) cleanClass = "ষষ্ঠ শ্রেণি";
+  const hasGroup = /বিজ্ঞান|মানবিক|ব্যবসায়|science|humanities|business/i.test(
+    cleanClass,
+  );
+  if (!hasGroup) {
+    if (/hsc|একাদশ|দ্বাদশ/i.test(cleanClass))
+      cleanClass = "একাদশ-দ্বাদশ (বিজ্ঞান)";
+    else if (/ssc|নবম|দশম/i.test(cleanClass)) cleanClass = "নবম-দশম (বিজ্ঞান)";
+    else if (/class\s*8|অষ্টম/i.test(cleanClass)) cleanClass = "অষ্টম শ্রেণি";
+    else if (/class\s*7|সপ্তম/i.test(cleanClass)) cleanClass = "সপ্তম শ্রেণি";
+    else if (/class\s*6|ষষ্ঠ/i.test(cleanClass)) cleanClass = "ষষ্ঠ শ্রেণি";
+  }
 
   return {
     category: "academic",
@@ -127,7 +132,7 @@ export function buildStudentDisplayCourses(profileDoc = {}) {
 
   const cls = String(profileDoc?.studentClass || "").trim();
 
-  // ?. ???? ? ???????? ????????? ????????? ??? ???
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   paidList.forEach((rawTitle) => {
     let title = String(rawTitle || "").trim();
     if (!title) return;
@@ -153,7 +158,7 @@ export function buildStudentDisplayCourses(profileDoc = {}) {
     });
   });
 
-  // ?. ?????????? ??? ??????/??????? (School/College/Job/Admission) ??? ??? (??? ?? ??????? ???????? ?? ????)
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   if (cls) {
     const key = cls.toLowerCase();
     const isSchool = isSchoolCollegeClass(cls);
@@ -198,7 +203,7 @@ export function buildStudentDisplayCourses(profileDoc = {}) {
     });
   });
 
-  // ?. sectionPermissions-? ???????? ???? Job ?????? (???? BCS, Bank, NTRCA, Primary) ?????????? ???
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   const jobSectors = new Set(
     Array.isArray(profileDoc?.sectionPermissions?.allowedJobSectors)
       ? profileDoc.sectionPermissions.allowedJobSectors.map((x) =>
@@ -206,7 +211,7 @@ export function buildStudentDisplayCourses(profileDoc = {}) {
         )
       : [],
   );
-  // ??????????? allowedSubjects ?? ???? ?????? ????? BCS/Bank/NTRCA/Primary ?????? ???
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   const allAllowedSubsStr = (
     Array.isArray(profileDoc?.allowedSubjects) ? profileDoc.allowedSubjects : []
   )
@@ -248,7 +253,17 @@ export function buildStudentDisplayCourses(profileDoc = {}) {
     }
   });
 
-  return items;
+  const hasSpecificGroup = items.some((it) =>
+    /বিজ্ঞান|মানবিক|ব্যবসায়/.test(it.title || ""),
+  );
+  return hasSpecificGroup
+    ? items.filter(
+        (it) =>
+          !/^একাদশ-দ্বাদশ শ্রেণি \(HSC\)$|^নবম-দশম শ্রেণি \(SSC\)$/.test(
+            it.title || "",
+          ),
+      )
+    : items;
 }
 
 export function filterSubjectsByActiveCourse(

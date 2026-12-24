@@ -25,25 +25,25 @@ function isMathTopicQuery(topic, subject) {
     "sin",
     "cos",
     "tan",
-    "\u0997\u09A3\u09BF\u09A4",
-    "\u09AC\u09C0\u099C\u0997\u09A3\u09BF\u09A4",
-    "\u09AA\u09BE\u099F\u09C0\u0997\u09A3\u09BF\u09A4",
-    "\u099C\u09CD\u09AF\u09BE\u09AE\u09BF\u09A4\u09BF",
-    "\u09A4\u09CD\u09B0\u09BF\u0995\u09CB\u09A3\u09AE\u09BF\u09A4\u09BF",
-    "\u09AA\u09B0\u09BF\u09AE\u09BF\u09A4\u09BF",
-    "\u09B8\u09AE\u09C0\u0995\u09B0\u09A3",
-    "\u09B8\u09C2\u09A4\u09CD\u09B0",
-    "\u09A7\u09BE\u09B0\u09BE",
-    "\u09B8\u09C7\u099F",
-    "\u09AB\u09BE\u0982\u09B6\u09A8",
-    "\u0985\u09A8\u09C1\u09AA\u09BE\u09A4",
-    "\u09B6\u09A4\u0995\u09B0\u09BE",
-    "\u09AE\u09C1\u09A8\u09BE\u09AB\u09BE",
-    "\u0989\u09CE\u09AA\u09BE\u09A6\u0995",
-    "\u09AC\u09B0\u09CD\u0997",
-    "\u0998\u09A8",
-    "\u09B2\u09B8\u09BE\u0997\u09C1",
-    "\u0997\u09B8\u09BE\u0997\u09C1",
+    "গণিত",
+    "বীজগণিত",
+    "পাটীগণিত",
+    "জ্যামিতি",
+    "ত্রিকোণমিতি",
+    "পরিমিতি",
+    "সমীকরণ",
+    "সূত্র",
+    "ধারা",
+    "সেট",
+    "ফাংশন",
+    "অনুপাত",
+    "শতকরা",
+    "মুনাফা",
+    "উৎপাদক",
+    "বর্গ",
+    "ঘন",
+    "লসাগু",
+    "গসাগু",
   ];
   if (mathKeywords.some((k) => combined.includes(k))) return true;
   return /[0-9]+\s*[+\-*/=^]\s*[0-9a-zA-Z]+/.test(combined);
@@ -57,113 +57,91 @@ function formatMathForSpeech(text, isBn) {
       .replace(/\+/g, " plus ")
       .replace(/\^2/g, " squared ")
       .replace(/\^3/g, " cubed ")
-      .replace(/\u00B2/g, " squared ")
-      .replace(/\u00B3/g, " cubed ")
-      .replace(/\u221A/g, " square root of ")
-      .replace(/\u03C0/g, " pi ")
-      .replace(/\u03B8/g, " theta ");
+      .replace(/²/g, " squared ")
+      .replace(/³/g, " cubed ")
+      .replace(/√/g, " square root of ")
+      .replace(/π/g, " pi ")
+      .replace(/θ/g, " theta ");
   }
   return s
-    .replace(/=/g, " \u09B8\u09AE\u09BE\u09A8 ")
-    .replace(/\+/g, " \u09AF\u09CB\u0997 ")
-    .replace(/\u2212/g, " \u09AC\u09BF\u09DF\u09CB\u0997 ")
-    .replace(/\u00D7/g, " \u0997\u09C1\u09A3 ")
-    .replace(/\u00F7/g, " \u09AD\u09BE\u0997 ")
-    .replace(/\^2|\u00B2/g, " \u09B8\u09CD\u0995\u09DF\u09BE\u09B0 ")
-    .replace(/\^3|\u00B3/g, " \u0995\u09BF\u0989\u09AC ")
-    .replace(/\u221A/g, " \u09AC\u09B0\u09CD\u0997\u09AE\u09C2\u09B2 ")
-    .replace(/\u03C0/g, " \u09AA\u09BE\u0987 ")
-    .replace(/\u03B8/g, " \u09A5\u09BF\u099F\u09BE ")
-    .replace(/\u2234/g, " \u0985\u09A4\u098F\u09AC ");
+    .replace(/=/g, " সমান ")
+    .replace(/\+/g, " যোগ ")
+    .replace(/−/g, " বিয়োগ ")
+    .replace(/×/g, " গুণ ")
+    .replace(/÷/g, " ভাগ ")
+    .replace(/\^2|²/g, " স্কয়ার ")
+    .replace(/\^3|³/g, " কিউব ")
+    .replace(/√/g, " বর্গমূল ")
+    .replace(/π/g, " পাই ")
+    .replace(/θ/g, " থিটা ")
+    .replace(/∴/g, " অতএব ");
 }
 
 function buildMathTopicSlides(topic, subjectName, isBn) {
   const t =
-    String(topic || "").trim() ||
-    (isBn
-      ? "\u0997\u09BE\u09A3\u09BF\u09A4\u09BF\u0995 \u09B8\u09AE\u09BE\u09A7\u09BE\u09A8"
-      : "Math Problem");
-  const subLabel = isBn
-    ? "\u0997\u09A3\u09BF\u09A4 \u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u09AC\u09CB\u09B0\u09CD\u09A1"
-    : subjectName || "Mathematics";
+    String(topic || "").trim() || (isBn ? "গাণিতিক সমাধান" : "Math Problem");
+  const subLabel = isBn ? "গণিত স্মার্ট বোর্ড" : subjectName || "Mathematics";
 
   if (!isBn) {
     return [
       {
-        badge: subLabel + " \u2022 Step 1: Formula & Rules",
-        title: t + " \u2014 Key Formulas & Concept",
+        badge: subLabel + " • Step 1: Formula & Rules",
+        title: t + " — Key Formulas & Concept",
         points: [
-          "Standard Algebraic Identity: (a + b)\u00B2 = a\u00B2 + 2ab + b\u00B2",
-          "Difference Identity: (a - b)\u00B2 = a\u00B2 - 2ab + b\u00B2 & a\u00B2 - b\u00B2 = (a + b)(a - b)",
+          "Standard Algebraic Identity: (a + b)² = a² + 2ab + b²",
+          "Difference Identity: (a - b)² = a² - 2ab + b² & a² - b² = (a + b)(a - b)",
           "Rule: Identify given values first and substitute carefully into the formula.",
         ],
       },
       {
-        badge: subLabel + " \u2022 Step 2: Step-by-Step Solution",
-        title: t + " \u2014 Worked Example",
+        badge: subLabel + " • Step 2: Step-by-Step Solution",
+        title: t + " — Worked Example",
         points: [
-          "Given: Suppose a + b = 7 and ab = 10, find the value of a\u00B2 + b\u00B2.",
-          "Formula: a\u00B2 + b\u00B2 = (a + b)\u00B2 - 2ab = (7)\u00B2 - 2 \u00D7 10",
+          "Given: Suppose a + b = 7 and ab = 10, find the value of a² + b².",
+          "Formula: a² + b² = (a + b)² - 2ab = (7)² - 2 × 10",
           "Calculation: 49 - 20 = 29 (Verified Final Answer)",
         ],
       },
       {
-        badge: subLabel + " \u2022 Practice Check",
-        title: t + " \u2014 Board Exam Quick Quiz",
+        badge: subLabel + " • Practice Check",
+        title: t + " — Board Exam Quick Quiz",
         question:
-          "Problem: If x - y = 5 and xy = 6, what is the value of x\u00B2 + y\u00B2?",
-        answer:
-          "Solution: x\u00B2 + y\u00B2 = (x - y)\u00B2 + 2xy = 25 + 12 = 37.",
+          "Problem: If x - y = 5 and xy = 6, what is the value of x² + y²?",
+        answer: "Solution: x² + y² = (x - y)² + 2xy = 25 + 12 = 37.",
       },
     ];
   }
 
   return [
     {
-      badge:
-        subLabel +
-        " \u2022 \u09AA\u09BE\u09B0\u09CD\u099F-\u09E6\u09E7 (\u09AA\u09CD\u09B0\u09DF\u09CB\u099C\u09A8\u09C0\u09DF \u09B8\u09C2\u09A4\u09CD\u09B0)",
-      title:
-        t +
-        " \u2014 \u09AE\u09C2\u09B2 \u09B8\u09C2\u09A4\u09CD\u09B0 \u0993 \u09A8\u09BF\u09DF\u09AE\u09BE\u09AC\u09B2\u09BF",
+      badge: subLabel + " • পার্ট-০১ (প্রয়োজনীয় সূত্র)",
+      title: t + " — মূল সূত্র ও নিয়মাবলি",
       points: [
-        "\u09B8\u09C2\u09A4\u09CD\u09B0 \u09E7: (a + b)\u00B2 = a\u00B2 + 2ab + b\u00B2 \u098F\u09AC\u0982 a\u00B2 + b\u09B2 = (a + b)\u00B2 - 2ab",
-        "\u09B8\u09C2\u09A4\u09CD\u09B0 \u09E8: (a - b)\u00B2 = a\u00B2 - 2ab + b\u00B2 \u098F\u09AC\u0982 a\u00B2 - b\u00B2 = (a + b)(a - b)",
-        "\u09A8\u09BF\u09DF\u09AE: \u09AA\u09CD\u09B0\u09A5\u09AE\u09C7 \u09AA\u09CD\u09B0\u09A6\u09A4\u09CD\u09A4 \u09AE\u09BE\u09A8 \u09B2\u09BF\u0996\u09C7 \u09A7\u09BE\u09AA\u09C7 \u09A7\u09BE\u09AA\u09C7 \u09B8\u09C2\u09A4\u09CD\u09B0 \u09AA\u09CD\u09B0\u09DF\u09CB\u0997 \u0995\u09B0\u09A4\u09C7 \u09B9\u09AC\u09C7\u0964",
+        "সূত্র ১: (a + b)² = a² + 2ab + b² এবং a² + bল = (a + b)² - 2ab",
+        "সূত্র ২: (a - b)² = a² - 2ab + b² এবং a² - b² = (a + b)(a - b)",
+        "নিয়ম: প্রথমে প্রদত্ত মান লিখে ধাপে ধাপে সূত্র প্রয়োগ করতে হবে।",
       ],
     },
     {
-      badge:
-        subLabel +
-        " \u2022 \u09AA\u09BE\u09B0\u09CD\u099F-\u09E6\u09E8 (\u09A7\u09BE\u09AA\u09C7 \u09A7\u09BE\u09AA\u09C7 \u09B8\u09AE\u09BE\u09A7\u09BE\u09A8)",
-      title:
-        t +
-        " \u2014 \u0997\u09BE\u09A3\u09BF\u09A4\u09BF\u0995 \u09B8\u09AE\u09B8\u09CD\u09AF\u09BE \u09B8\u09AE\u09BE\u09A7\u09BE\u09A8",
+      badge: subLabel + " • পার্ট-০২ (ধাপে ধাপে সমাধান)",
+      title: t + " — গাণিতিক সমস্যা সমাধান",
       points: [
-        "\u09AA\u09CD\u09B0\u09A6\u09A4\u09CD\u09A4 \u09A4\u09A5\u09CD\u09AF: \u09A7\u09B0\u09BF, a + b = 7 \u098F\u09AC\u0982 ab = 10 \u09B9\u09B2\u09C7 a\u00B2 + b\u00B2 \u098F\u09B0 \u09AE\u09BE\u09A8 \u09A8\u09BF\u09B0\u09CD\u09A3\u09DF\u0964",
-        "\u09B8\u09AE\u09BE\u09A7\u09BE\u09A8: a\u00B2 + b\u00B2 = (a + b)\u00B2 - 2ab = (7)\u00B2 - 2 \u00D7 10 = 49 - 20",
-        "\u2234 \u09A8\u09BF\u09B0\u09CD\u09A3\u09C7\u09DF \u09AE\u09BE\u09A8 = 29 (\u0989\u09A4\u09CD\u09A4\u09B0)",
+        "প্রদত্ত তথ্য: ধরি, a + b = 7 এবং ab = 10 হলে a² + b² এর মান নির্ণয়।",
+        "সমাধান: a² + b² = (a + b)² - 2ab = (7)² - 2 × 10 = 49 - 20",
+        "∴ নির্ণেয় মান = 29 (উত্তর)",
       ],
     },
     {
-      badge:
-        subLabel +
-        " \u2022 \u09AC\u09CB\u09B0\u09CD\u09A1 \u09AA\u09B0\u09C0\u0995\u09CD\u09B7\u09BE\u09B0 \u0985\u0982\u0995 \u099A\u09B0\u09CD\u099A\u09BE",
-      title:
-        t +
-        " \u2014 \u09A8\u09BF\u099C\u09C7 \u09B8\u09AE\u09BE\u09A7\u09BE\u09A8 \u0995\u09B0\u09CB",
-      question:
-        "\u09AA\u09CD\u09B0\u09B6\u09CD\u09A8: x - y = 5 \u098F\u09AC\u0982 xy = 6 \u09B9\u09B2\u09C7 x\u00B2 + y\u00B2 \u098F\u09B0 \u09AE\u09BE\u09A8 \u0995\u09A4?",
-      answer:
-        "\u09B8\u09AE\u09BE\u09A7\u09BE\u09A8: x\u00B2 + y\u00B2 = (x - y)\u00B2 + 2xy = (5)\u00B2 + 2 \u00D7 6 = 25 + 12 = 37\u0964",
+      badge: subLabel + " • বোর্ড পরীক্ষার অংক চর্চা",
+      title: t + " — নিজে সমাধান করো",
+      question: "প্রশ্ন: x - y = 5 এবং xy = 6 হলে x² + y² এর মান কত?",
+      answer: "সমাধান: x² + y² = (x - y)² + 2xy = (5)² + 2 × 6 = 25 + 12 = 37।",
     },
   ];
 }
 
 function buildStudentTopicSlides(topic, subjectName, forceLang) {
-  const t =
-    String(topic || "").trim() ||
-    "\u0986\u099C\u0995\u09C7\u09B0 \u09AA\u09BE\u09A0";
+  const t = String(topic || "").trim() || "আজকের পাঠ";
   const s = String(subjectName || "").trim();
   const isBn = forceLang === "en" ? false : true;
   if (isMathTopicQuery(t, s)) {
@@ -178,125 +156,96 @@ function buildStudentTopicSlides(topic, subjectName, forceLang) {
     }
     return m.slice(0, 10);
   }
-  const sub =
-    s ||
-    "\u09AC\u09BF\u09B7\u09DF\u09AD\u09BF\u09A4\u09CD\u09A4\u09BF\u0995 \u09AA\u09BE\u09A0";
+  const sub = s || "বিষয়ভিত্তিক পাঠ";
   const list = [
     {
-      tag: "\u09AA\u09BE\u09B0\u09CD\u099F-\u09E6\u09E7",
-      head:
-        t +
-        " - \u09AD\u09C2\u09AE\u09BF\u0995\u09BE \u0993 \u09B8\u0982\u099C\u09CD\u099E\u09BE",
+      tag: "পার্ট-০১",
+      head: t + " - ভূমিকা ও সংজ্ঞা",
       pts: [
-        sub +
-          " \u09AC\u09BF\u09B7\u09DF\u09C7\u09B0 '" +
-          t +
-          "' \u0985\u09A7\u09CD\u09AF\u09BE\u09DF\u09C7\u09B0 \u09AE\u09C2\u09B2 \u09B8\u0982\u099C\u09CD\u099E\u09BE\u0964",
-        "\u09AA\u09BE\u09A0\u09CD\u09AF\u09AC\u0987\u09DF\u09C7\u09B0 \u09AA\u09CD\u09B0\u09BE\u09A5\u09AE\u09BF\u0995 \u09A7\u09BE\u09B0\u09A3\u09BE \u0993 \u0997\u09C1\u09B0\u09C1\u09A4\u09CD\u09AC\u0964",
-        "\u09AC\u09CB\u09B0\u09CD\u09A1 \u09B8\u09BF\u09B2\u09C7\u09AC\u09BE\u09B8 \u0985\u09A8\u09C1\u09B8\u09BE\u09B0\u09C7 \u098F\u0987 \u09AA\u09BE\u09A0\u09C7\u09B0 \u09AA\u09CD\u09B0\u09DF\u09CB\u099C\u09A8\u09C0\u09DF\u09A4\u09BE\u0964",
+        sub + " বিষয়ের '" + t + "' অধ্যায়ের মূল সংজ্ঞা।",
+        "পাঠ্যবইয়ের প্রাথমিক ধারণা ও গুরুত্ব।",
+        "বোর্ড সিলেবাস অনুসারে এই পাঠের প্রয়োজনীয়তা।",
       ],
     },
     {
-      tag: "\u09AA\u09BE\u09B0\u09CD\u099F-\u09E6\u09E8",
-      head:
-        t +
-        " - \u09AE\u09CC\u09B2\u09BF\u0995 \u09A4\u09A4\u09CD\u09A4\u09CD\u09AC \u0993 \u09A8\u09BF\u09DF\u09AE",
+      tag: "পার্ট-০২",
+      head: t + " - মৌলিক তত্ত্ব ও নিয়ম",
       pts: [
-        "\u09AE\u09C2\u09B2 \u0989\u09AA\u09BE\u09A6\u09BE\u09A8 \u0993 \u0997\u09A0\u09A8\u0997\u09A4 \u09AC\u09C8\u09B6\u09BF\u09B7\u09CD\u099F\u09CD\u09AF\u0964",
-        "\u0985\u09AC\u09B8\u09CD\u09A5\u09BE\u09B0 \u09AA\u09B0\u09BF\u09AC\u09B0\u09CD\u09A4\u09A8\u09C7 \u09A7\u09B0\u09CD\u09AE \u0993 \u0986\u099A\u09B0\u09A3\u09C7\u09B0 \u09AA\u09CD\u09B0\u09AD\u09BE\u09AC\u0964",
-        "\u09B8\u09C2\u09A4\u09CD\u09B0 \u0993 \u09B6\u09B0\u09CD\u09A4\u09B8\u09AE\u09C2\u09B9 \u09AA\u09CD\u09B0\u09DF\u09CB\u0997\u09C7\u09B0 \u09B8\u09A0\u09BF\u0995 \u09A8\u09BF\u09DF\u09AE\u0964",
+        "মূল উপাদান ও গঠনগত বৈশিষ্ট্য।",
+        "অবস্থার পরিবর্তনে ধর্ম ও আচরণের প্রভাব।",
+        "সূত্র ও শর্তসমূহ প্রয়োগের সঠিক নিয়ম।",
       ],
     },
     {
-      tag: "\u09AA\u09BE\u09B0\u09CD\u099F-\u09E6\u09E9",
-      head:
-        t +
-        " - \u09B6\u09CD\u09B0\u09C7\u09A3\u09BF\u09AC\u09BF\u09AD\u09BE\u0997 \u0993 \u09AA\u09CD\u09B0\u0995\u09BE\u09B0\u09AD\u09C7\u09A6",
+      tag: "পার্ট-০৩",
+      head: t + " - শ্রেণিবিভাগ ও প্রকারভেদ",
       pts: [
-        "\u09AA\u09CD\u09B0\u09BE\u09A5\u09AE\u09BF\u0995 \u0993 \u09B8\u09B0\u09B2 \u09AA\u09CD\u09B0\u0995\u09BE\u09B0\u09AD\u09C7\u09A6 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3\u0964",
-        "\u09AF\u09CC\u0997\u09BF\u0995 \u0993 \u0989\u09A8\u09CD\u09A8\u09A4 \u09B8\u09CD\u09A4\u09B0\u09C7\u09B0 \u09AC\u09C8\u09B6\u09BF\u09B7\u09CD\u099F\u09CD\u09AF\u0964",
-        "\u09AC\u09BF\u09AD\u09BF\u09A8\u09CD\u09A8 \u09AA\u09CD\u09B0\u0995\u09BE\u09B0\u09C7\u09B0 \u09AE\u09A7\u09CD\u09AF\u09C7 \u09A4\u09C1\u09B2\u09A8\u09BE\u09AE\u09C2\u09B2\u0995 \u09AA\u09BE\u09B0\u09CD\u09A5\u0995\u09CD\u09AF\u0964",
+        "প্রাথমিক ও সরল প্রকারভেদ বিশ্লেষণ।",
+        "যৌগিক ও উন্নত স্তরের বৈশিষ্ট্য।",
+        "বিভিন্ন প্রকারের মধ্যে তুলনামূলক পার্থক্য।",
       ],
     },
     {
-      tag: "\u09AA\u09BE\u09B0\u09CD\u099F-\u09E6\u09EA",
-      head:
-        t +
-        " - \u0995\u09BE\u09B0\u09CD\u09AF\u09AA\u09CD\u09B0\u09A3\u09BE\u09B2\u09C0 \u0993 \u09A7\u09BE\u09AA\u09B8\u09AE\u09C2\u09B9",
+      tag: "পার্ট-০৪",
+      head: t + " - কার্যপ্রণালী ও ধাপসমূহ",
       pts: [
-        "\u09A7\u09BE\u09AA \u09E7: \u0989\u09A6\u09CD\u09A6\u09C0\u09AA\u0995 \u09A5\u09C7\u0995\u09C7 \u09AA\u09CD\u09B0\u09A6\u09A4\u09CD\u09A4 \u09A4\u09A5\u09CD\u09AF \u09B6\u09A8\u09BE\u0995\u09CD\u09A4 \u0995\u09B0\u09BE\u0964",
-        "\u09A7\u09BE\u09AA \u09E8: \u09AA\u09CD\u09B0\u09DF\u09CB\u099C\u09A8\u09C0\u09DF \u09B8\u09C2\u09A4\u09CD\u09B0 \u0993 \u09A8\u09C0\u09A4\u09BF \u09AA\u09CD\u09B0\u09DF\u09CB\u0997 \u0995\u09B0\u09BE\u0964",
-        "\u09A7\u09BE\u09AA \u09E9: \u09A7\u09BE\u09B0\u09BE\u09AC\u09BE\u09B9\u09BF\u0995 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3\u09C7 \u09AB\u09B2\u09BE\u09AB\u09B2 \u09A8\u09BF\u09B0\u09CD\u09A3\u09DF \u0995\u09B0\u09BE\u0964",
+        "ধাপ ১: উদ্দীপক থেকে প্রদত্ত তথ্য শনাক্ত করা।",
+        "ধাপ ২: প্রয়োজনীয় সূত্র ও নীতি প্রয়োগ করা।",
+        "ধাপ ৩: ধারাবাহিক বিশ্লেষণে ফলাফল নির্ণয় করা।",
       ],
     },
     {
-      tag: "\u09AA\u09BE\u09B0\u09CD\u099F-\u09E6\u09EB",
-      head:
-        t +
-        " - \u09AC\u09BE\u09B8\u09CD\u09A4\u09AC \u09AA\u09CD\u09B0\u09DF\u09CB\u0997 \u0993 \u0989\u09A6\u09BE\u09B9\u09B0\u09A3",
+      tag: "পার্ট-০৫",
+      head: t + " - বাস্তব প্রয়োগ ও উদাহরণ",
       pts: [
-        "\u0986\u09A7\u09C1\u09A8\u09BF\u0995 \u09AC\u09BF\u099C\u09CD\u099E\u09BE\u09A8 \u0993 \u09B6\u09BF\u09B2\u09CD\u09AA\u0995\u09CD\u09B7\u09C7\u09A4\u09CD\u09B0\u09C7 \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0\u0964",
-        "\u09A6\u09C8\u09A8\u09A8\u09CD\u09A6\u09BF\u09A8 \u099C\u09C0\u09AC\u09A8\u09C7\u09B0 \u09AC\u09BE\u09B8\u09CD\u09A4\u09AC \u0989\u09A6\u09BE\u09B9\u09B0\u09A3\u0964",
-        "\u09AA\u09B0\u09C0\u0995\u09CD\u09B7\u09BE\u09B0 \u0989\u09A6\u09CD\u09A6\u09C0\u09AA\u0995\u09C7 \u098F\u09B0 \u09AA\u09CD\u09B0\u09DF\u09CB\u0997\u09AE\u09C2\u09B2\u0995 \u09A6\u09BF\u0995\u0964",
+        "আধুনিক বিজ্ঞান ও শিল্পক্ষেত্রে ব্যবহার।",
+        "দৈনন্দিন জীবনের বাস্তব উদাহরণ।",
+        "পরীক্ষার উদ্দীপকে এর প্রয়োগমূলক দিক।",
       ],
     },
     {
-      tag: "\u09AA\u09BE\u09B0\u09CD\u099F-\u09E6\u09EC",
-      head:
-        t +
-        " - \u0997\u09BE\u09A3\u09BF\u09A4\u09BF\u0995 \u0993 \u09A4\u09BE\u09A4\u09CD\u09A4\u09CD\u09AC\u09BF\u0995 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3",
+      tag: "পার্ট-০৬",
+      head: t + " - গাণিতিক ও তাত্ত্বিক বিশ্লেষণ",
       pts: [
-        "\u09B8\u09A0\u09BF\u0995 \u098F\u0995\u0995 \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0 \u0995\u09B0\u09C7 \u09B8\u09C2\u09A4\u09CD\u09B0\u09C7 \u09AE\u09BE\u09A8 \u09AC\u09B8\u09BE\u09A8\u09CB\u0964",
-        "\u09A6\u09C1\u099F\u09BF \u09AD\u09BF\u09A8\u09CD\u09A8 \u0985\u09AC\u09B8\u09CD\u09A5\u09BE\u09B0 \u09AE\u09BE\u09A8 \u09A4\u09C1\u09B2\u09A8\u09BE \u0995\u09B0\u09BE\u0964",
-        "\u09AF\u09C1\u0995\u09CD\u09A4\u09BF\u09B8\u09B9 \u099A\u09C2\u09DC\u09BE\u09A8\u09CD\u09A4 \u09B8\u09BF\u09A6\u09CD\u09A7\u09BE\u09A8\u09CD\u09A4 \u0989\u09AA\u09B8\u09CD\u09A5\u09BE\u09AA\u09A8 \u0995\u09B0\u09BE\u0964",
+        "সঠিক একক ব্যবহার করে সূত্রে মান বসানো।",
+        "দুটি ভিন্ন অবস্থার মান তুলনা করা।",
+        "যুক্তিসহ চূড়ান্ত সিদ্ধান্ত উপস্থাপন করা।",
       ],
     },
     {
-      tag: "\u09AA\u09BE\u09B0\u09CD\u099F-\u09E6\u09ED",
-      head:
-        t +
-        " - \u09B8\u09C3\u099C\u09A8\u09B6\u09C0\u09B2 \u09AA\u09CD\u09B0\u09B6\u09CD\u09A8 (CQ) কৌ\u09B6\u09B2",
+      tag: "পার্ট-০৭",
+      head: t + " - সৃজনশীল প্রশ্ন (CQ) কৌশল",
       pts: [
-        "\u09AA\u09CD\u09B0\u09A5\u09AE \u09AA\u09CD\u09AF\u09BE\u09B0\u09BE\u09DF \u09AE\u09C2\u09B2 \u09B8\u0982\u099C\u09CD\u099E\u09BE \u0993 \u09A4\u09A4\u09CD\u09A4\u09CD\u09AC \u09B2\u09C7\u0996\u09BE\u0964",
-        "\u09A6\u09CD\u09AC\u09BF\u09A4\u09C0\u09DF \u09AA\u09CD\u09AF\u09BE\u09B0\u09BE\u09DF \u0989\u09A6\u09CD\u09A6\u09C0\u09AA\u0995\u09C7\u09B0 \u09B8\u09BE\u09A5\u09C7 \u09AC\u09CD\u09AF\u09BE\u0996\u09CD\u09AF\u09BE \u09AF\u09C1\u0995\u09CD\u09A4 \u0995\u09B0\u09BE\u0964",
-        "\u09AA\u09CD\u09B0\u09DF\u09CB\u099C\u09A8\u09C0\u09DF \u099A\u09BF\u09A4\u09CD\u09B0 \u0993 \u099B\u0995 \u09AF\u09C1\u0995\u09CD\u09A4 \u0995\u09B0\u09C7 \u09AA\u09C2\u09B0\u09CD\u09A3 \u09A8\u09AE\u09CD\u09AC\u09B0 \u09A8\u09BF\u09B6\u09CD\u099A\u09BF\u09A4 \u0995\u09B0\u09BE\u0964",
+        "প্রথম প্যারায় মূল সংজ্ঞা ও তত্ত্ব লেখা।",
+        "দ্বিতীয় প্যারায় উদ্দীপকের সাথে ব্যাখ্যা যুক্ত করা।",
+        "প্রয়োজনীয় চিত্র ও ছক যুক্ত করে পূর্ণ নম্বর নিশ্চিত করা।",
       ],
     },
     {
-      tag: "\u09AA\u09BE\u09B0\u09CD\u099F-\u09E6\u09EE",
-      head:
-        t +
-        " - \u09AC\u09B9\u09C1ন\u09BF\u09B0\u09CD\u09AC\u09BE\u099A\u09A8\u09BF (MCQ) \u09A4\u09A5\u09CD\u09AF",
+      tag: "পার্ট-০৮",
+      head: t + " - বহুনির্বাচনি (MCQ) তথ্য",
       pts: [
-        "\u09AC\u09CB\u09B0\u09CD\u09A1 \u09AA\u09B0\u09C0\u0995\u09CD\u09B7\u09BE\u09B0 \u099C\u09A8\u09CD\u09AF \u0997\u09C1\u09B0\u09C1\u09A4\u09CD\u09AC\u09AA\u09C2\u09B0\u09CD\u09A3 \u099C\u09CD\u099E\u09BE\u09A8\u09AE\u09C2\u09B2\u0995 \u09A4\u09A5\u09CD\u09AF\u0964",
-        "\u09AC\u09CD\u09AF\u09A4\u09BFক\u09CD\u09B0\u09AE\u09C0 \u09A7\u09B0\u09CD\u09AE \u0993 \u09AC\u09B9\u09C1পদ\u09C0 \u09B8\u09AE\u09BE\u09AA\u09CD\u09A4\u09BF\u09B8\u09C2\u099A\u0995 \u09AA\u09CD\u09B0\u09B6\u09CD\u09A8\u0964",
-        "\u098F\u0995\u0995 \u0993 \u09AE\u09BE\u09A4\u09CD\u09B0\u09BE \u09AE\u09A8\u09C7 \u09B0\u09BE\u0996\u09BE\u09B0 \u09B8\u09B9\u099C \u0995\u09CC\u09B6\u09B2\u0964",
+        "বোর্ড পরীক্ষার জন্য গুরুত্বপূর্ণ জ্ঞানমূলক তথ্য।",
+        "ব্যতিক্রমী ধর্ম ও বহুপদী সমাপ্তিসূচক প্রশ্ন।",
+        "একক ও মাত্রা মনে রাখার সহজ কৌশল।",
       ],
     },
     {
-      tag: "\u09AA\u09BE\u09B0\u09CD\u099F-\u09E6\u09EF",
-      head:
-        t +
-        " - \u09B8\u09A4\u09B0\u09CD\u0995\u09A4\u09BE \u0993 \u09AA\u09B0\u09C0\u0995\u09CD\u09B7\u09BE\u09B0 \u099F\u09BF\u09AA\u09B8",
+      tag: "পার্ট-০৯",
+      head: t + " - সতর্কতা ও পরীক্ষার টিপস",
       pts: [
-        "\u09AA\u09CD\u09B0\u09B6\u09CD\u09A8 \u09AD\u09BE\u09B2\u09AD\u09BE\u09AC\u09C7 \u09AA\u09DC\u09C7 \u0989\u09A4\u09CD\u09A4\u09B0 \u09B6\u09C1\u09B0\u09C1 \u0995\u09B0\u09BE\u0964",
-        "\u098F\u0995\u0995 \u0993 \u099A\u09BF\u09B9\u09CD\u09A8\u09C7\u09B0 \u09AA\u09CD\u09B0\u09A4\u09BF \u09AC\u09BF\u09B6\u09C7\u09B7 \u09A8\u099C\u09B0 \u09B0\u09BE\u0996\u09BE\u0964",
-        "\u09B6\u09C7\u09B7 \u09EB \u09AE\u09BF\u09A8\u09BF\u099F \u0996\u09BE\u09A4\u09BE \u09B0\u09BF\u09AD\u09BF\u09B6\u09A8 \u09A6\u09C7\u0993\u09DF\u09BE\u0964",
+        "প্রশ্ন ভালভাবে পড়ে উত্তর শুরু করা।",
+        "একক ও চিহ্নের প্রতি বিশেষ নজর রাখা।",
+        "শেষ ৫ মিনিট খাতা রিভিশন দেওয়া।",
       ],
     },
     {
-      tag: "\u09AA\u09BE\u09B0\u09CD\u099F-\u09E7\u09E6",
-      head:
-        t +
-        " - \u09B8\u09BE\u09B0\u09B8\u0982\u0995\u09CD\u09B7\u09C7\u09AA \u0993 \u09AE\u09C2\u09B2\u09CD\u09AF\u09BE\u09DF\u09A8 \u0995\u09C1\u0987\u099C",
+      tag: "পার্ট-১০",
+      head: t + " - সারসংক্ষেপ ও মূল্যায়ন কুইজ",
       pts: [
-        "\u0986\u099C\u0995\u09C7\u09B0 \u0995\u09CD\u09B2\u09BE\u09B8\u09C7 " +
-          t +
-          " \u098F\u09B0 \u09B8\u0982\u099C\u09CD\u099E\u09BE, \u09A4\u09A4\u09CD\u09A4\u09CD\u09AC \u0993 \u09AA\u09CD\u09B0\u09DF\u09CB\u0997 \u09B6\u09BF\u0996\u09B2\u09BE\u09AE\u0964",
-        "\u09AA\u09CD\u09B0\u09B6\u09CD\u09A8: " +
-          t +
-          " \u098F\u09B0 \u09B8\u09AC\u099A\u09C7\u09DF\u09C7 \u0997\u09C1\u09B0\u09C1\u09A4\u09CD\u09AC\u09AA\u09C2\u09B0\u09CD\u09A3 \u09A7\u09BE\u09AA \u0995\u09CB\u09A8\u099F\u09BF?",
-        "\u0989\u09A4\u09CD\u09A4\u09B0: \u09AE\u09C2\u09B2 \u09B8\u09C2\u09A4\u09CD\u09B0 \u0993 \u09A8\u09BF\u09DF\u09AE \u09B8\u09A0\u09BF\u0995\u09AD\u09BE\u09AC\u09C7 \u09AA\u09CD\u09B0\u09DF\u09CB\u0997 \u0995\u09B0\u09BE\u0964",
+        "আজকের ক্লাসে " + t + " এর সংজ্ঞা, তত্ত্ব ও প্রয়োগ শিখলাম।",
+        "প্রশ্ন: " + t + " এর সবচেয়ে গুরুত্বপূর্ণ ধাপ কোনটি?",
+        "উত্তর: মূল সূত্র ও নিয়ম সঠিকভাবে প্রয়োগ করা।",
       ],
     },
   ];
@@ -371,7 +320,7 @@ export default function AnimatedLecturesPage() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [langMode, setLangMode] = useState("bn");
   const langModeRef = useRef("bn");
-  const hasBanglaChars = (str) => /[\u0980-\u09FF]/.test(String(str || ""));
+  const hasBanglaChars = (str) => /[ঀ-৿]/.test(String(str || ""));
   const detectLectureLang = (lec, fallback) => {
     const cls = String(lec?.studentClass || profileClass || "");
     if (/english\s*version/i.test(cls)) return "en";
@@ -588,7 +537,7 @@ export default function AnimatedLecturesPage() {
           title: chTitle,
           studentClass: profileClass || "HSC / SSC",
           subject: routeSubject,
-          chapter: "\u0985\u09A7\u09CD\u09AF\u09BE\u09DF #" + (idx + 1),
+          chapter: "অধ্যায় #" + (idx + 1),
           slides: buildStudentTopicSlides(chTitle, routeSubject, "bn"),
         };
       })
@@ -1193,9 +1142,7 @@ export default function AnimatedLecturesPage() {
   };
 
   const onQuickMathLaunch = () => {
-    const topicVal =
-      customTopic.trim() ||
-      "বী\u099C\u0997\u09A3\u09BF\u09A4\u09C0\u09DF \u09B8\u09C2\u09A4\u09CD\u09B0 \u0993 \u09AE\u09BE\u09A8 \u09A8\u09BF\u09B0\u09CD\u09A3\u09DF";
+    const topicVal = customTopic.trim() || "বীজগণিতীয় সূত্র ও মান নির্ণয়";
     setCustomTopic(topicVal);
     const isBnNow = !(
       /english\s*version/i.test(profileClass) && langMode === "en"
@@ -1204,10 +1151,9 @@ export default function AnimatedLecturesPage() {
       id: "math-" + Date.now(),
       title: topicVal,
       studentClass: profileClass || "HSC / SSC",
-      subject: "গ\u09A3\u09BF\u09A4 (Math)",
-      chapter:
-        "\u09A7\u09BE\u09AA\u09C7 \u09A7\u09BE\u09AA\u09C7 \u0997\u09BE\u09A3\u09BF\u09A4\u09BF\u0995 \u09B8\u09AE\u09BE\u09A7\u09BE\u09A8",
-      slides: buildMathTopicSlides(topicVal, "গ\u09A3\u09BF\u09A4", isBnNow),
+      subject: "গণিত (Math)",
+      chapter: "ধাপে ধাপে গাণিতিক সমাধান",
+      slides: buildMathTopicSlides(topicVal, "গণিত", isBnNow),
     };
     startLecturePlayback(generatedMath);
   };
@@ -1224,9 +1170,7 @@ export default function AnimatedLecturesPage() {
       title: clean,
       studentClass: profileClass || "HSC / SSC",
       subject: targetSub,
-      chapter:
-        targetSub +
-        " \u2022 \u099F\u09AA\u09BF\u0995 \u0995\u09CD\u09B2\u09BEস",
+      chapter: targetSub + " • টপিক ক্লাস",
       slides: buildStudentTopicSlides(clean, targetSub, isBnNow ? "bn" : "en"),
     };
     setCustomSubjectVideos((prev) => [generated, ...prev]);
@@ -1274,47 +1218,7 @@ export default function AnimatedLecturesPage() {
   return (
     <div className="bg-base-200/50 flex min-h-[100dvh] w-full flex-col overflow-x-hidden font-sans">
       <div className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-0 pt-2.5 pb-12 sm:px-6 lg:px-10">
-        {/* Subject-Based Hero Header when opened from a Subject Page */}
-        {routeSubject && (
-          <div
-            style={{
-              background:
-                "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-            }}
-            className="card flex-row flex-wrap items-center justify-between gap-3 rounded-none border-b-2 border-amber-400 p-4 text-white shadow-lg sm:rounded-3xl sm:border"
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-amber-300/60 bg-white/15 text-lg font-black text-amber-300 shadow-xs">
-                {routeSubject.charAt(0)}
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-base font-black text-white sm:text-xl">
-                    {routeSubject}
-                  </h1>
-                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black tracking-wider uppercase">
-                    ANIMATED CLASS
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs font-semibold text-amber-200/90">
-                  অধ্যায় বা টপিক নির্বাচন করে মেধা ম্যাডামের অ্যানিমেটেড ক্লাস দেখুন।
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                stopPlayback();
-                navigate(-1);
-              }}
-              className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black shadow-xs"
-            >
-              ← অধ্যায় ও কুইজে ফিরুন
-            </button>
-          </div>
-        )}
-
-        {/* ????????? ???? ? ???? ???????? ???????? ??? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="card border-primary/15 bg-base-100 mx-2 flex-col justify-between gap-3 rounded-2xl border p-3.5 shadow-md sm:mx-0 sm:rounded-3xl lg:flex-row lg:items-center">
           <div className="flex flex-wrap items-center gap-1.5">
             {!routeSubject &&
@@ -1392,7 +1296,7 @@ export default function AnimatedLecturesPage() {
               isTheaterMode ? "lg:grid-cols-1" : "lg:grid-cols-12"
             }`}
           >
-            {/* ??? ????: ??????? ???????? ??????? */}
+            {/* সেকশন ও কম্পোনেন্ট অংশ */}
             <div
               ref={playerContainerRef}
               className={`card border-primary/20 bg-base-100 overflow-hidden rounded-3xl border text-left shadow-xl ${
@@ -1436,7 +1340,7 @@ export default function AnimatedLecturesPage() {
                 <audio ref={audioRef} className="hidden" />
               </div>
 
-              {/* ??????? ??????? ???????? ??? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               {!currentVideo.videoUrl && (
                 <div
                   style={{
@@ -1539,7 +1443,7 @@ export default function AnimatedLecturesPage() {
                 </div>
               )}
 
-              {/* ?????? ??????? ? ????? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div className="space-y-2 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="badge badge-primary badge-sm font-black text-white">
@@ -1562,7 +1466,7 @@ export default function AnimatedLecturesPage() {
               </div>
             </div>
 
-            {/* ??? ????: ????????? ??????????? ????? ????-????? */}
+            {/* সেকশন ও কম্পোনেন্ট অংশ */}
             <div
               className={`card border-primary/20 bg-base-100 overflow-hidden rounded-3xl border text-left shadow-xl ${
                 isTheaterMode ? "lg:col-span-12" : "lg:col-span-4"
@@ -1606,7 +1510,7 @@ export default function AnimatedLecturesPage() {
                           : "border-base-300 bg-base-200/50 text-primary hover:border-secondary hover:bg-base-100"
                       }`}
                     >
-                      {/* ??????????? ????? ????????? ???? */}
+                      {/* সেকশন ও কম্পোনেন্ট অংশ */}
                       <div
                         style={{
                           background: isPlayingNow

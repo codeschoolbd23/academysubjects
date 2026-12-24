@@ -60,7 +60,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
         };
       });
 
-    // ?? ??????? ????? ??????????? ????????? ?????????? ??? ??????
+    // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
     if (base.length <= 2) {
       return [
         ...base,
@@ -181,7 +181,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
         }
       `}</style>
 
-      {/* ?????-???? ???? ?????????? ????????? ????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div className="border-primary/15 bg-base-100 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 shadow-xs">
         <div className="flex items-center gap-2">
           <span className="relative flex h-2.5 w-2.5">
@@ -197,9 +197,9 @@ function StudyAnalyticsCharts({ results = [], stats }) {
         </span>
       </div>
 
-      {/* ??? ??????????? ?????-???? ??????????? ????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* ?. ?????-???? Bar Chart (Y-Axis ????? + ??????? ????????? ????) */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="card group border-primary/15 bg-base-100 overflow-hidden rounded-3xl border p-4 shadow-md transition-all duration-300 hover:border-amber-400 hover:shadow-xl lg:col-span-5">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
@@ -220,7 +220,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
           </div>
 
           <div className="border-base-200 to-base-200/70 relative flex h-40 items-end justify-between gap-2 rounded-2xl border bg-gradient-to-b from-slate-50 pt-6 pr-3 pb-2 pl-8">
-            {/* ???????? Y-Axis ????? ???? (100%, 75%, 50%, 25%) */}
+            {/* সেকশন ও কম্পোনেন্ট অংশ */}
             {[100, 75, 50, 25].map((tick) => (
               <div
                 key={tick}
@@ -264,7 +264,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
                           : "bg-gradient-to-t from-rose-600 via-pink-500 to-amber-400"
                     }`}
                   >
-                    {/* ?????-???? ????? ???? ??? ???? ??? */}
+                    {/* সেকশন ও কম্পোনেন্ট অংশ */}
                     <span
                       style={{
                         animation: `mpBarRise 2s infinite ease-in-out ${idx * 0.35}s`,
@@ -282,7 +282,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
           </div>
         </div>
 
-        {/* ?. ?????-???? Interactive Pie (Donut) Chart */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="card group border-primary/15 bg-base-100 overflow-hidden rounded-3xl border p-4 shadow-md transition-all duration-300 hover:border-amber-400 hover:shadow-xl lg:col-span-3">
           <div className="mb-2 flex items-center justify-between">
             <div>
@@ -305,7 +305,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
                 viewBox="0 0 110 110"
                 className="h-full w-full"
               >
-                {/* ?????????? ??????? ????? ??? */}
+                {/* সেকশন ও কম্পোনেন্ট অংশ */}
                 <circle
                   cx="55"
                   cy="55"
@@ -334,78 +334,54 @@ function StudyAnalyticsCharts({ results = [], stats }) {
                     stroke="#e2e8f0"
                     strokeWidth="12"
                   />
-                  {/* Fail Segment */}
-                  <circle
-                    cx="55"
-                    cy="55"
-                    r={radius}
-                    fill="transparent"
-                    stroke="#f43f5e"
-                    strokeWidth={activeSlice === "fail" ? "15" : "12"}
-                    strokeDasharray={`${failDash} ${circumference}`}
-                    strokeDashoffset={-passDash}
-                    strokeLinecap="round"
-                    onMouseEnter={() => setActiveSlice("fail")}
-                    onMouseLeave={() => setActiveSlice(null)}
-                    onClick={() => setActiveSlice("fail")}
-                    className="cursor-pointer transition-all duration-300"
-                  />
-                  {/* Pass Segment */}
-                  <circle
-                    cx="55"
-                    cy="55"
-                    r={radius}
-                    fill="transparent"
-                    stroke="#10b981"
-                    strokeWidth={activeSlice === "pass" ? "15" : "12"}
-                    strokeDasharray={`${passDash} ${circumference}`}
-                    strokeLinecap="round"
-                    onMouseEnter={() => setActiveSlice("pass")}
-                    onMouseLeave={() => setActiveSlice(null)}
-                    onClick={() => setActiveSlice("pass")}
-                    className="cursor-pointer transition-all duration-300"
-                  />
+                  {passDash > 0 && (
+                    <circle
+                      cx="55"
+                      cy="55"
+                      r={radius}
+                      fill="transparent"
+                      stroke="#10b981"
+                      strokeWidth="12"
+                      strokeDasharray={`${passDash} ${circumference}`}
+                      onMouseEnter={() => setActiveSlice("pass")}
+                      onMouseLeave={() => setActiveSlice(null)}
+                      className="cursor-pointer transition-all duration-300"
+                    />
+                  )}
+                  {failDash > 0 && (
+                    <circle
+                      cx="55"
+                      cy="55"
+                      r={radius}
+                      fill="transparent"
+                      stroke="#f43f5e"
+                      strokeWidth="12"
+                      strokeDasharray={`${failDash} ${circumference}`}
+                      strokeDashoffset={-passDash}
+                      onMouseEnter={() => setActiveSlice("fail")}
+                      onMouseLeave={() => setActiveSlice(null)}
+                      className="cursor-pointer transition-all duration-300"
+                    />
+                  )}
                 </g>
               </svg>
-
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span
-                  className={`text-base font-black ${
-                    activeSlice === "fail"
-                      ? "text-rose-600"
-                      : "text-emerald-600"
-                  }`}
-                >
-                  {activeSlice === "fail" ? `${failPct}%` : `${passPct}%`}
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-primary text-base font-black">
+                  {passPct}%
                 </span>
-                <span className="text-[9px] font-black text-slate-500 uppercase">
-                  {activeSlice === "fail" ? "FAIL" : "PASS"}
+                <span className="text-[9px] font-bold opacity-65">
+                  PASS RATE
                 </span>
               </div>
             </div>
-
-            <div className="mt-2 flex w-full items-center justify-around text-[11px] font-black">
-              <button
-                type="button"
-                onClick={() => setActiveSlice("pass")}
-                className="flex items-center gap-1 text-emerald-600 hover:underline"
-              >
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                উত্তীর্ণ ({stats.passedCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveSlice("fail")}
-                className="flex items-center gap-1 text-rose-600 hover:underline"
-              >
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
-                অনুত্তীর্ণ ({failedCount})
-              </button>
+            <div className="mt-2 flex items-center gap-3 text-[11px] font-black">
+              <span className="text-emerald-600">
+                ● Pass: {stats.passedCount}
+              </span>
+              <span className="text-rose-600">● Fail: {failedCount}</span>
             </div>
           </div>
         </div>
-
-        {/* ?. ?????-???? Live Trajectory Line Chart (????? ????-??? ??) */}
         <div className="card group border-primary/15 bg-base-100 overflow-hidden rounded-3xl border p-4 shadow-md transition-all duration-300 hover:border-amber-400 hover:shadow-xl lg:col-span-4">
           <div className="mb-2 flex items-center justify-between">
             <div>
@@ -467,7 +443,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
                 />
               )}
 
-              {/* ????? ?????? ????-??? (SVG animateMotion along the curve) */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               {svgPathD && (
                 <g>
                   <circle r="6" fill="#facc15" fillOpacity="0.45">
@@ -531,7 +507,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
         </div>
       </div>
 
-      {/* ?. ??????? ?????????? ? ?????? ???????? ("??? ?? ???? ???") */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div
         style={{
           background:
@@ -622,18 +598,43 @@ export default function StudentResultsPage() {
 
   useEffect(() => {
     let unsubResults = null;
-    const unsubAuth = onAuthStateChanged(auth, (user) => {
+    const unsubAuth = onAuthStateChanged(auth, async (user) => {
       if (!user) {
         setResults([]);
         setLoading(false);
         return;
       }
-      const q = query(
-        collection(db, "results"),
-        where("userId", "==", user.uid),
+      const uSnap = await getDoc(doc(db, "users", user.uid)).catch(() => null);
+      const uData = uSnap && uSnap.exists() ? uSnap.data() : {};
+      const validIds = new Set(
+        [
+          user.uid,
+          uData.legacyUid,
+          ...(Array.isArray(uData.legacyUids) ? uData.legacyUids : []),
+        ].filter(Boolean),
       );
-      unsubResults = onSnapshot(q, (snapshot) => {
-        const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const validEmails = new Set(
+        [user.email, uData.email, uData.gmail]
+          .filter(Boolean)
+          .map((x) => String(x).trim().toLowerCase()),
+      );
+      const validRoll = String(uData.rollNumber || "")
+        .trim()
+        .toUpperCase();
+      unsubResults = onSnapshot(collection(db, "results"), (snapshot) => {
+        const list = snapshot.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((r) => {
+            if (r.userId && validIds.has(r.userId)) return true;
+            const em = String(r.userEmail || r.studentEmail || r.email || "")
+              .trim()
+              .toLowerCase();
+            if (em && validEmails.has(em)) return true;
+            const rl = String(r.rollNumber || "")
+              .trim()
+              .toUpperCase();
+            return Boolean(validRoll && rl && validRoll === rl);
+          });
         list.sort(
           (a, b) =>
             (b.submittedAt?.toMillis ? b.submittedAt.toMillis() : 0) -
@@ -710,7 +711,7 @@ export default function StudentResultsPage() {
       `}</style>
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-0 pt-2 pb-16 sm:space-y-5 sm:px-6 lg:px-10">
-        {/* ???????-????????? ?????? ????? ??????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div
           style={{
             background:
@@ -789,7 +790,7 @@ export default function StudentResultsPage() {
           </div>
         </div>
 
-        {/* ??? ????????? ???????????? ?????? ????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         {!loading && results.length > 0 && (
           <div className="grid grid-cols-2 gap-2.5 px-2.5 sm:grid-cols-4 sm:gap-3.5 sm:px-0">
             <div className="card border-primary/15 bg-base-100 rounded-2xl border p-3.5 shadow-sm transition-transform duration-200 hover:-translate-y-1 sm:rounded-3xl">
@@ -830,12 +831,12 @@ export default function StudentResultsPage() {
           </div>
         )}
 
-        {/* ???? ??????????? Bar Chart, Pie Chart, Line Chart ??? Study Inspiration */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         {!loading && results.length > 0 && (
           <StudyAnalyticsCharts results={results} stats={stats} />
         )}
 
-        {/* ??????? ??????? ????? ? ????? ??? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         {!loading && results.length > 0 && (
           <div className="card border-primary/15 bg-base-100 mx-2.5 flex-col justify-between gap-2.5 rounded-2xl border p-3 shadow-sm sm:mx-0 sm:flex-row sm:items-center sm:rounded-3xl">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -1003,11 +1004,18 @@ export default function StudentResultsPage() {
                     <div className="border-base-200 flex shrink-0 flex-wrap items-center justify-end gap-2 border-t pt-2.5 sm:border-t-0 sm:pt-0">
                       <button
                         type="button"
-                        onClick={() =>
-                          navigate(`/results/answer-sheet/${r.id}`, {
-                            state: { result: r },
-                          })
-                        }
+                        onClick={() => {
+                          if (
+                            r.examType === "englishPartA" ||
+                            r.subjectId === "english_1st_partA"
+                          ) {
+                            navigate(`/english-reading?sheetId=${r.id}`);
+                          } else {
+                            navigate(`/results/answer-sheet/${r.id}`, {
+                              state: { result: r },
+                            });
+                          }
+                        }}
                         style={{
                           background:
                             "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",

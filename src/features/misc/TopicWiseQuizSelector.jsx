@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../../firebase";
 import { shuffleArray } from "./topicQuizGenerator";
+import { compareChaptersNaturally } from "../../utils/chapterSorter";
 
 function normalizeChapterName(rawTitle, subjectTitle = "") {
   const clean = (rawTitle || "").trim();
@@ -27,7 +28,7 @@ function LiveExamMotionWidget({ delaySec = 0 }) {
   return (
     <div className="border-primary/20 relative h-24 w-28 shrink-0 overflow-hidden rounded-2xl border bg-gradient-to-br from-[#090d3a] via-[#2e1065] to-[#701a75] p-1.5 shadow-md transition-transform duration-300 group-hover:scale-105">
       <svg viewBox="0 0 110 88" className="h-full w-full" fill="none">
-        {/* ?? ?????? ??? ? ?????? ?? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <rect
           x="4"
           y="4"
@@ -79,7 +80,7 @@ function LiveExamMotionWidget({ delaySec = 0 }) {
           MCQ
         </text>
 
-        {/* ?????? ???? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <rect
           x="6"
           y="23"
@@ -99,7 +100,7 @@ function LiveExamMotionWidget({ delaySec = 0 }) {
           fillOpacity="0.7"
         />
 
-        {/* ???? ? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <g>
           <rect
             x="6"
@@ -136,7 +137,7 @@ function LiveExamMotionWidget({ delaySec = 0 }) {
           />
         </g>
 
-        {/* ???? ? (???? ????? - ??????????? ???????) */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <g>
           <rect
             x="6"
@@ -196,7 +197,7 @@ function LiveExamMotionWidget({ delaySec = 0 }) {
             fill="#ffffff"
             fillOpacity="0.92"
           />
-          {/* ???? ??? ????? */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <g opacity="0">
             <animate
               attributeName="opacity"
@@ -221,7 +222,7 @@ function LiveExamMotionWidget({ delaySec = 0 }) {
           </g>
         </g>
 
-        {/* ???? ? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <g>
           <rect
             x="6"
@@ -258,7 +259,7 @@ function LiveExamMotionWidget({ delaySec = 0 }) {
           />
         </g>
 
-        {/* ????? ??? / ?????? ?? ??? ???? ?-?? ????? ??? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <g>
           <animateTransform
             attributeName="transform"
@@ -371,9 +372,9 @@ export default function TopicWiseQuizSelector({
     chapterMap[key].questions.push(q);
   });
 
-  const allChaptersList = Object.values(chapterMap).filter(
-    (c) => c.questions.length > 0,
-  );
+  const allChaptersList = Object.values(chapterMap)
+    .filter((c) => c.questions.length > 0)
+    .sort((a, b) => compareChaptersNaturally(a.chapterTitle, b.chapterTitle));
   const displayedChapters =
     activeChapterFilter === "all"
       ? allChaptersList
@@ -428,7 +429,7 @@ export default function TopicWiseQuizSelector({
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-4 px-0 text-left sm:px-6 lg:px-10">
-      {/* ????????? ???????? ? ??????? ????? ????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div
         style={{
           background:
@@ -509,7 +510,7 @@ export default function TopicWiseQuizSelector({
             এই বিষয়ের অধ্যায়ভিত্তিক কুইজ দ্রুতই যুক্ত হচ্ছে!
           </h3>
           <p className="text-base-content/75 mx-auto mt-1.5 max-w-md text-xs leading-relaxed font-semibold">
-            এই সময়ে অন্য বিষয়ের কুইজ, পাঠ্যবই ও ভিডিও লেকচার থেকে অনুশীলন চালিয়ে
+            এই সময়ে অন্য বিষয়ের কুইজ, পাঠ্যবই ও স্মার্ট ক্লাসরুম থেকে অনুশীলন চালিয়ে
             যান!
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
@@ -526,7 +527,7 @@ export default function TopicWiseQuizSelector({
               href="/videos"
               className="btn btn-sm btn-secondary rounded-full font-black text-white"
             >
-              ▶ ভিডিও লেকচার দেখুন
+              ▶ স্মার্ট ক্লাসরুম দেখুন
             </a>
           </div>
         </div>
@@ -586,7 +587,7 @@ export default function TopicWiseQuizSelector({
                       onClick={() => handleStartChapterQuiz(chap)}
                       className="card group border-primary/20 bg-base-100 relative cursor-pointer overflow-hidden rounded-3xl border text-left shadow-lg transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-2xl active:scale-[0.99]"
                     >
-                      {/* ???????-????????? ?????? ????? ??????? */}
+                      {/* সেকশন ও কম্পোনেন্ট অংশ */}
                       <div
                         style={{
                           background:
@@ -610,7 +611,7 @@ export default function TopicWiseQuizSelector({
                       </div>
 
                       <div className="relative z-10 flex flex-1 flex-col justify-between space-y-3.5 p-4 sm:p-5">
-                        {/* ???????? ??????? + ????? ??????? ?????? ?????????? ????? */}
+                        {/* সেকশন ও কম্পোনেন্ট অংশ */}
                         <div className="flex items-center justify-between gap-3">
                           <div className="min-w-0 flex-1 space-y-2">
                             <h3 className="text-primary group-hover:text-secondary line-clamp-2 text-base leading-snug font-black transition-colors duration-200 sm:text-lg">
@@ -626,11 +627,11 @@ export default function TopicWiseQuizSelector({
                             </div>
                           </div>
 
-                          {/* ???? ??????? ?????? ???? ????? */}
+                          {/* সেকশন ও কম্পোনেন্ট অংশ */}
                           <LiveExamMotionWidget delaySec={idx * 0.45} />
                         </div>
 
-                        {/* ????????? ??????? ????????? ????? */}
+                        {/* সেকশন ও কম্পোনেন্ট অংশ */}
                         <div className="border-base-300 bg-base-200/60 rounded-2xl border p-3">
                           <div className="mb-1.5 flex items-center justify-between text-[11px] font-black">
                             <span className="text-primary">
@@ -648,7 +649,7 @@ export default function TopicWiseQuizSelector({
                           />
                         </div>
 
-                        {/* ???-???? ??????? ???? */}
+                        {/* সেকশন ও কম্পোনেন্ট অংশ */}
                         <button
                           type="button"
                           onClick={(e) => {

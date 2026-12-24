@@ -1,3 +1,4 @@
+import { subjectMatchesSection } from "../../constants/portalSections";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
@@ -71,36 +72,35 @@ export default function StudentVideosPage() {
 
     const unsubAuth = onAuthStateChanged(auth, async (u) => {
       if (!u) {
-        setLoading(false);
-        navigate("/");
-        return;
-      }
-      const adminFlag = u.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-      setIsAdminUser(adminFlag);
-
-      if (adminFlag) {
         setUserClass("all");
         setPermittedSubjectIds([]);
       } else {
-        try {
-          const snap = await getDoc(doc(db, "users", u.uid));
-          if (snap.exists()) {
-            const d = snap.data();
-            setUserClass(d.studentClass || "all");
-            const rawAllowed =
-              d.allowedSubjects ||
-              d.permittedSubjects ||
-              d.approvedSubjects ||
-              [];
-            setPermittedSubjectIds(
-              Array.isArray(rawAllowed)
-                ? rawAllowed.map((id) => String(id).trim())
-                : [],
-            );
-          }
-        } catch {}
-      }
+        const adminFlag = u.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        setIsAdminUser(adminFlag);
 
+        if (adminFlag) {
+          setUserClass("all");
+          setPermittedSubjectIds([]);
+        } else {
+          try {
+            const snap = await getDoc(doc(db, "users", u.uid));
+            if (snap.exists()) {
+              const d = snap.data();
+              setUserClass(d.studentClass || "all");
+              const rawAllowed =
+                d.allowedSubjects ||
+                d.permittedSubjects ||
+                d.approvedSubjects ||
+                [];
+              setPermittedSubjectIds(
+                Array.isArray(rawAllowed)
+                  ? rawAllowed.map((id) => String(id).trim())
+                  : [],
+              );
+            }
+          } catch {}
+        }
+      }
       unsubSubjects = onSnapshot(collection(db, "subjects"), (snap) => {
         setSubjects(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
       });
@@ -126,9 +126,13 @@ export default function StudentVideosPage() {
     };
   }, [navigate]);
 
-  const lowerUserClass = String(userClass || "").toLowerCase();
+  const urlClassParam =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("class") || ""
+      : "";
+  const lowerUserClass = String(urlClassParam || userClass || "").toLowerCase();
 
-  // ??????? ?????? ?????/??? (localStorage ?? userClass) ??? ???
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   let activeLayoutStr = lowerUserClass;
   try {
     const rawCache = localStorage.getItem("mp_active_course_layout");
@@ -177,8 +181,28 @@ export default function StudentVideosPage() {
     if (/primary|প্রাইমারি/.test(activeLayoutStr)) {
       return /primary|প্রাইমারি/.test(targets) || /primary|প্রাইমারি/.test(title);
     }
+    const isArtSel = /মানবিক|arts/.test(activeLayoutStr);
+    const isComSel = /ব্যবসায়|commerce/.test(activeLayoutStr);
+    const isSciSel = /বিজ্ঞান|science/.test(activeLayoutStr);
+    const metaSub = `${title} ${targets}`;
+    const isSciSub =
+      /বিজ্ঞান|science|পদার্থ|রসায়ন|জীববিজ্ঞান|উদ্ভিদ|প্রাণি|উচ্চতর গণিত/.test(
+        metaSub,
+      );
+    const isArtSub =
+      /মানবিক|arts|ইতিহাস|পৌরনীতি|ভূগোল|অর্থনীতি|সমাজবিজ্ঞান|যুক্তিবিদ্যা/.test(
+        metaSub,
+      );
+    const isComSub = /ব্যবসায়|commerce|হিসাব|ফিন্যান্স/.test(metaSub);
+    if (isArtSel && (isSciSub || isComSub)) return false;
+    if (isComSel && (isSciSub || isArtSub)) return false;
+    if (isSciSel && (isArtSub || isComSub)) return false;
+
     if (/একাদশ|দ্বাদশ|hsc/.test(activeLayoutStr)) {
       return /একাদশ|দ্বাদশ|hsc/.test(targets) && !/admission|job/.test(targets);
+    }
+    if (/নবম|দশম|ssc/.test(activeLayoutStr)) {
+      return /নবম|দশম|ssc/.test(targets);
     }
     if (/নবম|দশম|ssc/.test(activeLayoutStr)) {
       return /নবম|দশম|ssc/.test(targets);
@@ -194,10 +218,9 @@ export default function StudentVideosPage() {
   };
 
   const rawCourseSubjects = subjects.filter(matchesActiveCourse);
-  const poolForDedupe =
-    rawCourseSubjects.length > 0 ? rawCourseSubjects : subjects;
+  const poolForDedupe = rawCourseSubjects;
 
-  // ??? ????? ????????? ???? (???? ? ??? ??????, ? ??? ??????????) ??? ???? ????? ?????? ????
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   const seenSubNames = new Set();
   const getSubjectCurriculumOrder = (subObj) => {
     if (typeof subObj?.order === "number" && !Number.isNaN(subObj.order))
@@ -240,8 +263,55 @@ export default function StudentVideosPage() {
     return 500;
   };
 
+  const activeSectionTitle = (() => {
+    try {
+      const cObj = JSON.parse(
+        localStorage.getItem("mp_active_course_layout") || "{}",
+      );
+      return String(
+        cObj?.title || localStorage.getItem("medhapulse_student_class") || "",
+      ).trim();
+    } catch {
+      return "";
+    }
+  })();
+  const activeAdmTrack = (() => {
+    try {
+      return String(
+        localStorage.getItem("mp_admission_active_track") || "",
+      ).toLowerCase();
+    } catch {
+      return "";
+    }
+  })();
+
   const validSubjects = poolForDedupe
     .filter((s) => {
+      if (activeSectionTitle && !subjectMatchesSection(s, activeSectionTitle))
+        return false;
+      const tLow = String(s.title || s.name || "").toLowerCase();
+      if (/admission|university|ভর্তি|বিশ্ববিদ্যালয়/i.test(activeSectionTitle)) {
+        if (activeAdmTrack === "unit_a") {
+          return (
+            /পদার্থ|রসায়ন|জীববিজ্ঞান|উচ্চতর গণিত|তথ্য ও যোগাযোগ|বাংলা|ইংরেজি|physics|chemistry|biology|math|ict|bangla|english/.test(
+              tLow,
+            ) &&
+            !/হিসাব|ফিন্যান্স|ব্যবসায়|ইতিহাস|পৌরনীতি|অর্থনীতি|ভূগোল|সমাজ|সাধারণ জ্ঞান/.test(
+              tLow,
+            )
+          );
+        }
+        if (activeAdmTrack === "unit_b") {
+          return /বাংলা|ইংরেজি|সাধারণ জ্ঞান|ইতিহাস|পৌরনীতি|অর্থনীতি|ভূগোল|সমাজ|bangla|english|gk|history|civics|economics|geography|sociology/.test(
+            tLow,
+          );
+        }
+        if (activeAdmTrack === "unit_c") {
+          return /বাংলা|ইংরেজি|হিসাব|ফিন্যান্স|ব্যবসায়|উৎপাদন|অর্থনীতি|bangla|english|accounting|finance|business|marketing|economics/.test(
+            tLow,
+          );
+        }
+      }
       const key = String(s.title || s.name || "")
         .trim()
         .toLowerCase();
@@ -271,7 +341,7 @@ export default function StudentVideosPage() {
     .trim()
     .toLowerCase();
 
-  // ??? ?: ?????? ??? ??? (Class / Job / Admission) ????????
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   const activeModeCategory = (() => {
     try {
       const raw = localStorage.getItem("mp_active_course_layout");
@@ -302,7 +372,7 @@ export default function StudentVideosPage() {
 
   const filteredVideos = allCombinedVideos
     .filter((v) => {
-      // ?????? ??????????? ??? (Playlist Name) ???? Class / Job / Admission ?????
+      // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
       const plName = String(
         v.playlistName || v.playlistTitle || v.title || "",
       ).trim();
@@ -324,7 +394,7 @@ export default function StudentVideosPage() {
         }
       }
 
-      // ???? ?????? ???? ? ??????? ??????? ??????? ?????? ???? ??????
+      // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
       if (activeSubjectId === "all") return true;
       if (v.subjectId === activeSubjectId) return true;
 
@@ -456,7 +526,7 @@ export default function StudentVideosPage() {
           >
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-xs font-black tracking-wide text-amber-300 uppercase">
-                🎬 রেকর্ডেড ভিডিও লেকচার • বিষয় নির্বাচন করুন
+                🎬 রেকর্ডেড স্মার্ট ক্লাসরুম • বিষয় নির্বাচন করুন
               </span>
               <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black">
                 {filteredVideos.length}টি ভিডিও
@@ -485,7 +555,7 @@ export default function StudentVideosPage() {
           <div className="card border-primary/15 bg-base-100 mx-2 rounded-3xl border p-8 text-center shadow-md sm:mx-0">
             <span className="loading loading-spinner loading-md text-primary mx-auto" />
             <p className="text-primary mt-2 text-sm font-black">
-              ভিডিও লেকচার লোড হচ্ছে...
+              স্মার্ট ক্লাসরুম লোড হচ্ছে...
             </p>
           </div>
         ) : (

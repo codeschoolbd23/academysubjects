@@ -1958,19 +1958,11 @@ export function drawExactMedhaClassroom(
 
         ctx.fillStyle = "#1e293b";
         ctx.font = "bold 28px sans-serif";
-        ctx.fillText(
-          "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u09B2\u09BE\u09B0\u09CD\u09A8\u09BF\u0982 \u09AA\u09CB\u09B0\u09CD\u099F\u09BE\u09B2 \u2022 \u09AA\u09B0\u09BF\u099A\u09BE\u09B2\u09A8\u09BE\u09DF: \u09AE\u09C7\u09A7\u09BE",
-          445,
-          322,
-        );
+        ctx.fillText("স্মার্ট লার্নিং পোর্টাল • পরিচালনায়: মেধা", 445, 322);
 
         ctx.fillStyle = "#1e293b";
         ctx.font = "bold 24px sans-serif";
-        ctx.fillText(
-          "\u09B6\u09CD\u09B0\u09A6\u09CD\u09A7\u09C7\u09DF \u0997\u09C1\u09B0\u09C1 \u09AE\u09BE\u09B0\u09C1\u09AB \u09B8\u09CD\u09AF\u09BE\u09B0\u09C7\u09B0 \u0985\u09A8\u09C1\u09AA\u09CD\u09B0\u09C7\u09B0\u09A3\u09BE\u09DF",
-          445,
-          376,
-        );
+        ctx.fillText("শ্রদ্ধেয় গুরু মারুফ স্যারের অনুপ্রেরণায়", 445, 376);
       } else {
         const topicEl = Math.max(0, el - (welcomeTopicTimeRef.current || el));
         const tGrad = ctx.createLinearGradient(45, 95, 845, 420);
@@ -1992,11 +1984,7 @@ export function drawExactMedhaClassroom(
         ctx.fill();
         ctx.fillStyle = "#1e293b";
         ctx.font = "bold 25px sans-serif";
-        ctx.fillText(
-          "\u0986\u099C\u0995\u09C7\u09B0 \u09B2\u09C7\u0995\u099A\u09BE\u09B0\u09C7\u09B0 \u099F\u09AA\u09BF\u0995",
-          445,
-          102,
-        );
+        ctx.fillText("আজকের লেকচারের টপিক", 445, 102);
 
         const fullTopic = s.title || "";
         const typedTopic = typeStr(fullTopic, topicEl, 0, 32);
@@ -2016,8 +2004,7 @@ export function drawExactMedhaClassroom(
       ctx.font = "bold 24px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(
-        "\u09AE\u09C7\u09A7\u09BE\u09AA\u09BE\u09B2\u09B8 (MEDHAPULSE) \u2022 \u0997\u09C1\u09B0\u09C1 \u09AE\u09BE\u09B0\u09C1\u09AB \u09B8\u09CD\u09AF\u09BE\u09B0 \u2022 \u099F\u09AA\u09BF\u0995: " +
-          (s.title || ""),
+        "মেধাপালস (MEDHAPULSE) • গুরু মারুফ স্যার • টপিক: " + (s.title || ""),
         640,
         672,
       );
@@ -2192,12 +2179,7 @@ export function drawExactMedhaClassroom(
       ctx.font = "bold 23px sans-serif";
       const hdrs = Array.isArray(s.headers)
         ? s.headers
-        : new Array(
-            "\u09A7\u09BE\u09AA \u0993 \u09AD\u09BE\u0997",
-            "\u09AD\u09BE\u0997\u09AB\u09B2",
-            "\u09AD\u09BE\u0997\u09B6\u09C7\u09B7 \u0993 \u09AC\u09BF\u09AC\u09B0\u09A3",
-            "\u09AB\u09B2\u09BE\u09AB\u09B2",
-          );
+        : new Array("ধাপ ও ভাগ", "ভাগফল", "ভাগশেষ ও বিবরণ", "ফলাফল");
       ctx.fillText(hdrs[0] || "", 72, 174);
       ctx.fillText(hdrs[1] || "", 295, 174);
       ctx.fillText(hdrs[2] || "", 455, 174);

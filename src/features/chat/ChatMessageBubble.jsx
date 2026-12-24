@@ -54,27 +54,7 @@ export default function ChatMessageBubble({
     <div
       className={`chat ${isOwnMessage ? "chat-end" : "chat-start"} group py-1`}
     >
-      {/* DaisyUI Avatar */}
-      <div className="chat-image avatar">
-        <div
-          style={
-            isOwnMessage
-              ? {
-                  background:
-                    "linear-gradient(135deg, #090d3a 0%, #581c87 100%)",
-                }
-              : {
-                  background:
-                    "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)",
-                }
-          }
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/80 text-xs font-black text-white shadow-xs"
-        >
-          {initial}
-        </div>
-      </div>
-
-      {/* DaisyUI Chat Header (??? ? ??? ?????? ??? ???? ?????????? ????????) */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div className="chat-header text-primary/75 mb-0.5 flex items-center gap-1.5 text-[10.5px] font-black">
         <span>{senderLabel}</span>
         {timeLabel && (
@@ -87,7 +67,7 @@ export default function ChatMessageBubble({
         )}
       </div>
 
-      {/* DaisyUI Chat Bubble + ?????? ????-?? ???? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div className="flex max-w-[82%] items-center gap-1.5">
         {isOwnMessage && (canEdit || canDelete) && !isEditing && (
           <div className="relative shrink-0" ref={menuRef}>

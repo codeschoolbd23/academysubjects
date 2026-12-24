@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://academysubjects.web.app/sitemap.xml
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login
+Disallow: /external
+Sitemap: https://web.app/sitemap.xml

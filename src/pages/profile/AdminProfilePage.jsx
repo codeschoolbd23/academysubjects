@@ -441,7 +441,7 @@ export default function AdminProfilePage() {
                     </div>
                     <div>
                       <h3 className="text-primary text-sm font-black sm:text-base">
-                        ক্লাস ভিডিও লেকচার (Video Content)
+                        ক্লাস স্মার্ট ক্লাসরুম (Video Content)
                       </h3>
                       <p className="text-base-content/75 mt-0.5 text-xs font-medium">
                         YouTube থিয়েটার মোডে আপলোডকৃত ক্লাস ভিডিওগুলো দেখুন।

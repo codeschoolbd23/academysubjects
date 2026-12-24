@@ -61,7 +61,7 @@ export default function StudentSectionLayout() {
               onClick={() => navigate("/books")}
               className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
             >
-              📚 NCTB বই
+              📚 পাঠ্যবই ও গাইড
             </button>
             <button
               type="button"

@@ -198,7 +198,7 @@ export default function PremiumPaymentModal({
         </div>
 
         <div className="space-y-3.5 p-4 sm:p-5">
-          {/* ?. ?????? ??? ????? ???? ????? ???????? */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="border-primary/15 bg-base-200/80 space-y-2.5 rounded-2xl border p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-primary text-xs font-black">
@@ -253,7 +253,7 @@ export default function PremiumPaymentModal({
             </p>
           </div>
 
-          {/* ?. ??????? ?????? */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div>
             <label className="text-primary mb-1.5 block text-xs font-black">
               ২. পেমেন্ট মাধ্যম নির্বাচন করুন:
@@ -275,7 +275,7 @@ export default function PremiumPaymentModal({
             </div>
           </div>
 
-          {/* ?. Send Money ????? */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="space-y-1.5 rounded-2xl border border-amber-400/60 bg-amber-50/60 p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-primary text-xs font-extrabold">

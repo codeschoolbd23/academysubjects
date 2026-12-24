@@ -9,6 +9,7 @@ import {
 } from "../../utils/permissionHelper";
 import MedhaPulseLoader from "../../components/shared/MedhaPulseLoader";
 import StudentPdfList from "./StudentPdfList";
+import { subjectMatchesSection } from "../../constants/portalSections";
 import TopicWiseQuizSelector from "./TopicWiseQuizSelector";
 
 export default function StudentSubjectDashboard({
@@ -47,8 +48,78 @@ export default function StudentSubjectDashboard({
   const permittedSubjects = (validSubjects || []).filter((s) =>
     isSubjectPermitted(s, accessState),
   );
+  const [headerBridgeSubjects, setHeaderBridgeSubjects] = useState(() => {
+    try {
+      const raw = localStorage.getItem("mp_header_scoped_subjects_v1");
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    const onReady = () => {
+      try {
+        const raw = localStorage.getItem("mp_header_scoped_subjects_v1");
+        if (raw) setHeaderBridgeSubjects(JSON.parse(raw));
+      } catch {}
+    };
+    window.addEventListener("mp_header_subjects_ready", onReady);
+    return () =>
+      window.removeEventListener("mp_header_subjects_ready", onReady);
+  }, []);
+
+  const rawSubjects =
+    validSubjects && validSubjects.length > 0
+      ? validSubjects
+      : permittedSubjects || [];
   const displaySubjects =
-    permittedSubjects.length > 0 ? permittedSubjects : validSubjects || [];
+    rawSubjects.length > 0 ? rawSubjects : headerBridgeSubjects;
+  const extraEnglishSubjects = [
+    {
+      id: "__mp_eng_1st__",
+      title: "ইংরেজি (প্রথম পত্র)",
+      subtitle: "HSC English 1st Paper (Part A)",
+      badge: "E1",
+      customRoute: "/english-first-paper",
+      statLeft: "60 Marks",
+      statRight: "৬টি আইটেম",
+    },
+    {
+      id: "__mp_eng_2nd__",
+      title: "ইংরেজি (দ্বিতীয় পত্র)",
+      subtitle: "HSC English 2nd Paper (Grammar)",
+      badge: "E2",
+      customRoute: "/english-second-paper",
+      statLeft: "60 Marks",
+      statRight: "১২টি গ্রামার",
+    },
+  ];
+  const combinedSubjects = [
+    ...displaySubjects.filter(
+      (s) => !String(s.id || "").startsWith("__mp_eng_"),
+    ),
+    ...extraEnglishSubjects,
+  ];
+
+  const [revealedCount, setRevealedCount] = useState(1);
+  useEffect(() => {
+    if (combinedSubjects.length === 0) {
+      setRevealedCount(1);
+      return;
+    }
+    if (revealedCount >= combinedSubjects.length) return;
+    const t = setTimeout(
+      () => setRevealedCount((c) => Math.min(combinedSubjects.length, c + 1)),
+      65,
+    );
+    return () => clearTimeout(t);
+  }, [revealedCount, combinedSubjects.length]);
+
+  const visibleList = combinedSubjects.slice(0, revealedCount);
+  const pendingSkeletons =
+    combinedSubjects.length === 0
+      ? 6
+      : Math.max(0, Math.min(3, combinedSubjects.length - revealedCount));
 
   const activeSubject =
     selectedSubject ||
@@ -90,7 +161,7 @@ export default function StudentSubjectDashboard({
     );
   }
 
-  if (!accessState.hasAccess && displaySubjects.length === 0) {
+  if (false && !accessState.hasAccess && combinedSubjects.length === 0) {
     return (
       <div className="card border-primary/20 bg-base-100 mx-auto my-6 max-w-xl rounded-3xl border p-6 text-center shadow-md">
         <h3 className="text-primary text-base font-black">অনুমোদন অপেক্ষমান</h3>
@@ -282,20 +353,53 @@ export default function StudentSubjectDashboard({
             >
               সব বিষয় ({scopedPdfs.length})
             </button>
-            {displaySubjects.map((sub) => (
-              <button
-                key={sub.id}
-                type="button"
-                onClick={() => setPdfSubFilter(sub.id)}
-                className={`btn btn-xs sm:btn-sm rounded-full font-black ${
-                  pdfSubFilter === sub.id
-                    ? "btn-secondary text-white"
-                    : "btn-outline btn-secondary"
-                }`}
-              >
-                {sub.title || sub.name}
-              </button>
-            ))}
+            {displaySubjects
+              .filter((sub) => {
+                const tName = String(sub?.title || sub?.name || "")
+                  .trim()
+                  .toLowerCase();
+                return scopedPdfs.some((p) => {
+                  if (p.subjectId === sub.id) return true;
+                  const pSub = String(p.subjectName || p.subjectTitle || "")
+                    .trim()
+                    .toLowerCase();
+                  return Boolean(
+                    tName &&
+                    pSub &&
+                    (pSub.includes(tName) || tName.includes(pSub)),
+                  );
+                });
+              })
+              .map((sub) => {
+                const tName = String(sub?.title || sub?.name || "")
+                  .trim()
+                  .toLowerCase();
+                const cnt = scopedPdfs.filter((p) => {
+                  if (p.subjectId === sub.id) return true;
+                  const pSub = String(p.subjectName || p.subjectTitle || "")
+                    .trim()
+                    .toLowerCase();
+                  return Boolean(
+                    tName &&
+                    pSub &&
+                    (pSub.includes(tName) || tName.includes(pSub)),
+                  );
+                }).length;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => setPdfSubFilter(sub.id)}
+                    className={`btn btn-xs sm:btn-sm rounded-full font-black ${
+                      pdfSubFilter === sub.id
+                        ? "btn-secondary text-white"
+                        : "btn-outline btn-secondary"
+                    }`}
+                  >
+                    {sub.title || sub.name} ({cnt})
+                  </button>
+                );
+              })}
           </div>
         </div>
 
@@ -307,7 +411,7 @@ export default function StudentSubjectDashboard({
     );
   }
 
-  // /quiz ???? ?? ???????? ?????? ????? ????? ????????
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   const subjectThemes = [
     {
       headerGrad:
@@ -342,6 +446,10 @@ export default function StudentSubjectDashboard({
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 px-0 pb-10 text-left sm:px-6 lg:px-10">
       <style>{`
+        @keyframes mpCardSlideIn {
+          0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
         @keyframes mpSubBookFlip {
           0% {
             transform: rotateY(0deg);
@@ -366,7 +474,7 @@ export default function StudentSubjectDashboard({
         }
       `}</style>
 
-      {/* ?????? ?????? ????? ??????? + ???? ???? ????? ?????????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div
         style={{
           background:
@@ -386,7 +494,14 @@ export default function StudentSubjectDashboard({
                   অনুমোদিত বিষয়সমূহ
                 </h2>
                 <span className="badge badge-warning badge-sm sm:badge-md text-neutral font-black shadow-xs">
-                  {displaySubjects.length}টি বিষয়
+                  {combinedSubjects.length === 0 ? (
+                    <>
+                      <span className="loading loading-spinner loading-xs" />{" "}
+                      লোড হচ্ছে...
+                    </>
+                  ) : (
+                    `${visibleList.length}${visibleList.length < combinedSubjects.length ? ` / ${combinedSubjects.length}` : ""}টি বিষয়`
+                  )}
                 </span>
               </div>
               <p className="mt-1 text-xs font-semibold text-amber-200/95 sm:text-sm">
@@ -404,9 +519,9 @@ export default function StudentSubjectDashboard({
         </div>
       </div>
 
-      {/* ???????? ??????????? ???? ????? (??????? ?????? ????? ???? ????? ???? ???????? ??????) */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div className="grid grid-cols-1 gap-4 px-2 sm:grid-cols-2 sm:px-0 lg:grid-cols-3">
-        {displaySubjects.map((sub, idx) => {
+        {visibleList.map((sub, idx) => {
           const theme = subjectThemes[idx % subjectThemes.length];
           const badgeText =
             sub.badge ||
@@ -415,9 +530,25 @@ export default function StudentSubjectDashboard({
               .slice(0, 2)
               .toUpperCase();
 
-          const subQuestionsCount = (allQuestions || []).filter(
+          const bankMcqTotal = (validQuizBanks || [])
+            .filter((qb) => qb.subjectId === sub.id)
+            .reduce(
+              (acc, qb) =>
+                acc +
+                Number(
+                  qb.questionsCount ??
+                    qb.questionCount ??
+                    (Array.isArray(qb.questions) ? qb.questions.length : 0),
+                ),
+              0,
+            );
+          const directQCount = (allQuestions || []).filter(
             (q) => q.subjectId === sub.id,
           ).length;
+          const subQuestionsCount =
+            directQCount ||
+            bankMcqTotal ||
+            Number(sub.questionCount ?? sub.mcqCount ?? 0);
           const subPdfCount = (subjectPdfs || []).filter(
             (p) => p.subjectId === sub.id,
           ).length;
@@ -428,12 +559,17 @@ export default function StudentSubjectDashboard({
             <div
               key={sub.id}
               onClick={() => {
+                if (sub.customRoute) {
+                  navigate(sub.customRoute);
+                  return;
+                }
                 if (onSelectSubject) onSelectSubject(sub);
                 navigate(`/quiz/subject/${sub.id}`);
               }}
+              style={{ animation: "mpCardSlideIn 0.35s ease-out both" }}
               className="card group border-primary/20 bg-base-100 relative cursor-pointer overflow-hidden rounded-3xl border shadow-lg transition-all duration-300 ease-out hover:-translate-y-2 hover:border-amber-400 hover:shadow-2xl active:scale-[0.98]"
             >
-              {/* ?????? ????? ?? ??????? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div
                 style={{ background: theme.headerGrad }}
                 className="flex items-center justify-between gap-2 border-b-2 border-amber-400/80 px-4 py-2 text-white"
@@ -447,16 +583,16 @@ export default function StudentSubjectDashboard({
                 </span>
               </div>
 
-              {/* ????? ???? ???? ?????????? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-amber-300/15 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
 
-              {/* ????????????? ???? ??? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div
                 className={`pointer-events-none absolute -right-10 -bottom-10 h-32 w-32 rounded-full blur-2xl transition-transform duration-500 group-hover:scale-150 ${theme.glow}`}
               />
 
               <div className="relative z-10 flex flex-1 flex-col justify-between space-y-4 p-4 sm:p-5">
-                {/* ???? ????, ??? ? ????? ???? ????? ???? ???????? ?????????? */}
+                {/* সেকশন ও কম্পোনেন্ট অংশ */}
                 <div className="flex items-center justify-between gap-2.5">
                   <div className="flex min-w-0 items-center gap-3">
                     <div
@@ -477,16 +613,16 @@ export default function StudentSubjectDashboard({
                     </div>
                   </div>
 
-                  {/* ???? ?????? ???? ????? ???? ???????? ?????????? */}
+                  {/* সেকশন ও কম্পোনেন্ট অংশ */}
                   <div
                     className="relative h-11 w-16 shrink-0 transition-transform duration-300 select-none group-hover:scale-110"
                     style={{ perspective: "600px" }}
                     title="Open Book Motion"
                   >
-                    {/* ????? ????????? */}
+                    {/* সেকশন ও কম্পোনেন্ট অংশ */}
                     <div className="absolute inset-0 rounded-lg border-2 border-amber-400 bg-gradient-to-r from-[#090d3a] via-[#3b0764] to-[#86198f] shadow-md" />
 
-                    {/* ??? ????? ????? ???? */}
+                    {/* সেকশন ও কম্পোনেন্ট অংশ */}
                     <div className="absolute top-1 bottom-1 left-1 w-[45%] rounded-l-sm border-r border-slate-300 bg-gradient-to-l from-slate-100 to-white p-1">
                       <div className="space-y-0.5">
                         <div className="bg-primary/50 h-0.5 w-4/5 rounded-full" />
@@ -496,7 +632,7 @@ export default function StudentSubjectDashboard({
                       </div>
                     </div>
 
-                    {/* ??? ????? ????? ???? */}
+                    {/* সেকশন ও কম্পোনেন্ট অংশ */}
                     <div className="absolute top-1 right-1 bottom-1 w-[45%] rounded-r-sm border-l border-slate-300 bg-gradient-to-r from-slate-100 to-white p-1">
                       <div className="space-y-0.5">
                         <div className="bg-secondary/50 h-0.5 w-3/4 rounded-full" />
@@ -506,7 +642,7 @@ export default function StudentSubjectDashboard({
                       </div>
                     </div>
 
-                    {/* ????? ??????? ???? ??? ???? */}
+                    {/* সেকশন ও কম্পোনেন্ট অংশ */}
                     {[0, 1.0, 2.0].map((d, pIdx) => (
                       <div
                         key={pIdx}
@@ -525,12 +661,12 @@ export default function StudentSubjectDashboard({
                       </div>
                     ))}
 
-                    {/* ???????? ?????? ???????? ?????? */}
+                    {/* সেকশন ও কম্পোনেন্ট অংশ */}
                     <div className="pointer-events-none absolute top-0.5 bottom-0.5 left-1/2 z-40 w-0.5 -translate-x-1/2 bg-amber-400" />
                   </div>
                 </div>
 
-                {/* ??????????? ?????????? ??? */}
+                {/* সেকশন ও কম্পোনেন্ট অংশ */}
                 <div className="border-base-300 bg-base-200/60 flex flex-wrap items-center justify-between gap-1.5 rounded-2xl border px-3 py-2">
                   <span className="badge badge-outline badge-primary badge-xs sm:badge-sm font-black">
                     📝 {subQuestionsCount} MCQ
@@ -540,7 +676,7 @@ export default function StudentSubjectDashboard({
                   </span>
                 </div>
 
-                {/* ???????? ??????? ???? */}
+                {/* সেকশন ও কম্পোনেন্ট অংশ */}
                 <button
                   type="button"
                   style={{
@@ -558,6 +694,26 @@ export default function StudentSubjectDashboard({
             </div>
           );
         })}
+        {Array.from({ length: pendingSkeletons }).map((_, sIdx) => (
+          <div
+            key={`sk_${sIdx}`}
+            className="card border-primary/15 bg-base-100 animate-pulse overflow-hidden rounded-3xl border p-5 shadow-md"
+          >
+            <div className="flex items-center justify-between">
+              <span className="bg-primary/15 h-4 w-20 rounded-full" />
+              <span className="loading loading-dots loading-xs text-primary" />
+            </div>
+            <div className="mt-4 flex items-center gap-3">
+              <div className="bg-primary/15 h-12 w-12 rounded-2xl" />
+              <div className="flex-1 space-y-2">
+                <div className="bg-primary/15 h-4 w-3/4 rounded-lg" />
+                <div className="bg-base-300 h-3 w-1/2 rounded-lg" />
+              </div>
+            </div>
+            <div className="bg-base-200 mt-4 h-8 w-full rounded-2xl" />
+            <div className="bg-primary/15 mt-4 h-9 w-full rounded-full" />
+          </div>
+        ))}
       </div>
     </div>
   );

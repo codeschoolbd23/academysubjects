@@ -56,7 +56,7 @@ export default function AdminNavbar({
     [],
   );
 
-  // ??????-???? ??????? ?????????? ??????? (paymentRequests ??????? ????)
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   useEffect(() => {
     const unsub = onSnapshot(
       collection(db, "paymentRequests"),
@@ -128,7 +128,7 @@ export default function AdminNavbar({
       }}
       className="navbar fixed top-0 right-0 left-0 z-50 min-h-[52px] w-full justify-between gap-1 border-b border-amber-400/50 px-2 py-1 text-white shadow-md sm:px-3"
     >
-      {/* ??????? ???? ? ADMIN ????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div
         onClick={() => navigate("/admin")}
         className="mr-auto flex min-w-0 shrink cursor-pointer items-center gap-1.5 text-left"
@@ -142,8 +142,22 @@ export default function AdminNavbar({
         </span>
       </div>
 
-      {/* ??????? ???????? ????????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div className="hidden shrink-0 items-center gap-2 lg:flex">
+        <button
+          type="button"
+          onClick={() => navigate("/admin/medhaseris")}
+          className="btn btn-xs rounded-full border border-emerald-400 bg-emerald-400/20 px-2.5 text-xs font-black text-emerald-200"
+        >
+          Written
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate("/admin/course-switches")}
+          className="btn btn-xs rounded-full border border-amber-400 bg-amber-400/20 px-2.5 text-xs font-black text-amber-200"
+        >
+          🎛️ কোর্স সুইচ
+        </button>
         <button
           type="button"
           onClick={() => navigate("/admin/approval")}
@@ -263,11 +277,11 @@ export default function AdminNavbar({
         )}
       </div>
 
-      {/* ???????? ??????? ????????: ??? ???, ??????? ?????????? ???, ???????? ? ?????? ?-???? ???? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         <ThemeModeToggle />
 
-        {/* ??????? ?????????? ??? (?????? ? ??????? ???? ????????) */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="relative" ref={paymentMenuRef}>
           <button
             type="button"
@@ -355,7 +369,7 @@ export default function AdminNavbar({
           )}
         </div>
 
-        {/* ???????? ????????? (??????? ? ?????? ???? ????????) */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="relative" ref={moreRef}>
           <button
             type="button"
@@ -420,7 +434,7 @@ export default function AdminNavbar({
           )}
         </div>
 
-        {/* ?????? ?-???? ???? ???? (?) */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <button
           type="button"
           onClick={() => setMobileOpen((p) => !p)}
@@ -465,7 +479,7 @@ export default function AdminNavbar({
         </button>
       </div>
 
-      {/* ?????? ?-???? ???????? ??????? (?? ???? ? ??????????) */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       {mobileOpen && (
         <>
           <div
@@ -495,7 +509,7 @@ export default function AdminNavbar({
             </div>
 
             <div className="space-y-3 overflow-y-auto p-3.5 pb-14">
-              {/* ?. ???????? ?????????? ????????? (?????? ??????, ???????, ?????????? ???????) */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               {tabs.length > 0 && (
                 <div className="space-y-1.5">
                   <div className="text-primary flex items-center justify-between text-[10px] font-black tracking-wider uppercase">
@@ -557,7 +571,7 @@ export default function AdminNavbar({
                 </div>
               )}
 
-              {/* ?. ?????? ?????? (???????? / ????????? / ??) */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               {setAdminSector && (
                 <div className="space-y-1.5">
                   <div className="text-secondary text-[10px] font-black tracking-wider uppercase">
@@ -590,7 +604,7 @@ export default function AdminNavbar({
                 </div>
               )}
 
-              {/* ?. ?????? / ????????? ??????? ???????? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               {setAdminClassFilter && (
                 <div className="space-y-1.5">
                   <div className="text-primary text-[10px] font-black tracking-wider uppercase">
@@ -614,7 +628,7 @@ export default function AdminNavbar({
                 </div>
               )}
 
-              {/* ?. ?????? ???????? ??????? ???????? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div className="border-base-200 grid grid-cols-2 gap-2 border-t pt-2.5">
                 <button
                   type="button"

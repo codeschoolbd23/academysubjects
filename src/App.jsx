@@ -1,3 +1,11 @@
+import WrittenGuideReaderPage from "./shared/medhaserise/WrittenGuideReaderPage";
+import StudentWrittenHubPage from "./shared/medhaserise/StudentWrittenHubPage";
+import EnglishFirstPaperPage from "./shared/medhaserise/EnglishFirstPaperPage";
+import FullPartAExamPage from "./shared/medhaserise/FullPartAExamPage";
+import EnglishSecondPaperHubPage from "./shared/grammar/EnglishSecondPaperHubPage";
+import EnglishSecondPaperPage from "./shared/grammar/EnglishSecondPaperPage";
+import eng2Data from "./shared/grammar/hsc_eng2_grammar.json";
+import AdminWrittenHub from "./features/admin/AdminWrittenHub";
 import AdmissionModelTestPage from "./pages/student/AdmissionModelTestPage";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import InstalledAppCloseButton from "./components/shared/InstalledAppCloseButton";
@@ -621,6 +629,29 @@ export default function App() {
               </AuthGuard>
             }
           />
+          <Route
+            path="/english-first-paper"
+            element={<EnglishFirstPaperPage />}
+          />
+          <Route path="/english-reading" element={<FullPartAExamPage />} />
+          <Route
+            path="/english-second-paper"
+            element={<EnglishSecondPaperHubPage />}
+          />
+          <Route
+            path="/english-grammar"
+            element={<EnglishSecondPaperPage examData={eng2Data} />}
+          />
+          <Route path="/admin/medhaseris" element={<AdminWrittenHub />} />
+          <Route
+            path="/medhaseris-guide"
+            element={<WrittenGuideReaderPage />}
+          />
+          <Route
+            path="/written"
+            element={<Navigate to="/medhaseris" replace />}
+          />
+          <Route path="/medhaseris" element={<StudentWrittenHubPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </GlobalBrandWrapper>

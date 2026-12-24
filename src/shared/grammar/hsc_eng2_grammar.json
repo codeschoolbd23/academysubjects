@@ -1,0 +1,334 @@
+{
+  "examId": "hsc_eng2_grammar_12_items_60m",
+  "meta": {
+    "collegeName": "MEDHAPULSE INSTITUTE",
+    "examTitle": "HSC Model Test Examination",
+    "subject": "English Second Paper (Subject Code: 108)",
+    "part": "Part A: Grammar (60 Marks)",
+    "time": "1 Hour 30 Minutes"
+  },
+  "questions": [
+    {
+      "qNo": 1,
+      "type": "inline_passage",
+      "title": "Fill in the blanks in the following text with articles (a/an/the) as necessary. Put a cross (x) in those blanks where no article is needed:",
+      "marksLabel": "0.5 x 10 = 5",
+      "marks": 5,
+      "passage": "Patriotism is {{a}} noble virtue. It inspires {{b}} man to dedicate his life for {{c}} freedom and development of his country. {{d}} man without patriotism is no better than {{e}} beast. A true patriot is honoured by {{f}} all. He thinks for {{g}} betterment of his country. On {{h}} contrary, {{i}} unpatriotic man thinks only of his own interest. Those who die for {{j}} country are true patriots.",
+      "answers": {
+        "a": ["a"],
+        "b": ["a"],
+        "c": ["the"],
+        "d": ["A", "a"],
+        "e": ["a"],
+        "f": ["x"],
+        "g": ["the"],
+        "h": ["the"],
+        "i": ["an"],
+        "j": ["the"]
+      }
+    },
+    {
+      "qNo": 2,
+      "type": "inline_passage",
+      "title": "Fill in the blanks with suitable prepositions:",
+      "marksLabel": "0.5 x 10 = 5",
+      "marks": 5,
+      "passage": "A good student is never indifferent {{a}} his studies. He always adheres {{b}} his studies. He does not learn things {{c}} rote. He does not hunt {{d}} traditional guide books. Moreover, he has great thirst {{e}} knowledge. For this, he does not confine himself {{f}} the traditional studies. He is always aware {{g}} the current affairs {{h}} the world. He abides {{i}} his teachers' advice and jots {{j}} their lectures.",
+      "answers": {
+        "a": ["to"],
+        "b": ["to"],
+        "c": ["by"],
+        "d": ["for"],
+        "e": ["for"],
+        "f": ["to"],
+        "g": ["of"],
+        "h": ["of"],
+        "i": ["by"],
+        "j": ["down"]
+      }
+    },
+    {
+      "qNo": 3,
+      "type": "box_inline_passage",
+      "title": "Complete the sentences with suitable phrases/words given in the box:",
+      "marksLabel": "0.5 x 10 = 5",
+      "marks": 5,
+      "wordBox": [
+        "was born",
+        "what does...look like",
+        "had better",
+        "let alone",
+        "would rather",
+        "as soon as",
+        "have to",
+        "it",
+        "there",
+        "what's it like"
+      ],
+      "passage": "(a) Rupa {{a}} in a small village. (b) He cannot walk a mile, {{b}} ten miles. (c) {{c}} is very hot today. (d) You {{d}} leave the place before it rains. (e) {{e}} lived a wise king in a country. (f) I {{f}} starve than beg. (g) {{g}} a dinosaur {{g}}? (h) We {{h}} obey the laws of our country. (i) The students stood up {{i}} the teacher entered the room. (j) {{j}} swimming in the river?",
+      "answers": {
+        "a": ["was born"],
+        "b": ["let alone"],
+        "c": ["It", "it"],
+        "d": ["had better"],
+        "e": ["There", "there"],
+        "f": ["would rather"],
+        "g": ["What does", "what does...look like"],
+        "h": ["have to"],
+        "i": ["as soon as"],
+        "j": ["What's it like", "what's it like"]
+      }
+    },
+    {
+      "qNo": 4,
+      "type": "sentence_list",
+      "title": "Complete the sentences using suitable clauses/phrases:",
+      "marksLabel": "0.5 x 10 = 5",
+      "marks": 5,
+      "items": [
+        {
+          "id": "a",
+          "prompt": "Industry is the key to success. If you work hard, ________.",
+          "sampleAnswer": "you will succeed in life"
+        },
+        {
+          "id": "b",
+          "prompt": "He was so weak that ________.",
+          "sampleAnswer": "he could not walk"
+        },
+        {
+          "id": "c",
+          "prompt": "Walk fast lest ________.",
+          "sampleAnswer": "you should miss the train"
+        },
+        {
+          "id": "d",
+          "prompt": "Had I possessed vast wealth, ________.",
+          "sampleAnswer": "I would have helped the poor"
+        },
+        {
+          "id": "e",
+          "prompt": "It is high time we ________.",
+          "sampleAnswer": "changed our bad habits"
+        },
+        {
+          "id": "f",
+          "prompt": "No sooner had we reached the station than ________.",
+          "sampleAnswer": "the train left"
+        },
+        {
+          "id": "g",
+          "prompt": "United we stand, ________.",
+          "sampleAnswer": "divided we fall"
+        },
+        {
+          "id": "h",
+          "prompt": "He speaks as though ________.",
+          "sampleAnswer": "he knew everything"
+        },
+        {
+          "id": "i",
+          "prompt": "Would you mind ________?",
+          "sampleAnswer": "opening the window"
+        },
+        {
+          "id": "j",
+          "prompt": "1971 is the year when ________.",
+          "sampleAnswer": "Bangladesh achieved independence"
+        }
+      ]
+    },
+    {
+      "qNo": 5,
+      "type": "inline_passage",
+      "title": "Read the text and fill in the gaps with the correct form of verbs as per subject and context:",
+      "marksLabel": "0.5 x 10 = 5",
+      "marks": 5,
+      "passage": "English {{a|be}} an international language. It {{b|speak}} all over the world. Today English {{c|help}} us to communicate with the global community. If we {{d|not learn}} English well, we {{e|lag}} behind. Many books on science and technology {{f|write}} in English. So, importance {{g|give}} on learning English. Our students should {{h|practice}} speaking English regularly. It is high time we {{i|take}} effective steps for {{j|improve}} our English skills.",
+      "answers": {
+        "a": ["is"],
+        "b": ["is spoken"],
+        "c": ["helps"],
+        "d": ["do not learn"],
+        "e": ["will lag"],
+        "f": ["are written"],
+        "g": ["should be given", "is given"],
+        "h": ["practice"],
+        "i": ["took"],
+        "j": ["improving"]
+      }
+    },
+    {
+      "qNo": 6,
+      "type": "sentence_list",
+      "title": "Read the text and change the sentences as directed:",
+      "marksLabel": "1 x 5 = 5",
+      "marks": 5,
+      "items": [
+        {
+          "id": "a",
+          "prompt": "Cox's Bazar is the longest sea beach in the world. (Positive)",
+          "sampleAnswer": "No other sea beach in the world is as long as Cox's Bazar."
+        },
+        {
+          "id": "b",
+          "prompt": "Everyone knows this. (Interrogative)",
+          "sampleAnswer": "Who doesn't know this?"
+        },
+        {
+          "id": "c",
+          "prompt": "Tourists from home and abroad visit this beach. (Passive)",
+          "sampleAnswer": "This beach is visited by tourists from home and abroad."
+        },
+        {
+          "id": "d",
+          "prompt": "They come here to enjoy themselves. (Complex)",
+          "sampleAnswer": "They come here so that they can enjoy themselves."
+        },
+        {
+          "id": "e",
+          "prompt": "Our government is going to take some steps to make it more attractive. (Passive)",
+          "sampleAnswer": "Some steps are going to be taken by our government to make it more attractive."
+        }
+      ]
+    },
+    {
+      "qNo": 7,
+      "type": "paragraph_rewrite",
+      "title": "Change the narrative style by using indirect speeches:",
+      "marksLabel": "5",
+      "marks": 5,
+      "passage": "\"Where are you going?\" said the merchant. \"I was coming to see you,\" said the youth. \"What do you want?\" \"Please help me to earn my bread by the labour of my hands.\"",
+      "sampleAnswer": "The merchant asked the youth where he was going. The youth replied that he had been going to see him. The merchant then asked what he wanted. The youth politely requested the merchant to help him earn his bread by the labour of his hands."
+    },
+    {
+      "qNo": 8,
+      "type": "paragraph_rewrite",
+      "title": "Identify the unclear pronoun references in the following paragraph. Where necessary, rewrite the sentence so that all pronoun references are clear:",
+      "marksLabel": "1 x 5 = 5",
+      "marks": 5,
+      "passage": "Education is the birthright of every man. But even then many people in our country are deprived of this for many reasons. They are unconscious and unskilled for want of it. For this, they are unable not only to develop their own fate or their family, but also unable to play any role for the development of society or the state. If the people are not properly educated, that is not possible.",
+      "sampleAnswer": "Education is the birthright of every man. But even then many people in our country are deprived of education for many reasons. Those deprived people are unconscious and unskilled for want of education. For this illiteracy, they are unable not only to develop their own fate or their family, but also unable to play any role for the development of society or the state. If the people are not properly educated, national development is not possible."
+    },
+    {
+      "qNo": 9,
+      "type": "inline_passage",
+      "title": "Read the following text and use modifiers as directed in the blank spaces:",
+      "marksLabel": "0.5 x 10 = 5",
+      "marks": 5,
+      "passage": "Kazi Nazrul Islam is called the Shelley of Bengali literature. He was a {{a|pre-modify the noun}} poet. He wrote {{b|post-modify the verb}} in every branch of Bengali literature. Nazrul, {{c|use an appositive}}, won the attention of everyone in his early childhood. He wrote ceaselessly until the death of {{d|use possessive}} poetic flair. He composed his songs {{e|use an infinitive phrase to post-modify the verb}}. His songs are {{f|use an intensifier}} melodious. He enriched the Bengali literature {{g|use an adverb}}. His literary works have enriched {{h|use a noun adjective}} literature. He was {{i|use an article}} secular poet. He sang the songs of equality {{j|use an adverbial phrase}}.",
+      "answers": {
+        "a": ["rebel", "great", "famous"],
+        "b": ["ceaselessly", "prolifically"],
+        "c": ["our national poet"],
+        "d": ["his"],
+        "e": ["to inspire people"],
+        "f": ["very"],
+        "g": ["greatly", "immensely"],
+        "h": ["Bengali"],
+        "i": ["a"],
+        "j": ["throughout his life"]
+      }
+    },
+    {
+      "qNo": 10,
+      "type": "inline_passage",
+      "title": "Use appropriate sentence connectors in the blank spaces of the following passage:",
+      "marksLabel": "0.5 x 10 = 5",
+      "marks": 5,
+      "passage": "Trees are a vital part of our environment. {{a}}, they bear a great impact on the climate. {{b}}, we are not careful about them. {{c}}, we destroy trees at random. {{d}}, one day the country will bear the consequence of greenhouse effect. {{e}} ours is an agricultural country, our economy depends on it. {{f}}, our agriculture is dependent on rain. {{g}}, trees play a vital role on our climate. {{h}}, trees keep the soil strong. {{i}}, trees save us from flood and many other natural calamities. {{j}}, we should plant more and more trees.",
+      "answers": {
+        "a": ["In fact", "Actually"],
+        "b": ["However", "Unfortunately"],
+        "c": ["Rather", "Instead"],
+        "d": ["Consequently", "As a result"],
+        "e": ["Since", "As"],
+        "f": ["Moreover", "Besides"],
+        "g": ["Thus", "Therefore"],
+        "h": ["Secondly", "Furthermore"],
+        "i": ["In addition", "Also"],
+        "j": ["So", "Therefore"]
+      }
+    },
+    {
+      "qNo": 11,
+      "type": "synonym_antonym",
+      "title": "Read the passage and then write the antonym or synonym of the words as directed below:",
+      "marksLabel": "0.5 x 10 = 5",
+      "marks": 5,
+      "passage": "Sincerity is the root of success of all work. One can go a long way if one does anything with sincerity. The great men are sincere because they know that sincerity is the key to success. Those who do not follow the rules of sincerity can never go a long way.",
+      "items": [
+        {
+          "id": "a",
+          "word": "Sincerity",
+          "direction": "antonym",
+          "answers": ["insincerity", "dishonesty"]
+        },
+        {
+          "id": "b",
+          "word": "root",
+          "direction": "synonym",
+          "answers": ["base", "origin", "source"]
+        },
+        {
+          "id": "c",
+          "word": "success",
+          "direction": "antonym",
+          "answers": ["failure"]
+        },
+        {
+          "id": "d",
+          "word": "work",
+          "direction": "synonym",
+          "answers": ["task", "job", "deed"]
+        },
+        {
+          "id": "e",
+          "word": "great",
+          "direction": "antonym",
+          "answers": ["ordinary", "small", "insignificant"]
+        },
+        {
+          "id": "f",
+          "word": "know",
+          "direction": "synonym",
+          "answers": ["realize", "understand"]
+        },
+        {
+          "id": "g",
+          "word": "key",
+          "direction": "synonym",
+          "answers": ["means", "way", "secret"]
+        },
+        {
+          "id": "h",
+          "word": "follow",
+          "direction": "antonym",
+          "answers": ["ignore", "disobey", "neglect"]
+        },
+        {
+          "id": "i",
+          "word": "rules",
+          "direction": "synonym",
+          "answers": ["principles", "norms", "laws"]
+        },
+        {
+          "id": "j",
+          "word": "never",
+          "direction": "antonym",
+          "answers": ["always", "ever"]
+        }
+      ]
+    },
+    {
+      "qNo": 12,
+      "type": "paragraph_rewrite",
+      "title": "There are ten errors in the use of punctuation marks in the following text. Rewrite the text correcting the errors:",
+      "marksLabel": "0.5 x 10 = 5",
+      "marks": 5,
+      "passage": "how is your father rana said mr karim he is very well thank you replied rana i am glad to hear that he is in good health said mr karim",
+      "sampleAnswer": "\"How is your father, Rana?\" said Mr. Karim. \"He is very well, thank you,\" replied Rana. \"I am glad to hear that he is in good health,\" said Mr. Karim."
+    }
+  ]
+}

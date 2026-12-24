@@ -172,7 +172,7 @@ export default function StudentLocalLockerPage() {
   return (
     <div className="bg-base-200/50 flex min-h-[100dvh] w-full flex-col overflow-x-hidden text-left font-sans">
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-0 pt-2 pb-16 sm:px-6 lg:px-10">
-        {/* ???????-????????? ?????? ?????? ???? ????? ??????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div
           style={{
             background:
@@ -210,7 +210,7 @@ export default function StudentLocalLockerPage() {
           </div>
         </div>
 
-        {/* ???? ???? ? ??? ??? ???? ????????? ????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <form
           onSubmit={handleAddItem}
           className="card border-primary/20 bg-base-100 mx-2 overflow-hidden rounded-3xl border shadow-lg sm:mx-0"
@@ -320,7 +320,7 @@ export default function StudentLocalLockerPage() {
           </div>
         </form>
 
-        {/* ??????? ? ????? ??? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="card border-primary/15 bg-base-100 mx-2 flex-col justify-between gap-2.5 rounded-2xl border p-3 shadow-sm sm:mx-0 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-1.5">
             {[
@@ -355,7 +355,7 @@ export default function StudentLocalLockerPage() {
           />
         </div>
 
-        {/* ???????? ???? ????? ????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         {filteredItems.length === 0 ? (
           <div className="card border-primary/15 bg-base-100 mx-2 rounded-3xl border p-8 text-center shadow-md sm:mx-0">
             <p className="text-primary text-sm font-black">
@@ -465,7 +465,7 @@ export default function StudentLocalLockerPage() {
           </div>
         )}
 
-        {/* ??????? ???? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         {previewItem && (
           <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-3 backdrop-blur-xs">
             <div className="card bg-base-100 max-h-[85vh] w-full max-w-2xl overflow-hidden rounded-3xl border-2 border-amber-400 shadow-2xl">

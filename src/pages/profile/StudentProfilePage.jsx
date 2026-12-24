@@ -1,4 +1,8 @@
 import {
+  PORTAL_SECTIONS,
+  subjectMatchesSection,
+} from "../../constants/portalSections";
+import {
   buildStudentDisplayCourses,
   resolveCourseRouteAndPermissions,
 } from "../../utils/courseAccessHelper";
@@ -13,6 +17,7 @@ import {
   collection,
   query,
   where,
+  getDoc,
   getDocs,
   serverTimestamp,
 } from "firebase/firestore";
@@ -69,53 +74,25 @@ export default function StudentProfilePage() {
           : `MP-${rawRoll.replace(/^MP-?/, "")}`
         : `MP-${String(new Date().getFullYear()).slice(-2)}${Math.floor(1000 + Math.random() * 9000)}`;
 
-      const rollEmail = `${finalRoll.toLowerCase()}@roll.medhapulse.local`;
-      const { initializeApp, deleteApp } = await import("firebase/app");
-      const {
-        getAuth,
-        createUserWithEmailAndPassword,
-        signInWithEmailAndPassword,
-        updatePassword,
-      } = await import("firebase/auth");
-
-      const secApp = initializeApp(
-        auth.app.options,
-        "profileRollSetup_" + Date.now(),
-      );
-      const secAuth = getAuth(secApp);
-      try {
-        const rCred = await createUserWithEmailAndPassword(
-          secAuth,
-          rollEmail,
-          cleanPass,
-        );
-        await setDoc(
-          doc(db, "users", rCred.user.uid),
-          {
-            uid: rCred.user.uid,
-            primaryProfileUid: user.uid,
-            rollNumber: finalRoll,
-            registrationNumber: finalRoll,
-            roll: finalRoll,
-            name: profile?.name || name || "",
-            phone: profile?.phone || phone || "",
-            email: user.email || "",
-            isPremium: true,
-            role: "student",
-          },
-          { merge: true },
-        );
-      } catch {
-        const sCred = await signInWithEmailAndPassword(
-          secAuth,
-          rollEmail,
-          cleanPass,
-        ).catch(() => null);
-        if (sCred?.user) {
-          await updatePassword(sCred.user, cleanPass);
+      const realEmail = String(
+        user?.email && !user.email.endsWith(".local")
+          ? user.email
+          : profile?.email || "",
+      )
+        .trim()
+        .toLowerCase();
+      if (realEmail && cleanPass) {
+        const { EmailAuthProvider, linkWithCredential, updatePassword } =
+          await import("firebase/auth");
+        try {
+          await linkWithCredential(
+            user,
+            EmailAuthProvider.credential(realEmail, cleanPass),
+          );
+        } catch {
+          await updatePassword(user, cleanPass).catch(() => {});
         }
       }
-      await deleteApp(secApp).catch(() => {});
 
       await setDoc(
         doc(db, "users", user.uid),
@@ -123,8 +100,24 @@ export default function StudentProfilePage() {
           rollNumber: finalRoll,
           registrationNumber: finalRoll,
           roll: finalRoll,
+          email: realEmail,
           hasPasswordSet: true,
+          passwordSetupCompleted: true,
           updatedAt: serverTimestamp(),
+        },
+        { merge: true },
+      );
+
+      await setDoc(
+        doc(db, "roll_lookup", finalRoll),
+        {
+          rollNumber: finalRoll,
+          roll: finalRoll,
+          email: realEmail,
+          authLoginEmail: realEmail,
+          phone: profile?.phone || phone || "",
+          name: profile?.name || name || "",
+          uid: user.uid,
         },
         { merge: true },
       );
@@ -149,6 +142,20 @@ export default function StudentProfilePage() {
   const location = useLocation();
   const paymentModalOpen = location.pathname === "/profile/payment";
   const [isPremium, setIsPremium] = useState(false);
+  const [profileSwState, setProfileSwState] = useState({
+    classPermissionRequired: true,
+    admissionPermissionRequired: true,
+    jobPermissionRequired: true,
+  });
+  useEffect(() => {
+    return onSnapshot(
+      doc(db, "portalSettings", "courseAccessSwitches"),
+      (snap) => {
+        if (snap.exists())
+          setProfileSwState((prev) => ({ ...prev, ...snap.data() }));
+      },
+    );
+  }, []);
   const navigate = useNavigate();
   const [selectedCourseFilter, setSelectedCourseFilter] = useState(() => {
     try {
@@ -216,45 +223,51 @@ export default function StudentProfilePage() {
         : String(subObj?.targetClass || "")
     ).toLowerCase();
 
-    // ????????? ??????? ??? (?????? "admission" ?? "job" ???? ???? ???? ????????? ???? ????? ??)
-    if (/medical|মেডিকেল/.test(raw)) {
-      return /medical|মেডিকেল/.test(targetStr);
+    // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
+    const hasAny = (str, words) => words.some((w) => str.includes(w));
+    if (hasAny(raw, ["medical", "মেডিকেল"])) {
+      return hasAny(targetStr, ["medical", "মেডিকেল"]);
     }
-    if (/engineering|ইঞ্জিনিয়ারিং/.test(raw)) {
-      return /engineering|ইঞ্জিনিয়ারিং/.test(targetStr);
+    if (hasAny(raw, ["engineering", "ইঞ্জিনিয়ারিং"])) {
+      return hasAny(targetStr, ["engineering", "ইঞ্জিনিয়ারিং"]);
     }
-    if (/university|বিশ্ববিদ্যালয়|gst/.test(raw)) {
-      return /university|বিশ্ববিদ্যালয়|gst/.test(targetStr);
+    if (hasAny(raw, ["university", "বিশ্ববিদ্যালয়", "gst"])) {
+      return hasAny(targetStr, ["university", "বিশ্ববিদ্যালয়", "gst"]);
     }
-    if (/bcs|বিসিএস/.test(raw)) {
-      return /bcs|বিসিএস/.test(targetStr);
+    if (hasAny(raw, ["bcs", "বিসিএস"])) {
+      return hasAny(targetStr, ["bcs", "বিসিএস"]);
     }
-    if (/bank|ব্যাংক/.test(raw)) {
-      return /bank|ব্যাংক/.test(targetStr);
+    if (hasAny(raw, ["bank", "ব্যাংক"])) {
+      return hasAny(targetStr, ["bank", "ব্যাংক"]);
     }
-    if (/ntrca|নিবন্ধন/.test(raw)) {
-      return /ntrca|নিবন্ধন/.test(targetStr);
+    if (hasAny(raw, ["ntrca", "নিবন্ধন"])) {
+      return hasAny(targetStr, ["ntrca", "নিবন্ধন"]);
     }
-    if (/primary|প্রাইমারি/.test(raw)) {
-      return /primary|প্রাইমারি/.test(targetStr);
+    if (hasAny(raw, ["primary", "প্রাইমারি"])) {
+      return hasAny(targetStr, ["primary", "প্রাইমারি"]);
     }
-    if (/একাদশ|দ্বাদশ|hsc/.test(raw)) {
+    if (hasAny(raw, ["একাদশ", "দ্বাদশ", "hsc"])) {
       return (
-        /একাদশ|দ্বাদশ|hsc/.test(targetStr) &&
-        !/admission|medical|engineering|university/.test(targetStr)
+        hasAny(targetStr, ["একাদশ", "দ্বাদশ", "hsc"]) &&
+        !hasAny(targetStr, [
+          "admission",
+          "medical",
+          "engineering",
+          "university",
+        ])
       );
     }
-    if (/নবম|দশম|ssc/.test(raw)) {
-      return /নবম|দশম|ssc/.test(targetStr);
+    if (hasAny(raw, ["নবম", "দশম", "ssc"])) {
+      return hasAny(targetStr, ["নবম", "দশম", "ssc"]);
     }
-    if (/অষ্টম|class\s*8/.test(raw)) {
-      return /অষ্টম|class\s*8/.test(targetStr);
+    if (hasAny(raw, ["অষ্টম", "class 8"])) {
+      return hasAny(targetStr, ["অষ্টম", "class 8"]);
     }
-    if (/সপ্তম|class\s*7/.test(raw)) {
-      return /সপ্তম|class\s*7/.test(targetStr);
+    if (hasAny(raw, ["সপ্তম", "class 7"])) {
+      return hasAny(targetStr, ["সপ্তম", "class 7"]);
     }
-    if (/ষষ্ঠ|class\s*6/.test(raw)) {
-      return /ষষ্ঠ|class\s*6/.test(targetStr);
+    if (hasAny(raw, ["ষষ্ঠ", "class 6"])) {
+      return hasAny(targetStr, ["ষষ্ঠ", "class 6"]);
     }
 
     return targetStr.includes(raw) || raw.includes(targetStr);
@@ -308,6 +321,30 @@ export default function StudentProfilePage() {
           if (docSnap.exists()) {
             setProfile(docSnap.data());
             applyDocData(docSnap.data(), currentUser);
+          } else if (
+            currentUser.email &&
+            currentUser.email.endsWith("@roll.medhapulse.local")
+          ) {
+            const aliasRoll = currentUser.email.split("@")[0].toUpperCase();
+            const lk = await getDoc(doc(db, "roll_lookup", aliasRoll)).catch(
+              () => null,
+            );
+            const realEmail = lk?.exists() ? lk.data().email : "";
+            const qEmail = realEmail
+              ? query(collection(db, "users"), where("email", "==", realEmail))
+              : query(
+                  collection(db, "users"),
+                  where("rollNumber", "==", aliasRoll),
+                );
+            const qSnap = await getDocs(qEmail).catch(() => null);
+            if (qSnap && !qSnap.empty) {
+              const docFound = qSnap.docs[0];
+              setProfile({
+                id: docFound.id,
+                ...docFound.data(),
+                rollNumber: aliasRoll,
+              });
+            }
           } else if (currentUser.email) {
             try {
               const q = query(
@@ -378,7 +415,7 @@ export default function StudentProfilePage() {
 
     setSaving(true);
     try {
-      // ???? ???? ????????? ?? ?????? ????? ????????? ??????? ????? ?? ?? ?? ????? ???
+      // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
       const [snapPhone, snapMobile] = await Promise.all([
         getDocs(
           query(collection(db, "users"), where("phone", "==", cleanPhone)),
@@ -457,7 +494,11 @@ export default function StudentProfilePage() {
       return;
     }
     try {
-      await sendPasswordResetEmail(auth, user.email, {
+      const targetResetEmail =
+        profile?.email && !String(profile.email).endsWith(".local")
+          ? profile.email
+          : user.email;
+      await sendPasswordResetEmail(auth, targetResetEmail, {
         url: window.location.origin + "/auth-action",
         handleCodeInApp: false,
       });
@@ -490,7 +531,7 @@ export default function StudentProfilePage() {
     },
     {
       icon: "▶️",
-      title: "ক্লাস ভিডিও লেকচার",
+      title: "ক্লাস স্মার্ট ক্লাসরুম",
       desc: "YouTube থিয়েটার মোডে রেকর্ডেড ক্লাস ভিডিও দেখুন।",
       btn: "দেখুন →",
       path: "/videos",
@@ -524,7 +565,12 @@ export default function StudentProfilePage() {
     {
       icon: "✉️",
       label: "ইমেইল ঠিকানা",
-      value: user?.email || "দেওয়া হয়নি",
+      value:
+        profile?.email && !String(profile.email).endsWith(".local")
+          ? profile.email
+          : user?.email && !user.email.endsWith(".local")
+            ? user.email
+            : "Gmail যুক্ত হয়নি",
       upper: false,
     },
     {
@@ -553,7 +599,7 @@ export default function StudentProfilePage() {
     <div className="bg-base-200/50 flex min-h-screen flex-col font-sans">
       {!paymentModalOpen && (
         <>
-          {/* ???-???? ?????-?? ????????? ??????? ??????? */}
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
           {showPremiumBanner && (
             <div
               style={{
@@ -589,29 +635,53 @@ export default function StudentProfilePage() {
                   const activeCourses = buildStudentDisplayCourses(
                     profile || {},
                   );
+                  const autoOpenCourses = [
+                    ...(!profileSwState.classPermissionRequired
+                      ? PORTAL_SECTIONS.class
+                      : []),
+                    ...(!profileSwState.admissionPermissionRequired
+                      ? PORTAL_SECTIONS.admission
+                      : []),
+                    ...(!profileSwState.jobPermissionRequired
+                      ? PORTAL_SECTIONS.job
+                      : []),
+                  ].map((t) => ({ title: t }));
+                  const mergedActiveCourses =
+                    activeCourses.length > 0 ? activeCourses : autoOpenCourses;
                   const effectiveCourse =
                     selectedCourseFilter &&
-                    activeCourses.some(
+                    mergedActiveCourses.some(
                       (ac) => ac.title === selectedCourseFilter,
                     )
                       ? selectedCourseFilter
-                      : activeCourses[0]?.title || "";
+                      : mergedActiveCourses[0]?.title || "";
 
                   const rawAllowedIds = Array.isArray(profile?.allowedSubjects)
                     ? profile.allowedSubjects
                     : [];
 
+                  const sectionSubIds = effectiveCourse
+                    ? allPlatformSubjects
+                        .filter((s) =>
+                          subjectMatchesSection(s, effectiveCourse),
+                        )
+                        .map((s) => s.id)
+                    : [];
                   const visibleSubjectIds = effectiveCourse
-                    ? rawAllowedIds.filter((subId) => {
-                        const subObj = allPlatformSubjects.find(
-                          (s) => s.id === subId,
-                        );
-                        if (!subObj) return false;
-                        return isStrictSubjectAllowedForCourse(
-                          subObj,
-                          effectiveCourse,
-                        );
-                      })
+                    ? Array.from(
+                        new Set([
+                          ...sectionSubIds,
+                          ...rawAllowedIds.filter((subId) => {
+                            const subObj = allPlatformSubjects.find(
+                              (s) => s.id === subId,
+                            );
+                            return (
+                              subObj &&
+                              subjectMatchesSection(subObj, effectiveCourse)
+                            );
+                          }),
+                        ]),
+                      )
                     : [];
 
                   return (
@@ -697,7 +767,7 @@ export default function StudentProfilePage() {
 
           <main className="mx-auto w-full max-w-7xl flex-1 px-3 pt-4 pb-20 text-left sm:px-5">
             <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-              {/* ??? ????: ???????? ????? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div className="card border-primary/15 bg-base-100 overflow-hidden rounded-3xl border shadow-lg lg:col-span-4">
                 <div className="flex h-1.5 w-full">
                   <div className="bg-primary flex-1" />
@@ -821,7 +891,7 @@ export default function StudentProfilePage() {
                 </div>
               </div>
 
-              {/* ??? ????: ?????????? ?????? ? ???? ???? ????? */}
+              {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div className="space-y-4 lg:col-span-8">
                 <div className="card border-primary/15 bg-base-100 space-y-3 rounded-3xl border p-4 shadow-lg sm:p-5">
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -977,7 +1047,7 @@ export default function StudentProfilePage() {
                   )}
                 </div>
 
-                {/* ??? ???? ???? ????? */}
+                {/* সেকশন ও কম্পোনেন্ট অংশ */}
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   {quickLinks.map((item, idx) => (
                     <div
@@ -1024,7 +1094,7 @@ export default function StudentProfilePage() {
         studentProfile={{ name, studentClass }}
       />
 
-      {/* ???? ???? ?????/???? ????? ? ???? ????????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       {(() => {
         const displayCourses = buildStudentDisplayCourses(profile || {});
 
@@ -1135,7 +1205,7 @@ export default function StudentProfilePage() {
         email={smartMsg.email}
         type={smartMsg.type}
       />
-      {/* ??? ????? ? ????????? ???/???????? ????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div className="mx-auto w-full max-w-7xl px-3 pb-8 sm:px-5">
         <div className="border-primary/15 bg-base-100 overflow-hidden rounded-3xl border-2 text-left shadow-lg">
           {/* টপ রয়্যাল অ্যাকসেন্ট বার */}

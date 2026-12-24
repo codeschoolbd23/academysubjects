@@ -189,7 +189,7 @@ export default function AdmissionModelTestPage() {
   return (
     <div className="bg-base-200/60 flex min-h-screen flex-col font-sans">
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-3 pt-3 pb-12 sm:px-5">
-        {/* ?. ?????? ????????? ???? ??????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="card bg-base-100 overflow-hidden rounded-3xl border-2 border-amber-400/80 shadow-xl">
           <div className="flex h-1.5 w-full">
             <div className="bg-primary flex-1" />
@@ -242,7 +242,7 @@ export default function AdmissionModelTestPage() {
           </div>
         </div>
 
-        {/* ?. ????????? ???? ????? ??????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="space-y-2.5 text-left">
           <h2 className="text-primary px-1 text-sm font-black sm:text-base">
             🏆 পূর্ণাঙ্গ মডেল টেস্ট সেটসমূহ (Full-Length Model Tests)
@@ -317,7 +317,7 @@ export default function AdmissionModelTestPage() {
           </div>
         </div>
 
-        {/* ?. ??????????? ??????? ???? ????? (??????????, ?????, ?????????????, ??????, ?????? ?????) */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="space-y-2.5 text-left">
           <h2 className="text-primary px-1 text-sm font-black sm:text-base">
             📚 বিষয়ভিত্তিক স্পেশাল মডেল টেস্ট (Subject-Wise Model Tests)

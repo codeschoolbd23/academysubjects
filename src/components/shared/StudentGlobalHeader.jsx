@@ -1,3 +1,7 @@
+import {
+  PORTAL_SECTIONS,
+  subjectMatchesSection,
+} from "../../constants/portalSections";
 import { createPortal } from "react-dom";
 import {
   buildStudentDisplayCourses,
@@ -8,7 +12,14 @@ import ThemeModeToggle from "./ThemeModeToggle.jsx";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { signOut, onAuthStateChanged } from "firebase/auth";
-import { doc, getDoc, collection, getDocs } from "firebase/firestore";
+import {
+  doc,
+  getDoc,
+  setDoc,
+  collection,
+  getDocs,
+  serverTimestamp,
+} from "firebase/firestore";
 import { auth, db } from "../../firebase";
 import MedhaPulseLogo from "./MedhaPulseLogo";
 import {
@@ -39,6 +50,19 @@ export default function StudentGlobalHeader() {
   };
 
   const [headerEnrolledCourses, setHeaderEnrolledCourses] = useState([]);
+  const [courseSwitches, setCourseSwitches] = useState({
+    classPermissionRequired: true,
+    admissionPermissionRequired: true,
+    jobPermissionRequired: true,
+  });
+  const [enrollingTitle, setEnrollingTitle] = useState("");
+  const [accessToast, setAccessToast] = useState("");
+  const triggerNoAccessToast = () => {
+    setAccessToast(
+      "🔒 এই বিষয়ে আপনার অ্যাক্সেস নেই — অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।",
+    );
+    setTimeout(() => setAccessToast(""), 4500);
+  };
   const [layoutSyncTick, setLayoutSyncTick] = useState(0);
 
   useEffect(() => {
@@ -51,21 +75,6 @@ export default function StudentGlobalHeader() {
     };
   }, []);
   const [courseCartItems, setCourseCartItems] = useState([]);
-
-  useEffect(() => {
-    try {
-      if (!localStorage.getItem("mp_force_reauth_v1")) {
-        localStorage.setItem("mp_force_reauth_v1", "done");
-        if (auth?.currentUser) {
-          signOut(auth)
-            .then(() => {
-              window.location.href = "/login";
-            })
-            .catch(() => {});
-        }
-      }
-    } catch {}
-  }, []);
 
   const [payModalOpen, setPayModalOpen] = useState(false);
   const [missingPhoneModalOpen, setMissingPhoneModalOpen] = useState(false);
@@ -214,58 +223,6 @@ export default function StudentGlobalHeader() {
             .toLowerCase(),
         );
       } catch {}
-      try {
-        const rollEmail = `${finalRoll.toLowerCase()}@roll.medhapulse.local`;
-        localStorage.setItem(`mp_roll_email_${finalRoll}`, rollEmail);
-        if (cleanPass) {
-          const { initializeApp, deleteApp } = await import("firebase/app");
-          const {
-            getAuth,
-            createUserWithEmailAndPassword,
-            signInWithEmailAndPassword,
-            updatePassword,
-          } = await import("firebase/auth");
-          const secApp = initializeApp(
-            auth.app.options,
-            "rollProvision_" + Date.now(),
-          );
-          const secAuth = getAuth(secApp);
-          try {
-            const rCred = await createUserWithEmailAndPassword(
-              secAuth,
-              rollEmail,
-              cleanPass,
-            );
-            await setDoc(
-              doc(db, "users", rCred.user.uid),
-              {
-                uid: rCred.user.uid,
-                primaryProfileUid: uObj.uid,
-                name: cleanName,
-                fullName: cleanName,
-                institution: cleanInst,
-                phone: cleanPhone,
-                mobile: cleanPhone,
-                rollNumber: finalRoll,
-                registrationNumber: finalRoll,
-                roll: finalRoll,
-                isPremium: true,
-                role: "student",
-              },
-              { merge: true },
-            ).catch(() => {});
-          } catch {
-            const sCred = await signInWithEmailAndPassword(
-              secAuth,
-              rollEmail,
-              cleanPass,
-            ).catch(() => null);
-            if (sCred?.user)
-              await updatePassword(sCred.user, cleanPass).catch(() => {});
-          }
-          await deleteApp(secApp).catch(() => {});
-        }
-      } catch {}
       setMissingPhoneModalOpen(false);
     } catch (err) {
       setModalPhoneError(err.message || "Failed to save profile details.");
@@ -385,6 +342,95 @@ export default function StudentGlobalHeader() {
     });
   }, []);
 
+  useEffect(() => {
+    let unsub = () => {};
+    (async () => {
+      try {
+        const { doc, onSnapshot } = await import("firebase/firestore");
+        const { db } = await import("../../firebase");
+        unsub = onSnapshot(
+          doc(db, "portalSettings", "courseAccessSwitches"),
+          (s) => {
+            if (s.exists()) {
+              const d = s.data();
+              setCourseSwitches({
+                classPermissionRequired: d.classPermissionRequired !== false,
+                admissionPermissionRequired:
+                  d.admissionPermissionRequired !== false,
+                jobPermissionRequired: d.jobPermissionRequired !== false,
+              });
+            }
+          },
+        );
+      } catch {}
+    })();
+    return () => unsub();
+  }, []);
+
+  const handleQuickEnrollFreeCourse = async (courseTitle) => {
+    const uObj = auth.currentUser;
+    if (!uObj || !courseTitle) return;
+    setEnrollingTitle(courseTitle);
+    try {
+      const userRef = doc(db, "users", uObj.uid);
+      const uSnap = await getDoc(userRef).catch(() => null);
+      const existingData = uSnap && uSnap.exists() ? uSnap.data() : {};
+      const nextCourses = Array.from(
+        new Set([
+          ...headerEnrolledCourses
+            .map((c) => (typeof c === "string" ? c : c?.title))
+            .filter(Boolean),
+          courseTitle,
+        ]),
+      );
+      const allSubsSnap = await getDocs(collection(db, "subjects")).catch(
+        () => null,
+      );
+      const allSubsList = allSubsSnap
+        ? allSubsSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+        : subjects;
+      const matchedSubIds = allSubsList
+        .filter((sub) => subjectMatchesSection(sub, courseTitle))
+        .map((s) => s.id);
+      const nextAllowedSubs = Array.from(
+        new Set([
+          ...(Array.isArray(existingData.allowedSubjects)
+            ? existingData.allowedSubjects
+            : []),
+          ...matchedSubIds,
+        ]),
+      );
+      const nextAllowedSecs = Array.from(
+        new Set([
+          ...(Array.isArray(existingData.allowedSections)
+            ? existingData.allowedSections
+            : []),
+          courseTitle,
+        ]),
+      );
+      await setDoc(
+        userRef,
+        {
+          enrolledCourses: nextCourses,
+          allowedSections: nextAllowedSecs,
+          allowedSubjects: nextAllowedSubs,
+          approvedSubjects: nextAllowedSubs,
+          permittedSubjects: nextAllowedSubs,
+          studentClass: courseTitle,
+          activeCourseTitle: courseTitle,
+          isApproved: true,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true },
+      );
+      await activateCourseLayoutAndNavigate(courseTitle);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setEnrollingTitle("");
+    }
+  };
+
   const isCourseActiveInProfile = (catalogTitle = "") => {
     const catLow = String(catalogTitle || "").toLowerCase();
     return headerEnrolledCourses.some((owned) => {
@@ -399,82 +445,68 @@ export default function StudentGlobalHeader() {
       )
         return true;
       if (
-        (ownLow.includes("bcs") ||
-          ownLow.includes("\u09AC\u09BF\u09B8\u09BF\u098F\u09B8")) &&
+        (ownLow.includes("bcs") || ownLow.includes("বিসিএস")) &&
         catLow.includes("bcs")
       )
         return true;
       if (
-        (ownLow.includes("bank") ||
-          ownLow.includes("\u09AC\u09CD\u09AF\u09BE\u0982\u0995")) &&
+        (ownLow.includes("bank") || ownLow.includes("ব্যাংক")) &&
         catLow.includes("bank")
       )
         return true;
       if (
-        (ownLow.includes("ntrca") ||
-          ownLow.includes("\u09A8\u09BF\u09AC\u09A8\u09CD\u09A7\u09A8")) &&
+        (ownLow.includes("ntrca") || ownLow.includes("নিবন্ধন")) &&
         catLow.includes("ntrca")
       )
         return true;
       if (
-        (ownLow.includes("primary") ||
-          ownLow.includes(
-            "\u09AA\u09CD\u09B0\u09BE\u0987\u09AE\u09BE\u09B0\u09BF",
-          )) &&
+        (ownLow.includes("primary") || ownLow.includes("প্রাইমারি")) &&
         catLow.includes("primary")
       )
         return true;
       if (
-        (ownLow.includes("medical") ||
-          ownLow.includes("\u09AE\u09C7\u09A1\u09BF\u0995\u09C7\u09B2")) &&
+        (ownLow.includes("medical") || ownLow.includes("মেডিকেল")) &&
         catLow.includes("medical")
       )
         return true;
       if (
-        (ownLow.includes("engineering") ||
-          ownLow.includes(
-            "\u0987\u099E\u09CD\u099C\u09BF\u09A8\u09BF\u09DF\u09BE\u09B0\u09BF\u0982",
-          )) &&
+        (ownLow.includes("engineering") || ownLow.includes("ইঞ্জিনিয়ারিং")) &&
         catLow.includes("engineering")
       )
         return true;
       if (
         (ownLow.includes("university") ||
-          ownLow.includes(
-            "\u09AC\u09BF\u09B6\u09CD\u09AC\u09AC\u09BF\u09A6\u09CD\u09AF\u09BE\u09B2\u09DF",
-          ) ||
+          ownLow.includes("বিশ্ববিদ্যালয়") ||
           ownLow.includes("gst")) &&
         catLow.includes("university")
       )
         return true;
       if (
-        (ownLow.includes("\u098F\u0995\u09BE\u09A6\u09B6") ||
-          ownLow.includes("\u09A6\u09CD\u09AC\u09BE\u09A6\u09B6") ||
+        (ownLow.includes("একাদশ") ||
+          ownLow.includes("দ্বাদশ") ||
           ownLow.includes("hsc")) &&
         catLow.includes("hsc")
       )
         return true;
       if (
-        (ownLow.includes("\u09A8\u09AC\u09AE") ||
-          ownLow.includes("\u09A6\u09B6\u09AE") ||
+        (ownLow.includes("নবম") ||
+          ownLow.includes("দশম") ||
           ownLow.includes("ssc")) &&
         catLow.includes("ssc")
       )
         return true;
       if (
-        (ownLow.includes("\u0985\u09B7\u09CD\u099F\u09AE") ||
-          ownLow.includes("8")) &&
+        (ownLow.includes("অষ্টম") || ownLow.includes("8")) &&
         catLow.includes("class 8")
       )
         return true;
       if (
-        (ownLow.includes("\u09B8\u09AA\u09CD\u09A4\u09AE") ||
-          ownLow.includes("7")) &&
+        (ownLow.includes("সপ্তম") || ownLow.includes("7")) &&
         catLow.includes("class 7")
       )
         return true;
       if (
-        (ownLow.includes("\u09B7\u09B7\u09CD\u09A0") || ownLow.includes("6")) &&
+        (ownLow.includes("ষষ্ঠ") || ownLow.includes("6")) &&
         catLow.includes("class 6")
       )
         return true;
@@ -487,27 +519,56 @@ export default function StudentGlobalHeader() {
       typeof courseTitleOrItem === "string"
         ? courseTitleOrItem
         : courseTitleOrItem?.title || "";
-    const meta = resolveCourseRouteAndPermissions(title);
+    if (!title) return;
+    const meta = resolveCourseRouteAndPermissions(title, title);
+    const nextClassLabel = meta.profileClassLabel || title;
     try {
-      localStorage.setItem("mp_active_course_layout", JSON.stringify(meta));
-      if (meta.profileClassLabel) {
-        localStorage.setItem(
-          "medhapulse_student_class",
-          meta.profileClassLabel,
-        );
-      }
+      localStorage.setItem(
+        "mp_active_course_layout",
+        JSON.stringify({ ...meta, title, courseTitle: title }),
+      );
+      localStorage.setItem("medhapulse_student_class", nextClassLabel);
+      window.dispatchEvent(new Event("storage"));
+      window.dispatchEvent(new Event("mp_course_layout_changed"));
+      setLayoutSyncTick((t) => t + 1);
+
       const uid = auth?.currentUser?.uid;
-      if (uid && meta.profileClassLabel) {
-        const { doc, updateDoc } = await import("firebase/firestore");
+      if (uid) {
+        const { doc, updateDoc, collection, query, where, getDocs } =
+          await import("firebase/firestore");
         const { db } = await import("../../firebase");
-        await updateDoc(doc(db, "users", uid), {
+        const patch = {
+          studentClass: nextClassLabel,
           activeCourseTitle: title,
-        }).catch(() => {});
+        };
+        await updateDoc(doc(db, "users", uid), patch).catch(() => {});
+        const linkedSnap = await getDocs(
+          query(collection(db, "users"), where("primaryProfileUid", "==", uid)),
+        ).catch(() => null);
+        if (linkedSnap) {
+          for (const d of linkedSnap.docs) {
+            await updateDoc(d.ref, patch).catch(() => {});
+          }
+        }
       }
     } catch {}
     setMyCoursesDropdownOpen(false);
     setOpenMenu(null);
-    go(meta.route);
+    const lowT = String(title || "").toLowerCase();
+    let targetRoute = "/home";
+    if (/bcs|বিসিএস/.test(lowT)) targetRoute = "/job/bcs";
+    else if (/bank|ব্যাংক/.test(lowT)) targetRoute = "/job/bank";
+    else if (/ntrca|নিবন্ধন/.test(lowT)) targetRoute = "/job/ntrca";
+    else if (/primary|প্রাইমারি/.test(lowT)) targetRoute = "/job/primary";
+    else if (/job|চাকরি/.test(lowT)) targetRoute = "/job";
+    else if (/medical|মেডিকেল/.test(lowT)) targetRoute = "/admission/medical";
+    else if (/engineering|ইঞ্জিনিয়ারিং/.test(lowT))
+      targetRoute = "/admission/engineering";
+    else if (/varsity|university|বিশ্ববিদ্যালয়/.test(lowT))
+      targetRoute = "/admission/varsity";
+    else if (/admission|ভর্তি/.test(lowT)) targetRoute = "/admission";
+    else targetRoute = `/home?class=${encodeURIComponent(nextClassLabel)}`;
+    go(targetRoute);
   };
 
   const getCoursePremiumDetails = (course) => {
@@ -658,7 +719,7 @@ export default function StudentGlobalHeader() {
               const isAdm =
                 [
                   "codeschool.bd23@gmail.com",
-                  "hossainmubarak477@gmail.com",
+                  "medhapulse24@gmail.com",
                 ].includes(String(uObj?.email || "").toLowerCase()) ||
                 uData?.role === "admin";
               const savedNm = String(
@@ -691,7 +752,7 @@ export default function StudentGlobalHeader() {
                 setModalPhoneInput(normSaved || savedPh);
                 if (savedPh && !isValidBdPhoneNum(savedPh)) {
                   setModalPhoneError(
-                    "\u26A0\uFE0F \u0986\u09AA\u09A8\u09BE\u09B0 \u09AA\u09CD\u09B0\u09CB\u09AB\u09BE\u0987\u09B2\u09C7 \u09A5\u09BE\u0995\u09BE \u09AE\u09CB\u09AC\u09BE\u0987\u09B2 \u09A8\u09AE\u09CD\u09AC\u09B0\u099F\u09BF \u09B8\u09A0\u09BF\u0995 \u09A8\u09DF\u0964 \u09A8\u09BF\u099A\u09C7 \u09AD\u09CD\u09AF\u09BE\u09B2\u09BF\u09A1 \u09E7\u09E7 \u09A1\u09BF\u099C\u09BF\u099F\u09C7\u09B0 \u09A8\u09AE\u09CD\u09AC\u09B0 \u09A6\u09BF\u09A8\u0964",
+                    "⚠️ আপনার প্রোফাইলে থাকা মোবাইল নম্বরটি সঠিক নয়। নিচে ভ্যালিড ১১ ডিজিটের নম্বর দিন।",
                   );
                 } else {
                   setModalPhoneError("");
@@ -802,7 +863,22 @@ export default function StudentGlobalHeader() {
           const permittedList = sSnap
             ? sSnap.docs
                 .map((x) => ({ id: x.id, ...x.data() }))
-                .filter((x) => isSubjectPermitted(x, access))
+                .filter((x) => {
+                  if (isSubjectPermitted(x, access)) return true;
+                  const userSecs = [
+                    ...(Array.isArray(d.allowedSections)
+                      ? d.allowedSections
+                      : []),
+                    ...(Array.isArray(d.enrolledCourses)
+                      ? d.enrolledCourses.map((c) =>
+                          typeof c === "string" ? c : c?.title,
+                        )
+                      : []),
+                    d.studentClass,
+                    d.activeCourseTitle,
+                  ].filter(Boolean);
+                  return userSecs.some((sec) => subjectMatchesSection(x, sec));
+                })
             : [];
           setSubjects(permittedList);
 
@@ -865,8 +941,6 @@ export default function StudentGlobalHeader() {
     } catch {}
 
     const ctxStr = `${p} ${trackParam} ${cachedTitle}`.toLowerCase();
-
-    // ?. Admission ??? ?? Admission ????? ?????? ?????
     if (
       p.startsWith("/admission") ||
       (!p.startsWith("/job") &&
@@ -911,8 +985,6 @@ export default function StudentGlobalHeader() {
         matchRegex: /university|বিশ্ববিদ্যালয়|admission|ভর্তি/i,
       };
     }
-
-    // ?. Job ??? ?? Job ????? ?????? ?????
     if (
       p.startsWith("/job") ||
       /bcs|bank|ntrca|primary|job|বিসিএস|ব্যাংক|নিবন্ধন|প্রাইমারি|চাকরি/.test(
@@ -941,7 +1013,7 @@ export default function StudentGlobalHeader() {
       };
     }
 
-    // ?. ???????? ????? (HSC / SSC / Class 6-8)
+    // ১. একাডেমিক সেকশন (HSC / SSC / Class 6-8)
     return {
       mode: "academic",
       trackKey: "academic",
@@ -954,6 +1026,41 @@ export default function StudentGlobalHeader() {
     };
   })();
 
+  const getSubjectCurriculumRank = (title = "") => {
+    const t = String(title).toLowerCase();
+    if (
+      /বাংলা\s*সাহিত্য|সাহিত্য\s*পাঠ|চারুপাঠ|সপ্তবর্ণা|সাহিত্য\s*কণিকা|বাংলা\s*১ম/.test(
+        t,
+      )
+    )
+      return 1;
+    if (/সহপাঠ|আনন্দপাঠ/.test(t)) return 2;
+    if (/ব্যাকরণ|বাংলা\s*২য়/.test(t)) return 3;
+    if (/english\s*for\s*today|english\s*1st/.test(t)) return 4;
+    if (/english\s*grammar|english\s*2nd/.test(t)) return 5;
+    if (/উচ্চতর\s*গণিত|higher\s*math/.test(t)) return 14;
+    if (/গণিত|math/.test(t)) return 6;
+    if (/তথ্য\s*ও\s*যোগাযোগ|ict/.test(t)) return 7;
+    if (/বাংলাদেশ\s*ও\s*বিশ্বপরিচয়/.test(t)) return 8;
+    if (/সাধারণ\s*বিজ্ঞান/.test(t)) return 9;
+    if (/পদার্থ|physics/.test(t)) return 11;
+    if (/রসায়ন|chemistry/.test(t)) return 12;
+    if (/জীববিজ্ঞান|biology/.test(t)) return 13;
+    if (/হিসাববিজ্ঞান|accounting/.test(t)) return 15;
+    if (/ফিন্যান্স|finance/.test(t)) return 16;
+    if (/ব্যবসা|business/.test(t)) return 17;
+    if (/ইতিহাস|history/.test(t)) return 18;
+    if (/পৌরনীতি|civics/.test(t)) return 19;
+    if (/অর্থনীতি|economics/.test(t)) return 20;
+    if (/ভূগোল|geography/.test(t)) return 21;
+    if (/কৃষি/.test(t)) return 25;
+    if (/গার্হস্থ্য/.test(t)) return 26;
+    if (/ইসলাম/.test(t)) return 30;
+    if (/হিন্দু/.test(t)) return 31;
+    if (/বৌদ্ধ/.test(t)) return 32;
+    if (/খ্রিষ্ট/.test(t)) return 33;
+    return 50;
+  };
   const scopedHeaderSubjects = (() => {
     let cachedTitle = "";
     try {
@@ -968,66 +1075,118 @@ export default function StudentGlobalHeader() {
     const trackParam = String(sp.get("track") || "").toLowerCase();
     const ctx = `${p} ${trackParam} ${cachedTitle}`.toLowerCase();
 
-    const filtered = subjects.filter((sub) => {
-      const title = String(sub.name || sub.title || "").toLowerCase();
-      const target = (
-        Array.isArray(sub.targetClasses)
-          ? sub.targetClasses.join(" ")
-          : String(sub.targetClass || "")
-      ).toLowerCase();
+    const filtered = subjects
+      .filter((sub) => {
+        const title = String(sub.name || sub.title || "").toLowerCase();
+        const target = (
+          Array.isArray(sub.targetClasses)
+            ? sub.targetClasses.join(" ")
+            : String(sub.targetClass || "")
+        ).toLowerCase();
 
-      if (activeRouteContext.mode === "admission") {
-        if (activeRouteContext.trackKey === "medical") {
-          return /জীববিজ্ঞান|উদ্ভিদ|প্রাণি|রসায়ন|পদার্থ|ইংরেজি|সাধারণ জ্ঞান|biology|chemistry|physics|english|gk/.test(
-            title,
+        if (activeRouteContext.mode === "admission") {
+          const savedTrk = (() => {
+            try {
+              return localStorage.getItem("mp_admission_active_track") || "";
+            } catch {
+              return "";
+            }
+          })();
+          const trk = (
+            trackParam ||
+            savedTrk ||
+            activeRouteContext.trackKey ||
+            ""
+          ).toLowerCase();
+
+          if (trk === "medical") return /medical|মেডিকেল/.test(target);
+          if (trk === "engineering")
+            return /engineering|ইঞ্জিনিয়ারিং/.test(target);
+
+          const isUni =
+            /university|varsity|admission|বিশ্ববিদ্যালয়|ভর্তি/.test(target) &&
+            !/medical|engineering|মেডিকেল|ইঞ্জিনিয়ারিং/.test(target);
+          if (!isUni) return false;
+
+          const hasExplicitUnitA = subjects.some((x) =>
+            /ক ইউনিট|unit.?a/i.test(
+              Array.isArray(x.targetClasses)
+                ? x.targetClasses.join(" ")
+                : String(x.targetClass || ""),
+            ),
+          );
+          const hasExplicitUnitB = subjects.some((x) =>
+            /খ ইউনিট|unit.?b/i.test(
+              Array.isArray(x.targetClasses)
+                ? x.targetClasses.join(" ")
+                : String(x.targetClass || ""),
+            ),
+          );
+          const hasExplicitUnitC = subjects.some((x) =>
+            /গ ইউনিট|unit.?c/i.test(
+              Array.isArray(x.targetClasses)
+                ? x.targetClasses.join(" ")
+                : String(x.targetClass || ""),
+            ),
+          );
+
+          if (trk === "unit_a" || trk.includes("unit_a")) {
+            if (hasExplicitUnitA) return /ক ইউনিট|unit.?a/.test(target);
+            return (
+              /পদার্থ|রসায়ন|জীববিজ্ঞান|উচ্চতর গণিত|তথ্য ও যোগাযোগ|বাংলা|ইংরেজি|physics|chemistry|biology|math|ict|bangla|english/.test(
+                title,
+              ) &&
+              !/হিসাব|ফিন্যান্স|ব্যবসায়|ইতিহাস|পৌরনীতি|অর্থনীতি|ভূগোল|সমাজ|সাধারণ জ্ঞান/.test(
+                title,
+              )
+            );
+          }
+          if (trk === "unit_b" || trk.includes("unit_b")) {
+            if (hasExplicitUnitB) return /খ ইউনিট|unit.?b/.test(target);
+            return /বাংলা|ইংরেজি|সাধারণ জ্ঞান|ইতিহাস|পৌরনীতি|অর্থনীতি|ভূগোল|সমাজ|bangla|english|gk|history|civics|economics|geography|sociology/.test(
+              title,
+            );
+          }
+          if (trk === "unit_c" || trk.includes("unit_c")) {
+            if (hasExplicitUnitC) return /গ ইউনিট|unit.?c/.test(target);
+            return /বাংলা|ইংরেজি|হিসাব|ফিন্যান্স|ব্যবসায়|উৎপাদন|অর্থনীতি|bangla|english|accounting|finance|business|marketing|economics/.test(
+              title,
+            );
+          }
+          return isUni;
+        }
+
+        if (activeRouteContext.mode === "job") {
+          if (/bcs|বিসিএস/.test(ctx))
+            return /bcs|বিসিএস/.test(target) || /bcs|বিসিএস/.test(title);
+          if (/bank|ব্যাংক/.test(ctx))
+            return /bank|ব্যাংক/.test(target) || /bank|ব্যাংক/.test(title);
+          if (/ntrca|নিবন্ধন/.test(ctx))
+            return /ntrca|নিবন্ধন/.test(target) || /ntrca|নিবন্ধন/.test(title);
+          if (/primary|প্রাইমারি/.test(ctx))
+            return (
+              /primary|প্রাইমারি/.test(target) || /primary|প্রাইমারি/.test(title)
+            );
+          return /bcs|bank|ntrca|primary|job|বিসিএস|ব্যাংক|নিবন্ধন|প্রাইমারি|চাকরি/.test(
+            target,
           );
         }
-        if (activeRouteContext.trackKey === "engineering") {
-          return /গণিত|রসায়ন|পদার্থ|math|chemistry|physics/.test(title);
+
+        if (cachedTitle) {
+          return subjectMatchesSection(sub, cachedTitle);
         }
-        return (
-          /university|বিশ্ববিদ্যালয়|admission|ভর্তি/.test(target) ||
-          /বাংলা|ইংরেজি|সাধারণ জ্ঞান|পদার্থ|রসায়ন|জীববিজ্ঞান/.test(title)
-        );
-      }
+        return true;
+      })
+      .sort(
+        (a, b) =>
+          getSubjectCurriculumRank(a.title || a.name) -
+          getSubjectCurriculumRank(b.title || b.name),
+      );
 
-      if (activeRouteContext.mode === "job") {
-        if (/bcs|বিসিএস/.test(ctx))
-          return /bcs|বিসিএস/.test(target) || /bcs|বিসিএস/.test(title);
-        if (/bank|ব্যাংক/.test(ctx))
-          return /bank|ব্যাংক/.test(target) || /bank|ব্যাংক/.test(title);
-        if (/ntrca|নিবন্ধন/.test(ctx))
-          return /ntrca|নিবন্ধন/.test(target) || /ntrca|নিবন্ধন/.test(title);
-        if (/primary|প্রাইমারি/.test(ctx))
-          return (
-            /primary|প্রাইমারি/.test(target) || /primary|প্রাইমারি/.test(title)
-          );
-        return /bcs|bank|ntrca|primary|job|বিসিএস|ব্যাংক|নিবন্ধন|প্রাইমারি|চাকরি/.test(
-          target,
-        );
-      }
-
-      // ???????? ????? ??? (HSC / SSC / Class 6-8)
-      if (cachedTitle) {
-        const cLow = cachedTitle.toLowerCase();
-        if (/একাদশ|দ্বাদশ|hsc/.test(cLow)) {
-          return (
-            /একাদশ|দ্বাদশ|hsc/.test(target) && !/admission|job/.test(target)
-          );
-        }
-        if (/নবম|দশম|ssc/.test(cLow)) {
-          return /নবম|দশম|ssc/.test(target);
-        }
-        if (/অষ্টম|8/.test(cLow)) return /অষ্টম|8/.test(target);
-        if (/সপ্তম|7/.test(cLow)) return /সপ্তম|7/.test(target);
-        if (/ষষ্ঠ|6/.test(cLow)) return /ষষ্ঠ|6/.test(target);
-      }
-      return true;
-    });
-
-    const baseList = filtered.length > 0 ? filtered : subjects;
-
-    // ??? ????? ????????? ???? (???? ? ??? ?????????? ?? ? ??? ?????????????) ??? ???? ????? ?????? ????
+    const baseList =
+      filtered.length > 0 || activeRouteContext.mode !== "academic"
+        ? filtered
+        : subjects;
     const seenNames = new Set();
     return baseList.filter((item) => {
       const key = String(item.name || item.title || "")
@@ -1037,6 +1196,52 @@ export default function StudentGlobalHeader() {
       seenNames.add(key);
       return true;
     });
+  })();
+
+  useEffect(() => {
+    try {
+      if (
+        Array.isArray(scopedHeaderSubjects) &&
+        scopedHeaderSubjects.length > 0
+      ) {
+        localStorage.setItem(
+          "mp_header_scoped_subjects_v1",
+          JSON.stringify(scopedHeaderSubjects),
+        );
+        window.dispatchEvent(new Event("mp_header_subjects_ready"));
+      }
+    } catch {}
+  }, [scopedHeaderSubjects]);
+
+  const isJuniorClass6to8 = (() => {
+    void layoutSyncTick;
+    try {
+      const rawCache = localStorage.getItem("mp_active_course_layout");
+      const cached = rawCache ? JSON.parse(rawCache)?.title || "" : "";
+      const c =
+        `${cached} ${localStorage.getItem("medhapulse_student_class") || ""}`.toLowerCase();
+      const keywords = [
+        "ষষ্ঠ",
+        "সপ্তম",
+        "অষ্টম",
+        "নবম",
+        "দশম",
+        "একাদশ",
+        "দ্বাদশ",
+        "ssc",
+        "hsc",
+        "class 6",
+        "class 7",
+        "class 8",
+        "class 9",
+        "class 10",
+        "class 11",
+        "class 12",
+      ];
+      return keywords.some((k) => c.includes(k));
+    } catch {
+      return false;
+    }
   })();
 
   const pill = (active) =>
@@ -1057,8 +1262,22 @@ export default function StudentGlobalHeader() {
     }
   };
 
+  if (!auth.currentUser) return null;
   return (
     <>
+      {accessToast && (
+        <div className="toast toast-top toast-center z-[99999] mt-14">
+          <div
+            style={{
+              background:
+                "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+            }}
+            className="flex items-center gap-2 rounded-2xl border-2 border-amber-400 px-5 py-3 text-xs font-black text-white shadow-2xl"
+          >
+            <span>{accessToast}</span>
+          </div>
+        </div>
+      )}
       <header
         ref={navRef}
         style={{
@@ -1069,17 +1288,29 @@ export default function StudentGlobalHeader() {
       >
         <div
           onClick={() => go("/home")}
-          className="mr-auto flex shrink-0 cursor-pointer items-center transition-transform duration-200 hover:scale-[1.02]"
+          className="mr-auto flex shrink-0 cursor-pointer items-center pr-3 transition-transform duration-200 hover:scale-[1.02]"
         >
           <MedhaPulseLogo size="sm" />
         </div>
 
         <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-1.5">
           <div className="hidden md:block">
-            <HeaderHomeButton targetPath="/home" />
+            <button
+              type="button"
+              onClick={() => go("/home")}
+              className={pill(act("/home"))}
+            >
+              <span>🏠</span>
+              <span>হোম</span>
+            </button>
           </div>
-          {/* ??????? ?????????? ???????? */}
-          <div className="hidden items-center gap-1.5 md:flex">
+          <div
+            className={
+              headerEnrolledCourses.length > 0
+                ? "hidden items-center gap-1.5 md:flex"
+                : "hidden"
+            }
+          >
             {activeRouteContext.mode === "academic" && (
               <button
                 type="button"
@@ -1092,7 +1323,9 @@ export default function StudentGlobalHeader() {
             )}
 
             {(activeRouteContext.mode === "admission" ||
-              (hasAdmissionAccess && activeRouteContext.mode !== "job")) && (
+              (hasAdmissionAccess &&
+                activeRouteContext.mode !== "job" &&
+                !isJuniorClass6to8)) && (
               <button
                 type="button"
                 onClick={() =>
@@ -1166,14 +1399,11 @@ export default function StudentGlobalHeader() {
 
                     return (
                       <div className="bg-base-100 text-primary fixed top-[52px] left-0 z-[10045] max-h-[82dvh] w-full overflow-hidden overflow-y-auto rounded-none border-x-2 border-t-0 border-b-2 border-amber-400/85 text-left shadow-2xl backdrop-blur-md transition-all duration-150 lg:left-[12.5vw] lg:w-[75vw]">
-                        {/* ?? ???? ?????? ??????? */}
                         <div className="flex h-1 w-full">
                           <div className="bg-primary flex-1" />
                           <div className="bg-secondary flex-1" />
                           <div className="flex-1 bg-amber-400" />
                         </div>
-
-                        {/* ???????? ?????? ????? + ??????????? ????? ??? */}
                         <div
                           style={{
                             background:
@@ -1223,8 +1453,6 @@ export default function StudentGlobalHeader() {
                             </span>
                           </div>
                         </div>
-
-                        {/* ? ?????? ????????? ???? ????? */}
                         <div className="bg-base-200/35 grid grid-cols-1 gap-2.5 p-3.5 sm:grid-cols-2 lg:grid-cols-3">
                           {filteredSubs.length === 0 ? (
                             <div className="text-primary/70 col-span-full py-6 text-center text-xs font-black">
@@ -1282,9 +1510,62 @@ export default function StudentGlobalHeader() {
                               );
                             })
                           )}
+                          {activeRouteContext.mode === "academic" && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setQuizMenuSearch("");
+                                  go("/english-first-paper");
+                                }}
+                                className="group border-primary/15 bg-base-100 relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 rounded-2xl border p-3 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
+                              >
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                  <span className="group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-xs font-black text-amber-700 group-hover:bg-amber-400">
+                                    60M
+                                  </span>
+                                  <div className="min-w-0">
+                                    <div className="line-clamp-1 text-xs font-black">
+                                      English First Paper (Part A)
+                                    </div>
+                                    <div className="text-base-content/55 mt-0.5 truncate text-[10px] font-bold group-hover:text-amber-200">
+                                      প্রতিটি প্রশ্ন আলাদা বা Combined 60 Marks
+                                      পরীক্ষা
+                                    </div>
+                                  </div>
+                                </div>
+                                <span className="bg-primary/5 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black group-hover:bg-white/15 group-hover:text-amber-300">
+                                  ?
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setQuizMenuSearch("");
+                                  go("/english-second-paper");
+                                }}
+                                className="group border-primary/15 bg-base-100 relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 rounded-2xl border p-3 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
+                              >
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                  <span className="group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400/20 text-xs font-black text-sky-700 group-hover:bg-amber-400">
+                                    2ND
+                                  </span>
+                                  <div className="min-w-0">
+                                    <div className="line-clamp-1 text-xs font-black">
+                                      English 2nd Paper (Grammar)
+                                    </div>
+                                    <div className="text-base-content/55 mt-0.5 truncate text-[10px] font-bold group-hover:text-amber-200">
+                                      HSC Grammar Items (1 to 11) ? 60 Marks
+                                    </div>
+                                  </div>
+                                </div>
+                                <span className="bg-primary/5 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black group-hover:bg-white/15 group-hover:text-amber-300">
+                                  ?
+                                </span>
+                              </button>
+                            </>
+                          )}
                         </div>
-
-                        {/* ????? ????-??????? ????? ??? */}
                         <div className="border-base-200 bg-base-100 flex items-center justify-between border-t px-4 py-2 text-[11px]">
                           <span className="text-base-content/65 font-bold">
                             ✨ MedhaPulse Smart Quiz Bank
@@ -1319,9 +1600,17 @@ export default function StudentGlobalHeader() {
               </button>
             )}
 
+            <button
+              type="button"
+              onClick={() => go("/medhaseris")}
+              className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-black whitespace-nowrap transition-all ${location.pathname.startsWith("/medhaseris") ? "border-amber-400 bg-amber-400 text-[#090d3a] shadow-sm" : "border-white/20 bg-white/10 text-white hover:border-amber-300/70 hover:bg-white/20"}`}
+            >
+              <span>✍️</span>
+              <span>মেধা সিরিজ বই</span>
+            </button>
+
             {(activeRouteContext.mode === "admission" ||
-              activeRouteContext.mode === "job" ||
-              hasJobAccess) && (
+              activeRouteContext.mode === "job") && (
               <button
                 type="button"
                 onClick={() =>
@@ -1351,17 +1640,16 @@ export default function StudentGlobalHeader() {
               </button>
             )}
 
-            {activeRouteContext.mode !== "admission" &&
-              (activeRouteContext.mode === "job" || hasJobAccess) && (
-                <button
-                  type="button"
-                  onClick={() => go("/job/circulars")}
-                  className={pill(act("/job/circulars") || act("/job"))}
-                >
-                  <span>📢</span>
-                  <span>নিয়োগ বিজ্ঞপ্তি</span>
-                </button>
-              )}
+            {activeRouteContext.mode === "job" && (
+              <button
+                type="button"
+                onClick={() => go("/job/circulars")}
+                className={pill(act("/job/circulars") || act("/job"))}
+              >
+                <span>📢</span>
+                <span>নিয়োগ বিজ্ঞপ্তি</span>
+              </button>
+            )}
 
             {hasAccess && (
               <div
@@ -1408,7 +1696,7 @@ export default function StudentGlobalHeader() {
                           <span className="bg-error/15 text-error flex h-6 w-6 items-center justify-center rounded-lg group-hover:bg-white/20 group-hover:text-white">
                             ▶
                           </span>
-                          <span>ভিডিও লেকচার</span>
+                          <span>স্মার্ট ক্লাসরুম</span>
                         </button>
                       </li>
                       <li>
@@ -1441,11 +1729,7 @@ export default function StudentGlobalHeader() {
               </div>
             )}
           </div>
-
-          {/* ??? ??? ???? */}
           <ThemeModeToggle />
-
-          {/* ????? ????????? ????? ????? ???? ? ???????? */}
           <div className="relative">
             <button
               type="button"
@@ -1680,8 +1964,6 @@ export default function StudentGlobalHeader() {
               </div>
             )}
           </div>
-
-          {/* ???????-????????? ???????? ????????? ? ??????????? ???????? ???? */}
           <div
             className="relative"
             onMouseEnter={() => handleHoverOpen("profile")}
@@ -1712,14 +1994,11 @@ export default function StudentGlobalHeader() {
                 onMouseLeave={handleHoverClose}
                 className="text-primary fixed top-[52px] left-0 z-[10045] max-h-[84dvh] w-full overflow-hidden overflow-y-auto rounded-none border-x-2 border-t-0 border-b-2 border-amber-400/85 bg-white pb-8 text-left shadow-2xl transition-all duration-200 sm:pb-4 lg:left-[12.5vw] lg:w-[75vw]"
               >
-                {/* ?? ???? ??????? */}
                 <div className="flex h-1 w-full">
                   <div className="bg-primary flex-1" />
                   <div className="bg-secondary flex-1" />
                   <div className="flex-1 bg-amber-400" />
                 </div>
-
-                {/* ?????? ???????? ????? ????? */}
                 <div
                   style={{
                     background:
@@ -1763,8 +2042,6 @@ export default function StudentGlobalHeader() {
                     )}
                   </div>
                 </div>
-
-                {/* ???????-??????? ???? ????????? */}
                 <div className="grid grid-cols-1 gap-2 bg-white p-3 sm:grid-cols-2 lg:grid-cols-3">
                   {(() => {
                     const renderNavBtn = (item) => {
@@ -1844,187 +2121,64 @@ export default function StudentGlobalHeader() {
                             svgPath:
                               "M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z",
                           })}
-
-                        {/* DaisyUI Premium My Courses Dropdown */}
                         <div
-                          className={`overflow-hidden rounded-none border border-amber-400/75 bg-white shadow-2xs transition-all ${myCoursesDropdownOpen ? "order-last col-span-full" : ""}`}
+                          className={`border-primary/15 rounded-2xl border bg-white p-3 shadow-2xs ${myCoursesDropdownOpen ? "col-span-full" : ""}`}
                         >
                           <button
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setMyCoursesDropdownOpen((prev) => !prev);
-                            }}
-                            className="hover:bg-base-200 flex w-full cursor-pointer items-center justify-between gap-2.5 px-3 py-2 text-left transition-colors"
+                            onClick={() => setMyCoursesDropdownOpen((v) => !v)}
+                            className="flex w-full cursor-pointer items-center justify-between gap-2 text-left"
                           >
-                            <div className="flex min-w-0 items-center gap-2.5">
-                              <span
-                                style={{
-                                  background:
-                                    "linear-gradient(135deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-                                }}
-                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-400/80 text-sm text-amber-300 shadow-2xs"
-                              >
+                            <div className="flex items-center gap-2.5">
+                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-purple-100 font-black text-purple-800">
                                 🎓
                               </span>
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-primary truncate text-xs font-black">
-                                    আমার কোর্সসমূহ
-                                  </span>
-                                  <span className="badge badge-warning badge-xs text-neutral font-black">
-                                    {headerEnrolledCourses.length}
-                                  </span>
+                              <div>
+                                <div className="text-primary text-xs font-black">
+                                  আমার কোর্সসমূহ
                                 </div>
-                                <div className="text-base-content/60 truncate text-[9px] font-bold">
-                                  My Courses &amp; Routes
+                                <div className="text-base-content/55 text-[9px] font-bold">
+                                  Switch / Add Courses
                                 </div>
                               </div>
                             </div>
-
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              strokeWidth="2.6"
-                              stroke="currentColor"
-                              className={`text-secondary h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
-                                myCoursesDropdownOpen ? "rotate-180" : ""
-                              }`}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="m19.5 8.25-7.5 7.5-7.5-7.5"
-                              />
-                            </svg>
+                            <span className="badge badge-primary badge-xs font-black text-white">
+                              {headerEnrolledCourses.length}টি{" "}
+                              {myCoursesDropdownOpen ? "▲" : "▼"}
+                            </span>
                           </button>
 
                           {myCoursesDropdownOpen && (
-                            <div className="mp-sleek-scroll max-h-[62dvh] space-y-2.5 overflow-y-auto border-t border-amber-400/50 bg-white p-2.5 pb-3 text-left">
-                              {/* ১. অনুমোদিত ও অ্যাক্টিভ ক্লাসসমূহ (Desktop 3-Column Emerald Green) */}
+                            <div className="border-base-200 mt-3 space-y-2.5 border-t pt-2.5">
                               {headerEnrolledCourses.length > 0 && (
-                                <div className="space-y-2">
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-success text-[11px] font-black">
-                                      ✓ অনুমোদিত ও অ্যাক্টিভ ক্লাস (
-                                      {headerEnrolledCourses.length})
-                                    </span>
-                                    <span className="text-base-content/55 text-[10px] font-bold">
-                                      ক্লিক করে প্রবেশ করুন
-                                    </span>
+                                <div className="space-y-1">
+                                  <div className="text-primary text-[11px] font-black">
+                                    সক্রিয় কোর্সসমূহ (Switch Course)
                                   </div>
-                                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                                    {headerEnrolledCourses.map(
-                                      (rawItem, cIdx) => {
-                                        const cTitle =
-                                          typeof rawItem === "string"
-                                            ? rawItem
-                                            : rawItem?.title || "";
-                                        const meta =
-                                          typeof rawItem === "object" &&
-                                          rawItem?.route
-                                            ? rawItem
-                                            : resolveCourseRouteAndPermissions(
-                                                cTitle,
-                                              );
-                                        const activeSavedTitle = (() => {
-                                          try {
-                                            const raw = localStorage.getItem(
-                                              "mp_active_course_layout",
-                                            );
-                                            const parsed = raw
-                                              ? JSON.parse(raw)
-                                              : null;
-                                            return String(
-                                              parsed?.courseTitle || "",
-                                            ).trim();
-                                          } catch {
-                                            return "";
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {headerEnrolledCourses.map((c, i) => {
+                                      const cTitle =
+                                        typeof c === "string"
+                                          ? c
+                                          : c?.title || "";
+                                      return (
+                                        <button
+                                          key={i}
+                                          type="button"
+                                          onClick={() =>
+                                            activateCourseLayoutAndNavigate(
+                                              cTitle,
+                                            )
                                           }
-                                        })();
-                                        const isCurrentActive = activeSavedTitle
-                                          ? activeSavedTitle.toLowerCase() ===
-                                            cTitle.trim().toLowerCase()
-                                          : cIdx === 0;
-                                        const isApprovedClass =
-                                          String(meta?.badge || "").includes(
-                                            "APPROVED",
-                                          ) || Boolean(rawItem?.isApproved);
-
-                                        return (
-                                          <button
-                                            key={cIdx}
-                                            type="button"
-                                            onClick={() =>
-                                              activateCourseLayoutAndNavigate(
-                                                cTitle,
-                                              )
-                                            }
-                                            style={
-                                              isCurrentActive
-                                                ? {
-                                                    background:
-                                                      "linear-gradient(125deg, #064e3b 0%, #047857 55%, #059669 100%)",
-                                                    boxShadow:
-                                                      "0 8px 20px -4px rgba(16, 185, 129, 0.45)",
-                                                  }
-                                                : undefined
-                                            }
-                                            className={`group flex h-full w-full cursor-pointer items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left transition-all duration-200 ${
-                                              isCurrentActive
-                                                ? "border-2 border-emerald-300 text-white ring-2 ring-emerald-400/35"
-                                                : "text-base-content border border-emerald-500/40 bg-emerald-500/10 hover:-translate-y-0.5 hover:border-emerald-500 hover:bg-emerald-500/15 hover:shadow-sm"
-                                            }`}
-                                          >
-                                            <div className="min-w-0 flex-1">
-                                              <div className="mb-1 flex flex-wrap items-center gap-1">
-                                                <span
-                                                  className={`badge badge-xs text-[8px] font-black tracking-wide ${
-                                                    isCurrentActive
-                                                      ? "border-emerald-200 bg-white text-emerald-900"
-                                                      : "badge-success text-white"
-                                                  }`}
-                                                >
-                                                  {isApprovedClass
-                                                    ? "✓ APPROVED CLASS"
-                                                    : meta.badge}
-                                                </span>
-                                                {isCurrentActive && (
-                                                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/70 bg-emerald-950/40 px-1.5 py-0.5 text-[8.5px] font-black text-emerald-100">
-                                                    <span className="h-1.5 w-1.5 animate-ping rounded-full bg-emerald-300" />
-                                                    সক্রিয়
-                                                  </span>
-                                                )}
-                                              </div>
-                                              <div
-                                                className={`line-clamp-2 text-xs leading-snug font-black ${
-                                                  isCurrentActive
-                                                    ? "text-white"
-                                                    : "text-emerald-900 dark:text-emerald-200"
-                                                }`}
-                                              >
-                                                {cTitle}
-                                              </div>
-                                            </div>
-                                            {isCurrentActive ? (
-                                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-white text-[11px] font-black text-emerald-800 shadow-sm">
-                                                ✓
-                                              </span>
-                                            ) : (
-                                              <span className="badge badge-success badge-outline badge-xs shrink-0 px-2 py-2 text-[9.5px] font-black transition-transform group-hover:translate-x-0.5">
-                                                প্রবেশ →
-                                              </span>
-                                            )}
-                                          </button>
-                                        );
-                                      },
-                                    )}
+                                          className="btn btn-xs btn-outline btn-primary rounded-full font-black"
+                                        >
+                                          ✓ {cTitle}
+                                        </button>
+                                      );
+                                    })}
                                   </div>
                                 </div>
                               )}
-
-                              {/* ?. ????????? ??????? ????? ? ?????? bKash / Nagad Pay */}
                               {courseCartItems.length > 0 && (
                                 <div
                                   style={{
@@ -2074,8 +2228,6 @@ export default function StudentGlobalHeader() {
                                   </div>
                                 </div>
                               )}
-
-                              {/* ?. ????????? Admission ? Job ????? ???????? */}
                               <div className="space-y-1.5">
                                 <div className="flex items-center justify-between px-0.5">
                                   <span className="text-primary text-[11px] font-black">
@@ -2179,6 +2331,14 @@ export default function StudentGlobalHeader() {
                         {!myCoursesDropdownOpen && (
                           <>
                             {renderNavBtn({
+                              label: "মেধা সিরিজ বই",
+                              sub: "English 1st & 2nd Paper",
+                              path: "/medhaseris",
+                              iconBg: "bg-rose-100 text-rose-700",
+                              svgPath:
+                                "M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z",
+                            })}
+                            {renderNavBtn({
                               label: "ফলাফল",
                               sub: "Results & Certificates",
                               path: "/results",
@@ -2254,8 +2414,6 @@ export default function StudentGlobalHeader() {
               </div>
             )}
           </div>
-
-          {/* ?????? ???: ?-???? ???? ???? (?) ? ???????? ??????? */}
           <div className="relative shrink-0 md:hidden">
             <button
               type="button"
@@ -2308,7 +2466,7 @@ export default function StudentGlobalHeader() {
                   onClick={() => setOpenMenu(null)}
                   className="fixed inset-0 top-[52px] z-[998] bg-[#06092b]/65 backdrop-blur-xs"
                 />
-                <div className="card bg-base-100 text-primary fixed top-[58px] right-2.5 left-2.5 z-[999] mx-auto flex max-h-[82dvh] max-w-md flex-col overflow-hidden rounded-3xl border border-amber-400/70 text-left shadow-2xl">
+                <div className="card bg-base-100 text-primary fixed top-[58px] right-2.5 left-2.5 z-[999] mx-auto flex max-h-[82dvh] max-w-md flex-col overflow-hidden rounded-none border border-amber-400/70 text-left shadow-2xl">
                   <div className="flex h-1 w-full shrink-0">
                     <div className="bg-primary flex-1" />
                     <div className="bg-secondary flex-1" />
@@ -2352,8 +2510,23 @@ export default function StudentGlobalHeader() {
                           show:
                             activeRouteContext.mode === "admission" ||
                             (hasAdmissionAccess &&
-                              activeRouteContext.mode !== "job"),
+                              activeRouteContext.mode !== "job" &&
+                              !isJuniorClass6to8),
                           badge: "ADM",
+                        },
+                        {
+                          label: "মেধা সিরিজ বই",
+                          sub: "Guide & Written Books",
+                          path: "/medhaseris",
+                          show: true,
+                          badge: "WRITTEN",
+                        },
+                        {
+                          label: "English 2nd Paper",
+                          sub: "HSC Grammar (1-12)",
+                          path: "/english-second-paper",
+                          show: true,
+                          badge: "GRAMMAR",
                         },
                         {
                           label: activeRouteContext.quizLabel,
@@ -2407,7 +2580,7 @@ export default function StudentGlobalHeader() {
                                     }
                                   : undefined
                               }
-                              className={`flex flex-col justify-between gap-1.5 rounded-2xl border p-3 text-left transition-all last:odd:col-span-2 ${
+                              className={`flex flex-col justify-between gap-1.5 rounded-none border p-3 text-left transition-all last:odd:col-span-2 ${
                                 isAct
                                   ? "border-amber-400 text-white shadow-md"
                                   : "border-primary/15 bg-base-200/50 text-primary hover:border-amber-400"
@@ -2440,55 +2613,25 @@ export default function StudentGlobalHeader() {
                           <button
                             type="button"
                             onClick={() => go("/videos")}
-                            className="rounded-2xl border border-rose-200 bg-rose-50 p-2.5 text-center text-[11px] font-black text-rose-700 transition-transform active:scale-95"
+                            className="rounded-none border border-rose-200 bg-rose-50 p-2.5 text-center text-[11px] font-black text-rose-700 transition-transform active:scale-95"
                           >
                             ▶ ভিডিও ক্লাস
                           </button>
                           <button
                             type="button"
                             onClick={() => go("/lecture-pdfs")}
-                            className="rounded-2xl border border-indigo-200 bg-indigo-50 p-2.5 text-center text-[11px] font-black text-indigo-800 transition-transform active:scale-95"
+                            className="rounded-none border border-indigo-200 bg-indigo-50 p-2.5 text-center text-[11px] font-black text-indigo-800 transition-transform active:scale-95"
                           >
                             📄 লেকচার PDF
                           </button>
                           <button
                             type="button"
                             onClick={() => go("/animated-lectures")}
-                            className="rounded-2xl border border-amber-300 bg-amber-50 p-2.5 text-center text-[11px] font-black text-amber-800 transition-transform active:scale-95"
+                            className="rounded-none border border-amber-300 bg-amber-50 p-2.5 text-center text-[11px] font-black text-amber-800 transition-transform active:scale-95"
                           >
                             ✨ অ্যানিমেটেড
                           </button>
                         </div>
-                      </div>
-                    )}
-
-                    {hasAccess && scopedHeaderSubjects.length > 0 && (
-                      <div className="border-base-200 space-y-1.5 border-t pt-2.5">
-                        <div className="flex items-center justify-between px-1">
-                          <span className="text-primary text-[10px] font-black uppercase">
-                            📘 বিষয়ভিত্তিক কুইজ ({scopedHeaderSubjects.length})
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => go("/quiz")}
-                            className="text-secondary text-[10px] font-black"
-                          >
-                            সব দেখুন →
-                          </button>
-                        </div>
-                        {scopedHeaderSubjects.map((s, idx) => (
-                          <button
-                            key={s.id}
-                            type="button"
-                            onClick={() => go(`/quiz/subject/${s.id}`)}
-                            className="border-primary/15 bg-base-200/45 text-primary hover:bg-primary flex w-full items-center justify-between rounded-2xl border px-3 py-2 text-left text-xs font-extrabold transition-all hover:border-amber-400 hover:text-white"
-                          >
-                            <span>
-                              {idx + 1}. {s.name || s.title}
-                            </span>
-                            <span className="text-secondary font-black">→</span>
-                          </button>
-                        ))}
                       </div>
                     )}
                   </div>
@@ -2516,7 +2659,7 @@ export default function StudentGlobalHeader() {
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="card bg-base-100 max-h-[90dvh] w-full max-w-lg overflow-hidden rounded-3xl border-2 border-amber-400 shadow-2xl"
+                  className="card bg-base-100 max-h-[90dvh] w-full max-w-lg overflow-hidden rounded-none border-2 border-amber-400 shadow-2xl"
                 >
                   <div
                     style={{
@@ -2551,7 +2694,7 @@ export default function StudentGlobalHeader() {
                   </div>
 
                   <div className="mp-sleek-scroll space-y-3 overflow-y-auto p-4">
-                    <div className="flex items-center justify-between rounded-2xl border border-amber-400/70 bg-amber-400/15 px-3.5 py-2.5">
+                    <div className="flex items-center justify-between rounded-none border border-amber-400/70 bg-amber-400/15 px-3.5 py-2.5">
                       <div>
                         <div className="text-primary text-xs font-black">
                           ✨ সম্পূর্ণ কোর্স ফি
@@ -2662,147 +2805,6 @@ export default function StudentGlobalHeader() {
               </div>
             );
           })(),
-          document.body,
-        )}
-
-      {missingPhoneModalOpen &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div className="fixed inset-0 z-[10120] flex items-center justify-center bg-[#090d3a]/80 p-3 text-left backdrop-blur-sm">
-            <div className="card bg-base-100 max-h-[92dvh] w-full max-w-md overflow-hidden rounded-3xl border-2 border-amber-400 shadow-2xl">
-              <div className="flex h-1.5 w-full">
-                <div className="bg-primary flex-1" />
-                <div className="bg-secondary flex-1" />
-                <div className="flex-1 bg-amber-400" />
-              </div>
-
-              <div
-                style={{
-                  background:
-                    "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-                }}
-                className="border-b-2 border-amber-400/80 px-5 py-4 text-white"
-              >
-                <span className="badge badge-warning badge-xs text-neutral font-black uppercase">
-                  📱 PROFILE VERIFICATION REQUIRED
-                </span>
-                <h3 className="mt-1.5 text-base font-black sm:text-lg">
-                  প্রোফাইল ও রোল নম্বর সম্পূর্ণ করুন
-                </h3>
-                <p className="mt-0.5 text-xs font-semibold text-amber-200">
-                  আপনার প্রোফাইলে সঠিক মোবাইল নম্বর নেই বা নম্বরটি ভুল। কোর্স ও
-                  রেজাল্ট সুরক্ষিত রাখতে ১১ ডিজিটের বাংলাদেশি নম্বর দিন।
-                </p>
-              </div>
-
-              <form
-                onSubmit={handleSaveModalMobileNumber}
-                className="mp-sleek-scroll space-y-3 overflow-y-auto p-4 sm:p-5"
-              >
-                {modalPhoneError && (
-                  <div className="alert alert-error rounded-2xl py-2.5 text-xs font-black text-white">
-                    <span>{modalPhoneError}</span>
-                  </div>
-                )}
-
-                <div
-                  style={{
-                    background:
-                      "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-                  }}
-                  className="flex items-center justify-between rounded-2xl border border-amber-400 px-3.5 py-2.5 text-white"
-                >
-                  <div>
-                    <div className="text-[10px] font-black text-amber-300 uppercase">
-                      YOUR ROLL / REGISTRATION NO
-                    </div>
-                    <div className="font-mono text-lg font-black tracking-wider">
-                      {assignedRollDisplay}
-                    </div>
-                  </div>
-                  <span className="badge badge-warning badge-xs text-neutral font-black">
-                    AUTO ASSIGNED
-                  </span>
-                </div>
-
-                <div>
-                  <label className="text-primary mb-1 block text-xs font-black">
-                    শিক্ষার্থীর পূর্ণ নাম *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={modalNameInput}
-                    onChange={(e) => setModalNameInput(e.target.value)}
-                    placeholder="আপনার নাম লিখুন"
-                    className="input input-bordered border-primary/30 h-10 w-full rounded-xl text-sm font-bold"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-primary mb-1 block text-xs font-black">
-                    প্রতিষ্ঠানের নাম (School / College / University) *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={modalInstInput}
-                    onChange={(e) => setModalInstInput(e.target.value)}
-                    placeholder="প্রতিষ্ঠানের নাম"
-                    className="input input-bordered border-primary/30 h-10 w-full rounded-xl text-sm font-bold"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-primary mb-1 block text-xs font-black">
-                    পাসওয়ার্ড সেট করুন (রোল নম্বর দিয়ে লগইন করতে) *
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={modalPassInput}
-                    onChange={(e) => setModalPassInput(e.target.value)}
-                    placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড"
-                    className="input input-bordered border-primary/30 h-10 w-full rounded-xl text-sm font-bold"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-primary mb-1.5 block text-xs font-black">
-                    মোবাইল নম্বর (013 - 019) *
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    autoFocus
-                    maxLength={14}
-                    value={modalPhoneInput}
-                    onChange={(e) => {
-                      setModalPhoneInput(e.target.value);
-                      if (modalPhoneError) setModalPhoneError("");
-                    }}
-                    placeholder="017XXXXXXXX"
-                    className="input input-bordered border-primary/30 focus:border-primary text-primary h-11 w-full rounded-2xl font-mono text-base font-black"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={modalPhoneSaving}
-                  style={{
-                    background:
-                      "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-                  }}
-                  className="btn btn-primary h-11 w-full rounded-full border-amber-400 text-xs font-black text-white shadow-md sm:text-sm"
-                >
-                  {modalPhoneSaving
-                    ? "যাচাই করা হচ্ছে..."
-                    : "✓ প্রোফাইল ও রোল সেভ করুন →"}
-                </button>
-              </form>
-            </div>
-          </div>,
           document.body,
         )}
 

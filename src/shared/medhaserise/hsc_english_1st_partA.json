@@ -1,0 +1,283 @@
+{
+  "examId": "hsc_eng1_dhaka_2025",
+  "meta": {
+    "subject": "English 1st Paper",
+    "subjectCode": 107,
+    "part": "Part A: Reading Test",
+    "board": "Dhaka Board",
+    "year": 2025,
+    "totalMarks": 60,
+    "durationMinutes": 90
+  },
+  "seenPassage1": {
+    "title": "Nelson Mandela, from Apartheid Fighter to President",
+    "unit": "Unit 1, Lesson 1",
+    "text": "Nelson Mandela guided South Africa from the shackles of apartheid to a multi-racial democracy, as an icon of peace and reconciliation who came to embody the struggle for justice around the world. Imprisoned for nearly three decades for his fight against white minority rule, Mandela never lost his resolve to fight for his people's emancipation...",
+    "item1_mcq": {
+      "marks": 5,
+      "markPerQuestion": 0.5,
+      "instruction": "Choose the correct answer from the alternatives.",
+      "questions": [
+        {
+          "id": "m1",
+          "question": "What does the word 'emancipation' in the passage mean?",
+          "options": [
+            "Imprisonment",
+            "Liberation",
+            "Discrimination",
+            "Reconciliation"
+          ],
+          "correctAnswer": "Liberation"
+        },
+        {
+          "id": "m2",
+          "question": "Mandela was imprisoned for nearly ?.",
+          "options": [
+            "twenty years",
+            "thirty years",
+            "forty years",
+            "fifty years"
+          ],
+          "correctAnswer": "thirty years"
+        },
+        {
+          "id": "m3",
+          "question": "What does 'apartheid' refer to in the passage?",
+          "options": [
+            "Economic reform",
+            "Racial segregation",
+            "Religious harmony",
+            "Political alliance"
+          ],
+          "correctAnswer": "Racial segregation"
+        },
+        {
+          "id": "m4",
+          "question": "Mandela guided South Africa from the shackles of apartheid to a ?.",
+          "options": [
+            "military regime",
+            "multi-racial democracy",
+            "colonial rule",
+            "one-party state"
+          ],
+          "correctAnswer": "multi-racial democracy"
+        },
+        {
+          "id": "m5",
+          "question": "When was Nelson Mandela awarded the Nobel Peace Prize?",
+          "options": ["In 1990", "In 1993", "In 1994", "In 2004"],
+          "correctAnswer": "In 1993"
+        },
+        {
+          "id": "m6",
+          "question": "The word 'icon' in the text stands for ?.",
+          "options": ["symbol", "leader", "prisoner", "speaker"],
+          "correctAnswer": "symbol"
+        },
+        {
+          "id": "m7",
+          "question": "Mandela became South Africa's first black president in ?.",
+          "options": ["1991", "1993", "1994", "1996"],
+          "correctAnswer": "1994"
+        },
+        {
+          "id": "m8",
+          "question": "What did Mandela fight against throughout his life?",
+          "options": [
+            "Foreign invasion",
+            "White minority rule",
+            "Industrialization",
+            "Education reform"
+          ],
+          "correctAnswer": "White minority rule"
+        },
+        {
+          "id": "m9",
+          "question": "The phrase 'shackles of apartheid' implies ?.",
+          "options": [
+            "freedom from bondage",
+            "chains of racial oppression",
+            "political victory",
+            "social equality"
+          ],
+          "correctAnswer": "chains of racial oppression"
+        },
+        {
+          "id": "m10",
+          "question": "Which quality of Mandela earned him worldwide respect?",
+          "options": [
+            "His wealth",
+            "His spirit of reconciliation",
+            "His military power",
+            "His isolation"
+          ],
+          "correctAnswer": "His spirit of reconciliation"
+        }
+      ]
+    },
+    "item1_comprehension": {
+      "marks": 15,
+      "markPerQuestion": 3,
+      "instruction": "Answer the following questions.",
+      "questions": [
+        {
+          "id": "c1",
+          "question": "What was Nelson Mandela's lifelong struggle about?",
+          "sampleAnswer": "Nelson Mandela's lifelong struggle was against white minority rule and racial segregation (apartheid) to establish a free, equal, and multi-racial democratic society in South Africa."
+        },
+        {
+          "id": "c2",
+          "question": "Why was Nelson Mandela imprisoned for nearly three decades?",
+          "sampleAnswer": "He was imprisoned for nearly three decades because he resolutely fought against the oppressive apartheid system and demanded equal human rights for the black majority."
+        },
+        {
+          "id": "c3",
+          "question": "How did Mandela avoid a civil war in South Africa?",
+          "sampleAnswer": "Mandela avoided a civil war through his prestige, charisma, and commitment to peaceful reconciliation rather than revenge against the white minority."
+        },
+        {
+          "id": "c4",
+          "question": "Why was Mandela awarded the Nobel Peace Prize in 1993?",
+          "sampleAnswer": "He was awarded the Nobel Peace Prize in 1993 for his peaceful struggle to dismantle apartheid and lay the foundations for a new democratic South Africa."
+        },
+        {
+          "id": "c5",
+          "question": "Why is Nelson Mandela remembered globally as an icon of peace and reconciliation?",
+          "sampleAnswer": "He is remembered globally as an icon of peace and reconciliation because he forgave his oppressors after 27 years in prison and united a divided nation without bloodshed."
+        }
+      ]
+    }
+  },
+  "seenPassage2": {
+    "title": "The Unforgettable History",
+    "unit": "Unit 1, Lesson 2",
+    "text": "The history of Bengal is the history of a people who have repeatedly made their highways crimson with their blood. We shed blood in 1952; even though we were the victors in the elections of 1954 we could not form a government then...",
+    "item2_flowChart": {
+      "marks": 5,
+      "markPerBox": 1,
+      "instruction": "Read the above text and make a flow chart showing the major historical events mentioned in the passage. (One is done for you)",
+      "givenBox": "1. Shedding blood in 1952",
+      "totalBoxes": 6,
+      "modelAnswers": [
+        "2. Becoming victors in the 1954 elections",
+        "3. Failing to form a government in 1954",
+        "4. Facing Martial Law declared by Ayub Khan in 1958",
+        "5. Being enslaved for the next ten years",
+        "6. Launching the Six-Point Movement in 1966"
+      ]
+    }
+  },
+  "seenPassage3": {
+    "title": "Amerigo, a Street Child",
+    "unit": "Unit 8, Lesson 4",
+    "text": "My name is Amerigo. I am 13 years old and I live on the street, alone. My mother, who is separated from my father, doesn't want me. She told me to go away... Now she is married to another man...",
+    "item3_summary": {
+      "marks": 10,
+      "wordLimit": 60,
+      "instruction": "Summarize the above text in your own words (within 60 words).",
+      "sampleSummary": "Amerigo, a 13-year-old street child, leads a miserable life alone after being abandoned by both of his separated parents. To survive, he worked in hazardous jobs like collecting trash and selling ice cream, suffering from diseases without any medical care. Deprived of basic rights, he longs for a peaceful home.",
+      "rubric": {
+        "maxGrammarMarks": 4,
+        "maxContentMarks": 6
+      }
+    }
+  },
+  "item4_clozeWithClues": {
+    "marks": 5,
+    "markPerBlank": 0.5,
+    "instruction": "Read the following text and fill in the blanks with suitable words from the box. There are more words than needed. Make any grammatical change if necessary.",
+    "wordBank": [
+      "communication",
+      "vital",
+      "global",
+      "language",
+      "learn",
+      "borders",
+      "career",
+      "essential",
+      "technology",
+      "connect",
+      "modern",
+      "world"
+    ],
+    "passageTemplate": "English is an international {{a}}. It plays a {{b}} role in {{c}} across {{d}}. In this age of {{e}}, we cannot {{f}} with the outside {{g}} without knowing English. Moreover, it helps us build a good {{h}} in the {{i}} job market. So, it is {{j}} for every student to learn English properly.",
+    "answers": {
+      "a": "language",
+      "b": "vital",
+      "c": "communication",
+      "d": "borders",
+      "e": "technology",
+      "f": "connect",
+      "g": "world",
+      "h": "career",
+      "i": "modern",
+      "j": "essential"
+    }
+  },
+  "item5_clozeWithoutClues": {
+    "marks": 10,
+    "markPerBlank": 1,
+    "instruction": "Fill in the blanks with an appropriate word in each gap.",
+    "passageTemplate": "Education is the {{a}} of a nation. No nation can {{b}} without education. It {{c}} our mind and refines our {{d}}. It helps us to {{e}} between right and wrong. An educated person can {{f}} a lot to the {{g}} of the country. On the other hand, an {{h}} person is a {{i}} to the society. So, we must {{j}} illiteracy from our country.",
+    "answers": {
+      "a": ["backbone", "pillar"],
+      "b": ["prosper", "develop", "progress"],
+      "c": ["enlightens", "broadens", "illuminates"],
+      "d": ["sensibility", "character", "mentality"],
+      "e": ["distinguish", "differentiate", "judge"],
+      "f": ["contribute"],
+      "g": ["development", "progress", "welfare"],
+      "h": ["uneducated", "illiterate"],
+      "i": ["burden", "curse"],
+      "j": ["remove", "eradicate", "eliminate"]
+    }
+  },
+  "item6_rearrange": {
+    "marks": 10,
+    "markPerSentence": 1,
+    "instruction": "The following sentences are jumbled. Rearrange them in proper sequence.",
+    "sentences": [
+      {
+        "id": "a",
+        "text": "He became South Africa's first black president in 1994."
+      },
+      {
+        "id": "b",
+        "text": "Nelson Mandela was born in South Africa in 1918."
+      },
+      {
+        "id": "c",
+        "text": "Today, he is remembered globally as an icon of peace."
+      },
+      {
+        "id": "d",
+        "text": "For this struggle, he was imprisoned for nearly three decades."
+      },
+      {
+        "id": "e",
+        "text": "He fought bravely against white minority rule and apartheid."
+      },
+      {
+        "id": "f",
+        "text": "In 1993, he was awarded the Nobel Peace Prize."
+      },
+      {
+        "id": "g",
+        "text": "Finally, he was freed from prison in 1990."
+      },
+      {
+        "id": "h",
+        "text": "He retired from public life in 2004."
+      },
+      {
+        "id": "i",
+        "text": "This great leader passed away in December 2013."
+      },
+      {
+        "id": "j",
+        "text": "His prestige and charisma helped him win the support of the world."
+      }
+    ],
+    "correctOrder": ["b", "e", "d", "j", "g", "f", "a", "h", "i", "c"]
+  }
+}

@@ -106,8 +106,143 @@ export default function YouTubeStylePlayer({ videos = [] }) {
   const htmlVideoRef = useRef(null);
   const playerContainerId = "yt-theater-custom-player";
 
+  useEffect(() => {
+    if (!videos || videos.length === 0) return;
+
+    const switchToVideoObj = (targetVid, explicitIdx = -1) => {
+      if (!targetVid) return;
+      setSelectedVideo(targetVid);
+      const p = ytPlayerRef.current;
+      if (p) {
+        try {
+          const arrIdx = videos.findIndex(
+            (x) => x === targetVid || (x.title && x.title === targetVid.title),
+          );
+          const pIdx =
+            explicitIdx >= 0
+              ? explicitIdx
+              : targetVid.playlistIndex != null
+                ? Number(targetVid.playlistIndex)
+                : arrIdx;
+          if (
+            typeof p.playVideoAt === "function" &&
+            pIdx >= 0 &&
+            targetVid.playlistId
+          ) {
+            p.playVideoAt(pIdx);
+          } else if (
+            targetVid.videoId &&
+            typeof p.loadVideoById === "function"
+          ) {
+            p.loadVideoById(targetVid.videoId);
+          }
+        } catch {}
+      }
+    };
+
+    const pickByTopic = (rawQuery) => {
+      const rawStr = String(rawQuery || "").trim();
+      if (!rawStr) return;
+
+      if (rawStr === "__PLAY__" || rawStr === "__PAUSE__") {
+        const shouldPlay = rawStr === "__PLAY__";
+        const p = ytPlayerRef.current;
+        try {
+          if (shouldPlay && typeof p?.playVideo === "function") p.playVideo();
+          if (!shouldPlay && typeof p?.pauseVideo === "function")
+            p.pauseVideo();
+        } catch {}
+        try {
+          if (htmlVideoRef.current) {
+            if (shouldPlay) htmlVideoRef.current.play().catch(() => {});
+            else htmlVideoRef.current.pause();
+          }
+        } catch {}
+        setIsPlaying(shouldPlay);
+        return;
+      }
+      if (rawStr === "__NEXT__" || rawStr === "__PREV__") {
+        const curIdx = videos.findIndex(
+          (v) =>
+            selectedVideo &&
+            ((v.id && v.id === selectedVideo.id) ||
+              (v.videoId && v.videoId === selectedVideo.videoId) ||
+              (v.title && v.title === selectedVideo.title)),
+        );
+        const safeIdx = curIdx >= 0 ? curIdx : 0;
+        const nextIdx =
+          rawStr === "__NEXT__"
+            ? (safeIdx + 1) % videos.length
+            : (safeIdx - 1 + videos.length) % videos.length;
+        const nextVid = videos[nextIdx] || videos[0];
+        if (nextVid) {
+          switchToVideoObj(nextVid, nextIdx);
+        }
+        return;
+      }
+
+      const q = rawStr.toLowerCase();
+      const words = q.split(/\s+/).filter((w) => w.length >= 2);
+      let bestVid = null;
+      let bestIdx = -1;
+      let bestScore = 0;
+
+      videos.forEach((v, idx) => {
+        const hay =
+          `${v.title || ""} ${v.chapterName || ""} ${v.subjectName || ""}`.toLowerCase();
+        if (hay.includes(q)) {
+          if (100 > bestScore) {
+            bestScore = 100;
+            bestVid = v;
+            bestIdx = idx;
+          }
+          return;
+        }
+        const hits = words.filter((w) => hay.includes(w)).length;
+        if (hits > bestScore) {
+          bestScore = hits;
+          bestVid = v;
+          bestIdx = idx;
+        }
+      });
+
+      if (bestVid && bestScore > 0) {
+        switchToVideoObj(bestVid, bestIdx);
+      }
+    };
+
+    try {
+      const saved = localStorage.getItem("mp_voice_target_topic");
+      if (saved) {
+        pickByTopic(saved);
+        localStorage.removeItem("mp_voice_target_topic");
+      }
+    } catch {}
+
+    const onLiveVoiceVideo = (e) =>
+      pickByTopic(e?.detail || localStorage.getItem("mp_voice_target_topic"));
+    window.addEventListener("mp_voice_select_video", onLiveVoiceVideo);
+    return () =>
+      window.removeEventListener("mp_voice_select_video", onLiveVoiceVideo);
+  }, [videos]);
+
   const currentVideo =
-    videos.find((v) => v.id === selectedVideo?.id) || videos.at(0) || null;
+    videos.find(
+      (v) =>
+        selectedVideo &&
+        ((v.id && v.id === selectedVideo.id) ||
+          (v.videoId && v.videoId === selectedVideo.videoId) ||
+          (v.title && v.title === selectedVideo.title)),
+    ) ||
+    videos.at(0) ||
+    null;
+  useEffect(() => {
+    window.__mpVideoIsPlaying = Boolean(isPlaying);
+    return () => {
+      window.__mpVideoIsPlaying = false;
+    };
+  }, [isPlaying]);
+
   const source = parseVideoSource(currentVideo);
   useEffect(() => {
     setIsPlaying(false);
@@ -133,6 +268,8 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                 index: source.playlistIndex,
               }
             : {}),
+          autoplay: 1,
+          playsinline: 1,
           rel: 0,
           modestbranding: 1,
           controls: 0,
@@ -143,6 +280,10 @@ export default function YouTubeStylePlayer({ videos = [] }) {
         events: {
           onReady: (event) => {
             event.target.setVolume(volume);
+            try {
+              event.target.playVideo();
+              setIsPlaying(true);
+            } catch {}
             if (isMuted) event.target.mute();
           },
           onStateChange: (event) => {
@@ -304,7 +445,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
         isTheaterMode ? "lg:grid-cols-1" : "lg:grid-cols-12"
       }`}
     >
-      {/* ??? ????: ????????? ??????? ????? ??????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div
         className={`card border-primary/20 bg-base-100 overflow-hidden rounded-3xl border text-left shadow-xl ${
           isTheaterMode ? "lg:col-span-12" : "lg:col-span-8"
@@ -339,7 +480,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
           )}
         </div>
 
-        {/* ?????? ????????? ???????? ??? (YouTube / Direct ?????? ????) */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         {source.type !== "drive" && (
           <div
             style={{
@@ -450,7 +591,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
           </div>
         )}
 
-        {/* ?????? ??????? ? ??????? ??? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="space-y-3 p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="space-y-1">
@@ -497,7 +638,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
         </div>
       </div>
 
-      {/* ??? ????: ???????-????????? ??????????? ????? ????-????? */}
+      {/* সেকশন ও কম্পোনেন্ট অংশ */}
       <div
         className={`card border-primary/20 bg-base-100 overflow-hidden rounded-3xl border text-left shadow-xl ${
           isTheaterMode ? "lg:col-span-12" : "lg:col-span-4"
@@ -543,7 +684,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                     : "border-base-300 bg-base-200/50 text-primary hover:border-secondary hover:bg-base-100"
                 }`}
               >
-                {/* ??????????? ????????? / ???? ??????? ???? */}
+                {/* সেকশন ও কম্পোনেন্ট অংশ */}
                 <div
                   style={{
                     background: isPlayingNow

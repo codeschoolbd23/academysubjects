@@ -238,6 +238,7 @@ function AcademicBooksPageInner() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [categoryTab, setCategoryTab] = useState("all");
+  const [trackFilter, setTrackFilter] = useState("all");
   const [search, setSearch] = useState(initialSubjectParam);
   const [sortBy] = useState("board-order");
 
@@ -349,8 +350,108 @@ function AcademicBooksPageInner() {
     ),
   ).sort((a, b) => getClassRank(a) - getClassRank(b) || a.localeCompare(b));
 
-  const filteredBooks = books
+  const dedupedBooks = (() => {
+    const seen = new Set();
+    return books.filter((b) => {
+      const m = String(b.pdfUrl || b.url || "").match(/\/d\/([a-zA-Z0-9_-]+)/);
+      const did = b.driveFileId || (m ? m[1] : "");
+      const normTitle = String(b.title || "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+      const baseClass = String(b.targetClass || "")
+        .split("(")[0]
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+      const tKey = `${baseClass}::${normTitle}`;
+      if ((did && seen.has("d:" + did)) || (normTitle && seen.has("t:" + tKey)))
+        return false;
+      if (did) seen.add("d:" + did);
+      if (normTitle) seen.add("t:" + tKey);
+      return true;
+    });
+  })();
+  let activeCourseScope = "";
+  try {
+    const raw = localStorage.getItem("mp_active_course_layout");
+    activeCourseScope =
+      (raw ? JSON.parse(raw)?.title : "") ||
+      localStorage.getItem("medhapulse_student_class") ||
+      "";
+  } catch {}
+  const scopeLow = String(activeCourseScope || "")
+    .trim()
+    .toLowerCase();
+
+  const filteredBooks = dedupedBooks
     .filter((b) => {
+      const metaAll =
+        `${b.targetClass || ""} ${b.category || ""} ${b.bookType || ""} ${b.subjectName || ""} ${b.title || ""}`.toLowerCase();
+      if (scopeLow) {
+        const tCls = String(b.targetClass || "").toLowerCase();
+        const isJuniorSchool =
+          /ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম|class 6|class 7|class 8|class 9|class 10/.test(
+            tCls,
+          );
+        const isHscOrAdm =
+          /একাদশ|দ্বাদশ|hsc|class 11|class 12|admission|medical|engineering|varsity|ভর্তি|মেডিকেল|ইঞ্জিনিয়ারিং|বিশ্ববিদ্যালয়/.test(
+            tCls,
+          );
+
+        if (/medical|মেডিকেল/.test(scopeLow)) {
+          if (isJuniorSchool || !isHscOrAdm) return false;
+          return /medical|মেডিকেল|biology|জীববিজ্ঞান|উদ্ভিদ|প্রাণি|chemistry|রসায়ন|physics|পদার্থ|english|ইংরেজি|gk|সাধারণ জ্ঞান/.test(
+            metaAll,
+          );
+        }
+        if (/engineering|ইঞ্জিনিয়ারিং/.test(scopeLow)) {
+          if (isJuniorSchool || !isHscOrAdm) return false;
+          return /engineering|ইঞ্জিনিয়ারিং|math|গণিত|chemistry|রসায়ন|physics|পদার্থ|english|ইংরেজি/.test(
+            metaAll,
+          );
+        }
+        if (/varsity|university|বিশ্ববিদ্যালয়|admission|ভর্তি/.test(scopeLow)) {
+          if (isJuniorSchool || !isHscOrAdm) return false;
+          return true;
+        }
+        if (
+          /job|bcs|bank|ntrca|primary|চাকরি|বিসিএস|ব্যাংক|নিবন্ধন|প্রাইমারি/.test(
+            scopeLow,
+          )
+        ) {
+          return /job|bcs|bank|ntrca|primary|চাকরি|বিসিএস|ব্যাংক|নিবন্ধন|প্রাইমারি|সাধারণ জ্ঞান|gk/.test(
+            metaAll,
+          );
+        }
+        const baseCls = scopeLow.split("(")[0].trim();
+        if (baseCls && (!tCls || !tCls.includes(baseCls))) return false;
+        const isSci = /বিজ্ঞান|science/.test(scopeLow);
+        const isArt = /মানবিক|arts|humanities/.test(scopeLow);
+        const isCom = /ব্যবসায়|commerce|business/.test(scopeLow);
+        if (isSci) {
+          if (
+            /মানবিক|ব্যবসায়|arts|commerce|হিসাব|ফিন্যান্স|ইতিহাস|পৌরনীতি|ভূগোল|অর্থনীতি/.test(
+              metaAll,
+            )
+          )
+            return false;
+        } else if (isArt) {
+          if (
+            /বিজ্ঞান|ব্যবসায়|science|commerce|পদার্থ|রসায়ন|জীববিজ্ঞান|উচ্চতর গণিত|হিসাব|ফিন্যান্স/.test(
+              metaAll,
+            )
+          )
+            return false;
+        } else if (isCom) {
+          if (
+            /বিজ্ঞান|মানবিক|science|arts|পদার্থ|রসায়ন|জীববিজ্ঞান|উচ্চতর গণিত|ইতিহাস|পৌরনীতি|ভূগোল/.test(
+              metaAll,
+            )
+          )
+            return false;
+        }
+      }
       const typeStr = String(b.bookType || b.category || "").toLowerCase();
       const isGuide = ["guide", "গাইড", "suggestion", "সাজেশন"].some((k) =>
         typeStr.includes(k),
@@ -372,6 +473,11 @@ function AcademicBooksPageInner() {
         }
         if (categoryTab === "textbook" && isGuide) return false;
         if (categoryTab === "guide" && !isGuide) return false;
+      }
+      if (trackFilter !== "all") {
+        const meta =
+          `${b.targetClass || ""} ${b.category || ""} ${b.title || ""}`.toLowerCase();
+        if (!meta.includes(trackFilter.toLowerCase())) return false;
       }
       const q = search.toLowerCase().trim();
       if (!q) return true;
@@ -466,7 +572,7 @@ function AcademicBooksPageInner() {
       {isJobTrack && <JobNavbar />}
 
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-3.5 px-0 pt-0 pb-24 sm:space-y-4 sm:px-6 sm:pt-3 lg:px-10">
-        {/* ??????-??????? ? ???????-????????? ????????? ???????? ??????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div
           style={{
             background:
@@ -516,19 +622,25 @@ function AcademicBooksPageInner() {
             </div>
 
             <div className="flex items-center gap-2">
-              <select
-                value={selectedNctbClass}
-                onChange={(e) => setSelectedNctbClass(e.target.value)}
-                aria-label="NCTB Class Filter"
-                className="select select-bordered select-xs sm:select-sm bg-base-100 text-primary min-w-0 flex-1 rounded-full border-2 border-amber-400/80 font-black shadow-sm focus:border-amber-300 focus:outline-none sm:w-64"
-              >
-                <option value="all">📚 সকল শ্রেণি (NCTB PDF)</option>
-                {availableNctbClasses.map((cls) => (
-                  <option key={cls} value={cls}>
-                    🎓 {cls}
-                  </option>
-                ))}
-              </select>
+              {activeCourseScope ? (
+                <span className="badge badge-lg border-2 border-amber-400 bg-white/15 px-4 py-3 text-xs font-black text-amber-200 shadow-sm">
+                  {"🎓"} {activeCourseScope}
+                </span>
+              ) : (
+                <select
+                  value={selectedNctbClass}
+                  onChange={(e) => setSelectedNctbClass(e.target.value)}
+                  aria-label="NCTB Class Filter"
+                  className="select select-bordered select-xs sm:select-sm bg-base-100 text-primary min-w-0 flex-1 rounded-full border-2 border-amber-400/80 font-black shadow-sm focus:border-amber-300 focus:outline-none sm:w-64"
+                >
+                  <option value="all">📚 সকল শ্রেণি (NCTB PDF)</option>
+                  {availableNctbClasses.map((cls) => (
+                    <option key={cls} value={cls}>
+                      🎓 {cls}
+                    </option>
+                  ))}
+                </select>
+              )}
 
               <span className="badge badge-warning badge-sm sm:badge-md text-neutral shrink-0 font-black shadow-xs">
                 📚 {filteredBooks.length}টি

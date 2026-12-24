@@ -77,12 +77,10 @@ function getDashboardCardImage(card) {
       </svg>`,
     );
 
-  // ?. ?????????? / ?????????? (?????? ??? + ?? ??????? + ????????)
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   if (
     pth === "/leaderboard" ||
-    /(leaderboard|ranking|\u09B2\u09BF\u09A1\u09BE\u09B0\u09AC\u09CB\u09B0\u09CD\u09A1|\u09AE\u09C7\u09A7\u09BE\u09A4\u09BE\u09B2\u09BF\u0995\u09BE)/.test(
-      label,
-    )
+    /(leaderboard|ranking|লিডারবোর্ড|মেধাতালিকা)/.test(label)
   ) {
     return makeSvg(
       "#1e0904",
@@ -250,7 +248,7 @@ function getDashboardCardImage(card) {
     );
   }
 
-  // ?. ????? ??????? (/admission ? Medical, Engineering, University ??????? ????? ????)
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   if (pth === "/admission") {
     const isEngTrack = /engineer|ইঞ্জিনি/.test(label);
     const isUniTrack = /university|varsity|বিশ্ববিদ্যাল/.test(label);
@@ -365,7 +363,7 @@ function getDashboardCardImage(card) {
     );
   }
 
-  // ?. ??????? ? ???? (/books ? 3D Book Opening & Closing Motion)
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   if (pth === "/books" || /(book|textbook|guide|পাঠ্যবই|বই|গাইড)/.test(label)) {
     return makeSvg(
       "#06283d",
@@ -391,7 +389,7 @@ function getDashboardCardImage(card) {
           <rect x="107" y="37" width="64" height="6" rx="3" fill="#94a3b8"/>
           <rect x="107" y="50" width="52" height="6" rx="3" fill="#94a3b8"/>
           <circle cx="138" cy="88" r="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-          <text x="138" y="92" font-family="sans-serif" font-size="9" font-weight="900" fill="#b45309" text-anchor="middle">NCTB</text>
+          <text x="138" y="92" font-family="sans-serif" font-size="9" font-weight="900" fill="#b45309" text-anchor="middle">পাঠ্যবই ও গাইড</text>
           <!-- ????? ?????? ???? -->
           <line x1="95" y1="6" x2="95" y2="128" stroke="#cbd5e1" stroke-width="2.5"/>
 
@@ -415,7 +413,7 @@ function getDashboardCardImage(card) {
     );
   }
 
-  // ?. ??????????? ????? (/animated-lectures ? 3D Science & Animation Screen Motion)
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   if (
     pth.includes("animated") ||
     /(animated|অ্যানিমেটেড|অ্যানিমেশন)/.test(label)
@@ -456,7 +454,7 @@ function getDashboardCardImage(card) {
     );
   }
 
-  // ?. ????? ????? ????????? (Job Circulars)
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   if (
     pth.includes("circular") ||
     /(circular|নিয়োগ|বিজ্ঞপ্তি|চাকরি)/.test(label)
@@ -492,11 +490,11 @@ function getDashboardCardImage(card) {
     );
   }
 
-  // ?. ?????? ??? PDF / ?? ?????? ? ??? (Open & Close Notes Motion)
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   if (
     pth === "/videos" ||
     pth.includes("video") ||
-    /(video|youtube|\u09AD\u09BF\u09A1\u09BF\u0993)/.test(label)
+    /(video|youtube|ভিডিও)/.test(label)
   ) {
     return makeSvg(
       "#1f0518",
@@ -593,7 +591,7 @@ function getDashboardCardImage(card) {
     );
   }
 
-  // ?. ????? ? ????????? ?????
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   if (
     pth.includes("payment") ||
     pth.includes("courses") ||
@@ -619,7 +617,7 @@ function getDashboardCardImage(card) {
     );
   }
 
-  // ?. ???? ???????? ? ????? (Bar Chart & Verified Certificate)
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   if (
     pth.includes("results") ||
     pth.includes("profile") ||
@@ -654,7 +652,7 @@ function getDashboardCardImage(card) {
     );
   }
 
-  // ?. ??????: ???????? ???? / ?? ???? ????? (???? ???? ? SUCCESS ??? ??? ??? ? WRONG ???? ??????????)
+  // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
   return makeSvg(
     "#0a1033",
     "#1e1b4b",
@@ -717,6 +715,24 @@ function getDashboardCardImage(card) {
   );
 }
 
+if (typeof window !== "undefined" && !window.__mpHomeListenerAttached) {
+  window.__mpHomeListenerAttached = true;
+  window.addEventListener("mp_course_layout_changed", () => {
+    try {
+      const p = JSON.parse(
+        localStorage.getItem("mp_active_course_layout") || "null",
+      );
+      const nextC =
+        p?.courseTitle ||
+        p?.title ||
+        localStorage.getItem("medhapulse_student_class") ||
+        "";
+      if (nextC && typeof window.__mpSyncHomeClass === "function")
+        window.__mpSyncHomeClass(nextC);
+    } catch {}
+  });
+}
+
 export default function SmartHomePage() {
   const navigate = useNavigate();
   const [clsLabel, setClsLabel] = useState("");
@@ -727,7 +743,30 @@ export default function SmartHomePage() {
   useEffect(
     () =>
       onAuthStateChanged(auth, async (uState) => {
+        const swSnap = await getDoc(
+          doc(db, "portalSettings", "courseAccessSwitches"),
+        ).catch(() => null);
+        const sw = swSnap?.exists() ? swSnap.data() : {};
+        const urlClass =
+          typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search).get("class")
+            : "";
+        if (urlClass) {
+          setClsLabel(urlClass);
+          try {
+            localStorage.setItem("medhapulse_student_class", urlClass);
+            localStorage.setItem(
+              "mp_active_course_layout",
+              JSON.stringify({
+                title: urlClass,
+                className: urlClass,
+                track: "academic",
+              }),
+            );
+          } catch {}
+        }
         if (!uState) {
+          if (sw.classPermissionRequired === false) setHasAccess(true);
           setLoading(false);
           return;
         }
@@ -743,7 +782,11 @@ export default function SmartHomePage() {
           d.isApproved ||
           (Array.isArray(d.allowedSubjects) && d.allowedSubjects.length > 0),
         );
-        setHasAccess(getUserAccessState(d).hasAccess || autoApproved);
+        setHasAccess(
+          sw.classPermissionRequired === false ||
+            getUserAccessState(d).hasAccess ||
+            autoApproved,
+        );
         setLoading(false);
       }),
     [],
@@ -771,7 +814,7 @@ export default function SmartHomePage() {
       <SceneryBannerSlider actionLabel="⚡ কুইজ শুরু করুন" actionPath="/" />
 
       <div className="mx-auto mt-3 w-full max-w-6xl space-y-4 px-2.5 pb-14 sm:px-6 lg:px-8">
-        {/* ???????-????????? ????????/?? ?????????? ????? ????? */}
+        {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div
           style={{
             background:
@@ -876,7 +919,7 @@ export default function SmartHomePage() {
                   onClick={() => navigate(c.path)}
                   className="card group border-primary/15 bg-base-100 relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-2.5 text-left shadow-md transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-xl sm:rounded-3xl sm:p-4"
                 >
-                  {/* ????? ???? ???? ?????????? */}
+                  {/* সেকশন ও কম্পোনেন্ট অংশ */}
                   <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-amber-300/15 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
 
                   <div>

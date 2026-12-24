@@ -241,7 +241,6 @@ function ActiveQuizRunnerBase({
   onSubmitFullSet,
   studentProfile = {},
 }) {
-  const navigate = useNavigate();
   const answersStorageKey = selectedQuizBank?.id
     ? `mp_quiz_answers_${selectedQuizBank.id}`
     : null;
@@ -273,680 +272,410 @@ function ActiveQuizRunnerBase({
   useEffect(() => {
     try {
       if (!answersStorageKey) return;
-      if (isFinished) {
-        localStorage.removeItem(answersStorageKey);
-        return;
-      }
       localStorage.setItem(
         answersStorageKey,
-        JSON.stringify({ fullAnswers, pairAnswers, currentIndex }),
+        JSON.stringify({ fullAnswers, pairAnswers }),
       );
     } catch {}
-  }, [fullAnswers, pairAnswers, currentIndex, isFinished, answersStorageKey]);
-  const currentQuestion = activeQuestions[currentIndex];
-  const badgeLetters = ["ক", "খ", "গ", "ঘ"];
-
-  useEffect(() => {
-    try {
-      if (!answersStorageKey) return;
-      const parsed = JSON.parse(
-        localStorage.getItem(answersStorageKey) || "{}",
-      );
-      if (
-        parsed.currentIndex !== undefined &&
-        parsed.currentIndex !== currentIndex
-      ) {
-        setPairAnswers({});
-      }
-    } catch {
-      setPairAnswers({});
-    }
-  }, [currentIndex, answersStorageKey]);
-
-  useEffect(() => {
-    if (!isTimerOff && !isFullSetView) {
-      setFullAnswers({});
-    } else {
-      const seed = {};
-      if (pairAnswers[0] !== undefined) seed[currentIndex] = pairAnswers[0];
-      if (pairAnswers[1] !== undefined) seed[currentIndex + 1] = pairAnswers[1];
-      setFullAnswers((prev) => ({ ...seed, ...prev }));
-    }
-  }, [isTimerOff, isFullSetView]);
-
-  if (isFinished) {
-    const totalQ = Math.max(1, activeQuestions.length);
-    const accuracyPct = Math.round((score / totalQ) * 100);
-
-    return (
-      <div className="card bg-base-100 mx-auto my-4 w-full max-w-md overflow-hidden rounded-3xl border-2 border-amber-400/80 text-center shadow-2xl">
-        {/* AUTO_SUBMIT_TIMEUP_MODAL */}
-        {isAutoSubmitted && (
-          <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
-            <div className="card bg-base-100 w-full max-w-sm overflow-hidden rounded-3xl border-2 border-amber-400 text-center shadow-2xl">
-              <div
-                style={{
-                  background:
-                    "linear-gradient(125deg, #7f1d1d 0%, #be123c 55%, #3b0764 100%)",
-                }}
-                className="border-b-2 border-amber-400 p-4 text-white"
-              >
-                <div className="mx-auto mb-1.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-300 bg-white/15 text-2xl">
-                  ⏰
-                </div>
-                <h3 className="text-base font-black text-white sm:text-lg">
-                  সময় শেষ! অটো-সাবমিট সম্পন্ন
-                </h3>
-              </div>
-              <div className="space-y-3.5 p-5">
-                <p className="text-base-content/80 text-xs leading-relaxed font-bold sm:text-sm">
-                  নির্ধারিত সময় শেষ হওয়ায় আপনার নির্বাচিত সব উত্তর স্বয়ংক্রিয়ভাবে জমা
-                  হয়েছে।
-                </p>
-                <div className="border-primary/15 bg-base-200/70 rounded-2xl border py-2.5">
-                  <span className="text-primary text-xs font-black">
-                    প্রাপ্ত স্কোর:{" "}
-                  </span>
-                  <span className="text-secondary text-lg font-black">
-                    {score} / {activeQuestions.length}
-                  </span>
-                </div>
-                <div className="flex items-center justify-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (onCloseAutoSubmitModal) onCloseAutoSubmitModal();
-                      navigate(isAdmin ? "/admin/profile" : "/results");
-                    }}
-                    className="btn btn-sm btn-primary rounded-full px-5 font-black text-white"
-                  >
-                    📊 উত্তরপত্র দেখুন
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onCloseAutoSubmitModal && onCloseAutoSubmitModal()
-                    }
-                    className="btn btn-sm btn-outline btn-secondary rounded-full px-4 font-black"
-                  >
-                    ঠিক আছে
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div
-          style={{
-            background:
-              "linear-gradient(125deg, #090d3a 0%, #3b0764 52%, #86198f 100%)",
-          }}
-          className="border-b-2 border-amber-400 p-5 text-white"
-        >
-          <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-amber-300 bg-white/15 text-3xl shadow-md">
-            <span className="animate-bounce">🏆</span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            <span className="badge badge-warning badge-sm text-neutral font-black">
-              🎉 কুইজ সম্পন্ন হয়েছে!
-            </span>
-            {isTimerOff && (
-              <span className="badge badge-info badge-sm font-black text-white">
-                Basic Student
-              </span>
-            )}
-          </div>
-          <h2 className="mt-2 text-base font-black text-white sm:text-lg">
-            {selectedSubject?.title}{" "}
-            {selectedQuizBank?.title ? `(${selectedQuizBank.title})` : ""}
-          </h2>
-        </div>
-
-        <div className="space-y-4 p-5 sm:p-6">
-          <div className="border-primary/15 bg-base-200/70 rounded-2xl border p-4 shadow-inner">
-            <p className="text-base-content/70 text-xs font-black tracking-wider uppercase">
-              আপনার অর্জিত স্কোর
-            </p>
-            <div className="mt-1">
-              <span className="text-secondary text-4xl font-black sm:text-5xl">
-                {score}
-              </span>
-              <span className="text-primary text-xl font-black">
-                {" "}
-                / {activeQuestions.length}
-              </span>
-            </div>
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-              <span className="badge badge-primary badge-sm font-black text-white">
-                সঠিকতা: {accuracyPct}%
-              </span>
-              {isTimerOff && (
-                <span className="badge badge-outline badge-info badge-sm font-black">
-                  Basic Student (Timer Off)
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => onRestartQuiz(selectedQuizBank)}
-              className="btn btn-sm btn-outline btn-primary rounded-full font-black"
-            >
-              🔄 আবার দিন
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate(isAdmin ? "/admin/profile" : "/results")}
-              style={{
-                background:
-                  "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-              }}
-              className="btn btn-sm rounded-full border-amber-400/70 font-black text-white shadow-md"
-            >
-              📊 ফলাফল ও উত্তরপত্র
-            </button>
-            <button
-              type="button"
-              onClick={onExitQuiz}
-              className="btn btn-sm btn-secondary rounded-full font-black text-white"
-            >
-              অন্য সেট নিন
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const totalMarks = activeQuestions.length;
-  const totalMinutes = Math.max(
-    1,
-    Math.ceil((totalMarks * (Number(timeLimit) || 30)) / 60),
-  );
-  const displayStudentName =
-    studentProfile.name || auth.currentUser?.displayName || "শিক্ষার্থী";
-  const displayCollege = studentProfile.college || "MedhaPulse Smart Academy";
-  const displayRoll = studentProfile.roll || "N/A";
-  const chapterName =
-    selectedQuizBank?.chapterName ||
-    selectedQuizBank?.chapter ||
-    "অধ্যায়ভিত্তিক অভীক্ষা";
-  const questionSetName = selectedQuizBank?.title || "Set-A";
-
-  // =========================================================================
-  // ?. Timer Off ??????? ???????? ????, ??????????? ?-???? ?????????? (Basic Student)
-  // =========================================================================
-  if (isTimerOff || isFullSetView) {
-    const answeredCount = Object.keys(fullAnswers).length;
-    const mid = Math.ceil(activeQuestions.length / 2);
-    const leftCol = activeQuestions
-      .slice(0, mid)
-      .map((q, i) => ({ q, idx: i }));
-    const rightCol = activeQuestions
-      .slice(mid)
-      .map((q, i) => ({ q, idx: mid + i }));
-
-    const renderQuestionItem = ({ q: qItem, idx: qIdx }) => {
-      const pickedIdx = fullAnswers[qIdx];
-      return (
-        <div key={qIdx} className="py-2">
-          <div className="mb-1.5 flex items-start gap-1.5 text-xs leading-relaxed font-black text-slate-950 sm:text-sm">
-            <span className="shrink-0 font-black">{qIdx + 1}.</span>
-            <div className="min-w-0 flex-1">
-              <MathText text={qItem.question} />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-x-3 gap-y-1 pl-4">
-            {qItem.options.map((opt, oIdx) => {
-              const isPicked = pickedIdx === oIdx;
-              return (
-                <button
-                  key={oIdx}
-                  type="button"
-                  onClick={() =>
-                    setFullAnswers((prev) => ({
-                      ...prev,
-                      [qIdx]: oIdx,
-                    }))
-                  }
-                  className={`group flex w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs transition-all duration-150 ${
-                    isPicked
-                      ? "bg-primary font-black text-white shadow-xs"
-                      : "font-semibold text-slate-900 hover:bg-slate-100"
-                  }`}
-                >
-                  <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-black transition-all duration-150 ${
-                      isPicked
-                        ? "bg-amber-400 text-slate-950"
-                        : "bg-slate-200 text-slate-900"
-                    }`}
-                  >
-                    {badgeLetters[oIdx] || oIdx + 1}
-                  </span>
-                  <span className="min-w-0 flex-1 leading-snug">
-                    <MathText text={opt} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      );
-    };
-
-    return (
-      <div className="mx-auto my-2 w-full max-w-5xl px-1.5 pb-14 text-left sm:px-4 lg:pl-48">
-        <LiveAnalogExamClock
-          timeLeft={timeLeft}
-          totalTime={totalMarks * (Number(timeLimit) || 30)}
-          isTimerOff={isTimerOff}
-          quizKey={selectedQuizBank?.id || ""}
-        />
-        <div
-          style={{
-            background:
-              "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-          }}
-          className="sticky top-[54px] z-40 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2 text-white shadow-xl md:fixed md:top-[60px] md:left-1/2 md:mb-0 md:w-[calc(100%-2rem)] md:max-w-5xl md:-translate-x-1/2"
-        >
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onExitQuiz}
-              className="btn btn-xs rounded-full border-0 bg-white/15 font-black text-white hover:bg-white/25"
-            >
-              ← ফিরে যান
-            </button>
-            {isTimerOff ? (
-              <span className="badge badge-info badge-xs sm:badge-sm font-black text-white">
-                Basic Student
-              </span>
-            ) : (
-              <span className="badge badge-warning badge-outline badge-xs sm:badge-sm font-black">
-                📄 Full Set Mode
-              </span>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black">
-              উত্তর: {answeredCount} / {totalMarks}
-            </span>
-            {isTimerOff ? (
-              <span className="badge badge-error badge-xs sm:badge-sm font-black text-white">
-                ⏸ Timer Off
-              </span>
-            ) : (
-              <>
-                <span
-                  className={`badge badge-xs sm:badge-sm font-black shadow-xs ${
-                    timeLeft <= 30
-                      ? "badge-error animate-bounce text-white"
-                      : "badge-success text-white"
-                  }`}
-                >
-                  ⏱ {String(Math.floor(timeLeft / 60)).padStart(2, "0")}:
-                  {String(timeLeft % 60).padStart(2, "0")}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onTurnOffTimer && onTurnOffTimer()}
-                  className="btn btn-xs btn-error rounded-full border-0 font-black text-white shadow-xs transition-transform duration-200 hover:scale-105"
-                >
-                  ⏸ Timer Off
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-        <div className="hidden md:block md:h-14" />
-        <div className="w-full rounded-2xl bg-white p-4 text-slate-950 shadow-lg sm:p-7">
-          <div className="pb-3 text-center">
-            <span className="inline-block rounded-full bg-slate-900 px-3.5 py-0.5 text-[10px] font-black tracking-widest text-amber-300 uppercase sm:text-xs">
-              MEDHAPULSE SMART EXAMINATION BOARD
-            </span>
-
-            <h1 className="mt-2 text-lg leading-tight font-black text-slate-950 sm:text-2xl">
-              বিষয়: {selectedSubject?.title || "সাধারণ বিষয়"}
-            </h1>
-
-            <p className="mt-0.5 text-xs font-extrabold text-slate-700 sm:text-sm">
-              অধ্যায়: {chapterName} • প্রশ্ন সেট: {questionSetName}
-            </p>
-
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-black text-slate-900 sm:text-sm">
-              <span>
-                সময়: {totalMinutes} মিনিট {isTimerOff ? "(Timer Off)" : ""}
-              </span>
-              <span className="rounded-full bg-slate-100 px-3 py-0.5 text-[11px] font-black uppercase">
-                বহুনির্বাচনি অভীক্ষা
-              </span>
-              <span>পূর্ণমান: {totalMarks}</span>
-            </div>
-          </div>
-
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 rounded-xl bg-slate-50 px-4 py-2.5 text-xs text-slate-900 sm:text-sm">
-            <span>
-              <strong className="font-black">নাম:</strong> {displayStudentName}
-            </span>
-            <span>
-              <strong className="font-black">কলেজ:</strong> {displayCollege}
-            </span>
-            <span>
-              <strong className="font-black">রোল:</strong> {displayRoll}
-            </span>
-            {isTimerOff && (
-              <span className="badge badge-info badge-xs sm:badge-sm font-black text-white">
-                Basic Student
-              </span>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 gap-x-8 pt-2 md:grid-cols-2">
-            <div className="space-y-2">{leftCol.map(renderQuestionItem)}</div>
-            <div className="mt-2 space-y-2 md:mt-0">
-              {rightCol.map(renderQuestionItem)}
-            </div>
-          </div>
-
-          <div
-            style={{
-              background:
-                "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-            }}
-            className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-white shadow-md"
-          >
-            <div className="text-xs font-bold text-amber-200">
-              উত্তর প্রদান: {answeredCount} / {totalMarks} টি •{" "}
-              <span className="text-sky-300">Basic Student</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onSubmitFullSet && onSubmitFullSet(fullAnswers)}
-              className="btn btn-sm btn-warning text-neutral rounded-full px-6 font-black shadow-md transition-transform duration-200 hover:scale-105"
-            >
-              ✓ উত্তরপত্র জমা দিন
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // =========================================================================
-  // ?. Timer ON ??????? ???????? ? ????? ??? ?????? (LIVE MCQ BOARD - No Cards)
-  // =========================================================================
-  if (!currentQuestion) return null;
+  }, [answersStorageKey, fullAnswers, pairAnswers]);
 
   const q1 = activeQuestions[currentIndex];
   const q2 = activeQuestions[currentIndex + 1];
   const pairList = [
-    { item: q1, localIdx: 0, globalIdx: currentIndex },
+    ...(q1 ? [{ item: q1, localIdx: 0, globalIdx: currentIndex }] : []),
     ...(q2 ? [{ item: q2, localIdx: 1, globalIdx: currentIndex + 1 }] : []),
   ];
-
+  const allPairAnswered =
+    pairList.length > 0 &&
+    pairList.every((p) => pairAnswers[p.localIdx] !== undefined);
   const isLastBatch = currentIndex + pairList.length >= activeQuestions.length;
-  const allPairAnswered = pairList.every(
-    (p) =>
-      pairAnswers[p.localIdx] !== undefined && pairAnswers[p.localIdx] !== null,
+  const totalQ = Math.max(1, activeQuestions.length);
+  const quizProgressPct = Math.min(
+    100,
+    Math.round(((currentIndex + pairList.length) / totalQ) * 100),
   );
-
+  const totalSec = Math.max(1, Number(timeLimit) || totalQ * 30);
   const timePct = Math.max(
     0,
-    Math.min(100, (timeLeft / (timeLimit || 30)) * 100),
+    Math.min(100, Math.round((Number(timeLeft) / totalSec) * 100)),
   );
-  const quizProgressPct = Math.round(
-    (Math.min(activeQuestions.length, currentIndex + pairList.length) /
-      Math.max(1, activeQuestions.length)) *
-      100,
-  );
-
+  const totalMinutes = Math.max(1, Math.round(totalSec / 60));
+  const totalMarks = activeQuestions.length;
+  const questionSetName = selectedQuizBank?.setName || "Set A";
+  const chapterName =
+    selectedQuizBank?.title || selectedQuizBank?.chapter || "";
+  const displayStudentName =
+    studentProfile?.name || auth?.currentUser?.displayName || "শিক্ষার্থী";
+  const displayCollege = studentProfile?.institution || "MedhaPulse";
+  const displayRoll =
+    studentProfile?.rollNumber || studentProfile?.roll || "N/A";
   const handleBatchSubmit = () => {
-    if (onNextPair) {
-      onNextPair(pairAnswers);
-    } else {
-      onNextQuestion();
-    }
+    if (!allPairAnswered) return;
+    if (typeof onNextPair === "function") onNextPair(pairAnswers);
+    else if (typeof onNextQuestion === "function")
+      onNextQuestion(pairAnswers[0]);
+    setPairAnswers({});
   };
+  useEffect(() => {
+    if (isFinished && answersStorageKey) {
+      try {
+        localStorage.removeItem(answersStorageKey);
+      } catch {}
+    }
+  }, [isFinished, answersStorageKey]);
 
-  return (
-    <div className="mx-auto my-1 w-full max-w-5xl overflow-hidden rounded-none bg-white pb-20 text-left shadow-xl sm:my-2 sm:rounded-3xl sm:pb-2">
-      {/* ?????? ?????? ?? ??? + Timer Off ???? */}
-      <div
-        style={{
-          background:
-            "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-        }}
-        className="px-3.5 py-3 text-white sm:px-6"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+  if (isFinished) {
+    const accuracyPct = Math.round((score / totalQ) * 100);
+    return (
+      <div className="card bg-base-100 mx-auto my-6 w-full max-w-md rounded-3xl border-2 border-amber-400/80 p-6 text-center shadow-2xl">
+        <div className="text-3xl font-black text-amber-500">🎉 কুইজ সম্পন্ন!</div>
+        <p className="mt-1 text-xs font-bold opacity-75">
+          {selectedSubject?.title || "সাধারণ বিষয়"} • {chapterName}
+        </p>
+        <div className="my-5 grid grid-cols-2 gap-3">
+          <div className="bg-primary/10 rounded-2xl p-3">
+            <div className="text-primary text-2xl font-black">
+              {score} / {activeQuestions.length}
+            </div>
+            <div className="text-[11px] font-extrabold opacity-70">
+              মোট স্কোর
+            </div>
+          </div>
+          <div className="bg-success/10 rounded-2xl p-3">
+            <div className="text-success text-2xl font-black">
+              {accuracyPct}%
+            </div>
+            <div className="text-[11px] font-extrabold opacity-70">সঠিকতা</div>
+          </div>
+        </div>
+        <div className="flex flex-wrap justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              if (answersStorageKey) {
+                try {
+                  localStorage.removeItem(answersStorageKey);
+                } catch {}
+              }
+              setFullAnswers({});
+              setPairAnswers({});
+              if (typeof onRestartQuiz === "function") onRestartQuiz();
+            }}
+            className="btn btn-primary rounded-full px-5 font-black text-white"
+          >
+            🔄 পুনরায় দিন
+          </button>
           <button
             type="button"
             onClick={onExitQuiz}
-            className="btn btn-xs sm:btn-sm rounded-full border-0 bg-white/15 font-black text-white transition-transform duration-200 hover:scale-105 hover:bg-white/25"
+            className="btn btn-outline rounded-full px-5 font-black"
           >
             ← ফিরে যান
           </button>
-
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className="badge badge-sm sm:badge-md border-0 bg-white/15 font-black text-white">
-              প্রশ্ন {currentIndex + 1}
-              {q2 ? `-${currentIndex + 2}` : ""} / {activeQuestions.length}
-            </span>
-            <span
-              className={`badge badge-sm sm:badge-md font-black shadow-xs ${
-                timeLeft <= 10
-                  ? "badge-error animate-bounce text-white"
-                  : "badge-warning text-neutral"
-              }`}
-            >
-              ⏱ {timeLeft} সেকেন্ড
-            </span>
-            <button
-              type="button"
-              onClick={() => onOpenFullSet && onOpenFullSet()}
-              title="টাইমার চালু রেখেই সম্পূর্ণ প্রশ্নপত্র দেখুন"
-              className="btn btn-xs sm:btn-sm btn-info rounded-full border-0 font-black text-white shadow-xs transition-transform duration-200 hover:scale-105"
-            >
-              📄 Full Set
-            </button>
-            <button
-              type="button"
-              onClick={() => onTurnOffTimer && onTurnOffTimer()}
-              className="btn btn-xs sm:btn-sm btn-error rounded-full border-0 font-black text-white shadow-xs transition-transform duration-200 hover:scale-105"
-            >
-              ⏸ Timer Off
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-2.5 flex items-center gap-2">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/20">
-            <div
-              className="h-full rounded-full bg-amber-400 transition-all duration-500 ease-out"
-              style={{ width: `${quizProgressPct}%` }}
-            />
-          </div>
-          <span className="text-[10px] font-black text-amber-200">
-            {quizProgressPct}%
-          </span>
         </div>
       </div>
-
-      {/* ??? ?????????? ????????? ??? */}
-      <div className="h-1.5 w-full bg-slate-100">
-        <div
-          className="linear h-full transition-all duration-1000"
-          style={{
-            width: `${timePct}%`,
-            background:
-              timeLeft <= 10
-                ? "#dc2626"
-                : "linear-gradient(90deg, #10b981 0%, #3b82f6 55%, #d611d0 100%)",
-          }}
+    );
+  }
+  if (isTimerOff || isFullSetView) {
+    return (
+      <div className="mx-auto my-3 w-full max-w-5xl">
+        <LiveAnalogExamClock
+          timeLeft={timeLeft}
+          totalTime={totalSec}
+          isTimerOff={isTimerOff}
+          quizKey={selectedQuizBank?.id || ""}
         />
-      </div>
-
-      <div className="space-y-4 p-4 sm:p-6">
-        {/* ???????? ???? Subject Name, Oddai, Question Set, Time, Marks, Name, College, Roll */}
-        <div className="rounded-2xl bg-slate-50 p-3.5 text-slate-900 sm:p-4">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-primary text-sm font-black sm:text-lg">
-                  বিষয়: {selectedSubject?.title || "সাধারণ বিষয়"}
-                </span>
-                <span className="badge badge-secondary badge-sm font-black text-white">
-                  {questionSetName}
-                </span>
-              </div>
-              <p className="mt-0.5 text-xs font-extrabold text-slate-700 sm:text-sm">
-                অধ্যায়: {chapterName}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 text-xs font-black sm:text-sm">
-              <span className="rounded-full bg-amber-100 px-3 py-1 text-slate-900">
-                ⏱ সময়: {totalMinutes} মিনিট
-              </span>
-              <span className="bg-primary/10 text-primary rounded-full px-3 py-1">
-                🎯 পূর্ণমান: {totalMarks}
-              </span>
-            </div>
+        <div className="card bg-base-100 overflow-hidden rounded-3xl border-2 border-amber-400/70 shadow-xl">
+          <div
+            style={{
+              background:
+                "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+            }}
+            className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-white sm:px-6"
+          >
+            <button
+              type="button"
+              onClick={onExitQuiz}
+              className="btn btn-xs sm:btn-sm rounded-full border-0 bg-white/15 font-black text-white"
+            >
+              ← ফিরে যান
+            </button>
+            <span className="text-xs font-black text-amber-300 sm:text-sm">
+              📄 সম্পূর্ণ প্রশ্নপত্র ({activeQuestions.length})
+            </span>
+            <button
+              type="button"
+              onClick={() => onSubmitFullSet && onSubmitFullSet(fullAnswers)}
+              className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
+            >
+              ✓ সব জমা দিন
+            </button>
           </div>
-
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 pt-2 text-xs font-bold text-slate-800 sm:text-sm">
-            <span>
-              <strong className="text-primary font-black">নাম:</strong>{" "}
-              {displayStudentName}
-            </span>
-            <span>
-              <strong className="text-primary font-black">কলেজ:</strong>{" "}
-              {displayCollege}
-            </span>
-            <span>
-              <strong className="text-primary font-black">রোল:</strong>{" "}
-              {displayRoll}
-            </span>
-          </div>
-        </div>
-
-        {/* ???????? ? ????? ?????? ??? ?????? (???? ????? ?? ?????? ????) */}
-        <div className="grid grid-cols-1 gap-x-8 gap-y-5 pt-1 md:grid-cols-2">
-          {pairList.map(({ item: qItem, localIdx, globalIdx }) => {
-            const pickedIdx = pairAnswers[localIdx];
-            return (
-              <div key={globalIdx} className="space-y-2.5">
-                <div className="flex items-start gap-2 text-sm leading-relaxed font-black text-slate-950 sm:text-base">
-                  <span className="text-primary shrink-0 font-black">
-                    {globalIdx + 1}.
-                  </span>
+          <div className="grid grid-cols-1 gap-5 p-4 sm:p-6 md:grid-cols-2">
+            {activeQuestions.map((qItem, qIdx) => (
+              <div
+                key={qIdx}
+                className="border-base-200 space-y-2 rounded-2xl border p-3.5"
+              >
+                <div className="flex items-start gap-2 text-sm font-black text-slate-900">
+                  <span className="text-primary shrink-0">{qIdx + 1}.</span>
                   <div className="min-w-0 flex-1">
                     <MathText text={qItem.question} />
                   </div>
                 </div>
-
-                <div className="grid grid-cols-1 gap-1.5 pl-2 sm:grid-cols-2 sm:pl-4">
-                  {qItem.options.map((option, oIdx) => {
-                    const isSelected = pickedIdx === oIdx;
-                    return (
-                      <button
-                        key={oIdx}
-                        type="button"
-                        onPointerDown={() => {
-                          setPairAnswers((prev) => ({
-                            ...prev,
-                            [localIdx]: oIdx,
-                          }));
-                          if (localIdx === 0) setSelectedOption(oIdx);
-                        }}
-                        onClick={() => {
-                          setPairAnswers((prev) => ({
-                            ...prev,
-                            [localIdx]: oIdx,
-                          }));
-                          if (localIdx === 0) setSelectedOption(oIdx);
-                        }}
-                        className={`group flex w-full cursor-pointer touch-manipulation items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-bold transition-all duration-150 select-none active:scale-[0.98] sm:text-sm ${
-                          isSelected
-                            ? "bg-primary font-black text-white shadow-xs"
-                            : "bg-transparent text-slate-900 hover:bg-slate-100"
-                        }`}
-                      >
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <span
-                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-black transition-transform duration-150 group-hover:scale-105 ${
-                              isSelected
-                                ? "text-neutral bg-amber-400"
-                                : "bg-primary/10 text-primary group-hover:bg-secondary group-hover:text-white"
-                            }`}
-                          >
-                            {badgeLetters[oIdx] || oIdx + 1}
-                          </span>
-                          <span
-                            className={`leading-snug ${
-                              isSelected
-                                ? "font-black text-white"
-                                : "font-extrabold text-slate-900"
-                            }`}
-                          >
-                            <MathText text={option} />
-                          </span>
-                        </div>
-
-                        {isSelected && (
-                          <span className="badge badge-warning badge-xs text-neutral shrink-0 font-black">
-                            ✓
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                <div className="grid grid-cols-1 gap-1.5 pl-2">
+                  {(qItem.options || []).map((opt, oIdx) => (
+                    <button
+                      key={oIdx}
+                      type="button"
+                      onClick={() =>
+                        setFullAnswers((p) => ({ ...p, [qIdx]: oIdx }))
+                      }
+                      className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs font-bold ${fullAnswers[qIdx] === oIdx ? "bg-primary font-black text-white" : "text-slate-800 hover:bg-slate-100"}`}
+                    >
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-400/20 text-[11px] font-black">
+                        {badgeLetters[oIdx] || oIdx + 1}
+                      </span>
+                      <MathText text={opt} />
+                    </button>
+                  ))}
                 </div>
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
-
-        {/* ????? ???????? ? ?????? ??? */}
+      </div>
+    );
+  }
+  return (
+    <div className="mx-auto my-3 w-full max-w-5xl">
+      <LiveAnalogExamClock
+        timeLeft={timeLeft}
+        totalTime={totalSec}
+        isTimerOff={isTimerOff}
+        quizKey={selectedQuizBank?.id || ""}
+      />
+      <div className="card bg-base-100 overflow-hidden rounded-3xl border-2 border-amber-400/70 shadow-2xl">
         <div
           style={{
             background:
               "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
           }}
-          className="mt-4 flex flex-col items-stretch justify-between gap-2.5 rounded-2xl border border-amber-400/40 p-3 text-white shadow-lg sm:flex-row sm:items-center sm:px-4"
+          className="px-3.5 py-3 text-white sm:px-6"
         >
-          <div className="flex items-center justify-between gap-2 sm:justify-start">
-            <span className="text-xs font-black text-amber-200">
-              {allPairAnswered
-                ? `✅ ${pairList.length}টি প্রশ্নেরই উত্তর নির্বাচিত হয়েছে`
-                : `👆 উভয় প্রশ্নের উত্তর নির্বাচন করুন`}
-            </span>
-            <span className="badge badge-warning badge-xs text-neutral font-black">
-              {Object.keys(pairAnswers).length} / {pairList.length}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={onExitQuiz}
+              className="btn btn-xs sm:btn-sm rounded-full border-0 bg-white/15 font-black text-white"
+            >
+              ← ফিরে যান
+            </button>
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="badge badge-sm sm:badge-md border-0 bg-white/15 font-black text-white">
+                প্রশ্ন {currentIndex + 1}
+                {q2 ? `-${currentIndex + 2}` : ""} / {activeQuestions.length}
+              </span>
+              <span
+                className={`badge badge-sm sm:badge-md font-black shadow-xs ${timeLeft <= 10 ? "badge-error animate-bounce text-white" : "badge-warning text-neutral"}`}
+              >
+                ⏱ {timeLeft} সেকেন্ড
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenFullSet && onOpenFullSet()}
+                className="btn btn-xs sm:btn-sm btn-info rounded-full border-0 font-black text-white"
+              >
+                📄 Full Set
+              </button>
+              <button
+                type="button"
+                onClick={() => onTurnOffTimer && onTurnOffTimer()}
+                className="btn btn-xs sm:btn-sm btn-error rounded-full border-0 font-black text-white"
+              >
+                ⏸ Timer Off
+              </button>
+            </div>
+          </div>
+          <div className="mt-2.5 flex items-center gap-2">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/20">
+              <div
+                className="h-full rounded-full bg-amber-400 transition-all duration-500"
+                style={{ width: `${quizProgressPct}%` }}
+              />
+            </div>
+            <span className="text-[10px] font-black text-amber-200">
+              {quizProgressPct}%
             </span>
           </div>
+        </div>
+        <div className="h-1.5 w-full bg-slate-100">
+          <div
+            className="linear h-full transition-all duration-1000"
+            style={{
+              width: `${timePct}%`,
+              background:
+                timeLeft <= 10
+                  ? "#dc2626"
+                  : "linear-gradient(90deg, #10b981 0%, #3b82f6 55%, #d611d0 100%)",
+            }}
+          />
+        </div>
+        <div className="space-y-4 p-4 sm:p-6">
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
+          <div className="rounded-2xl bg-slate-50 p-3.5 text-slate-900 sm:p-4">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-primary text-sm font-black sm:text-lg">
+                    বিষয়: {selectedSubject?.title || "সাধারণ বিষয়"}
+                  </span>
+                  <span className="badge badge-secondary badge-sm font-black text-white">
+                    {questionSetName}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs font-extrabold text-slate-700 sm:text-sm">
+                  অধ্যায়: {chapterName}
+                </p>
+              </div>
 
-          <button
-            type="button"
-            disabled={!allPairAnswered}
-            onClick={handleBatchSubmit}
-            className={`btn btn-sm w-full rounded-full px-5 font-black transition-all duration-200 sm:w-auto ${
-              allPairAnswered
-                ? "btn-warning text-neutral shadow-md hover:scale-105"
-                : "cursor-not-allowed border-white/25 bg-white/15 text-white/75"
-            }`}
+              <div className="flex flex-wrap items-center gap-2 text-xs font-black sm:text-sm">
+                <span className="rounded-full bg-amber-100 px-3 py-1 text-slate-900">
+                  ⏱ সময়: {totalMinutes} মিনিট
+                </span>
+                <span className="bg-primary/10 text-primary rounded-full px-3 py-1">
+                  🎯 পূর্ণমান: {totalMarks}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 pt-2 text-xs font-bold text-slate-800 sm:text-sm">
+              <span>
+                <strong className="text-primary font-black">নাম:</strong>{" "}
+                {displayStudentName}
+              </span>
+              <span>
+                <strong className="text-primary font-black">কলেজ:</strong>{" "}
+                {displayCollege}
+              </span>
+              <span>
+                <strong className="text-primary font-black">রোল:</strong>{" "}
+                {displayRoll}
+              </span>
+            </div>
+          </div>
+
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
+          <div className="grid grid-cols-1 gap-x-8 gap-y-5 pt-1 md:grid-cols-2">
+            {pairList.map(({ item: qItem, localIdx, globalIdx }) => {
+              const pickedIdx = pairAnswers[localIdx];
+              return (
+                <div key={globalIdx} className="space-y-2.5">
+                  <div className="flex items-start gap-2 text-sm leading-relaxed font-black text-slate-950 sm:text-base">
+                    <span className="text-primary shrink-0 font-black">
+                      {globalIdx + 1}.
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <MathText text={qItem.question} />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-1.5 pl-2 sm:grid-cols-2 sm:pl-4">
+                    {qItem.options.map((option, oIdx) => {
+                      const isSelected = pickedIdx === oIdx;
+                      return (
+                        <button
+                          key={oIdx}
+                          type="button"
+                          onPointerDown={() => {
+                            setPairAnswers((prev) => ({
+                              ...prev,
+                              [localIdx]: oIdx,
+                            }));
+                            if (localIdx === 0) setSelectedOption(oIdx);
+                          }}
+                          onClick={() => {
+                            setPairAnswers((prev) => ({
+                              ...prev,
+                              [localIdx]: oIdx,
+                            }));
+                            if (localIdx === 0) setSelectedOption(oIdx);
+                          }}
+                          className={`group flex w-full cursor-pointer touch-manipulation items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-bold transition-all duration-150 select-none active:scale-[0.98] sm:text-sm ${
+                            isSelected
+                              ? "bg-primary font-black text-white shadow-xs"
+                              : "bg-transparent text-slate-900 hover:bg-slate-100"
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span
+                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-black transition-transform duration-150 group-hover:scale-105 ${
+                                isSelected
+                                  ? "text-neutral bg-amber-400"
+                                  : "bg-primary/10 text-primary group-hover:bg-secondary group-hover:text-white"
+                              }`}
+                            >
+                              {badgeLetters[oIdx] || oIdx + 1}
+                            </span>
+                            <span
+                              className={`leading-snug ${
+                                isSelected
+                                  ? "font-black text-white"
+                                  : "font-extrabold text-slate-900"
+                              }`}
+                            >
+                              <MathText text={option} />
+                            </span>
+                          </div>
+
+                          {isSelected && (
+                            <span className="badge badge-warning badge-xs text-neutral shrink-0 font-black">
+                              ✓
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* সেকশন ও কম্পোনেন্ট অংশ */}
+          <div
+            style={{
+              background:
+                "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+            }}
+            className="mt-4 flex flex-col items-stretch justify-between gap-2.5 rounded-2xl border border-amber-400/40 p-3 text-white shadow-lg sm:flex-row sm:items-center sm:px-4"
           >
-            {isLastBatch
-              ? "✓ কুইজ জমা দিন"
-              : `পরবর্তী ${Math.min(2, activeQuestions.length - (currentIndex + pairList.length))}টি প্রশ্ন (NEXT) →`}
-          </button>
+            <div className="flex items-center justify-between gap-2 sm:justify-start">
+              <span className="text-xs font-black text-amber-200">
+                {allPairAnswered
+                  ? `✅ ${pairList.length}টি প্রশ্নেরই উত্তর নির্বাচিত হয়েছে`
+                  : `👆 উভয় প্রশ্নের উত্তর নির্বাচন করুন`}
+              </span>
+              <span className="badge badge-warning badge-xs text-neutral font-black">
+                {Object.keys(pairAnswers).length} / {pairList.length}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              disabled={!allPairAnswered}
+              onClick={handleBatchSubmit}
+              className={`btn btn-sm w-full rounded-full px-5 font-black transition-all duration-200 sm:w-auto ${
+                allPairAnswered
+                  ? "btn-warning text-neutral shadow-md hover:scale-105"
+                  : "cursor-not-allowed border-white/25 bg-white/15 text-white/75"
+              }`}
+            >
+              {isLastBatch
+                ? "✓ কুইজ জমা দিন"
+                : `পরবর্তী ${Math.min(2, activeQuestions.length - (currentIndex + pairList.length))}টি প্রশ্ন (NEXT) →`}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -954,4 +683,5 @@ function ActiveQuizRunnerBase({
 }
 
 const ActiveQuizRunner = memo(ActiveQuizRunnerBase);
+
 export default ActiveQuizRunner;
