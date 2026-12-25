@@ -1,4 +1,4 @@
-import {
+﻿import {
   PORTAL_SECTIONS,
   subjectMatchesSection,
 } from "../../constants/portalSections";
@@ -31,7 +31,7 @@ import {
   getUserAccessState,
   isSubjectPermitted,
 } from "../../utils/permissionHelper";
-import { BsBook } from "react-icons/bs";
+import { BsBook, BsMic } from "react-icons/bs";
 
 export default function StudentGlobalHeader() {
   const [myCoursesDropdownOpen, setMyCoursesDropdownOpen] = useState(false);
@@ -969,7 +969,7 @@ export default function StudentGlobalHeader() {
           primaryLabel: "ইঞ্জিনিয়ারিং ভর্তি",
           primaryPath: "/admission?track=engineering",
           quizLabel: "ইঞ্জিনিয়ারিং কুইজ",
-          guideLabel: "ইঞ্জিনিয়ারিং গাইড",
+          guideLabel: "",
           lectureLabel: "ইঞ্জিনিয়ারিং লেকচার",
           matchRegex:
             /engineering|ইঞ্জিনিয়ারিং|গণিত|রসায়ন|পদার্থ|math|chemistry|physics/i,
@@ -1566,7 +1566,7 @@ export default function StudentGlobalHeader() {
                           )}
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-2.5 border-b-2 border-amber-400/80 px-4 py-3">
-                          <span className="font-bold text-blue-500 text-[11px] tracking-wide">
+                          <span className="text-[11px] font-bold tracking-wide text-blue-500">
                             ✨ MedhaPulse Smart Quiz Bank
                           </span>
                           <button
@@ -1577,7 +1577,7 @@ export default function StudentGlobalHeader() {
                               setQuizMenuSearch("");
                               go("/quiz");
                             }}
-                            className="btn btn-xs btn-outline hover:bg-orange-500 font-semibold hover:text-white"
+                            className="btn btn-xs btn-outline font-semibold hover:bg-orange-500 hover:text-white"
                           >
                             সব বিষয় দেখুন →
                           </button>
@@ -1588,7 +1588,7 @@ export default function StudentGlobalHeader() {
               </div>
             )}
 
-            {hasAccess && (
+            {hasAccess && Boolean(activeRouteContext.guideLabel) && (
               <button
                 type="button"
                 onClick={() => go("/books")}
@@ -1661,7 +1661,7 @@ export default function StudentGlobalHeader() {
                 className={pill(act("/job/circulars") || act("/job"))}
               >
                 <span>📢</span>
-                <span>নিয়োগ বিজ্ঞপ্তি</span>
+                <span>সার্কুলার</span>
               </button>
             )}
 
@@ -1701,16 +1701,17 @@ export default function StudentGlobalHeader() {
                         background:
                           "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                       }}
-                      className="border-b flex border-amber-400/70 px-3.5 py-5 text-[14px] font-semibold tracking-wide text-white uppercase"
+                      className="flex border-b border-amber-400/70 px-3.5 py-5 text-[14px] font-semibold tracking-wide text-white uppercase"
                     >
-                      <BsBook className="mr-2 text-2xl text-yellow-200" /> লেকচার ও নোটস
+                      <BsBook className="mr-2 text-2xl text-yellow-200" />{" "}
+                      লেকচার ও নোটস
                     </div>
                     <ul className="menu grid grid-cols-1 gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3">
                       <li>
                         <button
                           type="button"
                           onClick={() => go("/videos")}
-                          className="group text-white hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
+                          className="group text-secondary hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
                         >
                           <span className="bg-error/15 text-error flex h-6 w-6 items-center justify-center rounded-lg group-hover:bg-white/20 group-hover:text-white">
                             ▶
@@ -1722,7 +1723,7 @@ export default function StudentGlobalHeader() {
                         <button
                           type="button"
                           onClick={() => go("/lecture-pdfs")}
-                          className="group text-white hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
+                          className="group text-secondary hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
                         >
                           <span className="bg-secondary/15 text-secondary flex h-6 w-6 items-center justify-center rounded-lg group-hover:bg-white/20 group-hover:text-white">
                             📄
@@ -1734,7 +1735,7 @@ export default function StudentGlobalHeader() {
                         <button
                           type="button"
                           onClick={() => go("/animated-lectures")}
-                          className="group text-white hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
+                          className="group text-secondary hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
                         >
                           <span className="bg-warning/25 flex h-6 w-6 items-center justify-center rounded-lg text-amber-700 group-hover:bg-white/20 group-hover:text-white">
                             ✨
@@ -2551,14 +2552,16 @@ export default function StudentGlobalHeader() {
                           label: activeRouteContext.quizLabel,
                           sub: "Live MCQ Exam",
                           path: "/quiz",
-                          show: hasAccess,
+                          show:
+                            hasAccess && Boolean(activeRouteContext.guideLabel),
                           badge: "MCQ",
                         },
                         {
                           label: activeRouteContext.guideLabel,
                           sub: "Study Guide",
                           path: "/books",
-                          show: hasAccess,
+                          show:
+                            hasAccess && Boolean(activeRouteContext.guideLabel),
                           badge: "GUIDE",
                         },
                         {

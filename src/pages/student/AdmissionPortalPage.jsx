@@ -1,4 +1,4 @@
-import { ADMIN_EMAIL } from "../../config";
+﻿import { ADMIN_EMAIL } from "../../config";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
@@ -170,7 +170,27 @@ export default function AdmissionPortalPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTrack = searchParams.get("track") || "medical";
+  const resolveTrackFromUrl = () => {
+    const qTrack = searchParams.get("track");
+    if (qTrack && ADMISSION_TRACKS.some((x) => x.id === qTrack)) return qTrack;
+    const slug =
+      String(location.pathname || "")
+        .toLowerCase()
+        .split("/")
+        .filter(Boolean)
+        .pop() || "";
+    if (slug === "engineering") return "engineering";
+    if (slug === "medical") return "medical";
+    if (slug === "unit-a" || slug === "unit_a") return "unit_a";
+    if (slug === "gst-a" || slug === "gst_a") return "gst_a";
+    if (slug === "unit-b" || slug === "unit_b") return "unit_b";
+    if (slug === "unit-c" || slug === "unit_c") return "unit_c";
+    return null;
+  };
+  const initialTrack =
+    resolveTrackFromUrl() ||
+    localStorage.getItem("medhapulse_admission_track") ||
+    "medical";
 
   const [selectedTrackId, setSelectedTrackId] = useState(initialTrack);
   const [subjects, setSubjects] = useState([]);
@@ -221,7 +241,7 @@ export default function AdmissionPortalPage() {
   const [questionCount, setQuestionCount] = useState(currentTrack.totalMarks);
 
   useEffect(() => {
-    const t = searchParams.get("track");
+    const t = resolveTrackFromUrl();
     if (t && ADMISSION_TRACKS.some((x) => x.id === t)) {
       const found = ADMISSION_TRACKS.find((x) => x.id === t);
       setSelectedTrackId(t);
@@ -249,7 +269,7 @@ export default function AdmissionPortalPage() {
         setQuestionCount(matchedTrack.totalMarks);
       }
     }
-  }, [searchParams, permittedAdmissionIds]);
+  }, [location.pathname, searchParams, permittedAdmissionIds]);
 
   useEffect(() => {
     const unsubAuth = onAuthStateChanged(auth, (u) => {
@@ -477,52 +497,6 @@ export default function AdmissionPortalPage() {
         </div>
 
         {/* সেকশন ও কম্পোনেন্ট অংশ */}
-        {(() => {
-          const availableTracks = Array.isArray(permittedAdmissionIds)
-            ? ADMISSION_TRACKS.filter(
-                (t) =>
-                  permittedAdmissionIds.includes(t.id) ||
-                  (permittedAdmissionIds.includes("university") &&
-                    (t.id.includes("unit") || t.id.includes("-a"))),
-              )
-            : ADMISSION_TRACKS;
-
-          if (availableTracks.length <= 1) return null;
-
-          return (
-            <div className="card border-primary/15 bg-base-100 flex-row flex-wrap items-center gap-2 rounded-3xl border p-3 shadow-sm">
-              {availableTracks.map((trk) => {
-                const active = trk.id === selectedTrackId;
-                return (
-                  <button
-                    key={trk.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedTrackId(trk.id);
-                      setQuestionCount(trk.totalMarks);
-                      setSearchParams({ track: trk.id });
-                    }}
-                    style={
-                      active
-                        ? {
-                            background:
-                              "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-                          }
-                        : undefined
-                    }
-                    className={`btn btn-xs sm:btn-sm rounded-full px-3.5 font-semibold transition-all ${
-                      active
-                        ? "border-amber-400 text-white shadow-sm"
-                        : "btn-outline border-primary/25 text-primary hover:border-amber-400"
-                    }`}
-                  >
-                    {trk.icon} {trk.label}
-                  </button>
-                );
-              })}
-            </div>
-          );
-        })()}
 
         {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="card border-primary/15 bg-base-100 space-y-3.5 rounded-3xl border p-4 text-left shadow-md sm:p-5">
