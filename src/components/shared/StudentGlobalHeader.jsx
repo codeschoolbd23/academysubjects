@@ -31,6 +31,7 @@ import {
   getUserAccessState,
   isSubjectPermitted,
 } from "../../utils/permissionHelper";
+import { BsBook } from "react-icons/bs";
 
 export default function StudentGlobalHeader() {
   const [myCoursesDropdownOpen, setMyCoursesDropdownOpen] = useState(false);
@@ -1398,7 +1399,7 @@ export default function StudentGlobalHeader() {
                     ];
 
                     return (
-                      <div className="bg-base-100 text-primary fixed top-[52px] left-0 z-[10045] max-h-[82dvh] w-full overflow-hidden overflow-y-auto rounded-none border-x-2 border-t-0 border-b-2 border-amber-400/85 text-left shadow-2xl backdrop-blur-md transition-all duration-150 lg:left-[12.5vw] lg:w-[75vw]">
+                      <div className="bg-transparent-100/80 text-primary fixed top-[52px] left-0 z-[10045] max-h-[82dvh] w-full overflow-hidden overflow-y-auto rounded-none border-x-2 border-t-0 border-b-2 border-amber-400/85 text-left shadow-2xl backdrop-blur-md transition-all duration-150 lg:left-[12.5vw] lg:w-[75vw]">
                         <div className="flex h-1 w-full">
                           <div className="bg-primary flex-1" />
                           <div className="bg-secondary flex-1" />
@@ -1469,13 +1470,11 @@ export default function StudentGlobalHeader() {
                                     setQuizMenuSearch("");
                                     go(`/quiz/subject/${s.id}`);
                                   }}
-                                  className="group border-primary/15 bg-base-100 relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 overflow-hidden rounded-2xl border p-3 text-left shadow-2xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
+                                  className="group relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 overflow-hidden p-3 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-amber-400 hover:bg-linear-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
                                 >
-                                  <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
-
                                   <div className="relative z-10 flex min-w-0 items-center gap-2.5">
                                     <span
-                                      className={`group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 group-hover:scale-110 group-hover:border-amber-300 group-hover:bg-amber-400 ${theme.bg}`}
+                                      className={`group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 group-hover:scale-110 group-hover:border-amber-300 group-hover:bg-amber-400 ${theme.bg}`}
                                     >
                                       <svg
                                         xmlns="http://www.w3.org/2000/svg"
@@ -1494,7 +1493,7 @@ export default function StudentGlobalHeader() {
                                     </span>
 
                                     <div className="min-w-0">
-                                      <div className="line-clamp-1 text-xs leading-snug font-semibold">
+                                      <div className="text-primary line-clamp-1 text-xs leading-snug font-semibold group-hover:text-white">
                                         {s.name || s.title}
                                       </div>
                                       <div className="text-base-content/55 mt-0.5 truncate text-[10px] font-bold transition-colors group-hover:text-amber-200">
@@ -1518,7 +1517,7 @@ export default function StudentGlobalHeader() {
                                   setQuizMenuSearch("");
                                   go("/english-first-paper");
                                 }}
-                                className="group border-primary/15 bg-base-100 relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 rounded-2xl border p-3 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
+                                className="group bg-transparent-100/80 relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 p-3 text-left transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
                               >
                                 <div className="flex min-w-0 items-center gap-2.5">
                                   <span className="group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-xs font-semibold text-amber-700 group-hover:bg-amber-400">
@@ -1534,8 +1533,8 @@ export default function StudentGlobalHeader() {
                                     </div>
                                   </div>
                                 </div>
-                                <span className="bg-primary/5 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold group-hover:bg-white/15 group-hover:text-amber-300">
-                                  ?
+                                <span className="bg-primary/5 text-primary relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white/15 group-hover:text-amber-300">
+                                  →
                                 </span>
                               </button>
                               <button
@@ -1544,7 +1543,7 @@ export default function StudentGlobalHeader() {
                                   setQuizMenuSearch("");
                                   go("/english-second-paper");
                                 }}
-                                className="group border-primary/15 bg-base-100 relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 rounded-2xl border p-3 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
+                                className="group bg-transparent-100/80 relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 p-3 text-left transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
                               >
                                 <div className="flex min-w-0 items-center gap-2.5">
                                   <span className="group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400/20 text-xs font-semibold text-sky-700 group-hover:bg-amber-400">
@@ -1559,15 +1558,15 @@ export default function StudentGlobalHeader() {
                                     </div>
                                   </div>
                                 </div>
-                                <span className="bg-primary/5 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold group-hover:bg-white/15 group-hover:text-amber-300">
-                                  ?
+                                <span className="bg-primary/5 text-primary relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white/15 group-hover:text-amber-300">
+                                  →
                                 </span>
                               </button>
                             </>
                           )}
                         </div>
-                        <div className="border-base-200 bg-base-100 flex items-center justify-between border-t px-4 py-2 text-[11px]">
-                          <span className="text-base-content/65 font-bold">
+                        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b-2 border-amber-400/80 px-4 py-3">
+                          <span className="font-bold text-blue-500 text-[11px] tracking-wide">
                             ✨ MedhaPulse Smart Quiz Bank
                           </span>
                           <button
@@ -1578,9 +1577,9 @@ export default function StudentGlobalHeader() {
                               setQuizMenuSearch("");
                               go("/quiz");
                             }}
-                            className="text-secondary font-semibold hover:underline"
+                            className="btn btn-xs btn-outline hover:bg-orange-500 font-semibold hover:text-white"
                           >
-                            সব বিষয় দেখুন →
+                            সব বিষয় দেখুন →
                           </button>
                         </div>
                       </div>
@@ -1690,24 +1689,28 @@ export default function StudentGlobalHeader() {
                   <div
                     onMouseEnter={() => handleHoverOpen("lecture")}
                     onMouseLeave={handleHoverClose}
-                    className="card text-primary fixed top-13 left-[2vw] z-[999] max-h-[82dvh] min-h-52 w-[96vw] overflow-hidden overflow-y-auto rounded-none border-2 border-amber-400/80-t border-amber-300 bg-transparent/80 text-left shadow-2xl backdrop-blur-md transition-all duration-200 lg:left-[12.5vw] lg:w-[75vw]"
+                    className="card text-primary border-amber-400/80-t fixed top-13 left-[2vw] z-[999] max-h-[82dvh] min-h-52 w-[96vw] overflow-hidden overflow-y-auto rounded-none border-2 border-amber-300 bg-transparent/80 text-left shadow-2xl backdrop-blur-md transition-all duration-200 lg:left-[12.5vw] lg:w-[75vw]"
                   >
-                    
+                    <div className="flex h-1 w-full">
+                      <div className="bg-primary flex-1" />
+                      <div className="bg-secondary flex-1" />
+                      <div className="flex-1 bg-amber-400" />
+                    </div>
                     <div
                       style={{
                         background:
                           "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                       }}
-                      className="border-b border-amber-400/70 px-3.5 py-2 text-[11px] font-semibold tracking-wide text-white uppercase"
+                      className="border-b flex border-amber-400/70 px-3.5 py-5 text-[14px] font-semibold tracking-wide text-white uppercase"
                     >
-                      🎓 লেকচার ও নোটস
+                      <BsBook className="mr-2 text-2xl text-yellow-200" /> লেকচার ও নোটস
                     </div>
                     <ul className="menu grid grid-cols-1 gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3">
                       <li>
                         <button
                           type="button"
                           onClick={() => go("/videos")}
-                          className="group text-primary hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
+                          className="group text-white hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
                         >
                           <span className="bg-error/15 text-error flex h-6 w-6 items-center justify-center rounded-lg group-hover:bg-white/20 group-hover:text-white">
                             ▶
@@ -1719,7 +1722,7 @@ export default function StudentGlobalHeader() {
                         <button
                           type="button"
                           onClick={() => go("/lecture-pdfs")}
-                          className="group text-primary hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
+                          className="group text-white hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
                         >
                           <span className="bg-secondary/15 text-secondary flex h-6 w-6 items-center justify-center rounded-lg group-hover:bg-white/20 group-hover:text-white">
                             📄
@@ -1731,7 +1734,7 @@ export default function StudentGlobalHeader() {
                         <button
                           type="button"
                           onClick={() => go("/animated-lectures")}
-                          className="group text-primary hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
+                          className="group text-white hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
                         >
                           <span className="bg-warning/25 flex h-6 w-6 items-center justify-center rounded-lg text-amber-700 group-hover:bg-white/20 group-hover:text-white">
                             ✨
