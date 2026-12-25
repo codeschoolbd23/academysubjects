@@ -1,3 +1,4 @@
+import AdminCreativeQuestionBuilder from "./AdminCreativeQuestionBuilder";
 import { useState } from "react";
 import AdminNavbar from "../../components/shared/AdminNavbar";
 import AdminEnglishPartABuilder from "./AdminEnglishPartABuilder";
@@ -8,12 +9,16 @@ const CLASSES = [
   "ষষ্ঠ শ্রেণি (Class 6)",
   "সপ্তম শ্রেণি (Class 7)",
   "অষ্টম শ্রেণি (Class 8)",
-  "নবম-দশম শ্রেণি (Class 9-10 / SSC)",
-  "একাদশ-দ্বাদশ শ্রেণি (Class 11-12 / HSC)",
+  "নবম-দশম (বিজ্ঞান)",
+  "নবম-দশম (মানবিক)",
+  "নবম-দশম (ব্যবসায় শিক্ষা)",
+  "একাদশ-দ্বাদশ (বিজ্ঞান)",
+  "একাদশ-দ্বাদশ (মানবিক)",
+  "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)",
 ];
 
 export default function AdminWrittenHub() {
-  const [subjectTab, setSubjectTab] = useState("eng1");
+  const [subjectTab, setSubjectTab] = useState("cq");
   const [targetClass, setTargetClass] = useState("All Classes");
 
   return (
@@ -28,6 +33,13 @@ export default function AdminWrittenHub() {
             <span className="badge badge-warning text-neutral font-black">
               WRITTEN SUBJECT
             </span>
+            <button
+              type="button"
+              onClick={() => setSubjectTab("cq")}
+              className={`btn btn-sm rounded-full font-black ${subjectTab === "cq" ? "btn-success text-white shadow-sm" : "btn-outline"}`}
+            >
+              CQ Guide Builder
+            </button>
             <button
               type="button"
               onClick={() => setSubjectTab("eng1")}
@@ -61,7 +73,9 @@ export default function AdminWrittenHub() {
         </div>
       </div>
 
-      {subjectTab === "eng1" ? (
+      {subjectTab === "cq" ? (
+        <AdminCreativeQuestionBuilder targetClass={targetClass} />
+      ) : subjectTab === "eng1" ? (
         <AdminEnglishPartABuilder targetClass={targetClass} />
       ) : (
         <AdminEnglishSecondPaperBuilder targetClass={targetClass} />

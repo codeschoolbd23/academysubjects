@@ -1,3 +1,4 @@
+import { subjectMatchesSection } from "../../constants/portalSections";
 import LibraryRoomScene from "./LibraryRoomScene";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -194,11 +195,42 @@ export default function StudentWrittenHubPage() {
 
     const books = [];
     matchedItems.forEach((item) => {
-      const dbMatch = subjects.find((s) =>
+      const titleNeedle = item.title.split("(")[0].trim().toLowerCase();
+      const titleCandidates = subjects.filter((s) =>
         String(s.name || s.title || "")
           .toLowerCase()
-          .includes(item.title.split("(")[0].trim().toLowerCase()),
+          .includes(titleNeedle),
       );
+      const isSameClass = (s) => {
+        const cls = String(
+          s.className || s.class || s.classId || s.grade || "",
+        ).toLowerCase();
+        if (!cls) return false;
+        if (baseCode === "6") return cls.includes("6") || cls.includes("ষষ্ঠ");
+        if (baseCode === "7") return cls.includes("7") || cls.includes("সপ্তম");
+        if (baseCode === "8") return cls.includes("8") || cls.includes("অষ্টম");
+        if (baseCode === "9-10")
+          return (
+            cls.includes("9") ||
+            cls.includes("10") ||
+            cls.includes("ssc") ||
+            cls.includes("নবম") ||
+            cls.includes("দশম")
+          );
+        if (baseCode === "11-12")
+          return (
+            cls.includes("11") ||
+            cls.includes("12") ||
+            cls.includes("hsc") ||
+            cls.includes("একাদশ") ||
+            cls.includes("দ্বাদশ")
+          );
+        return false;
+      };
+      const dbMatch =
+        titleCandidates.find((s) => subjectMatchesSection(s, selectedClass)) ||
+        titleCandidates.find(isSameClass) ||
+        titleCandidates[0];
       const subId = dbMatch?.id || "";
       if (item.single) {
         books.push({

@@ -1,3 +1,65 @@
+﻿const ADULT_WATCH_RX =
+  /\b(porn|porno|pornography|xxx|xnxx|xvideos|xhamster|redtube|youporn|sex\s*video|nude|nsfw|hentai|adult\s*video|18\+\s*video)\b/i;
+
+function GlobalSafetyWatcher() {
+  useEffect(() => {
+    let lastLogged = "";
+    const reportViolation = async (rawText, sourceType) => {
+      const text = String(rawText || "").trim();
+      if (!text || text === lastLogged || !ADULT_WATCH_RX.test(text)) return;
+      const u = auth.currentUser;
+      if (
+        !u ||
+        String(u.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()
+      )
+        return;
+      lastLogged = text;
+      try {
+        await addDoc(collection(db, "userActivityLogs"), {
+          userId: u.uid,
+          userName: u.displayName || "Student",
+          email: u.email || "",
+          query: `[${sourceType}] ${text.slice(0, 180)}`,
+          pageUrl: window.location.pathname,
+          createdAt: serverTimestamp(),
+        });
+        await setDoc(
+          doc(db, "users", u.uid),
+          {
+            flaggedAdult: true,
+            lastSearch: text.slice(0, 180),
+            flaggedAt: serverTimestamp(),
+          },
+          { merge: true },
+        );
+      } catch {}
+    };
+
+    const onInput = (e) => {
+      const val = e?.target?.value;
+      if (typeof val === "string" && val.length >= 3)
+        reportViolation(val, "Search/Input");
+    };
+    const onClick = (e) => {
+      const a = e?.target?.closest?.("a");
+      if (a?.href)
+        reportViolation(a.href + " " + (a.textContent || ""), "Link Click");
+    };
+    if (ADULT_WATCH_RX.test(decodeURIComponent(window.location.href))) {
+      reportViolation(decodeURIComponent(window.location.href), "URL Visit");
+    }
+    document.addEventListener("change", onInput, true);
+    document.addEventListener("keyup", onInput, true);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("change", onInput, true);
+      document.removeEventListener("keyup", onInput, true);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, []);
+  return null;
+}
+import AdminDatabaseControlPage from "./pages/admin/AdminDatabaseControlPage";
 import WrittenGuideReaderPage from "./shared/medhaserise/WrittenGuideReaderPage";
 import StudentWrittenHubPage from "./shared/medhaserise/StudentWrittenHubPage";
 import EnglishFirstPaperPage from "./shared/medhaserise/EnglishFirstPaperPage";
@@ -36,7 +98,7 @@ import { auth, db } from "./firebase";
 import { ADMIN_EMAIL } from "./config";
 
 // ============================================================================
-// ১. গ্লোবাল ব্র্যান্ড ও ইউটিলিটি কম্পোনেন্টসমূহ
+// à§§. à¦—à§à¦²à§‹à¦¬à¦¾à¦² à¦¬à§à¦°à§à¦¯à¦¾à¦¨à§à¦¡ à¦“ à¦‡à¦‰à¦Ÿà¦¿à¦²à¦¿à¦Ÿà¦¿ à¦•à¦®à§à¦ªà§‹à¦¨à§‡à¦¨à§à¦Ÿà¦¸à¦®à§‚à¦¹
 // ============================================================================
 import LanguageSwitcher from "./components/shared/LanguageSwitcher";
 import GlobalBrandWrapper from "./components/shared/GlobalBrandWrapper";
@@ -48,7 +110,7 @@ import ExternalLinkInterceptor from "./components/shared/ExternalLinkInterceptor
 import ExternalViewerPage from "./pages/auth/ExternalViewerPage";
 
 // ============================================================================
-// ২. অথেনটিকেশন ও অ্যাকাউন্ট পেজসমূহ
+// à§¨. à¦…à¦¥à§‡à¦¨à¦Ÿà¦¿à¦•à§‡à¦¶à¦¨ à¦“ à¦…à§à¦¯à¦¾à¦•à¦¾à¦‰à¦¨à§à¦Ÿ à¦ªà§‡à¦œà¦¸à¦®à§‚à¦¹
 // ============================================================================
 import LoginPage from "./pages/auth/LoginPage";
 import AuthActionPage from "./pages/auth/AuthActionPage";
@@ -56,7 +118,7 @@ import AdminStudentApproval from "./pages/admin/AdminApprovalPage";
 import AdminReturnSwitch from "./components/shared/AdminReturnSwitch";
 
 // ============================================================================
-// ৩. অ্যাডমিন ও প্রোফাইল পেজসমূহ
+// à§©. à¦…à§à¦¯à¦¾à¦¡à¦®à¦¿à¦¨ à¦“ à¦ªà§à¦°à§‹à¦«à¦¾à¦‡à¦² à¦ªà§‡à¦œà¦¸à¦®à§‚à¦¹
 // ============================================================================
 import AdminPage from "./pages/admin/AdminPage";
 import AdminSubjectsPage from "./pages/admin/AdminSubjectsPage";
@@ -65,7 +127,7 @@ import StudentProfilePage from "./pages/profile/StudentProfilePage";
 import StudentResultsPage from "./pages/profile/StudentResultsPage";
 
 // ============================================================================
-// ৪. একাডেমিক কুইজ, রিসোর্স ও অ্যাডমিশন পোর্টাল
+// à§ª. à¦à¦•à¦¾à¦¡à§‡à¦®à¦¿à¦• à¦•à§à¦‡à¦œ, à¦°à¦¿à¦¸à§‹à¦°à§à¦¸ à¦“ à¦…à§à¦¯à¦¾à¦¡à¦®à¦¿à¦¶à¦¨ à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦²
 // ============================================================================
 import QuizPage from "./pages/student/QuizPage";
 import SmartHomePage from "./pages/student/SmartHomePage";
@@ -79,7 +141,7 @@ import AdminAnimatedVideosPage from "./pages/admin/AdminAnimatedVideosPage";
 import AnimatedLecturesPage from "./pages/student/AnimatedLecturesPage";
 
 // ============================================================================
-// ৫. জব পোর্টাল ও মডেল টেস্ট পেজসমূহ
+// à§«. à¦œà¦¬ à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦² à¦“ à¦®à¦¡à§‡à¦² à¦Ÿà§‡à¦¸à§à¦Ÿ à¦ªà§‡à¦œà¦¸à¦®à§‚à¦¹
 // ============================================================================
 import JobLayoutPage from "./pages/job/JobLayoutPage";
 import JobCircularDetailsPage from "./pages/job/JobCircularDetailsPage";
@@ -128,7 +190,9 @@ export default function App() {
   }, []);
 
   if (loading) {
-    return <MedhaPulseLoader text="মেধাপালস পোর্টাল লোড হচ্ছে..." />;
+    return (
+      <MedhaPulseLoader text="à¦®à§‡à¦§à¦¾à¦ªà¦¾à¦²à¦¸ à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦² à¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡..." />
+    );
   }
 
   const isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
@@ -153,33 +217,12 @@ export default function App() {
 
       <GlobalBrandWrapper>
         <PublicFreeHeader />
+        <GlobalSafetyWatcher />
         <Routes>
-          <Route path="/dashboard" element={<Navigate to="/" replace />} />
-          {/* ১. পাবলিক ও লগইন রাউট */}
-          <Route
-            path="/"
-            element={
-              user ? (
-                <Navigate to={isAdmin ? "/admin/quizzes" : "/home"} replace />
-              ) : (
-                <PublicDefaultHomePage />
-              )
-            }
-          />
-          <Route
-            path="/login"
-            element={
-              user ? (
-                <Navigate to={isAdmin ? "/admin/quizzes" : "/home"} replace />
-              ) : (
-                <LoginPage />
-              )
-            }
-          />
-          <Route path="/auth-action" element={<AuthActionPage />} />
-          <Route path="/external" element={<ExternalViewerPage />} />
-
-          {/* ২. শিক্ষার্থী ড্যাশবোর্ড, কুইজ ও ভর্তি পোর্টাল */}
+          <Route path="/" element={<PublicDefaultHomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/auth/action" element={<AuthActionPage />} />
+          <Route path="/external-viewer" element={<ExternalViewerPage />} />
           <Route
             path="/home"
             element={
@@ -188,13 +231,51 @@ export default function App() {
               </AuthGuard>
             }
           />
-          <Route path="/quiz/subject/:subjectId" element={<QuizPage />} />
-          <Route path="/quiz" element={<QuizPage />} />
+          <Route
+            path="/quiz"
+            element={
+              <AuthGuard>
+                <QuizPage />
+              </AuthGuard>
+            }
+          />
           <Route
             path="/admission"
             element={
               <AuthGuard>
                 <AdmissionPortalPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/videos"
+            element={
+              <AuthGuard>
+                <StudentVideosPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/animated-lectures"
+            element={
+              <AuthGuard>
+                <AnimatedLecturesPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/books"
+            element={
+              <AuthGuard>
+                <AcademicBooksPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/locker"
+            element={
+              <AuthGuard>
+                <StudentLocalLockerPage />
               </AuthGuard>
             }
           />
@@ -206,35 +287,8 @@ export default function App() {
               </AuthGuard>
             }
           />
-
-          {/* ৩. একাডেমিক বই, ভিডিও ক্লাস ও স্টাডি লকার */}
-          <Route path="/books" element={<AcademicBooksPage />} />
-          <Route path="/videos" element={<StudentVideosPage />} />
-          <Route
-            path="/animated-lectures"
-            element={
-              <AuthGuard>
-                <AnimatedLecturesPage />
-              </AuthGuard>
-            }
-          />
-          <Route path="/locker" element={<StudentLocalLockerPage />} />
-
-          {/* ৪. প্রোফাইল ও ফলাফল রাউটসমূহ (মোডাল পেজসহ) */}
           <Route
             path="/profile"
-            element={
-              !user ? (
-                <Navigate to="/" replace />
-              ) : isAdmin ? (
-                <Navigate to="/admin/profile" replace />
-              ) : (
-                <StudentProfilePage />
-              )
-            }
-          />
-          <Route
-            path="/profile/payment"
             element={
               <AuthGuard>
                 <StudentProfilePage />
@@ -250,23 +304,13 @@ export default function App() {
             }
           />
           <Route
-            path="/results/answer-review"
+            path="/answer-sheet/:resultId"
             element={
               <AuthGuard>
-                <StudentResultsPage />
+                <StudentAnswerSheetPage />
               </AuthGuard>
             }
           />
-          <Route
-            path="/results/certificate"
-            element={
-              <AuthGuard>
-                <StudentResultsPage />
-              </AuthGuard>
-            }
-          />
-
-          {/* ৫. জব পোর্টাল, নিয়োগ বিজ্ঞপ্তি ও মডেল টেস্ট */}
           <Route
             path="/job"
             element={
@@ -275,21 +319,21 @@ export default function App() {
               </AuthGuard>
             }
           />
+          <Route path="/job-circulars" element={<JobCircularsPage />} />
           <Route
-            path="/job/lectures"
+            path="/job-circular/:circularId"
+            element={<JobCircularDetailsPage />}
+          />
+          <Route
+            path="/job-lectures"
             element={
               <AuthGuard>
                 <JobLecturesPage />
               </AuthGuard>
             }
           />
-          <Route path="/job/circulars" element={<JobCircularsPage />} />
           <Route
-            path="/job/circulars/:id"
-            element={<JobCircularDetailsPage />}
-          />
-          <Route
-            path="/payment"
+            path="/job-premium"
             element={
               <AuthGuard>
                 <JobPremiumPage />
@@ -297,23 +341,7 @@ export default function App() {
             }
           />
           <Route
-            path="/job/circular"
-            element={
-              <AuthGuard>
-                <JobCircularDetailsPage />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/job/circular/:id"
-            element={
-              <AuthGuard>
-                <JobCircularDetailsPage />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/job/model-test"
+            path="/job-model-test"
             element={
               <AuthGuard>
                 <JobModelTestPage />
@@ -321,31 +349,13 @@ export default function App() {
             }
           />
           <Route
-            path="/job/model-test/:category"
-            element={
-              <AuthGuard>
-                <JobModelTestPage />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/job/full-model"
-            element={
-              <AuthGuard>
-                <JobModelTestPage />
-              </AuthGuard>
-            }
-          />
-          <Route
-            path="/job/exam"
+            path="/job-exam"
             element={
               <AuthGuard>
                 <JobExamPage />
               </AuthGuard>
             }
           />
-
-          {/* ৬. অ্যাডমিন ড্যাশবোর্ড ও সব সাব-রাউট */}
           <Route
             path="/admin"
             element={
@@ -367,6 +377,14 @@ export default function App() {
             element={
               <AdminGuard>
                 <AdminPage />
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/database"
+            element={
+              <AdminGuard>
+                <AdminDatabaseControlPage />
               </AdminGuard>
             }
           />
@@ -435,7 +453,7 @@ export default function App() {
             }
           />
 
-          {/* অ্যাডমিন মোডাল পেজ রাউটসমূহ */}
+          {/* à¦…à§à¦¯à¦¾à¦¡à¦®à¦¿à¦¨ à¦®à§‹à¦¡à¦¾à¦² à¦ªà§‡à¦œ à¦°à¦¾à¦‰à¦Ÿà¦¸à¦®à§‚à¦¹ */}
           <Route
             path="/admin/add-subject"
             element={
@@ -477,7 +495,7 @@ export default function App() {
             }
           />
 
-          {/* অ্যাডমিন স্টুডিও, অ্যানিমেটেড ভিডিও, প্রোফাইল ও অনুমোদন */}
+          {/* à¦…à§à¦¯à¦¾à¦¡à¦®à¦¿à¦¨ à¦¸à§à¦Ÿà§à¦¡à¦¿à¦“, à¦…à§à¦¯à¦¾à¦¨à¦¿à¦®à§‡à¦Ÿà§‡à¦¡ à¦­à¦¿à¦¡à¦¿à¦“, à¦ªà§à¦°à§‹à¦«à¦¾à¦‡à¦² à¦“ à¦…à¦¨à§à¦®à§‹à¦¦à¦¨ */}
           <Route
             path="/admin/video-studio"
             element={
@@ -515,7 +533,7 @@ export default function App() {
             }
           />
 
-          {/* ৭. ৪০০/৪০৪ ফলব্যাক */}
+          {/* à§­. à§ªà§¦à§¦/à§ªà§¦à§ª à¦«à¦²à¦¬à§à¦¯à¦¾à¦• */}
           <Route
             path="/lecture-pdfs"
             element={
