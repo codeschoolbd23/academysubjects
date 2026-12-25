@@ -82,14 +82,14 @@ export default function AdminPdfSection({ activeSubject, pdfs = [] }) {
 
             <div>
               <div className="mb-1 flex items-center gap-2 bg-transparent">
-                <span className="px-2.5 py-0.5 text-[11px] font-black">
+                <span className="px-2.5 py-0.5 text-[11px] font-semibold">
                   {activeSubject.title}
                 </span>
                 <span className="text-[11px] font-extrabold tracking-widest uppercase">
                   STUDY MATERIALS
                 </span>
               </div>
-              <h3 className="text-lg text-xl leading-tight font-black">
+              <h3 className="text-lg text-xl leading-tight font-semibold">
                 PDF ও লেকচার শিট লিংক ব্যবস্থাপনা
               </h3>
               <p className="mt-0.5 text-xs font-medium">
@@ -99,7 +99,7 @@ export default function AdminPdfSection({ activeSubject, pdfs = [] }) {
             </div>
           </div>
 
-          <span className="shrink-0 self-center self-start border border-l-4 border-l-orange-500 px-3 py-1.5 text-xs font-black">
+          <span className="shrink-0 self-center self-start border border-l-4 border-l-orange-500 px-3 py-1.5 text-xs font-semibold">
             মোট PDF: {subjectPdfs.length}টি
           </span>
         </div>
@@ -133,7 +133,7 @@ export default function AdminPdfSection({ activeSubject, pdfs = [] }) {
             <button
               type="submit"
               disabled={saving}
-              className="btn btn-sm btn-primary inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-black whitespace-nowrap text-white shadow-sm shadow-xs transition-all duration-200 disabled:opacity-50"
+              className="btn btn-sm btn-primary inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-semibold whitespace-nowrap text-white shadow-sm shadow-xs transition-all duration-200 disabled:opacity-50"
             >
               <span className="text-base leading-none">+</span>
               <span>{saving ? "যুক্ত হচ্ছে..." : "PDF যুক্ত করুন"}</span>
@@ -155,12 +155,14 @@ export default function AdminPdfSection({ activeSubject, pdfs = [] }) {
                 className="group bg-base-100 border-primary/15 flex items-center justify-between gap-1.5 rounded-2xl border-2 border-l-4 border-l-orange-500 p-3.5 shadow-2xs shadow-sm transition-all"
               >
                 <div className="flex min-w-0 flex-1 items-center gap-1.5 bg-transparent">
-                  <span className="group- flex h-9 w-9 shrink-0 items-center justify-center border text-xs font-black transition-colors">
+                  <span className="group- flex h-9 w-9 shrink-0 items-center justify-center border text-xs font-semibold transition-colors">
                     {index + 1}
                   </span>
 
                   <div className="min-w-0 flex-1 bg-transparent">
-                    <h4 className="truncate text-sm font-black">{pdf.title}</h4>
+                    <h4 className="truncate text-sm font-semibold">
+                      {pdf.title}
+                    </h4>
                     <a
                       href={pdf.url}
                       target="_blank"
@@ -186,7 +188,7 @@ export default function AdminPdfSection({ activeSubject, pdfs = [] }) {
                 <button
                   type="button"
                   onClick={() => handleDeletePdf(pdf.id, pdf.title)}
-                  className="btn btn-xs btn-error delete-btn-red shrink-0 rounded-lg border px-3 py-1.5 text-xs font-black font-extrabold text-white transition-colors"
+                  className="btn btn-xs btn-error delete-btn-red shrink-0 rounded-lg border px-3 py-1.5 text-xs font-extrabold font-semibold text-white transition-colors"
                 >
                   ডিলিট
                 </button>

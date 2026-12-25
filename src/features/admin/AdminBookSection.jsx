@@ -343,7 +343,7 @@ export default function AdminBookSection({ books = [] }) {
               📚
             </div>
             <div>
-              <h3 className="text-lg text-xl leading-tight font-black">
+              <h3 className="text-lg text-xl leading-tight font-semibold">
                 পাঠ্যবই ও গাইড বই লাইব্রেরি ব্যবস্থাপনা
               </h3>
               <p className="mt-0.5 text-xs font-medium">
@@ -358,18 +358,18 @@ export default function AdminBookSection({ books = [] }) {
               type="button"
               disabled={normalizingBooks}
               onClick={handleNormalizeExistingBooks}
-              className="btn btn-xs btn-outline btn-primary cursor-pointer rounded-lg rounded-xl border px-3 py-1.5 text-xs font-black font-extrabold shadow-xs transition transition-all duration-200 disabled:opacity-50"
+              className="btn btn-xs btn-outline btn-primary cursor-pointer rounded-lg rounded-xl border px-3 py-1.5 text-xs font-extrabold font-semibold shadow-xs transition transition-all duration-200 disabled:opacity-50"
             >
               {normalizingBooks ? "রূপান্তর হচ্ছে..." : "✨ সব নাম বাংলা করুন"}
             </button>
-            <span className="shrink-0 border border-l-4 border-l-red-600 px-3 py-1.5 text-xs font-black">
+            <span className="shrink-0 border border-l-4 border-l-red-600 px-3 py-1.5 text-xs font-semibold">
               মোট বই: {books.length}টি
             </span>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border bg-transparent px-3 py-2">
-          <span className="text-xs font-black">
+          <span className="text-xs font-semibold">
             {"ভার্সন নির্বাচন (আপলোড ও ফিল্টার):"}
           </span>
           <select
@@ -378,7 +378,7 @@ export default function AdminBookSection({ books = [] }) {
               setBookVersion(e.target.value);
               setBookPage(1);
             }}
-            className="border-2 px-2.5 py-1 text-xs font-black backdrop-blur-xs"
+            className="border-2 px-2.5 py-1 text-xs font-semibold backdrop-blur-xs"
           >
             <option value="bn">{"বাংলা ভার্সন (Bangla Version)"}</option>
             <option value="en">English Version</option>
@@ -390,13 +390,13 @@ export default function AdminBookSection({ books = [] }) {
           className="space-y-1.5 border-2 p-2 p-3.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 bg-transparent">
-            <span className="text-sm text-xs font-black">
+            <span className="text-sm text-xs font-semibold">
               📂 Google Drive ফোল্ডার থেকে এক ক্লিকে সব NCTB বই ইমপোর্ট করুন
             </span>
             <select
               value={folderCategory}
               onChange={(e) => setFolderCategory(e.target.value)}
-              className="border px-2 py-0.5 text-xs font-black backdrop-blur-xs"
+              className="border px-2 py-0.5 text-xs font-semibold backdrop-blur-xs"
             >
               <option value="textbook">📘 পাঠ্যবই</option>
               <option value="guide">📙 গাইড বই</option>
@@ -436,7 +436,7 @@ export default function AdminBookSection({ books = [] }) {
               <button
                 type="submit"
                 disabled={importingFolder}
-                className="btn btn-sm btn-primary inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-black text-white shadow-sm shadow-xs transition transition-all duration-200 disabled:opacity-50"
+                className="btn btn-sm btn-primary inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-xs transition transition-all duration-200 disabled:opacity-50"
               >
                 <span>
                   {importingFolder ? "ইমপোর্ট হচ্ছে..." : "⚡ ফোল্ডার ইমপোর্ট"}
@@ -502,7 +502,7 @@ export default function AdminBookSection({ books = [] }) {
             <button
               type="submit"
               disabled={saving}
-              className="btn btn-sm btn-primary inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-black text-white shadow-sm shadow-xs transition transition-all duration-200 disabled:opacity-50"
+              className="btn btn-sm btn-primary inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-xs transition transition-all duration-200 disabled:opacity-50"
             >
               <span>{saving ? "যুক্ত হচ্ছে..." : "+ বই যুক্ত করুন"}</span>
             </button>
@@ -556,11 +556,11 @@ export default function AdminBookSection({ books = [] }) {
                       >
                         <div className="flex items-start justify-between gap-2 bg-transparent">
                           <div className="flex flex-wrap items-center gap-1.5 bg-transparent">
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center text-[11px] font-black">
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center text-[11px] font-semibold">
                               {index + 1}
                             </span>
                             <span
-                              className={`px-2 py-0.5 text-[10px] font-black ${
+                              className={`px-2 py-0.5 text-[10px] font-semibold ${
                                 isGuide ? " " : " "
                               }`}
                             >
@@ -569,7 +569,7 @@ export default function AdminBookSection({ books = [] }) {
                             {!isEditing &&
                               book.targetClass &&
                               book.targetClass !== "all" && (
-                                <span className="px-2 py-0.5 text-[10px] font-black">
+                                <span className="px-2 py-0.5 text-[10px] font-semibold">
                                   {book.targetClass}{" "}
                                   {book.version === "en" ||
                                   (book.targetClass || "")
@@ -596,7 +596,7 @@ export default function AdminBookSection({ books = [] }) {
                               onClick={() =>
                                 handleDeleteBook(book.id, book.title)
                               }
-                              className="btn btn-xs btn-error delete-btn-red cursor-pointer rounded-lg border px-2 py-0.5 text-[10px] font-black font-extrabold text-white transition-colors"
+                              className="btn btn-xs btn-error delete-btn-red cursor-pointer rounded-lg border px-2 py-0.5 text-[10px] font-extrabold font-semibold text-white transition-colors"
                             >
                               মুছুন
                             </button>
@@ -606,7 +606,7 @@ export default function AdminBookSection({ books = [] }) {
                         {isEditing ? (
                           <div className="space-y-2 border bg-transparent p-2">
                             <div>
-                              <label className="mb-0.5 block text-[10px] font-black">
+                              <label className="mb-0.5 block text-[10px] font-semibold">
                                 বই / বিষয়ের নাম:
                               </label>
                               <input
@@ -618,7 +618,7 @@ export default function AdminBookSection({ books = [] }) {
                             </div>
 
                             <div>
-                              <label className="mb-0.5 block text-[10px] font-black">
+                              <label className="mb-0.5 block text-[10px] font-semibold">
                                 শ্রেণি নির্বাচন:
                               </label>
                               <select
@@ -648,7 +648,7 @@ export default function AdminBookSection({ books = [] }) {
                               <button
                                 type="button"
                                 onClick={() => setEditingBookId(null)}
-                                className="cursor-pointer border px-2.5 py-1 text-[10px] font-black backdrop-blur-xs"
+                                className="cursor-pointer border px-2.5 py-1 text-[10px] font-semibold backdrop-blur-xs"
                               >
                                 বাতিল
                               </button>
@@ -656,14 +656,14 @@ export default function AdminBookSection({ books = [] }) {
                                 type="button"
                                 disabled={updatingBook}
                                 onClick={() => handleSaveEdit(book.id)}
-                                className="cursor-pointer px-2.5 py-1 text-[10px] font-black disabled:opacity-50"
+                                className="cursor-pointer px-2.5 py-1 text-[10px] font-semibold disabled:opacity-50"
                               >
                                 {updatingBook ? "সেভ হচ্ছে..." : "✓ সেভ করুন"}
                               </button>
                             </div>
                           </div>
                         ) : (
-                          <h4 className="line-clamp-2 text-sm text-xs leading-snug font-black">
+                          <h4 className="line-clamp-2 text-sm text-xs leading-snug font-semibold">
                             {book.title}
                           </h4>
                         )}
@@ -672,7 +672,7 @@ export default function AdminBookSection({ books = [] }) {
                           href={book.pdfUrl || book.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center justify-between pt-1.5 text-[11px] font-black"
+                          className="inline-flex items-center justify-between pt-1.5 text-[11px] font-semibold"
                         >
                           <span>📄 PDF বইটি খুলুন</span>
                           <span>↗</span>
@@ -684,7 +684,7 @@ export default function AdminBookSection({ books = [] }) {
 
                 {totalPgs > 1 && (
                   <div className="flex flex-wrap items-center justify-between gap-2 border bg-transparent px-3 py-2">
-                    <span className="text-xs font-black">
+                    <span className="text-xs font-semibold">
                       {safePg} / {totalPgs} (মোট {books.length}টি বই)
                     </span>
                     <div className="flex flex-wrap items-center gap-1 bg-transparent">
@@ -692,7 +692,7 @@ export default function AdminBookSection({ books = [] }) {
                         type="button"
                         disabled={safePg === 1}
                         onClick={() => setBookPage((p) => Math.max(1, p - 1))}
-                        className="cursor-pointer border px-2.5 py-1 text-xs font-black backdrop-blur-xs disabled:opacity-40"
+                        className="cursor-pointer border px-2.5 py-1 text-xs font-semibold backdrop-blur-xs disabled:opacity-40"
                       >
                         ◀ পূর্ববর্তী
                       </button>
@@ -703,7 +703,7 @@ export default function AdminBookSection({ books = [] }) {
                             type="button"
                             onClick={() => setBookPage(pg)}
                             className={
-                              "h-7 w-7 cursor-pointer text-xs font-black transition " +
+                              "h-7 w-7 cursor-pointer text-xs font-semibold transition " +
                               (safePg === pg ? " " : "border backdrop-blur-xs")
                             }
                           >
@@ -717,7 +717,7 @@ export default function AdminBookSection({ books = [] }) {
                         onClick={() =>
                           setBookPage((p) => Math.min(totalPgs, p + 1))
                         }
-                        className="cursor-pointer border px-2.5 py-1 text-xs font-black backdrop-blur-xs disabled:opacity-40"
+                        className="cursor-pointer border px-2.5 py-1 text-xs font-semibold backdrop-blur-xs disabled:opacity-40"
                       >
                         পরবর্তী ▶
                       </button>

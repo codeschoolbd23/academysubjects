@@ -350,10 +350,10 @@ export default function JobFullModelTestSection({
                 <div className="space-y-4 p-4 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <span className="badge badge-secondary badge-outline badge-xs sm:badge-sm font-black tracking-wider uppercase">
+                      <span className="badge badge-secondary badge-outline badge-xs sm:badge-sm font-semibold tracking-wider uppercase">
                         {pat.badge}
                       </span>
-                      <h3 className="text-primary text-lg leading-snug font-black sm:text-xl">
+                      <h3 className="text-primary text-lg leading-snug font-semibold sm:text-xl">
                         {pat.title}
                       </h3>
                       <p className="text-base-content/75 text-xs font-semibold">
@@ -364,10 +364,10 @@ export default function JobFullModelTestSection({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="badge badge-error badge-outline badge-md gap-1 rounded-full px-3 py-3 text-xs font-black">
+                      <span className="badge badge-error badge-outline badge-md gap-1 rounded-full px-3 py-3 text-xs font-semibold">
                         -{pat.negativeMark} নেগেটিভ
                       </span>
-                      <span className="badge badge-primary badge-md gap-1 rounded-full px-3 py-3 text-xs font-black text-white">
+                      <span className="badge badge-primary badge-md gap-1 rounded-full px-3 py-3 text-xs font-semibold text-white">
                         ⏱ {durationMinutes} মিনিট
                       </span>
                     </div>
@@ -375,10 +375,10 @@ export default function JobFullModelTestSection({
 
                   <div className="border-primary/10 bg-base-200/75 rounded-2xl border p-3.5 sm:p-4">
                     <div className="mb-2.5 flex items-center justify-between">
-                      <span className="text-primary text-xs font-black tracking-wide">
+                      <span className="text-primary text-xs font-semibold tracking-wide">
                         📊 রেশিও মানবণ্টন ({selectedMarks} নম্বর):
                       </span>
-                      <span className="badge badge-warning badge-xs text-neutral font-black">
+                      <span className="badge badge-warning badge-xs text-neutral font-semibold">
                         {selectedMarks} MCQ
                       </span>
                     </div>
@@ -395,7 +395,7 @@ export default function JobFullModelTestSection({
                             className="badge badge-ghost border-primary/20 bg-base-100 text-primary px-3 py-3 text-xs font-bold shadow-2xs"
                           >
                             {slot.subject}:{" "}
-                            <strong className="text-secondary ml-1 font-black">
+                            <strong className="text-secondary ml-1 font-semibold">
                               {slot.targetCount}
                             </strong>
                           </span>
@@ -411,13 +411,13 @@ export default function JobFullModelTestSection({
                       background:
                         "linear-gradient(135deg, #090d3a 0%, #3b0764 55%, #be185d 100%)",
                     }}
-                    className="btn btn-md h-12 w-full justify-between rounded-2xl border-2 border-amber-400/80 px-4 text-xs font-black text-white shadow-md transition-all hover:brightness-110 sm:text-sm"
+                    className="btn btn-md h-12 w-full justify-between rounded-2xl border-2 border-amber-400/80 px-4 text-xs font-semibold text-white shadow-md transition-all hover:brightness-110 sm:text-sm"
                   >
                     <span>
                       {selectedMarks} নম্বরের পরীক্ষা শুরু করুন ({durationMinutes}{" "}
                       মিনিট)
                     </span>
-                    <span className="badge badge-warning badge-circle text-neutral h-7 w-7 font-black shadow-xs">
+                    <span className="badge badge-warning badge-circle text-neutral h-7 w-7 font-semibold shadow-xs">
                       ▶
                     </span>
                   </button>

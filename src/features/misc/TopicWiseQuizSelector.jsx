@@ -439,17 +439,17 @@ export default function TopicWiseQuizSelector({
       >
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-amber-300/60 bg-white/15 text-base font-black text-amber-300 shadow-xs">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-amber-300/60 bg-white/15 text-base font-semibold text-amber-300 shadow-xs">
               📘
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="truncate text-sm font-black text-white sm:text-base">
+                <span className="truncate text-sm font-semibold text-white sm:text-base">
                   {activeChapterFilter === "all"
                     ? `${subjectTitle} — অধ্যায়সমূহ`
                     : activeChapterFilter}
                 </span>
-                <span className="badge badge-warning badge-sm text-neutral shrink-0 font-black">
+                <span className="badge badge-warning badge-sm text-neutral shrink-0 font-semibold">
                   {allChaptersList.length}টি অধ্যায়
                 </span>
               </div>
@@ -478,7 +478,7 @@ export default function TopicWiseQuizSelector({
               </select>
             )}
 
-            <span className="shrink-0 text-xs font-black whitespace-nowrap text-amber-200">
+            <span className="shrink-0 text-xs font-semibold whitespace-nowrap text-amber-200">
               প্রশ্ন সংখ্যা:
             </span>
             <div className="join">
@@ -487,7 +487,7 @@ export default function TopicWiseQuizSelector({
                   key={num}
                   type="button"
                   onClick={() => setQuestionLimit(num)}
-                  className={`btn btn-xs join-item font-black ${
+                  className={`btn btn-xs join-item font-semibold ${
                     questionLimit === num
                       ? "btn-warning text-neutral"
                       : "border-white/30 bg-white/15 text-white hover:bg-white/25"
@@ -503,10 +503,10 @@ export default function TopicWiseQuizSelector({
 
       {displayedChapters.length === 0 ? (
         <div className="card border-primary/20 bg-base-100 mx-auto my-4 max-w-lg rounded-3xl border p-6 text-center shadow-lg">
-          <span className="badge badge-warning badge-sm text-neutral mx-auto font-black">
+          <span className="badge badge-warning badge-sm text-neutral mx-auto font-semibold">
             ✨ শীঘ্রই আসছে • স্মার্ট কুইজ ব্যাংক
           </span>
-          <h3 className="text-primary mt-2.5 text-sm font-black sm:text-base">
+          <h3 className="text-primary mt-2.5 text-sm font-semibold sm:text-base">
             এই বিষয়ের অধ্যায়ভিত্তিক কুইজ দ্রুতই যুক্ত হচ্ছে!
           </h3>
           <p className="text-base-content/75 mx-auto mt-1.5 max-w-md text-xs leading-relaxed font-semibold">
@@ -519,13 +519,13 @@ export default function TopicWiseQuizSelector({
                 subjectBook?.url ||
                 `/books?subject=${encodeURIComponent(subjectTitle || "")}&tab=textbook`
               }
-              className="btn btn-sm btn-primary rounded-full font-black text-white"
+              className="btn btn-sm btn-primary rounded-full font-semibold text-white"
             >
               📘 {subjectTitle ? `${subjectTitle} পাঠ্যবই` : "পাঠ্যবই ও সহায়ক বই"}
             </a>
             <a
               href="/videos"
-              className="btn btn-sm btn-secondary rounded-full font-black text-white"
+              className="btn btn-sm btn-secondary rounded-full font-semibold text-white"
             >
               ▶ স্মার্ট ক্লাসরুম দেখুন
             </a>
@@ -596,16 +596,16 @@ export default function TopicWiseQuizSelector({
                         className="flex items-center justify-between gap-2 border-b-2 border-amber-400/80 px-4 py-2.5 text-white"
                       >
                         <div className="flex items-center gap-2">
-                          <span className="badge badge-warning badge-sm text-neutral font-black tracking-wider">
+                          <span className="badge badge-warning badge-sm text-neutral font-semibold tracking-wider">
                             CHAPTER {String(globalNum).padStart(2, "0")}
                           </span>
-                          <span className="badge badge-sm gap-1.5 border-white/25 bg-white/15 font-black text-white">
+                          <span className="badge badge-sm gap-1.5 border-white/25 bg-white/15 font-semibold text-white">
                             <span className="h-1.5 w-1.5 animate-ping rounded-full bg-amber-300" />
                             পরবর্তী: {nextSetName}
                           </span>
                         </div>
 
-                        <span className="text-[11px] font-black text-amber-300">
+                        <span className="text-[11px] font-semibold text-amber-300">
                           ⏱ {chap.timeLimit} সে./প্রশ্ন
                         </span>
                       </div>
@@ -614,14 +614,14 @@ export default function TopicWiseQuizSelector({
                         {/* সেকশন ও কম্পোনেন্ট অংশ */}
                         <div className="flex items-center justify-between gap-3">
                           <div className="min-w-0 flex-1 space-y-2">
-                            <h3 className="text-primary group-hover:text-secondary line-clamp-2 text-base leading-snug font-black transition-colors duration-200 sm:text-lg">
+                            <h3 className="text-primary group-hover:text-secondary line-clamp-2 text-base leading-snug font-semibold transition-colors duration-200 sm:text-lg">
                               {chap.chapterTitle}
                             </h3>
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="badge badge-outline badge-primary badge-xs sm:badge-sm font-black">
+                              <span className="badge badge-outline badge-primary badge-xs sm:badge-sm font-semibold">
                                 📚 মোট: {chap.questions.length}
                               </span>
-                              <span className="badge badge-success badge-outline badge-xs sm:badge-sm font-black">
+                              <span className="badge badge-success badge-outline badge-xs sm:badge-sm font-semibold">
                                 ✨ নতুন: {remainingNew}
                               </span>
                             </div>
@@ -633,12 +633,12 @@ export default function TopicWiseQuizSelector({
 
                         {/* সেকশন ও কম্পোনেন্ট অংশ */}
                         <div className="border-base-300 bg-base-200/60 rounded-2xl border p-3">
-                          <div className="mb-1.5 flex items-center justify-between text-[11px] font-black">
+                          <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold">
                             <span className="text-primary">
                               📊 অনুশীলন অগ্রগতি ({solvedCount}/
                               {chap.questions.length} MCQ)
                             </span>
-                            <span className="badge badge-primary badge-xs font-black text-white">
+                            <span className="badge badge-primary badge-xs font-semibold text-white">
                               {completionPct}%
                             </span>
                           </div>
@@ -660,7 +660,7 @@ export default function TopicWiseQuizSelector({
                             background:
                               "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                           }}
-                          className="btn btn-sm w-full rounded-full border-amber-400/80 font-black text-white shadow-md transition-all duration-300 group-hover:scale-[1.02] group-hover:shadow-lg"
+                          className="btn btn-sm w-full rounded-full border-amber-400/80 font-semibold text-white shadow-md transition-all duration-300 group-hover:scale-[1.02] group-hover:shadow-lg"
                         >
                           <span>▶ পরীক্ষা শুরু করুন ({willTakeCount}টি প্রশ্ন)</span>
                           <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
@@ -675,7 +675,7 @@ export default function TopicWiseQuizSelector({
 
               {totalPgs > 1 && (
                 <div className="card border-primary/15 bg-base-100 flex-row flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 shadow-sm">
-                  <span className="text-primary text-xs font-black">
+                  <span className="text-primary text-xs font-semibold">
                     পৃষ্ঠা {safePg} / {totalPgs} (মোট {displayedChapters.length}টি
                     অধ্যায়)
                   </span>
@@ -684,7 +684,7 @@ export default function TopicWiseQuizSelector({
                       type="button"
                       disabled={safePg === 1}
                       onClick={() => setChapListPage((p) => Math.max(1, p - 1))}
-                      className="btn btn-xs join-item btn-outline btn-primary font-black"
+                      className="btn btn-xs join-item btn-outline btn-primary font-semibold"
                     >
                       ◀ পূর্ববর্তী
                     </button>
@@ -694,7 +694,7 @@ export default function TopicWiseQuizSelector({
                           key={pg}
                           type="button"
                           onClick={() => setChapListPage(pg)}
-                          className={`btn btn-xs join-item font-black ${safePg === pg ? "btn-primary text-white" : "btn-ghost"}`}
+                          className={`btn btn-xs join-item font-semibold ${safePg === pg ? "btn-primary text-white" : "btn-ghost"}`}
                         >
                           {pg}
                         </button>
@@ -706,7 +706,7 @@ export default function TopicWiseQuizSelector({
                       onClick={() =>
                         setChapListPage((p) => Math.min(totalPgs, p + 1))
                       }
-                      className="btn btn-xs join-item btn-outline btn-primary font-black"
+                      className="btn btn-xs join-item btn-outline btn-primary font-semibold"
                     >
                       পরবর্তী ▶
                     </button>

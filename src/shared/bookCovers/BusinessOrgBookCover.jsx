@@ -81,19 +81,19 @@ export default function BusinessOrgBookCover({
           <div className="h-5 origin-top-left scale-[0.42]">
             <MedhaPulseLogo size="sm" subtitle="BUSINESS SERIES" />
           </div>
-          <span className="rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[9px] font-black text-[#0f172a]">
+          <span className="rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#0f172a]">
             MANAGEMENT
           </span>
         </div>
 
         <div className="mt-0.5">
-          <div className="inline-block rounded border border-white/45 bg-white/15 px-1.5 py-[1px] text-[8.5px] font-black tracking-wide text-amber-200">
+          <div className="inline-block rounded border border-white/45 bg-white/15 px-1.5 py-[1px] text-[8.5px] font-semibold tracking-wide text-amber-200">
             {bnClassOnly}
           </div>
           <h2 className="mt-0.5 font-serif text-[10px] leading-snug">
             ব্যবসায় সংগঠন ও ব্যবস্থাপনা
           </h2>
-          <div className="mt-0.5 inline-block rounded bg-white px-1.5 py-[1px] text-[8px] font-black text-[#0f172a]">
+          <div className="mt-0.5 inline-block rounded bg-white px-1.5 py-[1px] text-[8px] font-semibold text-[#0f172a]">
             {isMcq ? "বহুনির্বাচনি" : "সৃজনশীল"}
           </div>
           <p className="mt-0.5 line-clamp-1 text-[7.5px] font-medium text-white/90">
@@ -110,7 +110,7 @@ export default function BusinessOrgBookCover({
           style={{
             background: "linear-gradient(90deg, #0f172a 0%, #1e40af 100%)",
           }}
-          className="w-full rounded-md py-[3.5px] text-center text-[8px] font-black tracking-wide text-white shadow-xs transition-transform group-hover:scale-[1.02]"
+          className="w-full rounded-md py-[3.5px] text-center text-[8px] font-semibold tracking-wide text-white shadow-xs transition-transform group-hover:scale-[1.02]"
         >
           {readMode === "guide" ? "Open Book →" : "Start Exam →"}
         </div>

@@ -164,7 +164,7 @@ export default function PublicFreeHeader() {
             <button
               type="button"
               onClick={() => go("/")}
-              className="btn btn-xs rounded-full border-white/25 bg-white/15 font-black text-white"
+              className="btn btn-xs rounded-full border-white/25 bg-white/15 font-semibold text-white"
             >
               {"🏠 হোম"}
             </button>
@@ -172,7 +172,7 @@ export default function PublicFreeHeader() {
               <button
                 type="button"
                 onClick={() => setDropOpen((v) => !v)}
-                className="btn btn-xs hover:text-neutral rounded-full border border-amber-400 bg-amber-400/20 font-black text-amber-200 hover:bg-amber-400"
+                className="btn btn-xs hover:text-neutral rounded-full border border-amber-400 bg-amber-400/20 font-semibold text-amber-200 hover:bg-amber-400"
               >
                 {"🎓"} {activeLbl ? `কোর্স: ${activeLbl}` : "কোর্স"} {"▾"}
               </button>
@@ -189,7 +189,7 @@ export default function PublicFreeHeader() {
                       key={col.h}
                       className="space-y-1 rounded-md border border-white/15 bg-white/[0.06] p-2.5"
                     >
-                      <div className="border-b border-amber-400/40 pb-1 text-xs font-black text-amber-300">
+                      <div className="border-b border-amber-400/40 pb-1 text-xs font-semibold text-amber-300">
                         {col.h}
                       </div>
                       {col.items.map((it) => (
@@ -212,7 +212,7 @@ export default function PublicFreeHeader() {
                 key={b.path}
                 type="button"
                 onClick={() => go(b.path)}
-                className="btn btn-xs rounded-full border-white/25 bg-white/15 font-black text-white hover:border-amber-400 hover:bg-white/25"
+                className="btn btn-xs rounded-full border-white/25 bg-white/15 font-semibold text-white hover:border-amber-400 hover:bg-white/25"
               >
                 {b.label}
               </button>
@@ -222,7 +222,7 @@ export default function PublicFreeHeader() {
           <button
             type="button"
             onClick={() => go("/login")}
-            className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-3 font-black"
+            className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-3 font-semibold"
           >
             {"লগইন"}
           </button>
@@ -247,7 +247,7 @@ export default function PublicFreeHeader() {
             <button
               type="button"
               onClick={() => go("/")}
-              className="btn btn-xs rounded-full bg-white/15 font-black text-white"
+              className="btn btn-xs rounded-full bg-white/15 font-semibold text-white"
             >
               {"🏠 হোম"}
             </button>
@@ -256,7 +256,7 @@ export default function PublicFreeHeader() {
                 key={b.path}
                 type="button"
                 onClick={() => go(b.path)}
-                className="btn btn-xs rounded-full bg-white/15 font-black text-white"
+                className="btn btn-xs rounded-full bg-white/15 font-semibold text-white"
               >
                 {b.label}
               </button>
@@ -264,7 +264,7 @@ export default function PublicFreeHeader() {
           </div>
           {cols.map((col) => (
             <div key={col.h} className="rounded-xl bg-white/5 p-2">
-              <div className="mb-1 text-xs font-black text-amber-300">
+              <div className="mb-1 text-xs font-semibold text-amber-300">
                 {col.h}
               </div>
               {col.items.map((it) => (

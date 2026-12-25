@@ -88,19 +88,19 @@ export default function JobCircularDetailsPage() {
     <div className="bg-base-200/60 flex min-h-screen flex-col text-left font-sans">
       <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-4 sm:px-5">
         {loading ? (
-          <div className="card border-primary/15 bg-base-100 text-primary rounded-3xl border p-8 text-center text-sm font-black shadow-sm">
+          <div className="card border-primary/15 bg-base-100 text-primary rounded-3xl border p-8 text-center text-sm font-semibold shadow-sm">
             <span className="loading loading-spinner loading-sm mr-2" /> নিয়োগ
             বিজ্ঞপ্তি লোড হচ্ছে...
           </div>
         ) : !activeCircular ? (
           <div className="card border-primary/15 bg-base-100 space-y-3 rounded-3xl border p-8 text-center shadow-sm">
-            <p className="text-primary text-sm font-black">
+            <p className="text-primary text-sm font-semibold">
               বর্তমানে কোনো নিয়োগ বিজ্ঞপ্তি পাওয়া যায়নি।
             </p>
             <button
               type="button"
               onClick={() => navigate("/job")}
-              className="btn btn-sm btn-primary mx-auto rounded-full font-black text-white"
+              className="btn btn-sm btn-primary mx-auto rounded-full font-semibold text-white"
             >
               ← জব পোর্টালে ফিরে যান
             </button>
@@ -122,16 +122,16 @@ export default function JobCircularDetailsPage() {
                 className="p-4 text-white sm:p-6"
               >
                 <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black uppercase">
+                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold uppercase">
                     OFFICIAL JOB CIRCULAR
                   </span>
                   {activeCircular.deadline && (
-                    <span className="badge badge-error badge-xs sm:badge-sm font-black text-white">
+                    <span className="badge badge-error badge-xs sm:badge-sm font-semibold text-white">
                       📅 আবেদনের শেষ তারিখ: {activeCircular.deadline}
                     </span>
                   )}
                 </div>
-                <h2 className="text-lg leading-snug font-black sm:text-2xl">
+                <h2 className="text-lg leading-snug font-semibold sm:text-2xl">
                   {activeCircular.title}
                 </h2>
               </div>
@@ -147,7 +147,7 @@ export default function JobCircularDetailsPage() {
                 {activeUrl && (
                   <div className="border-primary/15 bg-base-200/80 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">
                     <div className="min-w-0 flex-1">
-                      <span className="text-primary block text-xs font-black">
+                      <span className="text-primary block text-xs font-semibold">
                         🌐 অনলাইন আবেদন ও অফিশিয়াল পোর্টাল
                       </span>
                       <span className="text-base-content/70 block truncate text-[11px] font-semibold">
@@ -159,7 +159,7 @@ export default function JobCircularDetailsPage() {
                       onClick={() =>
                         openExternalInsideApp(activeUrl, activeCircular.title)
                       }
-                      className="btn btn-sm btn-primary shrink-0 rounded-full font-black text-white"
+                      className="btn btn-sm btn-primary shrink-0 rounded-full font-semibold text-white"
                     >
                       অ্যাপের ভেতরে ওপেন করুন →
                     </button>
@@ -170,10 +170,10 @@ export default function JobCircularDetailsPage() {
 
             <aside className="card border-primary/15 bg-base-100 overflow-hidden rounded-3xl border shadow-lg lg:col-span-4">
               <div className="border-base-300 bg-base-200/80 flex items-center justify-between border-b px-4 py-3">
-                <span className="text-primary text-xs font-black sm:text-sm">
+                <span className="text-primary text-xs font-semibold sm:text-sm">
                   📅 চলমান ও বৈধ বিজ্ঞপ্তি
                 </span>
-                <span className="badge badge-primary badge-sm font-black text-white">
+                <span className="badge badge-primary badge-sm font-semibold text-white">
                   {validCirculars.length}টি
                 </span>
               </div>
@@ -193,7 +193,7 @@ export default function JobCircularDetailsPage() {
                         onClick={() => navigate(`/job/circular/${item.id}`)}
                         className={`w-full cursor-pointer rounded-2xl border p-3 text-left transition ${isSelected ? "border-secondary bg-primary text-white shadow-sm" : "border-base-300 bg-base-100 text-primary hover:bg-base-200"}`}
                       >
-                        <span className="line-clamp-1 block text-xs font-black">
+                        <span className="line-clamp-1 block text-xs font-semibold">
                           {item.title}
                         </span>
                         <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -202,7 +202,7 @@ export default function JobCircularDetailsPage() {
                           >
                             ✓ শেষ তারিখ: {item.deadline || "চলমান"}
                           </span>
-                          <span className="text-[10px] font-black">
+                          <span className="text-[10px] font-semibold">
                             {isSelected ? "পড়ছেন ●" : "দেখুন →"}
                           </span>
                         </div>

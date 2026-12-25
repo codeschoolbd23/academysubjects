@@ -324,7 +324,7 @@ export default function FullPartAExamPage() {
         <button
           type="button"
           onClick={() => navigate("/english-first-paper")}
-          className="btn btn-xs btn-ghost font-black"
+          className="btn btn-xs btn-ghost font-semibold"
         >
           &larr; English First Paper
         </button>
@@ -337,7 +337,7 @@ export default function FullPartAExamPage() {
                 setRandSeed(Math.random());
                 setIsSubmitted(false);
               }}
-              className="select select-bordered select-xs font-black"
+              className="select select-bordered select-xs font-semibold"
             >
               <option value="ALL">All Units (Random)</option>
               {Array.from({ length: 12 }, (_, i) => "Unit " + (i + 1)).map(
@@ -355,7 +355,7 @@ export default function FullPartAExamPage() {
               setRandSeed(Math.random());
               setIsSubmitted(false);
             }}
-            className="btn btn-xs btn-outline font-black"
+            className="btn btn-xs btn-outline font-semibold"
           >
             New Random Set
           </button>
@@ -365,10 +365,10 @@ export default function FullPartAExamPage() {
       <main className="mx-auto max-w-4xl space-y-6 border border-slate-300 bg-white px-6 py-8 sm:px-12 sm:py-10">
         {isSubmitted && (
           <div className="border-2 border-emerald-600 bg-emerald-50 p-4">
-            <div className="text-xs font-black text-emerald-800 uppercase">
+            <div className="text-xs font-semibold text-emerald-800 uppercase">
               Evaluated Reading Answer Sheet
             </div>
-            <div className="mt-1 text-lg font-black text-emerald-950">
+            <div className="mt-1 text-lg font-semibold text-emerald-950">
               Total Obtained Marks: {totalScore} / {fullMarks}
             </div>
           </div>
@@ -400,11 +400,13 @@ export default function FullPartAExamPage() {
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 text-left font-sans text-xs font-bold sm:text-sm">
             <span>
               Student Name:{" "}
-              <span className="font-black">{studentInfo.name}</span>
+              <span className="font-semibold">{studentInfo.name}</span>
             </span>
             <span>
               Roll No:{" "}
-              <span className="font-mono font-black">{studentInfo.roll}</span>
+              <span className="font-mono font-semibold">
+                {studentInfo.roll}
+              </span>
             </span>
           </div>
         </header>
@@ -667,10 +669,10 @@ export default function FullPartAExamPage() {
                                 [i]: e.target.value,
                               }))
                             }
-                            className="w-full bg-transparent py-2 text-center font-mono text-sm font-black uppercase outline-none focus:bg-amber-50/50"
+                            className="w-full bg-transparent py-2 text-center font-mono text-sm font-semibold uppercase outline-none focus:bg-amber-50/50"
                           />
                           {bad && (
-                            <div className="border-t border-rose-200 bg-emerald-100 py-0.5 text-[10px] font-black text-emerald-900 uppercase">
+                            <div className="border-t border-rose-200 bg-emerald-100 py-0.5 text-[10px] font-semibold text-emerald-900 uppercase">
                               {expected}
                             </div>
                           )}
@@ -710,7 +712,7 @@ export default function FullPartAExamPage() {
                     key={yr}
                     className="border border-slate-400 bg-white p-2"
                   >
-                    <div className="font-black text-blue-900">{val}</div>
+                    <div className="font-semibold text-blue-900">{val}</div>
                     <div className="mt-1 border-t border-slate-300 pt-1 text-slate-700">
                       {yr}
                     </div>
@@ -780,7 +782,7 @@ export default function FullPartAExamPage() {
             <button
               type="button"
               onClick={handleSubmit}
-              className="btn btn-primary rounded-full px-8 font-black text-white shadow-md"
+              className="btn btn-primary rounded-full px-8 font-semibold text-white shadow-md"
             >
               Submit Answer Sheet &amp; View Result
             </button>

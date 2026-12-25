@@ -194,23 +194,23 @@ export default function JobExamPage() {
       >
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="badge badge-warning badge-sm text-neutral shrink-0 font-black">
+            <span className="badge badge-warning badge-sm text-neutral shrink-0 font-semibold">
               EXAM HALL
             </span>
-            <span className="truncate text-xs font-black sm:text-sm">
+            <span className="truncate text-xs font-semibold sm:text-sm">
               {jobTrack.title}
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {!isSubmitted && !loading && (
-              <span className="badge badge-error badge-md font-black text-white">
+              <span className="badge badge-error badge-md font-semibold text-white">
                 ⏱ {formatTime(timeLeft)}
               </span>
             )}
             <button
               type="button"
               onClick={() => navigate("/job")}
-              className="btn btn-xs btn-warning text-neutral rounded-full font-black"
+              className="btn btn-xs btn-warning text-neutral rounded-full font-semibold"
             >
               💼 জব হোম
             </button>
@@ -221,7 +221,7 @@ export default function JobExamPage() {
       <main className="mx-auto w-full max-w-4xl flex-1 px-3 py-4 sm:px-5">
         {!loading && !isSubmitted && questions.length > 0 && (
           <div className="card border-primary/15 bg-base-100 mb-3 flex-row flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 shadow-xs">
-            <span className="text-primary text-xs font-black">
+            <span className="text-primary text-xs font-semibold">
               🌐 প্রশ্নের ভাষা / Version:
             </span>
             <QuizVersionToggle
@@ -232,34 +232,34 @@ export default function JobExamPage() {
         )}
 
         {loading ? (
-          <div className="card border-primary/15 bg-base-100 text-primary rounded-3xl border p-8 text-center text-sm font-black shadow-md">
+          <div className="card border-primary/15 bg-base-100 text-primary rounded-3xl border p-8 text-center text-sm font-semibold shadow-md">
             <span className="loading loading-spinner loading-sm mr-2" /> র‍্যান্ডম
             প্রশ্নপত্র তৈরি হচ্ছে...
           </div>
         ) : questions.length === 0 ? (
           <div className="card border-primary/15 bg-base-100 space-y-3 rounded-3xl border p-8 text-center shadow-md">
-            <p className="text-primary text-sm font-black">
+            <p className="text-primary text-sm font-semibold">
               এই ক্যাটাগরিতে এখনো কোনো প্রশ্ন যুক্ত করা হয়নি।
             </p>
             <button
               type="button"
               onClick={() => navigate("/job")}
-              className="btn btn-sm btn-primary mx-auto rounded-full font-black text-white"
+              className="btn btn-sm btn-primary mx-auto rounded-full font-semibold text-white"
             >
               জব পোর্টালে ফিরে যান
             </button>
           </div>
         ) : isSubmitted ? (
           <div className="card border-primary/20 bg-base-100 space-y-4 rounded-3xl border p-6 text-center shadow-xl">
-            <span className="badge badge-warning badge-md text-neutral mx-auto font-black">
+            <span className="badge badge-warning badge-md text-neutral mx-auto font-semibold">
               EXAM COMPLETED • NEGATIVE MARKING (-{negativeMarkRate})
             </span>
-            <div className="text-primary text-2xl font-black sm:text-3xl">
+            <div className="text-primary text-2xl font-semibold sm:text-3xl">
               চূড়ান্ত প্রাপ্ত নম্বর: {finalNetScore} / {questions.length}
             </div>
             <div className="mx-auto grid max-w-lg grid-cols-3 gap-3">
               <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-3">
-                <span className="block text-lg font-black text-emerald-800">
+                <span className="block text-lg font-semibold text-emerald-800">
                   {correctCount}টি
                 </span>
                 <span className="text-[11px] font-bold text-emerald-700">
@@ -267,7 +267,7 @@ export default function JobExamPage() {
                 </span>
               </div>
               <div className="rounded-2xl border border-red-300 bg-red-50 p-3">
-                <span className="block text-lg font-black text-red-800">
+                <span className="block text-lg font-semibold text-red-800">
                   {wrongCount}টি
                 </span>
                 <span className="text-[11px] font-bold text-red-700">
@@ -275,7 +275,7 @@ export default function JobExamPage() {
                 </span>
               </div>
               <div className="border-base-300 bg-base-200 rounded-2xl border p-3">
-                <span className="text-primary block text-lg font-black">
+                <span className="text-primary block text-lg font-semibold">
                   {questions.length - (correctCount + wrongCount)}টি
                 </span>
                 <span className="text-base-content/70 text-[11px] font-bold">
@@ -286,7 +286,7 @@ export default function JobExamPage() {
             <button
               type="button"
               onClick={() => navigate("/job")}
-              className="btn btn-sm btn-primary mx-auto rounded-full px-6 font-black text-white"
+              className="btn btn-sm btn-primary mx-auto rounded-full px-6 font-semibold text-white"
             >
               💼 জব পোর্টালে ফিরে যান
             </button>
@@ -295,7 +295,7 @@ export default function JobExamPage() {
           <div className="card border-primary/15 bg-base-100 space-y-4 rounded-3xl border p-4 shadow-lg sm:p-6">
             <div className="border-base-200 flex flex-wrap items-center justify-between gap-2 border-b pb-3">
               <div className="flex items-center gap-2">
-                <span className="badge badge-primary badge-md font-black text-white">
+                <span className="badge badge-primary badge-md font-semibold text-white">
                   {examVersion === "en"
                     ? `Question ${currentIndex + 1} / ${questions.length}`
                     : `প্রশ্ন ${currentIndex + 1} / ${questions.length}`}
@@ -313,7 +313,7 @@ export default function JobExamPage() {
               </span>
             </div>
 
-            <div className="text-primary text-base leading-relaxed font-black sm:text-lg">
+            <div className="text-primary text-base leading-relaxed font-semibold sm:text-lg">
               <MathText text={localizedCurrent.questionText} />
             </div>
 
@@ -337,7 +337,7 @@ export default function JobExamPage() {
                     }`}
                   >
                     <span
-                      className={`badge badge-sm aspect-square shrink-0 rounded-full p-0 font-black ${isPicked ? "badge-warning text-neutral" : "badge-outline badge-primary"}`}
+                      className={`badge badge-sm aspect-square shrink-0 rounded-full p-0 font-semibold ${isPicked ? "badge-warning text-neutral" : "badge-outline badge-primary"}`}
                     >
                       {optionLabels[optIdx] || optIdx + 1}
                     </span>
@@ -354,7 +354,7 @@ export default function JobExamPage() {
                 type="button"
                 disabled={currentIndex === 0}
                 onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                className="btn btn-sm btn-outline btn-primary rounded-full font-black"
+                className="btn btn-sm btn-outline btn-primary rounded-full font-semibold"
               >
                 {examVersion === "en" ? "Previous" : "পূর্ববর্তী"}
               </button>
@@ -362,7 +362,7 @@ export default function JobExamPage() {
                 <button
                   type="button"
                   onClick={() => setCurrentIndex((i) => i + 1)}
-                  className="btn btn-sm btn-primary rounded-full px-5 font-black text-white"
+                  className="btn btn-sm btn-primary rounded-full px-5 font-semibold text-white"
                 >
                   {examVersion === "en" ? "Next Question" : "পরবর্তী প্রশ্ন"}
                 </button>
@@ -370,7 +370,7 @@ export default function JobExamPage() {
                 <button
                   type="button"
                   onClick={handleSubmitExam}
-                  className="btn btn-sm btn-success rounded-full px-5 font-black text-white"
+                  className="btn btn-sm btn-success rounded-full px-5 font-semibold text-white"
                 >
                   {examVersion === "en" ? "✓ Submit Exam" : "✓ পরীক্ষা জমা দিন"}
                 </button>

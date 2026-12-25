@@ -68,7 +68,7 @@ export default function PermissionGuard({ children }) {
     return (
       <div className="bg-base-200 flex min-h-[70vh] items-center justify-center p-4">
         <div className="bg-base-100 border-primary/20 max-w-md space-y-3 rounded-3xl border-2 p-6 text-center shadow-xl">
-          <h2 className="text-primary text-lg font-black">
+          <h2 className="text-primary text-lg font-semibold">
             {pathname.startsWith("/quiz")
               ? "কুইজ দিতে Google অ্যাকাউন্ট দিয়ে লগইন করুন"
               : "এই কোর্সে প্রবেশের জন্য অনুমোদন প্রয়োজন"}
@@ -76,7 +76,7 @@ export default function PermissionGuard({ children }) {
           <button
             type="button"
             onClick={() => navigate("/login")}
-            className="btn btn-primary rounded-full px-6 font-black text-white"
+            className="btn btn-primary rounded-full px-6 font-semibold text-white"
           >
             {"লগইন / Google সাইন-ইন করুন"}
           </button>

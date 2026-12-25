@@ -120,14 +120,14 @@ export default function EnglishSecondPaperHubPage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="badge border-0 bg-white font-black text-[#0f172a]">
+                <span className="badge border-0 bg-white font-semibold text-[#0f172a]">
                   HSC ENGLISH 2ND PAPER &bull; PART A
                 </span>
-                <span className="badge border-white/60 bg-orange-500 font-mono text-xs font-black text-white">
+                <span className="badge border-white/60 bg-orange-500 font-mono text-xs font-semibold text-white">
                   {totalSets + 12} LIVE SETS
                 </span>
               </div>
-              <h1 className="text-xl font-black tracking-tight text-white sm:text-3xl">
+              <h1 className="text-xl font-semibold tracking-tight text-white sm:text-3xl">
                 English Second Paper &mdash; Grammar Test (60 Marks)
               </h1>
               <p className="text-xs font-semibold text-white/90 sm:text-sm">
@@ -139,7 +139,7 @@ export default function EnglishSecondPaperHubPage() {
               type="button"
               onClick={() => navigate("/english-grammar?q=ALL")}
               style={{ background: "linear-gradient(90deg, #f97316, #dc2626)" }}
-              className="btn btn-sm sm:btn-md rounded-full border-2 border-white px-5 font-black text-white shadow-lg"
+              className="btn btn-sm sm:btn-md rounded-full border-2 border-white px-5 font-semibold text-white shadow-lg"
             >
               Combined Exam &mdash; Full 60 Marks
             </button>
@@ -174,10 +174,10 @@ export default function EnglishSecondPaperHubPage() {
 
               <div>
                 <div className="mt-1 flex items-center justify-between gap-1">
-                  <span className="rounded-md bg-fuchsia-800 px-2 py-0.5 font-mono text-xs font-black text-white">
+                  <span className="rounded-md bg-fuchsia-800 px-2 py-0.5 font-mono text-xs font-semibold text-white">
                     Q. {item.q}
                   </span>
-                  <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-black text-white shadow-2xs">
+                  <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold text-white shadow-2xs">
                     {item.marks}
                   </span>
                 </div>
@@ -189,7 +189,7 @@ export default function EnglishSecondPaperHubPage() {
                   </span>
                 </div>
 
-                <h2 className="mt-2 font-serif text-sm leading-snug font-black text-[#0f172a] transition-colors group-hover:text-red-600 sm:text-base">
+                <h2 className="mt-2 font-serif text-sm leading-snug font-semibold text-[#0f172a] transition-colors group-hover:text-red-600 sm:text-base">
                   {item.title}
                 </h2>
                 <div className="my-1.5 h-[2px] w-9 rounded-full bg-gradient-to-r from-fuchsia-600 to-red-600" />
@@ -203,7 +203,7 @@ export default function EnglishSecondPaperHubPage() {
                   <span className="font-bold tracking-wider text-slate-500 uppercase">
                     Medhapulse
                   </span>
-                  <span className="font-serif font-black text-fuchsia-900 italic">
+                  <span className="font-serif font-semibold text-fuchsia-900 italic">
                     By Medha Sir
                   </span>
                 </div>
@@ -212,7 +212,7 @@ export default function EnglishSecondPaperHubPage() {
                     background:
                       "linear-gradient(90deg, #0f172a 0%, #dc2626 60%, #f97316 100%)",
                   }}
-                  className="w-full rounded-full py-1.5 text-center text-[11px] font-black text-white shadow-sm transition-transform group-hover:scale-[1.02]"
+                  className="w-full rounded-full py-1.5 text-center text-[11px] font-semibold text-white shadow-sm transition-transform group-hover:scale-[1.02]"
                 >
                   Start Q. {item.q} &rarr;
                 </div>

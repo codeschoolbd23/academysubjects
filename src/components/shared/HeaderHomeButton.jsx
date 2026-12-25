@@ -14,9 +14,9 @@ export default function HeaderHomeButton({
       onClick={() => navigate(targetPath)}
       title={label}
       aria-label={label}
-      className={`btn btn-xs sm:btn-sm group shrink-0 gap-1.5 rounded-full px-2 font-black transition-all duration-300 ease-out hover:scale-105 active:scale-95 sm:px-3 ${
+      className={`btn btn-xs sm:btn-sm group shrink-0 gap-1.5 rounded-full px-1 font-semibold transition-all duration-300 ease-out hover:scale-105 active:scale-95 sm:px-3 ${
         isActive
-          ? "btn-warning text-neutral border-amber-300 shadow-md"
+          ? "btn-warning text-neutral border-orange-500 shadow-md"
           : "hover:text-neutral border-white/25 bg-white/15 text-white shadow-xs hover:border-amber-400 hover:bg-amber-400"
       }`}
     >

@@ -81,17 +81,17 @@ export default function ExternalViewerPage() {
               <button
                 type="button"
                 onClick={() => window.history.back()}
-                className="btn btn-xs btn-warning text-neutral rounded-full font-black"
+                className="btn btn-xs btn-warning text-neutral rounded-full font-semibold"
               >
                 ← ফিরে যান
               </button>
-              <span className="text-xs font-black">
+              <span className="text-xs font-semibold">
                 📧 Gmail বার্তা পাঠান (medhapulse24@gmail.com)
               </span>
             </div>
             <div className="space-y-3 p-5">
               {mailSentOk ? (
-                <div className="alert alert-success rounded-2xl text-xs font-black text-white">
+                <div className="alert alert-success rounded-2xl text-xs font-semibold text-white">
                   ✓ আপনার বার্তাটি সফলভাবে medhapulse24@gmail.com-এ পাঠানো হয়েছে!
                 </div>
               ) : (
@@ -115,7 +115,7 @@ export default function ExternalViewerPage() {
                   }}
                   className="space-y-3"
                 >
-                  <div className="bg-base-200 text-primary rounded-xl px-3 py-2 text-xs font-black">
+                  <div className="bg-base-200 text-primary rounded-xl px-3 py-2 text-xs font-semibold">
                     To: medhapulse24@gmail.com
                   </div>
                   <input
@@ -152,7 +152,7 @@ export default function ExternalViewerPage() {
                   <button
                     type="submit"
                     disabled={mailSending}
-                    className="btn btn-sm btn-primary w-full rounded-full font-black text-white"
+                    className="btn btn-sm btn-primary w-full rounded-full font-semibold text-white"
                   >
                     {mailSending ? "Sending..." : "📨 বার্তা পাঠান (Send)"}
                   </button>
@@ -168,13 +168,13 @@ export default function ExternalViewerPage() {
       <div className="bg-base-200 flex min-h-screen flex-col items-center justify-center p-4 text-center">
         <StudentGlobalHeader />
         <div className="card border-primary/20 bg-base-100 w-full max-w-md space-y-3 rounded-3xl border p-6 shadow-xl">
-          <p className="text-primary text-sm font-black">
+          <p className="text-primary text-sm font-semibold">
             কোনো বৈধ ওয়েবসাইট লিংক পাওয়া যায়নি।
           </p>
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="btn btn-sm btn-primary rounded-full font-black text-white"
+            className="btn btn-sm btn-primary rounded-full font-semibold text-white"
           >
             ← ফিরে যান
           </button>
@@ -196,11 +196,11 @@ export default function ExternalViewerPage() {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="btn btn-xs sm:btn-sm btn-warning text-neutral shrink-0 rounded-full font-black"
+            className="btn btn-xs sm:btn-sm btn-warning text-neutral shrink-0 rounded-full font-semibold"
           >
             ← ফিরে যান
           </button>
-          <span className="truncate text-xs font-black tracking-wide sm:text-sm">
+          <span className="truncate text-xs font-semibold tracking-wide sm:text-sm">
             {pageTitle}
           </span>
         </div>
@@ -208,7 +208,7 @@ export default function ExternalViewerPage() {
           href={rawUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-xs rounded-full border-white/30 bg-white/15 font-black text-white hover:bg-white/25"
+          className="btn btn-xs rounded-full border-white/30 bg-white/15 font-semibold text-white hover:bg-white/25"
         >
           ↗ Open
         </a>
@@ -218,7 +218,7 @@ export default function ExternalViewerPage() {
         {iframeLoading && (
           <div className="bg-base-100/80 pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-4 backdrop-blur-xs">
             <span className="loading loading-spinner loading-md text-primary" />
-            <p className="text-primary text-xs font-black">লোড হচ্ছে...</p>
+            <p className="text-primary text-xs font-semibold">লোড হচ্ছে...</p>
           </div>
         )}
         <iframe

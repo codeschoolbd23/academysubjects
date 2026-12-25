@@ -293,12 +293,14 @@ export default function AdminPaymentsTab() {
     <div className="space-y-4 text-left">
       <div className="card border-primary/15 bg-base-100 flex-col justify-between gap-3 rounded-3xl border p-4 shadow-md sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-primary text-base font-black sm:text-lg">
+          <h2 className="text-primary text-base font-semibold sm:text-lg">
             💳 শিক্ষার্থী পেমেন্ট এবং অটো-সাবজেক্ট পারমিশন
           </h2>
           <p className="text-base-content/75 mt-0.5 text-xs font-semibold">
             অপেক্ষমান (Pending):{" "}
-            <strong className="text-error font-black">{pendingCount}টি</strong>{" "}
+            <strong className="text-error font-semibold">
+              {pendingCount}টি
+            </strong>{" "}
             • Approve করলেই কোর্স, সব বিষয়ের পারমিশন ও প্রিমিয়াম অ্যাক্সেস
             স্বয়ংক্রিয়ভাবে চালু হবে
           </p>
@@ -315,7 +317,7 @@ export default function AdminPaymentsTab() {
               key={tab.id}
               type="button"
               onClick={() => setFilterStatus(tab.id)}
-              className={`btn btn-xs sm:btn-sm join-item font-black ${filterStatus === tab.id ? "btn-primary text-white" : "btn-outline btn-primary"}`}
+              className={`btn btn-xs sm:btn-sm join-item font-semibold ${filterStatus === tab.id ? "btn-primary text-white" : "btn-outline btn-primary"}`}
             >
               {tab.label}
             </button>
@@ -337,7 +339,7 @@ export default function AdminPaymentsTab() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <span
-                    className={`badge badge-xs font-black uppercase ${req.status === "approved" ? "badge-success text-white" : req.status === "rejected" ? "badge-error text-white" : "badge-warning text-neutral"}`}
+                    className={`badge badge-xs font-semibold uppercase ${req.status === "approved" ? "badge-success text-white" : req.status === "rejected" ? "badge-error text-white" : "badge-warning text-neutral"}`}
                   >
                     {req.status === "approved"
                       ? "✓ APPROVED & SUBJECTS PERMITTED"
@@ -345,24 +347,24 @@ export default function AdminPaymentsTab() {
                         ? "✕ REJECTED"
                         : "⏳ PENDING REVIEW"}
                   </span>
-                  <h3 className="text-primary mt-1.5 text-sm font-black sm:text-base">
+                  <h3 className="text-primary mt-1.5 text-sm font-semibold sm:text-base">
                     {req.studentName}
                   </h3>
                   <p className="text-base-content/70 text-[11px] font-semibold">
                     {req.userEmail}
                   </p>
                 </div>
-                <span className="badge badge-lg badge-primary font-black text-white">
+                <span className="badge badge-lg badge-primary font-semibold text-white">
                   ৳{req.amount}
                 </span>
               </div>
 
               <div className="border-base-300 bg-base-200/70 space-y-1 rounded-2xl border p-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-1">
-                  <span className="text-primary font-black">
+                  <span className="text-primary font-semibold">
                     📘 নির্বাচিত কোর্স:
                   </span>
-                  <span className="badge badge-secondary badge-sm font-black text-white">
+                  <span className="badge badge-secondary badge-sm font-semibold text-white">
                     {req.courseTitle}
                   </span>
                 </div>
@@ -370,7 +372,7 @@ export default function AdminPaymentsTab() {
                   মাধ্যম: <span className="text-primary">{req.method}</span> •
                   নম্বর: <span className="text-primary">{req.senderNumber}</span>
                 </div>
-                <div className="text-secondary font-black">
+                <div className="text-secondary font-semibold">
                   TrxID:{" "}
                   <span className="font-mono tracking-wider uppercase">
                     {req.trxId}
@@ -384,7 +386,7 @@ export default function AdminPaymentsTab() {
                     type="button"
                     disabled={processingId === req.id}
                     onClick={() => handleGrantCourseAndSubjects(req, false)}
-                    className="btn btn-xs sm:btn-sm btn-success rounded-full font-black text-white shadow-xs"
+                    className="btn btn-xs sm:btn-sm btn-success rounded-full font-semibold text-white shadow-xs"
                   >
                     {processingId === req.id
                       ? "..."
@@ -395,7 +397,7 @@ export default function AdminPaymentsTab() {
                     type="button"
                     disabled={processingId === req.id}
                     onClick={() => handleGrantCourseAndSubjects(req, true)}
-                    className="btn btn-xs sm:btn-sm btn-outline btn-primary rounded-full font-black"
+                    className="btn btn-xs sm:btn-sm btn-outline btn-primary rounded-full font-semibold"
                   >
                     {processingId === req.id
                       ? "..."
@@ -407,7 +409,7 @@ export default function AdminPaymentsTab() {
                   <button
                     type="button"
                     onClick={() => handleRejectPayment(req.id)}
-                    className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
+                    className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-semibold"
                   >
                     Reject
                   </button>
@@ -420,7 +422,7 @@ export default function AdminPaymentsTab() {
                     borderColor: "#991b1b",
                     color: "#ffffff",
                   }}
-                  className="btn btn-xs sm:btn-sm btn-error rounded-full font-black text-white"
+                  className="btn btn-xs sm:btn-sm btn-error rounded-full font-semibold text-white"
                 >
                   ডিলিট
                 </button>

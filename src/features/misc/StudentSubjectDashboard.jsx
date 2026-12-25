@@ -164,7 +164,9 @@ export default function StudentSubjectDashboard({
   if (false && !accessState.hasAccess && combinedSubjects.length === 0) {
     return (
       <div className="card border-primary/20 bg-base-100 mx-auto my-6 max-w-xl rounded-3xl border p-6 text-center shadow-md">
-        <h3 className="text-primary text-base font-black">অনুমোদন অপেক্ষমান</h3>
+        <h3 className="text-primary text-base font-semibold">
+          অনুমোদন অপেক্ষমান
+        </h3>
         <p className="text-base-content/75 mt-1 text-xs font-bold">
           অ্যাডমিন কর্তৃক অনুমোদিত হলে বিষয়গুলো দেখতে পাবেন।
         </p>
@@ -177,16 +179,16 @@ export default function StudentSubjectDashboard({
       <div className="w-full max-w-full space-y-3 text-left">
         <div className="card border-primary/15 bg-base-100 flex-row flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 shadow-xs">
           <div className="flex items-center gap-2.5">
-            <span className="bg-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black text-white shadow-2xs">
+            <span className="bg-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white shadow-2xs">
               {activeSubject.badge || "📚"}
             </span>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-primary text-base font-black sm:text-xl">
+                <h2 className="text-primary text-base font-semibold sm:text-xl">
                   {activeSubject.title || activeSubject.name}
                 </h2>
                 {activeSubject.subtitle && (
-                  <span className="badge badge-primary badge-outline badge-xs font-black uppercase">
+                  <span className="badge badge-primary badge-outline badge-xs font-semibold uppercase">
                     {activeSubject.subtitle}
                   </span>
                 )}
@@ -200,7 +202,7 @@ export default function StudentSubjectDashboard({
               if (onSelectSubject) onSelectSubject(null);
               navigate("/quiz");
             }}
-            className="btn btn-xs sm:btn-sm btn-outline btn-primary rounded-full font-black"
+            className="btn btn-xs sm:btn-sm btn-outline btn-primary rounded-full font-semibold"
           >
             ← সকল বিষয়
           </button>
@@ -328,11 +330,11 @@ export default function StudentSubjectDashboard({
       <div className="w-full max-w-full space-y-3 text-left">
         <div className="card border-primary/15 bg-base-100 flex-row flex-wrap items-center justify-between gap-2.5 rounded-2xl border p-3.5 shadow-sm">
           <div className="flex items-center gap-2.5">
-            <div className="bg-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-base font-black text-white shadow-xs">
+            <div className="bg-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-base font-semibold text-white shadow-xs">
               📄
             </div>
             <div>
-              <div className="text-primary text-sm font-black sm:text-base">
+              <div className="text-primary text-sm font-semibold sm:text-base">
                 লেকচার শিট ও PDF নোটস
               </div>
               <p className="text-base-content/70 text-[11px] font-bold">
@@ -345,7 +347,7 @@ export default function StudentSubjectDashboard({
             <button
               type="button"
               onClick={() => setPdfSubFilter("all")}
-              className={`btn btn-xs sm:btn-sm rounded-full font-black ${
+              className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${
                 pdfSubFilter === "all"
                   ? "btn-primary text-white"
                   : "btn-outline btn-primary"
@@ -390,7 +392,7 @@ export default function StudentSubjectDashboard({
                     key={sub.id}
                     type="button"
                     onClick={() => setPdfSubFilter(sub.id)}
-                    className={`btn btn-xs sm:btn-sm rounded-full font-black ${
+                    className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${
                       pdfSubFilter === sub.id
                         ? "btn-secondary text-white"
                         : "btn-outline btn-secondary"
@@ -485,15 +487,15 @@ export default function StudentSubjectDashboard({
         <div className="pointer-events-none absolute -top-12 -right-12 h-44 w-44 rounded-full bg-amber-400/15 blur-2xl" />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300/80 bg-white/10 text-xl font-black text-amber-300 shadow-md">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300/80 bg-white/10 text-xl font-semibold text-amber-300 shadow-md">
               👑
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-black tracking-tight text-white sm:text-2xl">
+                <h2 className="text-base font-semibold tracking-tight text-white sm:text-2xl">
                   অনুমোদিত বিষয়সমূহ
                 </h2>
-                <span className="badge badge-warning badge-sm sm:badge-md text-neutral font-black shadow-xs">
+                <span className="badge badge-warning badge-sm sm:badge-md text-neutral font-semibold shadow-xs">
                   {combinedSubjects.length === 0 ? (
                     <>
                       <span className="loading loading-spinner loading-xs" />{" "}
@@ -512,7 +514,7 @@ export default function StudentSubjectDashboard({
           </div>
 
           <div className="hidden items-center gap-2 sm:flex">
-            <span className="badge badge-lg border-amber-300/70 bg-white/10 font-black text-amber-300">
+            <span className="badge badge-lg border-amber-300/70 bg-white/10 font-semibold text-amber-300">
               ✨ VIP PREMIUM ACCESS
             </span>
           </div>
@@ -574,10 +576,10 @@ export default function StudentSubjectDashboard({
                 style={{ background: theme.headerGrad }}
                 className="flex items-center justify-between gap-2 border-b-2 border-amber-400/80 px-4 py-2 text-white"
               >
-                <span className="badge badge-warning badge-xs text-neutral font-black tracking-wider">
+                <span className="badge badge-warning badge-xs text-neutral font-semibold tracking-wider">
                   SUBJECT {String(idx + 1).padStart(2, "0")}
                 </span>
-                <span className="badge badge-xs gap-1.5 border-white/25 bg-white/15 font-black text-white">
+                <span className="badge badge-xs gap-1.5 border-white/25 bg-white/15 font-semibold text-white">
                   <span className="h-1.5 w-1.5 animate-ping rounded-full bg-emerald-400" />
                   ACTIVE
                 </span>
@@ -597,12 +599,12 @@ export default function StudentSubjectDashboard({
                   <div className="flex min-w-0 items-center gap-3">
                     <div
                       style={{ background: theme.iconGrad }}
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300/70 text-base font-black text-amber-300 shadow-md transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300/70 text-base font-semibold text-amber-300 shadow-md transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3"
                     >
                       {badgeText}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-primary group-hover:text-secondary line-clamp-2 text-sm leading-snug font-black transition-colors duration-200 sm:text-base">
+                      <h3 className="text-primary group-hover:text-secondary line-clamp-2 text-sm leading-snug font-semibold transition-colors duration-200 sm:text-base">
                         {sub.title || sub.name}
                       </h3>
                       {sub.subtitle && (
@@ -668,10 +670,10 @@ export default function StudentSubjectDashboard({
 
                 {/* সেকশন ও কম্পোনেন্ট অংশ */}
                 <div className="border-base-300 bg-base-200/60 flex flex-wrap items-center justify-between gap-1.5 rounded-2xl border px-3 py-2">
-                  <span className="badge badge-outline badge-primary badge-xs sm:badge-sm font-black">
+                  <span className="badge badge-outline badge-primary badge-xs sm:badge-sm font-semibold">
                     📝 {subQuestionsCount} MCQ
                   </span>
-                  <span className="badge badge-outline badge-secondary badge-xs sm:badge-sm font-black">
+                  <span className="badge badge-outline badge-secondary badge-xs sm:badge-sm font-semibold">
                     📄 {subPdfCount} PDF
                   </span>
                 </div>
@@ -683,7 +685,7 @@ export default function StudentSubjectDashboard({
                     background:
                       "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                   }}
-                  className="btn btn-sm w-full rounded-full border-amber-400/80 font-black text-white shadow-md transition-all duration-300 group-hover:scale-[1.02] group-hover:shadow-lg"
+                  className="btn btn-sm w-full rounded-full border-amber-400/80 font-semibold text-white shadow-md transition-all duration-300 group-hover:scale-[1.02] group-hover:shadow-lg"
                 >
                   <span>▶ কুইজ ও অধ্যায় দেখুন</span>
                   <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">

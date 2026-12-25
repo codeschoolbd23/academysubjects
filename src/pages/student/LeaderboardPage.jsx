@@ -144,16 +144,16 @@ export default function LeaderboardPage() {
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black tracking-wider uppercase">
+                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold tracking-wider uppercase">
                     শ্রেণি-ভিত্তিক মেধা তালিকা
                   </span>
                   {myRankIndex !== -1 && (
-                    <span className="badge badge-success badge-xs sm:badge-sm font-black text-white">
+                    <span className="badge badge-success badge-xs sm:badge-sm font-semibold text-white">
                       আপনার অবস্থান: #{myRankIndex + 1}
                     </span>
                   )}
                 </div>
-                <h1 className="mt-1 text-base font-black text-white sm:text-2xl">
+                <h1 className="mt-1 text-base font-semibold text-white sm:text-2xl">
                   {myGroup.label}
                 </h1>
               </div>
@@ -179,10 +179,10 @@ export default function LeaderboardPage() {
                 ))}
               </div>
               <div className="text-right">
-                <div className="text-[10px] font-black tracking-wider text-amber-200 uppercase">
+                <div className="text-[10px] font-semibold tracking-wider text-amber-200 uppercase">
                   প্রতিযোগী
                 </div>
-                <div className="text-base font-black text-white sm:text-xl">
+                <div className="text-base font-semibold text-white sm:text-xl">
                   {ranked.length} জন
                 </div>
               </div>
@@ -207,7 +207,7 @@ export default function LeaderboardPage() {
           </div>
         ) : ranked.length === 0 ? (
           <div className="card border-primary/15 bg-base-100 mx-2.5 rounded-3xl border p-8 text-center shadow-md sm:mx-0">
-            <p className="text-primary text-sm font-black">
+            <p className="text-primary text-sm font-semibold">
               এই শ্রেণিতে এখনো কোনো ফলাফল নেই।
             </p>
           </div>
@@ -264,7 +264,7 @@ export default function LeaderboardPage() {
                     )}
 
                     <span
-                      className={`badge badge-xs sm:badge-sm mb-2.5 font-black ${
+                      className={`badge badge-xs sm:badge-sm mb-2.5 font-semibold ${
                         actualRank === 1
                           ? "badge-warning text-neutral shadow-xs"
                           : actualRank === 2
@@ -293,18 +293,18 @@ export default function LeaderboardPage() {
                       }`}
                     />
 
-                    <div className="w-full truncate text-xs font-black sm:text-sm">
+                    <div className="w-full truncate text-xs font-semibold sm:text-sm">
                       {isMe ? st.name : `প্রতিযোগী #${actualRank}`}
                     </div>
 
                     {isMe && (
-                      <span className="badge badge-success badge-xs mt-1 font-black text-white">
+                      <span className="badge badge-success badge-xs mt-1 font-semibold text-white">
                         আপনি
                       </span>
                     )}
 
                     <div
-                      className={`mt-1.5 text-xs font-black sm:text-base ${
+                      className={`mt-1.5 text-xs font-semibold sm:text-base ${
                         actualRank === 1 ? "text-amber-300" : "text-secondary"
                       }`}
                     >
@@ -313,7 +313,7 @@ export default function LeaderboardPage() {
 
                     {/* সেকশন ও কম্পোনেন্ট অংশ */}
                     <div className="mt-1.5 w-full max-w-[110px]">
-                      <div className="mb-0.5 flex justify-between text-[9px] font-black opacity-85">
+                      <div className="mb-0.5 flex justify-between text-[9px] font-semibold opacity-85">
                         <span>সঠিকতা</span>
                         <span>{st.acc}%</span>
                       </div>
@@ -341,10 +341,10 @@ export default function LeaderboardPage() {
                   }}
                   className="flex items-center justify-between border-b-2 border-amber-400/70 px-4 py-2.5 text-white"
                 >
-                  <span className="text-xs font-black sm:text-sm">
+                  <span className="text-xs font-semibold sm:text-sm">
                     📊 পরবর্তী মেধাক্রম
                   </span>
-                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black">
+                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold">
                     TOP {ranked.length}
                   </span>
                 </div>
@@ -365,7 +365,7 @@ export default function LeaderboardPage() {
                         }`}
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <span className="bg-primary/10 text-primary group-hover:bg-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black transition-colors group-hover:text-white">
+                          <span className="bg-primary/10 text-primary group-hover:bg-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-semibold transition-colors group-hover:text-white">
                             #{rankNo}
                           </span>
                           <img
@@ -379,11 +379,11 @@ export default function LeaderboardPage() {
                           />
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-primary truncate text-xs font-black sm:text-sm">
+                              <span className="text-primary truncate text-xs font-semibold sm:text-sm">
                                 {isMe ? st.name : `প্রতিযোগী #${rankNo}`}
                               </span>
                               {isMe && (
-                                <span className="badge badge-success badge-xs font-black text-white">
+                                <span className="badge badge-success badge-xs font-semibold text-white">
                                   আপনি
                                 </span>
                               )}
@@ -395,7 +395,7 @@ export default function LeaderboardPage() {
                         </div>
 
                         <div className="shrink-0 text-right">
-                          <span className="badge badge-primary badge-sm sm:badge-md font-black text-white shadow-2xs">
+                          <span className="badge badge-primary badge-sm sm:badge-md font-semibold text-white shadow-2xs">
                             {st.score} নম্বর
                           </span>
                         </div>

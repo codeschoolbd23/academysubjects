@@ -103,7 +103,7 @@ export default function JobCircularsPage() {
           <div className="flex items-center gap-2">
             <span className="text-2xl">📢</span>
             <div
-              className="text-lg font-black uppercase sm:text-xl"
+              className="text-lg font-semibold uppercase sm:text-xl"
               style={{ color: "#000080", WebkitTextFillColor: "#000080" }}
             >
               সাম্প্রতিক চাকরির সার্কুলার ({filtered.length}টি)
@@ -121,21 +121,21 @@ export default function JobCircularsPage() {
             <button
               type="button"
               onClick={() => setFilterType("all")}
-              className="h-8 !rounded-full px-3.5 text-xs font-black uppercase"
+              className="h-8 !rounded-full px-3.5 text-xs font-semibold uppercase"
             >
               সব ({circulars.length})
             </button>
             <button
               type="button"
               onClick={() => setFilterType("gov")}
-              className="h-8 !rounded-full px-3.5 text-xs font-black uppercase"
+              className="h-8 !rounded-full px-3.5 text-xs font-semibold uppercase"
             >
               সরকারি (GOV)
             </button>
             <button
               type="button"
               onClick={() => setFilterType("private")}
-              className="h-8 !rounded-full px-3.5 text-xs font-black uppercase"
+              className="h-8 !rounded-full px-3.5 text-xs font-semibold uppercase"
             >
               PRIVATE
             </button>
@@ -146,7 +146,7 @@ export default function JobCircularsPage() {
           <div className="space-y-3 lg:col-span-8">
             {loading ? (
               <div
-                className="p-8 text-center text-sm font-black"
+                className="p-8 text-center text-sm font-semibold"
                 style={{
                   background: "rgba(255,255,255,0.92)",
                   color: "#000080",
@@ -185,7 +185,7 @@ export default function JobCircularsPage() {
                           <GovtLogo />
                         ) : (
                           <div
-                            className="flex h-11 shrink-0 items-center justify-center px-3 text-[11px] font-black uppercase"
+                            className="flex h-11 shrink-0 items-center justify-center px-3 text-[11px] font-semibold uppercase"
                             style={{
                               backgroundColor: "#fce7f3",
                               color: "#9d174d",
@@ -197,7 +197,7 @@ export default function JobCircularsPage() {
                         )}
                         <div className="min-w-0">
                           <span
-                            className="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase"
+                            className="inline-block px-2.5 py-0.5 text-[10px] font-semibold uppercase"
                             style={{
                               backgroundColor: gov ? "#dcfce7" : "#fce7f3",
                               color: gov ? "#166534" : "#9d174d",
@@ -207,7 +207,7 @@ export default function JobCircularsPage() {
                             {gov ? "সরকারি চাকরি (GOVT)" : "PRIVATE JOB"}
                           </span>
                           <div
-                            className="mt-1 text-base font-black sm:text-lg"
+                            className="mt-1 text-base font-semibold sm:text-lg"
                             style={{ color: "#000080" }}
                           >
                             {item.title || "নিয়োগ বিজ্ঞপ্তি"}
@@ -216,7 +216,7 @@ export default function JobCircularsPage() {
                       </div>
                       {(item.deadline || item.lastDate) && (
                         <span
-                          className="shrink-0 px-2.5 py-1 text-xs font-black"
+                          className="shrink-0 px-2.5 py-1 text-xs font-semibold"
                           style={{
                             backgroundColor: "#fee2e2",
                             color: "#991b1b",
@@ -241,7 +241,7 @@ export default function JobCircularsPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedCircular(item)}
-                        className="h-9 !rounded-full px-4 text-xs font-black uppercase"
+                        className="h-9 !rounded-full px-4 text-xs font-semibold uppercase"
                       >
                         • বিস্তারিত পড়ুন
                       </button>
@@ -263,7 +263,7 @@ export default function JobCircularsPage() {
                               boxShadow:
                                 "0 6px 16px -4px rgba(5, 150, 105, 0.45)",
                             }}
-                            className="inline-flex h-9 items-center gap-1.5 !rounded-full px-5 text-xs font-black uppercase transition hover:scale-[1.03]"
+                            className="inline-flex h-9 items-center gap-1.5 !rounded-full px-5 text-xs font-semibold uppercase transition hover:scale-[1.03]"
                           >
                             <span>🌐</span>
                             <span>আবেদন করুন →</span>
@@ -284,13 +284,13 @@ export default function JobCircularsPage() {
             >
               <div className="mb-3 flex items-center justify-between">
                 <div
-                  className="text-xs font-black uppercase sm:text-sm"
+                  className="text-xs font-semibold uppercase sm:text-sm"
                   style={{ color: "#000080" }}
                 >
                   🕒 MOST RECENT JOBS ({circulars.length})
                 </div>
                 <span
-                  className="text-[10px] font-black uppercase"
+                  className="text-[10px] font-semibold uppercase"
                   style={{ color: "#d611d0" }}
                 >
                   সাম্প্রতিক
@@ -314,7 +314,7 @@ export default function JobCircularsPage() {
                       <div className="flex min-w-0 items-center gap-2">
                         {gov ? (
                           <span
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[9px] font-black"
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold"
                             style={{
                               backgroundColor: "#006a4e",
                               color: "#facc15",
@@ -325,7 +325,7 @@ export default function JobCircularsPage() {
                           </span>
                         ) : (
                           <span
-                            className="shrink-0 px-1.5 py-0.5 text-[9px] font-black uppercase"
+                            className="shrink-0 px-1.5 py-0.5 text-[9px] font-semibold uppercase"
                             style={{
                               backgroundColor: "#fce7f3",
                               color: "#9d174d",
@@ -337,7 +337,7 @@ export default function JobCircularsPage() {
                         )}
                         <div className="min-w-0">
                           <div
-                            className="truncate text-xs font-black"
+                            className="truncate text-xs font-semibold"
                             style={{ color: "#000080" }}
                           >
                             {cItem.title || "নিয়োগ বিজ্ঞপ্তি"}
@@ -353,7 +353,7 @@ export default function JobCircularsPage() {
                         </div>
                       </div>
                       <span
-                        className="shrink-0 text-xs font-black"
+                        className="shrink-0 text-xs font-semibold"
                         style={{ color: "#d611d0" }}
                       >
                         →
@@ -379,7 +379,7 @@ export default function JobCircularsPage() {
                   <GovtLogo />
                 ) : (
                   <span
-                    className="px-2.5 py-1 text-xs font-black uppercase"
+                    className="px-2.5 py-1 text-xs font-semibold uppercase"
                     style={{
                       backgroundColor: "#fce7f3",
                       color: "#9d174d",
@@ -391,7 +391,7 @@ export default function JobCircularsPage() {
                 )}
                 <div>
                   <div
-                    className="text-lg font-black"
+                    className="text-lg font-semibold"
                     style={{ color: "#000080" }}
                   >
                     {selectedCircular.title}
@@ -410,7 +410,7 @@ export default function JobCircularsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedCircular(null)}
-                className="h-8 w-8 !rounded-full !p-0 text-xs font-black"
+                className="h-8 w-8 !rounded-full !p-0 text-xs font-semibold"
               >
                 ✕
               </button>
@@ -425,7 +425,7 @@ export default function JobCircularsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedCircular(null)}
-                className="h-9 !rounded-full px-4 text-xs font-black uppercase"
+                className="h-9 !rounded-full px-4 text-xs font-semibold uppercase"
               >
                 বন্ধ করুন
               </button>
@@ -441,7 +441,7 @@ export default function JobCircularsPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   role="button"
-                  className="inline-flex h-9 items-center gap-1.5 !rounded-full px-5 text-xs font-black uppercase"
+                  className="inline-flex h-9 items-center gap-1.5 !rounded-full px-5 text-xs font-semibold uppercase"
                 >
                   🌐 আবেদন / লিংক →
                 </a>

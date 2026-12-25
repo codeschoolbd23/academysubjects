@@ -848,12 +848,12 @@ export default function SmartHomePage() {
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black shadow-2xs">
+                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold shadow-2xs">
                     ✦ {clsLabel}
                   </span>
                   <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
                 </div>
-                <h1 className="mt-1 text-base font-black tracking-wide text-white sm:text-xl">
+                <h1 className="mt-1 text-base font-semibold tracking-wide text-white sm:text-xl">
                   {cfg.badge}
                 </h1>
               </div>
@@ -863,7 +863,7 @@ export default function SmartHomePage() {
               <button
                 type="button"
                 onClick={() => navigate(cfg.cards[0]?.path || "/")}
-                className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-4 font-black shadow-md transition-transform duration-200 hover:scale-105"
+                className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-4 font-semibold shadow-md transition-transform duration-200 hover:scale-105"
               >
                 ⚡ প্রস্তুতি শুরু করুন →
               </button>
@@ -873,10 +873,10 @@ export default function SmartHomePage() {
 
         {!hasAccess ? (
           <div className="card border-primary/15 bg-base-100 rounded-3xl border p-8 text-center shadow-md">
-            <div className="bg-warning/20 mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl text-lg font-black text-amber-700">
+            <div className="bg-warning/20 mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl text-lg font-semibold text-amber-700">
               !
             </div>
-            <h2 className="text-primary text-base font-black">
+            <h2 className="text-primary text-base font-semibold">
               অ্যাডমিন অনুমোদনের অপেক্ষায়
             </h2>
             <p className="text-base-content/75 mx-auto mt-1 max-w-md text-xs font-semibold sm:text-sm">
@@ -942,7 +942,7 @@ export default function SmartHomePage() {
                           backgroundColor: "rgba(255, 255, 255, 0.95)",
                           color: "#090d3a",
                         }}
-                        className="absolute top-2 left-2 rounded-full px-2.5 py-0.5 text-[10px] font-black shadow-xs"
+                        className="absolute top-2 left-2 rounded-full px-2.5 py-0.5 text-[10px] font-semibold shadow-xs"
                       >
                         {c.tag}
                       </span>
@@ -962,7 +962,7 @@ export default function SmartHomePage() {
                           <path d={st.icon} />
                         </svg>
                       </div>
-                      <h2 className="text-primary group-hover:text-secondary line-clamp-2 text-[13px] leading-snug font-black transition-colors sm:line-clamp-1 sm:text-base">
+                      <h2 className="text-primary group-hover:text-secondary line-clamp-2 text-[13px] leading-snug font-semibold transition-colors sm:line-clamp-1 sm:text-base">
                         {cardTitle}
                       </h2>
                     </div>
@@ -979,7 +979,7 @@ export default function SmartHomePage() {
                           "linear-gradient(135deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                         color: "#ffffff",
                       }}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-amber-400/50 px-3.5 py-1.5 text-[11px] font-black tracking-wide shadow-xs transition-all duration-300 group-hover:border-amber-300 group-hover:brightness-110 sm:w-auto sm:px-4"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-amber-400/50 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide shadow-xs transition-all duration-300 group-hover:border-amber-300 group-hover:brightness-110 sm:w-auto sm:px-4"
                     >
                       <span>প্রবেশ করুন</span>
                       <span className="text-amber-300 transition-transform duration-200 group-hover:translate-x-0.5">

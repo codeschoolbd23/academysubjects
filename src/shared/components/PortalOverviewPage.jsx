@@ -26,10 +26,10 @@ export default function PortalOverviewPage() {
           }}
           className="card space-y-2 rounded-3xl border border-amber-400/50 p-5 text-white shadow-lg sm:p-6"
         >
-          <span className="badge badge-warning badge-sm text-neutral font-black tracking-wider uppercase">
+          <span className="badge badge-warning badge-sm text-neutral font-semibold tracking-wider uppercase">
             Preface by Medha Sir
           </span>
-          <h2 className="text-lg leading-snug font-black text-white sm:text-xl">
+          <h2 className="text-lg leading-snug font-semibold text-white sm:text-xl">
             “সঠিক দিকনির্দেশনা ও নিয়মিত অনুশীলনই সাফল্যের মূল চাবিকাঠি” — Medha Sir
           </h2>
           <p className="text-xs leading-relaxed font-medium text-slate-200 sm:text-sm">
@@ -44,21 +44,21 @@ export default function PortalOverviewPage() {
           <div className="card border-primary/15 bg-base-100 flex flex-col justify-between space-y-4 rounded-3xl border p-5 shadow-md">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="badge badge-primary badge-outline badge-xs font-black">
+                <span className="badge badge-primary badge-outline badge-xs font-semibold">
                   CLASS 1 TO 12
                 </span>
                 <span
-                  className={`badge badge-xs font-black ${canStudent ? "badge-success text-white" : "badge-ghost"}`}
+                  className={`badge badge-xs font-semibold ${canStudent ? "badge-success text-white" : "badge-ghost"}`}
                 >
                   {canStudent ? "✓ Active" : "Locked"}
                 </span>
               </div>
-              <h3 className="text-primary text-base font-black sm:text-lg">
+              <h3 className="text-primary text-base font-semibold sm:text-lg">
                 শিক্ষার্থী সেকশন
               </h3>
               <p className="text-base-content/75 text-xs leading-relaxed font-semibold">
                 অনুমোদিত শ্রেণি:{" "}
-                <span className="text-primary font-black">
+                <span className="text-primary font-semibold">
                   {isAdmin
                     ? "সকল শ্রেণি"
                     : permissions.allowedClasses.join(", ") || "অনুমতি নেই"}
@@ -69,7 +69,7 @@ export default function PortalOverviewPage() {
               <button
                 type="button"
                 onClick={() => navigate("/section/student")}
-                className="btn btn-sm btn-success w-full rounded-full font-black text-white shadow-xs"
+                className="btn btn-sm btn-success w-full rounded-full font-semibold text-white shadow-xs"
               >
                 ▶ Student Section-এ প্রবেশ করুন
               </button>
@@ -81,7 +81,7 @@ export default function PortalOverviewPage() {
                   background:
                     "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                 }}
-                className="btn btn-sm w-full rounded-full border-amber-400/70 font-black text-white shadow-sm"
+                className="btn btn-sm w-full rounded-full border-amber-400/70 font-semibold text-white shadow-sm"
               >
                 🛒 কোর্স Buy করুন
               </button>
@@ -92,21 +92,21 @@ export default function PortalOverviewPage() {
           <div className="card border-primary/15 bg-base-100 flex flex-col justify-between space-y-4 rounded-3xl border p-5 shadow-md">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="badge badge-secondary badge-outline badge-xs font-black">
+                <span className="badge badge-secondary badge-outline badge-xs font-semibold">
                   ADMISSION
                 </span>
                 <span
-                  className={`badge badge-xs font-black ${canAdmission ? "badge-success text-white" : "badge-ghost"}`}
+                  className={`badge badge-xs font-semibold ${canAdmission ? "badge-success text-white" : "badge-ghost"}`}
                 >
                   {canAdmission ? "✓ Active" : "Locked"}
                 </span>
               </div>
-              <h3 className="text-primary text-base font-black sm:text-lg">
+              <h3 className="text-primary text-base font-semibold sm:text-lg">
                 ভর্তি পরীক্ষা সেকশন
               </h3>
               <p className="text-base-content/75 text-xs leading-relaxed font-semibold">
                 অনুমোদিত ট্র্যাক:{" "}
-                <span className="text-secondary font-black">
+                <span className="text-secondary font-semibold">
                   {isAdmin
                     ? "University, Eng, Medical"
                     : permissions.allowedAdmissionTracks
@@ -119,7 +119,7 @@ export default function PortalOverviewPage() {
               <button
                 type="button"
                 onClick={() => navigate("/section/admission")}
-                className="btn btn-sm btn-success w-full rounded-full font-black text-white shadow-xs"
+                className="btn btn-sm btn-success w-full rounded-full font-semibold text-white shadow-xs"
               >
                 ▶ Admission Section-এ প্রবেশ করুন
               </button>
@@ -131,7 +131,7 @@ export default function PortalOverviewPage() {
                   background:
                     "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                 }}
-                className="btn btn-sm w-full rounded-full border-amber-400/70 font-black text-white shadow-sm"
+                className="btn btn-sm w-full rounded-full border-amber-400/70 font-semibold text-white shadow-sm"
               >
                 🛒 কোর্স Buy করুন
               </button>
@@ -142,21 +142,21 @@ export default function PortalOverviewPage() {
           <div className="card border-primary/15 bg-base-100 flex flex-col justify-between space-y-4 rounded-3xl border p-5 shadow-md">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="badge badge-accent badge-outline badge-xs font-black">
+                <span className="badge badge-accent badge-outline badge-xs font-semibold">
                   JOB PORTAL
                 </span>
                 <span
-                  className={`badge badge-xs font-black ${canJob ? "badge-success text-white" : "badge-ghost"}`}
+                  className={`badge badge-xs font-semibold ${canJob ? "badge-success text-white" : "badge-ghost"}`}
                 >
                   {canJob ? "✓ Active" : "Locked"}
                 </span>
               </div>
-              <h3 className="text-primary text-base font-black sm:text-lg">
+              <h3 className="text-primary text-base font-semibold sm:text-lg">
                 চাকরি প্রস্তুতি সেকশন
               </h3>
               <p className="text-base-content/75 text-xs leading-relaxed font-semibold">
                 অনুমোদিত সেক্টর:{" "}
-                <span className="text-primary font-black">
+                <span className="text-primary font-semibold">
                   {isAdmin
                     ? "All Job Sectors"
                     : permissions.allowedJobSectors.join(", ").toUpperCase() ||
@@ -168,7 +168,7 @@ export default function PortalOverviewPage() {
               <button
                 type="button"
                 onClick={() => navigate("/section/job")}
-                className="btn btn-sm btn-success w-full rounded-full font-black text-white shadow-xs"
+                className="btn btn-sm btn-success w-full rounded-full font-semibold text-white shadow-xs"
               >
                 ▶ Job Section-এ প্রবেশ করুন
               </button>
@@ -180,7 +180,7 @@ export default function PortalOverviewPage() {
                   background:
                     "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                 }}
-                className="btn btn-sm w-full rounded-full border-amber-400/70 font-black text-white shadow-sm"
+                className="btn btn-sm w-full rounded-full border-amber-400/70 font-semibold text-white shadow-sm"
               >
                 🛒 কোর্স Buy করুন
               </button>

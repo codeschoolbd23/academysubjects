@@ -226,7 +226,7 @@ export default function AdminResultsTab({
                         />
                       </div>
                       {stGroup.unseenCount > 0 && (
-                        <span className="pointer-events-none absolute -top-1.5 -right-1.5 flex h-5 min-w-[20px] animate-bounce items-center justify-center rounded-none border-0 px-1 text-[10px] font-black shadow-md">
+                        <span className="pointer-events-none absolute -top-1.5 -right-1.5 flex h-5 min-w-[20px] animate-bounce items-center justify-center rounded-none border-0 px-1 text-[10px] font-semibold shadow-md">
                           +{stGroup.unseenCount}
                         </span>
                       )}
@@ -241,7 +241,7 @@ export default function AdminResultsTab({
                           </span>
                         )}
                         {stGroup.unseenCount > 0 && (
-                          <span className="inline-flex animate-pulse items-center gap-1 rounded-none px-2 py-0.5 text-[10px] font-black">
+                          <span className="inline-flex animate-pulse items-center gap-1 rounded-none px-2 py-0.5 text-[10px] font-semibold">
                             🔔 নতুন {stGroup.unseenCount}টি পরীক্ষা
                           </span>
                         )}
@@ -265,7 +265,7 @@ export default function AdminResultsTab({
                         markStudentExamsAsSeen(stGroup.exams);
                       }
                     }}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-none px-2 py-2 text-sm text-xs font-black transition ${
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-none px-2 py-2 text-sm text-xs font-semibold transition ${
                       isExpanded ? " " : " border-0 shadow-xs "
                     }`}
                   >
@@ -290,7 +290,7 @@ export default function AdminResultsTab({
                                   isSubOpen ? null : subKey,
                                 )
                               }
-                              className={`inline-flex items-center gap-2 rounded-none px-3.5 py-2 text-xs font-black transition ${
+                              className={`inline-flex items-center gap-2 rounded-none px-3.5 py-2 text-xs font-semibold transition ${
                                 isSubOpen ? " border-0 shadow-sm" : " "
                               }`}
                             >
@@ -327,10 +327,10 @@ export default function AdminResultsTab({
                             className="mt-2 overflow-hidden rounded-none border-0 bg-transparent shadow-sm"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2 bg-transparent px-2 py-2.5">
-                              <span className="text-sm text-xs font-black">
+                              <span className="text-sm text-xs font-semibold">
                                 📘 {subTitle} — মোট কুইজ: {subExams.length}টি
                               </span>
-                              <div className="flex items-center gap-2 bg-transparent text-xs font-black">
+                              <div className="flex items-center gap-2 bg-transparent text-xs font-semibold">
                                 <span className="rounded-none px-2.5 py-0.5">
                                   ✅ পাস: {passedCount}টি
                                 </span>
@@ -378,16 +378,16 @@ export default function AdminResultsTab({
                                         <td className="bg-transparent px-3 py-2.5 font-semibold">
                                           {r.quizTitle || "সাধারণ কুইজ"}
                                         </td>
-                                        <td className="bg-transparent px-3 py-2.5 font-black">
+                                        <td className="bg-transparent px-3 py-2.5 font-semibold">
                                           {r.score} / {r.total}
                                         </td>
                                         <td className="bg-transparent px-3 py-2.5">
                                           {isPass ? (
-                                            <span className="inline-flex items-center gap-1 rounded-none border-0 px-2.5 py-0.5 text-[11px] font-black">
+                                            <span className="inline-flex items-center gap-1 rounded-none border-0 px-2.5 py-0.5 text-[11px] font-semibold">
                                               ✅ পাস
                                             </span>
                                           ) : (
-                                            <span className="inline-flex items-center gap-1 rounded-none border-0 px-2.5 py-0.5 text-[11px] font-black">
+                                            <span className="inline-flex items-center gap-1 rounded-none border-0 px-2.5 py-0.5 text-[11px] font-semibold">
                                               ❌ ফেল
                                             </span>
                                           )}
@@ -417,7 +417,7 @@ export default function AdminResultsTab({
                                             onClick={() =>
                                               handleDeleteResult(r.id)
                                             }
-                                            className="btn btn-xs btn-error delete-btn-red rounded-lg rounded-none px-3 py-1.5 text-xs font-black font-semibold text-white transition"
+                                            className="btn btn-xs btn-error delete-btn-red rounded-lg rounded-none px-3 py-1.5 text-xs font-semibold text-white transition"
                                           >
                                             ডিলিট
                                           </button>

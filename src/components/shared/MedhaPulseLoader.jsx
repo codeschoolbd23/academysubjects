@@ -36,7 +36,7 @@ export default function MedhaPulseLoader({
     >
       <div className="border-primary/15 bg-base-100 flex flex-col items-center gap-2 rounded-2xl border px-6 py-4 shadow-lg">
         <span className="loading loading-dots loading-md text-primary" />
-        <span className="text-primary text-xs font-black tracking-wide">
+        <span className="text-primary text-xs font-semibold tracking-wide">
           {sanitizeLoaderText(text)}
         </span>
       </div>

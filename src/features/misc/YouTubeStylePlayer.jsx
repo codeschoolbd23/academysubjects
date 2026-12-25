@@ -493,7 +493,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
               <button
                 type="button"
                 onClick={handleTogglePlay}
-                className="btn btn-xs sm:btn-sm btn-circle btn-warning text-neutral font-black shadow-xs"
+                className="btn btn-xs sm:btn-sm btn-circle btn-warning text-neutral font-semibold shadow-xs"
               >
                 {isPlaying ? "||" : "▶"}
               </button>
@@ -530,7 +530,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                   <button
                     type="button"
                     onClick={() => setCcEnabled((c) => !c)}
-                    className={`btn btn-xs rounded-full font-black ${
+                    className={`btn btn-xs rounded-full font-semibold ${
                       ccEnabled
                         ? "btn-warning text-neutral"
                         : "border-white/25 bg-white/15 text-white"
@@ -544,7 +544,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                       onClick={() =>
                         setCcLang((l) => (l === "bn" ? "en" : "bn"))
                       }
-                      className="btn btn-xs btn-outline rounded-full border-amber-300/70 font-black text-amber-200"
+                      className="btn btn-xs btn-outline rounded-full border-amber-300/70 font-semibold text-amber-200"
                     >
                       {ccLang.toUpperCase()}
                     </button>
@@ -556,7 +556,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                 <button
                   type="button"
                   onClick={() => setShowSpeedMenu((s) => !s)}
-                  className="btn btn-xs rounded-full border-white/25 bg-white/15 font-black text-white"
+                  className="btn btn-xs rounded-full border-white/25 bg-white/15 font-semibold text-white"
                 >
                   {playbackRate}x
                 </button>
@@ -567,7 +567,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                         key={rate}
                         type="button"
                         onClick={() => handleSpeedChange(rate)}
-                        className={`btn btn-xs justify-start font-black ${
+                        className={`btn btn-xs justify-start font-semibold ${
                           playbackRate === rate
                             ? "btn-primary text-white"
                             : "btn-ghost"
@@ -583,7 +583,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
               <button
                 type="button"
                 onClick={() => setIsTheaterMode((t) => !t)}
-                className="btn btn-xs btn-warning text-neutral rounded-full font-black"
+                className="btn btn-xs btn-warning text-neutral rounded-full font-semibold"
               >
                 {isTheaterMode ? "স্ট্যান্ডার্ড" : "থিয়েটার"}
               </button>
@@ -597,15 +597,15 @@ export default function YouTubeStylePlayer({ videos = [] }) {
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 {currentVideo.subjectName && (
-                  <span className="badge badge-primary badge-sm font-black text-white">
+                  <span className="badge badge-primary badge-sm font-semibold text-white">
                     📘 {currentVideo.subjectName}
                   </span>
                 )}
-                <span className="badge badge-secondary badge-outline badge-sm font-black">
+                <span className="badge badge-secondary badge-outline badge-sm font-semibold">
                   🎬 HD CLASS LECTURE
                 </span>
               </div>
-              <h2 className="text-primary text-base leading-snug font-black sm:text-xl">
+              <h2 className="text-primary text-base leading-snug font-semibold sm:text-xl">
                 {currentVideo.title}
               </h2>
             </div>
@@ -614,7 +614,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
               <button
                 type="button"
                 onClick={() => handleToggleSaveLocal(currentVideo)}
-                className={`btn btn-xs sm:btn-sm rounded-full font-black ${
+                className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${
                   isCurrentSaved
                     ? "btn-success text-white"
                     : "btn-outline btn-primary"
@@ -628,7 +628,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                   href={source.downloadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-xs sm:btn-sm btn-secondary rounded-full font-black text-white"
+                  className="btn btn-xs sm:btn-sm btn-secondary rounded-full font-semibold text-white"
                 >
                   ⬇ ডাউনলোড / ওপেন
                 </a>
@@ -653,11 +653,11 @@ export default function YouTubeStylePlayer({ videos = [] }) {
         >
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 animate-ping rounded-full bg-amber-300" />
-            <h3 className="text-sm font-black sm:text-base">
+            <h3 className="text-sm font-semibold sm:text-base">
               🎬 ক্লাস প্লে-লিস্ট
             </h3>
           </div>
-          <span className="badge badge-warning badge-sm text-neutral font-black">
+          <span className="badge badge-warning badge-sm text-neutral font-semibold">
             {videos.length}টি
           </span>
         </div>
@@ -708,12 +708,12 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                         <span className="h-4 w-1 animate-pulse rounded-full bg-amber-200" />
                         <span className="h-2.5 w-1 animate-bounce rounded-full bg-white" />
                       </div>
-                      <span className="mt-0.5 text-[9px] font-black tracking-wider uppercase">
+                      <span className="mt-0.5 text-[9px] font-semibold tracking-wider uppercase">
                         চলছে
                       </span>
                     </div>
                   ) : (
-                    <div className="backdrop-blur-2xs relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-xs font-black text-amber-300 transition-transform duration-300 group-hover:scale-125">
+                    <div className="backdrop-blur-2xs relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-xs font-semibold text-amber-300 transition-transform duration-300 group-hover:scale-125">
                       ▶
                     </div>
                   )}
@@ -723,7 +723,7 @@ export default function YouTubeStylePlayer({ videos = [] }) {
                   <p
                     className={`line-clamp-2 text-xs leading-snug sm:text-sm ${
                       isPlayingNow
-                        ? "font-black text-white"
+                        ? "font-semibold text-white"
                         : "text-primary group-hover:text-secondary font-extrabold"
                     }`}
                   >

@@ -209,7 +209,7 @@ export default function EnglishSecondPaperPage({ examData }) {
         <button
           type="button"
           onClick={() => navigate("/english-second-paper")}
-          className="btn btn-xs btn-ghost font-black"
+          className="btn btn-xs btn-ghost font-semibold"
         >
           &larr; English 2nd Paper (1-12)
         </button>
@@ -220,7 +220,7 @@ export default function EnglishSecondPaperPage({ examData }) {
             setIsSubmitted(false);
             setAllAnswers({});
           }}
-          className="btn btn-xs btn-outline font-black"
+          className="btn btn-xs btn-outline font-semibold"
         >
           New Random Paper
         </button>
@@ -230,10 +230,10 @@ export default function EnglishSecondPaperPage({ examData }) {
         <main className="border border-slate-300 bg-white px-6 py-8 sm:px-12 sm:py-10">
           {isSubmitted && (
             <div className="mb-6 border-2 border-emerald-600 bg-emerald-50 p-4 text-slate-900">
-              <div className="text-xs font-black tracking-wider text-emerald-800 uppercase">
+              <div className="text-xs font-semibold tracking-wider text-emerald-800 uppercase">
                 Evaluated Grammar Answer Sheet (Auto-Checked)
               </div>
-              <div className="mt-1 text-lg font-black text-emerald-950">
+              <div className="mt-1 text-lg font-semibold text-emerald-950">
                 Total Obtained Marks: {totalScore} / {attemptedFullMarks}
               </div>
             </div>
@@ -259,13 +259,13 @@ export default function EnglishSecondPaperPage({ examData }) {
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 text-left font-sans text-xs font-bold text-slate-800 sm:text-sm">
               <span>
                 Student Name:{" "}
-                <span className="font-black text-slate-950">
+                <span className="font-semibold text-slate-950">
                   {studentInfo.name}
                 </span>
               </span>
               <span>
                 Roll No:{" "}
-                <span className="font-mono font-black text-slate-950">
+                <span className="font-mono font-semibold text-slate-950">
                   {studentInfo.roll}
                 </span>
               </span>
@@ -292,7 +292,7 @@ export default function EnglishSecondPaperPage({ examData }) {
               <button
                 type="button"
                 onClick={handleSubmitPaper}
-                className="btn btn-primary rounded-full px-8 font-black text-white shadow-md"
+                className="btn btn-primary rounded-full px-8 font-semibold text-white shadow-md"
               >
                 Submit Answer Sheet &amp; View Result
               </button>

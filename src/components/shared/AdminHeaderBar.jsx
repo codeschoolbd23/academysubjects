@@ -1,84 +1,100 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { signOut } from "firebase/auth";
 import { doc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../../firebase";
 import AdminNavbar from "./AdminNavbar";
 
-const u = (s) =>
-  s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) =>
-    String.fromCharCode(parseInt(h, 16)),
-  );
-
 const TABS = [
   {
     id: "subjects",
-    icon: u("\uD83D\uDDC2\uFE0F"),
-    label: u("\u09B8\u0995\u09B2 \u09AC\u09BF\u09B7\u09DF"),
+    icon: "🗂️",
+    label: "সকল বিষয়",
     path: "/admin/subjects",
   },
   {
     id: "quizzes",
-    icon: u("\uD83D\uDCDA"),
-    label: u(
-      "\u09AA\u09CD\u09B0\u09B6\u09CD\u09A8 \u09AC\u09CD\u09AF\u09BE\u0982\u0995",
-    ),
+    icon: "📚",
+    label: "প্রশ্ন ব্যাংক",
     path: "/admin/quizzes",
   },
   {
     id: "database",
-    icon: u("\uD83D\uDDC4\uFE0F"),
+    icon: "🗄️",
     label: "Database Control",
     path: "/admin/database",
   },
   {
     id: "circulars",
-    icon: u("\uD83D\uDCE2"),
-    label: u(
-      "\u09A8\u09BF\u09DF\u09CB\u0997 \u09AC\u09BF\u099C\u09CD\u099E\u09AA\u09CD\u09A4\u09BF",
-    ),
+    icon: "📢",
+    label: "সার্কুলার",
     path: "/admin/circulars",
   },
   {
     id: "students",
-    icon: u("\uD83D\uDC65"),
-    label: u(
-      "\u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0 \u0993 \u0985\u09CD\u09AF\u09BE\u0995\u09CD\u09B8\u09C7\u09B8",
-    ),
+    icon: "👥",
+    label: "শিক্ষার্থী ও অ্যাক্সেস",
     path: "/admin/students",
   },
   {
     id: "pdfs",
-    icon: u("\uD83D\uDCC4"),
-    label: u("PDF \u09B2\u09C7\u0995\u099A\u09BE\u09B0"),
+    icon: "📄",
+    label: "PDF লেকচার শিট",
     path: "/admin/pdfs",
   },
   {
     id: "videos",
-    icon: u("\uD83C\uDFAC"),
-    label: u(
-      "\u09AD\u09BF\u09A1\u09BF\u0993 \u09B2\u09C7\u0995\u099A\u09BE\u09B0",
-    ),
+    icon: "🎬",
+    label: "ম্মার্ট ক্লাসরুম",
     path: "/admin/videos",
   },
   {
     id: "books",
-    icon: u("\uD83D\uDCD6"),
-    label: u(
-      "\u09AA\u09BE\u09A0\u09CD\u09AF\u09AC\u0987 \u0993 \u0997\u09BE\u0987\u09A1",
-    ),
+    icon: "📖",
+    label: "পাঠ্যবই ও গাইড",
     path: "/admin/books",
   },
   {
     id: "animated",
-    icon: u("\uD83C\uDFA5"),
-    label: u(
-      "\u0985\u09CD\u09AF\u09BE\u09A8\u09BF\u09AE\u09C7\u099F\u09C7\u09A1 \u09AD\u09BF\u09A1\u09BF\u0993",
-    ),
+    icon: "🎥",
+    label: "অ্যানিমেটেড ভিডিও",
     path: "/admin/animated-videos",
   },
 ];
 
+const DB_HOVER_ITEMS = [
+  {
+    id: "overview",
+    icon: "📊",
+    label: "Database Overview & Admin Info",
+  },
+  {
+    id: "quiz_subject",
+    icon: "📚",
+    label: "Subject & Quiz Information",
+  },
+  {
+    id: "media_info",
+    icon: "🎬",
+    label: "PDF, Lecture, Video, YT & Books",
+  },
+  {
+    id: "students",
+    icon: "👥",
+    label: "Student List & Activity Progress",
+  },
+  {
+    id: "safety",
+    icon: "🛡️",
+    label: "Adult / XXX Activity Monitor",
+  },
+  {
+    id: "maintenance",
+    icon: "🔗",
+    label: "Orphan Return/Delete & Merge",
+  },
+  { id: "reset", icon: "⚠️", label: "Reset Quiz & Database Data" },
+];
 export default function AdminHeaderBar({
   adminSector = "academic",
   setAdminSector,
@@ -93,6 +109,7 @@ export default function AdminHeaderBar({
   const location = useLocation();
   const [medhaVoiceOn, setMedhaVoiceOn] = useState(false);
   const [togglingVoice, setTogglingVoice] = useState(false);
+  const [dbHoverOpen, setDbHoverOpen] = useState(false);
 
   useEffect(() => {
     const unsub = onSnapshot(
@@ -153,8 +170,8 @@ export default function AdminHeaderBar({
           navigate("/");
         }}
       />
-      <div className="bg-base-200/95 border-base-300 fixed top-[52px] right-0 left-0 z-40 hidden w-full overflow-x-hidden border-b px-1.5 py-1 backdrop-blur-md lg:block">
-        <div className="flex w-full items-center justify-between gap-1">
+      <div className="bg-base-200/95 border-base-300 fixed top-[52px] right-0 left-0 z-40 hidden w-full overflow-visible border-b px-2 py-1.5 backdrop-blur-md lg:block">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-1">
           {TABS.map((t) => {
             const isActive =
               location.pathname === t.path ||
@@ -162,6 +179,51 @@ export default function AdminHeaderBar({
                 (location.pathname === "/admin" ||
                   location.pathname === "/admin/quizzes"));
             const badgeCount = counts[t.id];
+            if (t.id === "database") {
+              return (
+                <div
+                  key={t.id}
+                  className="relative"
+                  onMouseEnter={() => setDbHoverOpen(true)}
+                  onMouseLeave={() => setDbHoverOpen(false)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => navigate("/admin/database")}
+                    className={`btn btn-xs h-7 rounded-full px-2.5 text-[10px] font-semibold whitespace-nowrap ${isActive ? "btn-primary border-amber-400 text-white shadow-sm" : "btn-ghost border-base-300 bg-base-100 text-primary hover:bg-indigo-50"}`}
+                  >
+                    <span>{t.icon}</span>
+                    <span>{t.label}</span>
+                    <span className="text-[9px] opacity-75">▾</span>
+                  </button>
+                  {dbHoverOpen && (
+                    <div className="absolute top-full left-0 z-50 w-72 pt-1.5">
+                      <div className="border-primary/20 bg-base-100 rounded-2xl border-2 p-2 shadow-2xl">
+                        <div className="border-b px-2.5 pb-1.5 text-[10px] font-semibold tracking-wider text-indigo-950 uppercase">
+                          Database Control Menu
+                        </div>
+                        <div className="mt-1.5 flex flex-col gap-1">
+                          {DB_HOVER_ITEMS.map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => {
+                                setDbHoverOpen(false);
+                                navigate(`/admin/database?section=${item.id}`);
+                              }}
+                              className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-extrabold text-slate-800 transition-all hover:bg-indigo-600 hover:text-white"
+                            >
+                              <span className="text-sm">{item.icon}</span>
+                              <span className="truncate">{item.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            }
             return (
               <button
                 key={t.id}
@@ -170,13 +232,13 @@ export default function AdminHeaderBar({
                   if (onTabSelect) onTabSelect(t.id);
                   navigate(t.path);
                 }}
-                className={`btn btn-xs h-7 shrink rounded-full px-1.5 text-[9.5px] font-black whitespace-nowrap ${isActive ? "btn-primary border-amber-400 text-white" : "btn-ghost border-base-300 bg-base-100 text-primary"}`}
+                className={`btn btn-xs h-7 shrink rounded-full px-2 text-[10px] font-semibold whitespace-nowrap ${isActive ? "btn-primary border-amber-400 text-white" : "btn-ghost border-base-300 bg-base-100 text-primary"}`}
               >
                 <span>{t.icon}</span>
                 <span>{t.label}</span>
                 {typeof badgeCount === "number" && (
                   <span
-                    className={`badge badge-xs font-black ${isActive ? "badge-warning text-neutral" : "badge-primary badge-outline"}`}
+                    className={`badge badge-xs font-semibold ${isActive ? "badge-warning text-neutral" : "badge-primary badge-outline"}`}
                   >
                     {badgeCount}
                   </span>
@@ -184,7 +246,6 @@ export default function AdminHeaderBar({
               </button>
             );
           })}
-
           <button
             type="button"
             disabled={togglingVoice}
@@ -197,20 +258,10 @@ export default function AdminHeaderBar({
                   }
                 : {}
             }
-            className={`btn btn-xs h-7 shrink-0 rounded-full border px-2 text-[9.5px] font-black whitespace-nowrap shadow-xs transition-all ${
-              medhaVoiceOn
-                ? "border-emerald-300 text-white"
-                : "text-error border-rose-400/60 bg-rose-500/15 hover:bg-rose-500 hover:text-white"
-            }`}
+            className={`btn btn-xs h-7 shrink-0 rounded-full border px-2 text-[10px] font-semibold whitespace-nowrap shadow-xs transition-all ${medhaVoiceOn ? "border-emerald-300 text-white" : "text-error border-rose-400/60 bg-rose-500/15 hover:bg-rose-500 hover:text-white"}`}
           >
-            <span>
-              {medhaVoiceOn ? u("\uD83C\uDF99\uFE0F") : u("\uD83D\uDD07")}
-            </span>
-            <span>
-              {medhaVoiceOn
-                ? u("\u09AE\u09C7\u09A7\u09BE AI: ON")
-                : u("\u09AE\u09C7\u09A7\u09BE AI: OFF")}
-            </span>
+            <span>{medhaVoiceOn ? "🎙️" : "🔇"}</span>
+            <span>{medhaVoiceOn ? "মেধা AI: ON" : "মেধা AI: OFF"}</span>
           </button>
         </div>
       </div>

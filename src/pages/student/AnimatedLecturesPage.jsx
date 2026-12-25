@@ -1231,7 +1231,7 @@ export default function AnimatedLecturesPage() {
                     setSelectedSubject(sub);
                     setActiveLecture(null);
                   }}
-                  className={`btn btn-xs sm:btn-sm rounded-full font-black transition-all duration-200 ${
+                  className={`btn btn-xs sm:btn-sm rounded-full font-semibold transition-all duration-200 ${
                     activeSub === sub
                       ? "btn-primary text-white shadow-sm"
                       : "btn-outline btn-primary"
@@ -1241,7 +1241,7 @@ export default function AnimatedLecturesPage() {
                 </button>
               ))}
             {routeSubject && (
-              <span className="badge badge-primary badge-md font-black text-white">
+              <span className="badge badge-primary badge-md font-semibold text-white">
                 📘 {routeSubject}
               </span>
             )}
@@ -1262,7 +1262,7 @@ export default function AnimatedLecturesPage() {
                 background:
                   "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
               }}
-              className="btn btn-xs sm:btn-sm rounded-full border-amber-400/70 px-4 font-black text-white shadow-sm transition-transform duration-200 hover:scale-105"
+              className="btn btn-xs sm:btn-sm rounded-full border-amber-400/70 px-4 font-semibold text-white shadow-sm transition-transform duration-200 hover:scale-105"
             >
               ▶ ক্লাস দেখো
             </button>
@@ -1270,7 +1270,7 @@ export default function AnimatedLecturesPage() {
               type="button"
               onClick={onQuickMathLaunch}
               title="গণিত স্মার্ট বোর্ড চালু করুন"
-              className="btn btn-xs sm:btn-sm btn-secondary rounded-full px-3.5 font-black text-white shadow-sm transition-transform duration-200 hover:scale-105"
+              className="btn btn-xs sm:btn-sm btn-secondary rounded-full px-3.5 font-semibold text-white shadow-sm transition-transform duration-200 hover:scale-105"
             >
               ∑ গণিত
             </button>
@@ -1280,13 +1280,13 @@ export default function AnimatedLecturesPage() {
         {loading ? (
           <div className="card border-primary/15 bg-base-100 mx-2 rounded-3xl border p-8 text-center shadow-md sm:mx-0">
             <span className="loading loading-spinner loading-md text-primary mx-auto" />
-            <p className="text-primary mt-2 text-sm font-black">
+            <p className="text-primary mt-2 text-sm font-semibold">
               অ্যানিমেটেড ক্লাস লোড হচ্ছে...
             </p>
           </div>
         ) : !currentVideo ? (
           <div className="card border-primary/15 bg-base-100 mx-2 rounded-3xl border p-10 text-center shadow-md sm:mx-0">
-            <p className="text-primary text-sm font-black">
+            <p className="text-primary text-sm font-semibold">
               ওপরের বক্সে যেকোনো টপিকের নাম লিখে "ক্লাস দেখো" বাটনে ক্লিক করো।
             </p>
           </div>
@@ -1371,7 +1371,7 @@ export default function AnimatedLecturesPage() {
                             : startLecturePlayback(currentVideo)
                         }
                         title={isPlaying ? "Pause / Stop" : "Play"}
-                        className="btn btn-xs sm:btn-sm btn-circle btn-warning text-neutral font-black shadow-sm"
+                        className="btn btn-xs sm:btn-sm btn-circle btn-warning text-neutral font-semibold shadow-sm"
                       >
                         {isPlaying ? "||" : "▶"}
                       </button>
@@ -1410,7 +1410,7 @@ export default function AnimatedLecturesPage() {
                         />
                       </div>
 
-                      <span className="badge badge-sm border-white/25 bg-white/15 font-black text-white">
+                      <span className="badge badge-sm border-white/25 bg-white/15 font-semibold text-white">
                         Part {partProgress.cur} / {partProgress.total}
                       </span>
                     </div>
@@ -1423,11 +1423,11 @@ export default function AnimatedLecturesPage() {
                           setLangMode(next);
                           langModeRef.current = next;
                         }}
-                        className="btn btn-xs btn-warning text-neutral rounded-full font-black"
+                        className="btn btn-xs btn-warning text-neutral rounded-full font-semibold"
                       >
                         {langMode === "bn" ? "বাংলা" : "EN"}
                       </button>
-                      <span className="badge badge-xs badge-outline border-amber-300/70 font-black text-amber-200">
+                      <span className="badge badge-xs badge-outline border-amber-300/70 font-semibold text-amber-200">
                         1080p HD
                       </span>
                       <button
@@ -1446,15 +1446,15 @@ export default function AnimatedLecturesPage() {
               {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div className="space-y-2 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="badge badge-primary badge-sm font-black text-white">
+                  <span className="badge badge-primary badge-sm font-semibold text-white">
                     বিষয়: {currentVideo.subject}
                   </span>
-                  <span className="badge badge-secondary badge-outline badge-sm font-black">
+                  <span className="badge badge-secondary badge-outline badge-sm font-semibold">
                     ✨ অ্যানিমেটেড ক্লাস • মেধা ম্যাডাম
                   </span>
                 </div>
 
-                <h2 className="text-primary text-base leading-snug font-black sm:text-xl">
+                <h2 className="text-primary text-base leading-snug font-semibold sm:text-xl">
                   {currentVideo.title}
                 </h2>
 
@@ -1481,11 +1481,11 @@ export default function AnimatedLecturesPage() {
               >
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 animate-ping rounded-full bg-amber-300" />
-                  <h3 className="text-sm font-black sm:text-base">
+                  <h3 className="text-sm font-semibold sm:text-base">
                     🎬 ক্লাস প্লে-লিস্ট
                   </h3>
                 </div>
-                <span className="badge badge-warning badge-sm text-neutral font-black">
+                <span className="badge badge-warning badge-sm text-neutral font-semibold">
                   {filteredLectures.length}টি
                 </span>
               </div>
@@ -1526,13 +1526,13 @@ export default function AnimatedLecturesPage() {
                               <span className="h-4 w-1 animate-pulse rounded-full bg-amber-200" />
                               <span className="h-2.5 w-1 animate-bounce rounded-full bg-white" />
                             </div>
-                            <span className="mt-0.5 text-[9px] font-black tracking-wider uppercase">
+                            <span className="mt-0.5 text-[9px] font-semibold tracking-wider uppercase">
                               চলছে
                             </span>
                           </>
                         ) : (
                           <>
-                            <span className="text-base font-black text-amber-300 transition-transform duration-300 group-hover:scale-125">
+                            <span className="text-base font-semibold text-amber-300 transition-transform duration-300 group-hover:scale-125">
                               ▶
                             </span>
                             <span className="text-[9px] font-bold text-white/80">
@@ -1546,7 +1546,7 @@ export default function AnimatedLecturesPage() {
                         <p
                           className={`line-clamp-2 text-xs leading-snug sm:text-sm ${
                             isPlayingNow
-                              ? "font-black text-white"
+                              ? "font-semibold text-white"
                               : "text-primary group-hover:text-secondary font-extrabold"
                           }`}
                         >

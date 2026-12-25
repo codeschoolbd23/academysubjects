@@ -64,16 +64,16 @@ export default function EnglishBookCover({
         <div className="h-4 origin-top-left scale-[0.40]">
           <MedhaPulseLogo size="sm" subtitle="MEDHAPULSE PRESS" />
         </div>
-        <span className="rounded bg-amber-300 px-1 py-[1px] font-mono text-[7.5px] font-black text-[#064e3b]">
+        <span className="rounded bg-amber-300 px-1 py-[1px] font-mono text-[7.5px] font-semibold text-[#064e3b]">
           {isSecond ? "CODE 108" : "CODE 107"}
         </span>
       </div>
 
       <div className="relative z-10 pr-1.5 pl-3 text-left">
-        <div className="inline-block rounded bg-emerald-900 px-1.5 py-[1px] text-[8px] font-black tracking-wide text-amber-200 uppercase">
+        <div className="inline-block rounded bg-emerald-900 px-1.5 py-[1px] text-[8px] font-semibold tracking-wide text-amber-200 uppercase">
           {shortClass}
         </div>
-        <h2 className="mt-0.5 text-[10.5px] leading-tight font-black text-slate-950 uppercase">
+        <h2 className="mt-0.5 text-[10.5px] leading-tight font-semibold text-slate-950 uppercase">
           {isSecond ? "ENGLISH 2ND PAPER" : "ENGLISH 1ST PAPER"}
         </h2>
         <p className="mt-0.5 line-clamp-1 text-[7.5px] font-bold text-emerald-800">
@@ -83,10 +83,10 @@ export default function EnglishBookCover({
 
       <div className="relative z-10 pr-1.5 pb-1 pl-3 text-left">
         <div className="mb-0.5 flex items-center justify-between border-t border-slate-200 pt-0.5">
-          <span className="text-[8px] font-black text-slate-900">
+          <span className="text-[8px] font-semibold text-slate-900">
             By Medha Sir
           </span>
-          <span className="rounded bg-emerald-100 px-1 py-[0.5px] text-[6.5px] font-black text-emerald-900">
+          <span className="rounded bg-emerald-100 px-1 py-[0.5px] text-[6.5px] font-semibold text-emerald-900">
             100M
           </span>
         </div>
@@ -94,7 +94,7 @@ export default function EnglishBookCover({
           style={{
             background: "linear-gradient(90deg, #064e3b 0%, #059669 100%)",
           }}
-          className="w-full rounded-md py-[3px] text-center text-[8px] font-black tracking-wide text-white shadow-xs"
+          className="w-full rounded-md py-[3px] text-center text-[8px] font-semibold tracking-wide text-white shadow-xs"
         >
           {readMode === "guide" ? "Open Book →" : "Start Exam →"}
         </div>

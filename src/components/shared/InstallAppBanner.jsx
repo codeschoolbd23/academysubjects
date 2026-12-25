@@ -72,7 +72,7 @@ export default function InstallAppBanner() {
             className="border-base-300 h-10 w-10 shrink-0 rounded-xl border"
           />
           <div className="min-w-0">
-            <span className="text-primary block truncate text-xs font-black sm:text-sm">
+            <span className="text-primary block truncate text-xs font-semibold sm:text-sm">
               মেধাপালস (MedhaPulse) অ্যাপ
             </span>
             <span className="text-base-content/75 mt-0.5 block text-[11px] font-semibold">
@@ -84,7 +84,7 @@ export default function InstallAppBanner() {
           <button
             type="button"
             onClick={handleInstall}
-            className="btn btn-xs sm:btn-sm btn-primary rounded-full font-black"
+            className="btn btn-xs sm:btn-sm btn-primary rounded-full font-semibold"
           >
             📲 ইনস্টল
           </button>
@@ -92,7 +92,7 @@ export default function InstallAppBanner() {
             type="button"
             onClick={handleDismiss}
             aria-label="Close"
-            className="btn btn-xs btn-circle btn-ghost font-black"
+            className="btn btn-xs btn-circle btn-ghost font-semibold"
           >
             ✕
           </button>

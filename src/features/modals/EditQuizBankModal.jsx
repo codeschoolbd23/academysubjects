@@ -44,7 +44,7 @@ export default function EditQuizBankModal({ quizBank, onClose }) {
           }}
           className="flex items-center justify-between px-4 py-3 text-white"
         >
-          <h3 className="text-sm font-black sm:text-base">
+          <h3 className="text-sm font-semibold sm:text-base">
             ✏️ কুইজ সেটের নাম ও সময় এডিট করুন
           </h3>
           <button
@@ -58,7 +58,7 @@ export default function EditQuizBankModal({ quizBank, onClose }) {
 
         <form onSubmit={handleUpdate} className="space-y-3.5 p-5">
           <div>
-            <label className="text-primary mb-1 block text-xs font-black">
+            <label className="text-primary mb-1 block text-xs font-semibold">
               কুইজ সেটের নাম *
             </label>
             <input
@@ -71,7 +71,7 @@ export default function EditQuizBankModal({ quizBank, onClose }) {
           </div>
 
           <div>
-            <label className="text-primary mb-1 block text-xs font-black">
+            <label className="text-primary mb-1 block text-xs font-semibold">
               প্রতি প্রশ্নের সময়সীমা (সেকেন্ড) *
             </label>
             <input
@@ -96,7 +96,7 @@ export default function EditQuizBankModal({ quizBank, onClose }) {
             <button
               type="submit"
               disabled={isSaving}
-              className="btn btn-sm btn-primary rounded-xl px-5 font-black text-white"
+              className="btn btn-sm btn-primary rounded-xl px-5 font-semibold text-white"
             >
               {isSaving ? "আপডেট হচ্ছে..." : "আপডেট সেভ করুন"}
             </button>

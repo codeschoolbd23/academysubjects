@@ -3079,7 +3079,7 @@ export default function VideoStudioPage() {
 
       <main className="m-0 w-full max-w-full space-y-2 bg-transparent p-0.5 pt-[60px]">
         <div className="card border-primary/15 bg-base-100 mb-3 flex-row flex-wrap items-center gap-2 rounded-2xl border p-3.5 shadow-sm">
-          <span className="text-xs font-black tracking-wide">
+          <span className="text-xs font-semibold tracking-wide">
             TOPIC VIDEO MAKER:
           </span>
           <select
@@ -3123,14 +3123,14 @@ export default function VideoStudioPage() {
           />
           <button
             onClick={onGenerateTopicLecture}
-            className="btn btn-sm btn-primary rounded-xl font-black text-white"
+            className="btn btn-sm btn-primary rounded-xl font-semibold text-white"
           >
             Generate 7m+ Video
           </button>
           <button
             onClick={publishToStudentPortal}
             disabled={publishing}
-            className="btn btn-sm btn-secondary rounded-xl font-black text-white"
+            className="btn btn-sm btn-secondary rounded-xl font-semibold text-white"
           >
             {publishing ? "Publishing..." : "Publish to Student Portal"}
           </button>
@@ -3138,8 +3138,8 @@ export default function VideoStudioPage() {
         <div className="grid grid-cols-1 gap-2 bg-transparent lg:grid-cols-12">
           <div className="card border-primary/15 bg-base-100 space-y-2 rounded-2xl border p-4 shadow-sm lg:col-span-5">
             <div className="flex items-center justify-between bg-transparent">
-              <span className="text-xs font-black">JSON SCRIPT</span>
-              <label className="cursor-pointer rounded-none px-2.5 py-1 text-[11px] font-black">
+              <span className="text-xs font-semibold">JSON SCRIPT</span>
+              <label className="cursor-pointer rounded-none px-2.5 py-1 text-[11px] font-semibold">
                 {"📂 .JSON ফাইল দিন"}
                 <input
                   type="file"
@@ -3160,7 +3160,7 @@ export default function VideoStudioPage() {
 
           <div className="card border-primary/15 bg-base-100 space-y-2 rounded-2xl border p-4 shadow-sm lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 bg-transparent">
-              <span className="text-xs font-black">
+              <span className="text-xs font-semibold">
                 {"🎬 1080p VIDEO STUDIO"}
               </span>
               <div className="flex gap-2 bg-transparent">
@@ -3168,13 +3168,13 @@ export default function VideoStudioPage() {
                   <>
                     <button
                       onClick={() => startStudio(false)}
-                      className="btn btn-xs sm:btn-sm btn-primary rounded-full font-black text-white"
+                      className="btn btn-xs sm:btn-sm btn-primary rounded-full font-semibold text-white"
                     >
                       {"▶ Play"}
                     </button>
                     <button
                       onClick={fastDirectDownload}
-                      className="btn btn-xs sm:btn-sm btn-error rounded-full font-black text-white"
+                      className="btn btn-xs sm:btn-sm btn-error rounded-full font-semibold text-white"
                     >
                       {recording
                         ? "Exporting Video: " + exportPct + "%"
@@ -3196,7 +3196,7 @@ export default function VideoStudioPage() {
                       isSpeakingRef.current = false;
                       voiceStopRef.current = true;
                     }}
-                    className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
+                    className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-semibold"
                   >
                     {"⏹ Stop"}
                   </button>

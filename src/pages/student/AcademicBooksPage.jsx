@@ -195,12 +195,12 @@ function ContinuousOpenBookWidget() {
 
       <div className="min-w-0 flex-1 text-left">
         <div className="flex items-center gap-1.5">
-          <span className="badge badge-warning badge-xs text-neutral font-black">
+          <span className="badge badge-warning badge-xs text-neutral font-semibold">
             LIVE READER
           </span>
           <span className="h-1.5 w-1.5 animate-ping rounded-full bg-emerald-400" />
         </div>
-        <p className="mt-0.5 truncate text-xs font-black text-white sm:text-sm">
+        <p className="mt-0.5 truncate text-xs font-semibold text-white sm:text-sm">
           ডিজিটাল লাইব্রেরি
         </p>
         <p className="truncate text-[10px] font-semibold text-amber-200">
@@ -592,7 +592,7 @@ function AcademicBooksPageInner() {
                       categoryTab === "textbook" ? "all" : "textbook",
                     )
                   }
-                  className={`btn btn-xs sm:btn-sm rounded-full px-2.5 text-[11px] font-black transition-all duration-200 sm:px-4 sm:text-xs ${
+                  className={`btn btn-xs sm:btn-sm rounded-full px-2.5 text-[11px] font-semibold transition-all duration-200 sm:px-4 sm:text-xs ${
                     categoryTab === "textbook"
                       ? "btn-warning text-neutral shadow-md"
                       : "border-white/30 bg-white/15 text-white hover:bg-white/25"
@@ -608,7 +608,7 @@ function AcademicBooksPageInner() {
                   onClick={() =>
                     setCategoryTab(categoryTab === "guide" ? "all" : "guide")
                   }
-                  className={`btn btn-xs sm:btn-sm rounded-full px-2.5 text-[11px] font-black transition-all duration-200 sm:px-4 sm:text-xs ${
+                  className={`btn btn-xs sm:btn-sm rounded-full px-2.5 text-[11px] font-semibold transition-all duration-200 sm:px-4 sm:text-xs ${
                     categoryTab === "guide"
                       ? "btn-warning text-neutral shadow-md"
                       : "border-white/30 bg-white/15 text-white hover:bg-white/25"
@@ -623,7 +623,7 @@ function AcademicBooksPageInner() {
 
             <div className="flex items-center gap-2">
               {activeCourseScope ? (
-                <span className="badge badge-lg border-2 border-amber-400 bg-white/15 px-4 py-3 text-xs font-black text-amber-200 shadow-sm">
+                <span className="badge badge-lg border-2 border-amber-400 bg-white/15 px-4 py-3 text-xs font-semibold text-amber-200 shadow-sm">
                   {"🎓"} {activeCourseScope}
                 </span>
               ) : (
@@ -631,7 +631,7 @@ function AcademicBooksPageInner() {
                   value={selectedNctbClass}
                   onChange={(e) => setSelectedNctbClass(e.target.value)}
                   aria-label="NCTB Class Filter"
-                  className="select select-bordered select-xs sm:select-sm bg-base-100 text-primary min-w-0 flex-1 rounded-full border-2 border-amber-400/80 font-black shadow-sm focus:border-amber-300 focus:outline-none sm:w-64"
+                  className="select select-bordered select-xs sm:select-sm bg-base-100 text-primary min-w-0 flex-1 rounded-full border-2 border-amber-400/80 font-semibold shadow-sm focus:border-amber-300 focus:outline-none sm:w-64"
                 >
                   <option value="all">📚 সকল শ্রেণি (NCTB PDF)</option>
                   {availableNctbClasses.map((cls) => (
@@ -642,7 +642,7 @@ function AcademicBooksPageInner() {
                 </select>
               )}
 
-              <span className="badge badge-warning badge-sm sm:badge-md text-neutral shrink-0 font-black shadow-xs">
+              <span className="badge badge-warning badge-sm sm:badge-md text-neutral shrink-0 font-semibold shadow-xs">
                 📚 {filteredBooks.length}টি
               </span>
             </div>
@@ -663,7 +663,7 @@ function AcademicBooksPageInner() {
           </div>
         ) : filteredBooks.length === 0 ? (
           <div className="card border-primary/15 bg-base-100 mx-2.5 rounded-3xl border p-8 text-center shadow-md sm:mx-0">
-            <p className="text-primary text-sm font-black">
+            <p className="text-primary text-sm font-semibold">
               এই ক্যাটাগরিতে কোনো বই পাওয়া যায়নি।
             </p>
           </div>
@@ -699,7 +699,7 @@ function AcademicBooksPageInner() {
 
                     <div className="absolute top-1.5 right-1.5 left-2.5 z-20 flex items-center justify-between gap-1">
                       <span
-                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] leading-none font-black shadow-xs sm:text-[10px] ${
+                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] leading-none font-semibold shadow-xs sm:text-[10px] ${
                           isGuide
                             ? "bg-secondary text-white"
                             : "text-neutral bg-amber-400"
@@ -708,7 +708,7 @@ function AcademicBooksPageInner() {
                         {isGuide ? "মেধা সিরিজ" : "NCTB"}
                       </span>
                       {book.targetClass && book.targetClass !== "all" && (
-                        <span className="bg-primary/90 max-w-[58%] truncate rounded-full border border-white/25 px-1.5 py-0.5 text-[9px] leading-none font-black text-white shadow-xs sm:text-[10px]">
+                        <span className="bg-primary/90 max-w-[58%] truncate rounded-full border border-white/25 px-1.5 py-0.5 text-[9px] leading-none font-semibold text-white shadow-xs sm:text-[10px]">
                           {book.targetClass}
                         </span>
                       )}
@@ -727,7 +727,7 @@ function AcademicBooksPageInner() {
                   </div>
 
                   <div className="mt-2 flex flex-1 flex-col justify-between space-y-2 px-0.5 sm:mt-2.5">
-                    <h3 className="text-primary group-hover:text-secondary line-clamp-2 text-xs leading-snug font-black transition-colors duration-200 sm:text-sm">
+                    <h3 className="text-primary group-hover:text-secondary line-clamp-2 text-xs leading-snug font-semibold transition-colors duration-200 sm:text-sm">
                       {book.title}
                     </h3>
 
@@ -741,7 +741,7 @@ function AcademicBooksPageInner() {
                         background:
                           "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                       }}
-                      className="btn btn-xs sm:btn-sm w-full rounded-full border-amber-400/75 text-[11px] font-black text-white shadow-sm transition-all duration-300 group-hover:scale-[1.02] group-hover:shadow-md sm:text-xs"
+                      className="btn btn-xs sm:btn-sm w-full rounded-full border-amber-400/75 text-[11px] font-semibold text-white shadow-sm transition-all duration-300 group-hover:scale-[1.02] group-hover:shadow-md sm:text-xs"
                     >
                       <span>📖 বই পড়ুন</span>
                       <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">

@@ -162,7 +162,7 @@ export default function CertificateModal({ result, studentName, onClose }) {
         >
           <div className="flex items-center gap-2">
             <span className="text-lg">🎓</span>
-            <h3 className="text-sm font-black sm:text-base">
+            <h3 className="text-sm font-semibold sm:text-base">
               ডিজিটাল সাফল্যের সনদপত্র (Certificate Preview)
             </h3>
           </div>
@@ -181,7 +181,7 @@ export default function CertificateModal({ result, studentName, onClose }) {
             className="border-primary relative space-y-3 rounded-2xl border-4 bg-[#fffdf7] p-5 text-center shadow-lg outline-2 -outline-offset-8 outline-amber-400 sm:p-7"
           >
             <div className="bg-primary rounded-xl px-4 py-3 text-white">
-              <h4 className="text-base font-black sm:text-xl">
+              <h4 className="text-base font-semibold sm:text-xl">
                 মেধাপালস অনলাইন এক্সাম পোর্টাল
               </h4>
               <p className="mt-0.5 text-[10px] font-bold tracking-widest text-amber-300 uppercase sm:text-xs">
@@ -190,14 +190,14 @@ export default function CertificateModal({ result, studentName, onClose }) {
             </div>
 
             <div className="space-y-1.5 pt-2">
-              <h2 className="text-primary text-xl font-black sm:text-2xl">
+              <h2 className="text-primary text-xl font-semibold sm:text-2xl">
                 অভিনন্দন সনদপত্র
               </h2>
               <p className="text-base-content/75 text-xs font-semibold sm:text-sm">
                 এই মর্মে প্রত্যয়ন করা যাচ্ছে যে,
               </p>
               <div className="inline-block border-b-2 border-amber-400 px-6 pb-1">
-                <span className="text-secondary text-xl font-black sm:text-3xl">
+                <span className="text-secondary text-xl font-semibold sm:text-3xl">
                   {candidateName}
                 </span>
               </div>
@@ -220,13 +220,13 @@ export default function CertificateModal({ result, studentName, onClose }) {
                 <div>সনদ আইডি: {certId}</div>
               </div>
 
-              <div className="text-primary flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full border-2 border-amber-500 bg-amber-100 text-[10px] font-black shadow-md">
+              <div className="text-primary flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full border-2 border-amber-500 bg-amber-100 text-[10px] font-semibold shadow-md">
                 <span>VERIFIED</span>
                 <span className="text-emerald-700">PASSED</span>
               </div>
 
               <div className="text-right">
-                <div className="border-primary text-primary border-t-2 pt-1 font-black">
+                <div className="border-primary text-primary border-t-2 pt-1 font-semibold">
                   পরীক্ষা নিয়ন্ত্রক ও পরিচালক
                 </div>
                 <div className="text-secondary text-[11px] font-bold">
@@ -248,7 +248,7 @@ export default function CertificateModal({ result, studentName, onClose }) {
           <button
             type="button"
             onClick={handleDownloadPNG}
-            className="btn btn-sm btn-primary rounded-xl font-black text-white shadow-md"
+            className="btn btn-sm btn-primary rounded-xl font-semibold text-white shadow-md"
           >
             <span>⬇️</span>
             <span>সার্টিফিকেট ডাউনলোড করুন (PNG)</span>

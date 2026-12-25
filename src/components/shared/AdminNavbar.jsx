@@ -10,6 +10,7 @@ import {
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import MedhaPulseLogo from "./MedhaPulseLogo";
+import { BsFillCassetteFill } from "react-icons/bs";
 
 export default function AdminNavbar({
   adminSector = "academic",
@@ -134,12 +135,12 @@ export default function AdminNavbar({
         className="mr-auto flex min-w-0 shrink cursor-pointer items-center gap-1.5 text-left"
       >
         <MedhaPulseLogo size="sm" />
+        <span className="text-neutral hidden shrink-0 items-center justify-center rounded-full border border-amber-200/80 bg-amber-400 px-2 py-0.5 text-[10px] leading-none font-semibold tracking-widest uppercase shadow-2xs lg:inline-flex">
+          ADMIN
+        </span>
         <div className="hidden sm:block">
           <HeaderHomeButton targetPath="/home" />
         </div>
-        <span className="text-neutral hidden shrink-0 items-center justify-center rounded-full border border-amber-200/80 bg-amber-400 px-2 py-0.5 text-[10px] leading-none font-black tracking-widest uppercase shadow-2xs lg:inline-flex">
-          ADMIN
-        </span>
       </div>
 
       {/* সেকশন ও কম্পোনেন্ট অংশ */}
@@ -147,32 +148,32 @@ export default function AdminNavbar({
         <button
           type="button"
           onClick={() => navigate("/admin/medhaseris")}
-          className="btn btn-xs rounded-full border border-emerald-400 bg-emerald-400/20 px-2.5 text-xs font-black text-emerald-200"
+          className="btn btn-xs rounded-full border border-emerald-400 bg-emerald-400/20 px-2.5 text-xs font-semibold text-emerald-200 hover:bg-orange-500"
         >
-          Written
+          মেধাসিরিজ
         </button>
         <button
           type="button"
           onClick={() => navigate("/admin/course-switches")}
-          className="btn btn-xs rounded-full border border-amber-400 bg-amber-400/20 px-2.5 text-xs font-black text-amber-200"
+          className="btn btn-xs rounded-full border border-emerald-400 bg-emerald-400/20 px-2.5 text-xs font-semibold text-emerald-200 hover:bg-orange-500"
         >
-          🎛️ কোর্স সুইচ
+          🎛️কোর্স সুইচ
         </button>
         <button
           type="button"
           onClick={() => navigate("/admin/approval")}
-          className="btn btn-xs h-8 rounded-full border-sky-400/60 bg-white/15 px-3 text-xs font-extrabold text-white hover:bg-white/25"
+          className="btn btn-xs rounded-full border border-emerald-400 bg-emerald-400/20 px-2.5 text-xs font-semibold text-emerald-200 hover:bg-orange-500"
         >
-          <span>🛡️ অনুমোদন</span>
+          <span>🛡️অনুমোদন</span>
           {pendingCount > 0 && (
-            <span className="badge badge-error badge-xs animate-pulse font-black text-white">
+            <span className="badge badge-error badge-xs animate-pulse font-semibold text-white">
               {pendingCount}
             </span>
           )}
         </button>
 
         {setAdminSector && (
-          <div className="join rounded-full border border-white/25 bg-white/10 p-0.5">
+          <>
             {[
               { id: "academic", label: "🎓 একাডেমিক" },
               { id: "admission", label: "🎯 অ্যাডমিশন" },
@@ -185,12 +186,12 @@ export default function AdminNavbar({
                   setAdminSector(s.id);
                   if (setAdminClassFilter) setAdminClassFilter("all");
                 }}
-                className={`btn btn-xs join-item rounded-full border-0 px-2.5 text-xs font-black ${adminSector === s.id ? "text-neutral bg-amber-400" : "bg-transparent text-white hover:bg-white/15"}`}
+                className="btn btn-xs rounded-full border border-emerald-400 bg-emerald-400/20 px-2.5 text-xs font-semibold text-emerald-200 hover:bg-orange-500"
               >
                 {s.label}
               </button>
             ))}
-          </div>
+          </>
         )}
 
         {setAdminClassFilter && (
@@ -198,7 +199,8 @@ export default function AdminNavbar({
             <button
               type="button"
               onClick={() => setClassMenuOpen((p) => !p)}
-              className={`btn btn-xs h-8 min-h-8 max-w-[175px] rounded-full px-3 text-xs font-extrabold transition-all duration-200 ${
+
+              className={`btn btn-xs rounded-full border border-emerald-400 bg-emerald-400/20 px-2.5 text-xs font-semibold text-emerald-200 transition-all duration-200 hover:bg-orange-500 ${
                 adminClassFilter && adminClassFilter !== "all"
                   ? "text-neutral border-amber-300 bg-amber-400 shadow-xs hover:bg-amber-300"
                   : "border-amber-400/70 bg-white/15 text-white hover:border-amber-300 hover:bg-white/25"
@@ -207,7 +209,7 @@ export default function AdminNavbar({
               <span className="truncate">
                 {adminClassFilter && adminClassFilter !== "all"
                   ? adminClassFilter
-                  : "📚 সকল শ্রেণি / ক্যাটাগরি"}
+                  : "শ্রেণি ক্যাটাগরি"}
               </span>
               <span className="text-[10px] opacity-85">▾</span>
             </button>
@@ -219,10 +221,10 @@ export default function AdminNavbar({
                     background:
                       "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                   }}
-                  className="flex items-center justify-between border-b border-amber-400/70 px-3.5 py-2 text-[11px] font-black tracking-wide text-white uppercase"
+                  className="flex items-center justify-between border-b border-amber-400/70 px-3.5 py-2 text-[11px] font-semibold tracking-wide text-white uppercase"
                 >
                   <span>🎓 শ্রেণি / ক্যাটাগরি</span>
-                  <span className="badge badge-warning badge-xs text-neutral font-black">
+                  <span className="badge badge-warning badge-xs text-neutral font-semibold">
                     FILTER
                   </span>
                 </div>
@@ -235,13 +237,13 @@ export default function AdminNavbar({
                         setAdminClassFilter("all");
                         setClassMenuOpen(false);
                       }}
-                      className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-black transition-all ${
+                      className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
                         !adminClassFilter || adminClassFilter === "all"
                           ? "text-neutral bg-amber-400 shadow-2xs"
                           : "text-primary hover:bg-primary hover:text-white"
                       }`}
                     >
-                      <span>সকল শ্রেণি / ক্যাটাগরি</span>
+                      <span>শ্রেণি / ক্যাটাগরি</span>
                       {(!adminClassFilter || adminClassFilter === "all") && (
                         <span>✓</span>
                       )}
@@ -258,7 +260,7 @@ export default function AdminNavbar({
                             setAdminClassFilter(cls);
                             setClassMenuOpen(false);
                           }}
-                          className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-black transition-all ${
+                          className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
                             isSel
                               ? "text-neutral bg-amber-400 shadow-2xs"
                               : "text-primary hover:bg-primary hover:text-white"
@@ -291,7 +293,7 @@ export default function AdminNavbar({
           >
             <span className="text-sm">🔔</span>
             {pendingPayments.length > 0 && (
-              <span className="badge badge-error badge-xs absolute -top-1 -right-1 animate-pulse font-black text-white">
+              <span className="badge badge-error badge-xs absolute -top-1 -right-1 animate-pulse font-semibold text-white">
                 {pendingPayments.length}
               </span>
             )}
@@ -306,8 +308,10 @@ export default function AdminNavbar({
                 }}
                 className="flex items-center justify-between border-b-2 border-amber-400/80 px-3.5 py-2.5 text-white"
               >
-                <span className="text-xs font-black">💳 পেমেন্ট নোটিফিকেশন</span>
-                <span className="badge badge-warning badge-xs text-neutral font-black">
+                <span className="text-xs font-semibold">
+                  💳 পেমেন্ট নোটিফিকেশন
+                </span>
+                <span className="badge badge-warning badge-xs text-neutral font-semibold">
                   {pendingPayments.length} PENDING
                 </span>
               </div>
@@ -326,13 +330,13 @@ export default function AdminNavbar({
                       className="hover:bg-base-200/80 flex w-full flex-col gap-0.5 rounded-xl p-2.5 text-left transition-all"
                     >
                       <div className="flex items-center justify-between gap-1.5">
-                        <span className="text-primary truncate text-xs font-black">
+                        <span className="text-primary truncate text-xs font-semibold">
                           {pay.studentName ||
                             pay.userName ||
                             pay.email ||
                             "Student"}
                         </span>
-                        <span className="badge badge-success badge-xs shrink-0 font-black text-white">
+                        <span className="badge badge-success badge-xs shrink-0 font-semibold text-white">
                           ৳{pay.amount || pay.price || "0"}
                         </span>
                       </div>
@@ -360,7 +364,7 @@ export default function AdminNavbar({
                     background:
                       "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                   }}
-                  className="btn btn-xs sm:btn-sm w-full rounded-xl border-amber-400/60 font-black text-white"
+                  className="btn btn-xs sm:btn-sm w-full rounded-xl border-amber-400/60 font-semibold text-white"
                 >
                   সব পেমেন্ট পর্যালোচনা করুন →
                 </button>
@@ -396,9 +400,9 @@ export default function AdminNavbar({
                       setMoreOpen(false);
                       onOpenProfile();
                     }}
-                    className="text-xs font-black"
+                    className="text-xs font-semibold"
                   >
-                    👤 অ্যাডমিন প্রোফাইল
+                    👤 অ্যাডমিন
                   </button>
                 </li>
               )}
@@ -410,9 +414,9 @@ export default function AdminNavbar({
                       setMoreOpen(false);
                       onGoStudentView();
                     }}
-                    className="text-xs font-black"
+                    className="text-xs font-semibold"
                   >
-                    👁️ স্টুডেন্ট ভিউ
+                    স্টুডেন্ট👁️
                   </button>
                 </li>
               )}
@@ -424,9 +428,9 @@ export default function AdminNavbar({
                       setMoreOpen(false);
                       onLogout();
                     }}
-                    className="text-error text-xs font-black"
+                    className="text-error text-xs font-semibold"
                   >
-                    ⏻ লগআউট
+                    ⏻
                   </button>
                 </li>
               )}
@@ -500,10 +504,10 @@ export default function AdminNavbar({
               }}
               className="flex items-center justify-between border-b-2 border-amber-400/80 px-4 py-2.5 text-white"
             >
-              <span className="text-xs font-black tracking-wider uppercase">
+              <span className="text-xs font-semibold tracking-wider uppercase">
                 ADMIN CONTROL MENU
               </span>
-              <span className="badge badge-warning badge-xs text-neutral font-black">
+              <span className="badge badge-warning badge-xs text-neutral font-semibold">
                 ALL TOOLS
               </span>
             </div>
@@ -512,9 +516,9 @@ export default function AdminNavbar({
               {/* সেকশন ও কম্পোনেন্ট অংশ */}
               {tabs.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="text-primary flex items-center justify-between text-[10px] font-black tracking-wider uppercase">
+                  <div className="text-primary flex items-center justify-between text-[10px] font-semibold tracking-wider uppercase">
                     <span>🗂️ অ্যাডমিন সেকশনসমূহ</span>
-                    <span className="badge badge-primary badge-xs font-black text-white">
+                    <span className="badge badge-primary badge-xs font-semibold text-white">
                       {tabs.length}
                     </span>
                   </div>
@@ -543,7 +547,7 @@ export default function AdminNavbar({
                                 }
                               : undefined
                           }
-                          className={`flex items-center justify-between gap-1.5 rounded-2xl border px-2.5 py-2 text-left text-[11px] font-black transition-all last:odd:col-span-2 ${
+                          className={`flex items-center justify-between gap-1.5 rounded-2xl border px-2.5 py-2 text-left text-[11px] font-semibold transition-all last:odd:col-span-2 ${
                             isAct
                               ? "border-amber-400 text-white shadow-sm"
                               : "border-primary/15 bg-base-200/60 text-primary hover:border-amber-400"
@@ -555,7 +559,7 @@ export default function AdminNavbar({
                           </span>
                           {typeof cnt === "number" && (
                             <span
-                              className={`badge badge-xs shrink-0 font-black ${
+                              className={`badge badge-xs shrink-0 font-semibold ${
                                 isAct
                                   ? "badge-warning text-neutral"
                                   : "badge-primary text-white"
@@ -574,10 +578,10 @@ export default function AdminNavbar({
               {/* সেকশন ও কম্পোনেন্ট অংশ */}
               {setAdminSector && (
                 <div className="space-y-1.5">
-                  <div className="text-secondary text-[10px] font-black tracking-wider uppercase">
+                  <div className="text-secondary text-[10px] font-semibold tracking-wider uppercase">
                     🎯 সেক্টর নির্বাচন করুন
                   </div>
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <>
                     {[
                       { id: "academic", label: "🎓 একাডেমিক" },
                       { id: "admission", label: "🎯 অ্যাডমিশন" },
@@ -591,7 +595,7 @@ export default function AdminNavbar({
                           if (setAdminClassFilter) setAdminClassFilter("all");
                           setMobileOpen(false);
                         }}
-                        className={`btn btn-xs h-9 rounded-xl text-[11px] font-black ${
+                        className={`btn btn-xs h-9 rounded-xl text-[11px] font-semibold ${
                           adminSector === s.id
                             ? "btn-warning text-neutral shadow-xs"
                             : "btn-outline border-primary/25 text-primary"
@@ -600,15 +604,15 @@ export default function AdminNavbar({
                         {s.label}
                       </button>
                     ))}
-                  </div>
+                  </>
                 </div>
               )}
 
               {/* সেকশন ও কম্পোনেন্ট অংশ */}
               {setAdminClassFilter && (
                 <div className="space-y-1.5">
-                  <div className="text-primary text-[10px] font-black tracking-wider uppercase">
-                    📚 শ্রেণি / ক্যাটাগরি ফিল্টার
+                  <div className="text-primary text-[10px] font-semibold tracking-wider uppercase">
+                    <BsFillCassetteFill /> শ্রেণি ফিল্টার
                   </div>
                   <select
                     value={adminClassFilter || "all"}
@@ -616,9 +620,9 @@ export default function AdminNavbar({
                       setAdminClassFilter(e.target.value);
                       setMobileOpen(false);
                     }}
-                    className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl border-2 font-black"
+                    className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl border-2 font-semibold"
                   >
-                    <option value="all">সকল শ্রেণি / ক্যাটাগরি</option>
+                    <option value="all">শ্রেণি / ক্যাটাগরি</option>
                     {sectorDropdownOptions.map((cls) => (
                       <option key={cls} value={cls}>
                         {cls}
@@ -640,10 +644,10 @@ export default function AdminNavbar({
                     background:
                       "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                   }}
-                  className="btn btn-sm col-span-2 justify-between rounded-2xl border-amber-400/70 text-xs font-black text-white shadow-sm"
+                  className="btn btn-sm col-span-2 justify-between rounded-2xl border-amber-400/70 text-xs font-semibold text-white shadow-sm"
                 >
-                  <span>🛡️ শিক্ষার্থী অনুমোদন</span>
-                  <span className="badge badge-warning badge-xs text-neutral font-black">
+                  <span>🛡️অনুমোদন</span>
+                  <span className="badge badge-warning badge-xs text-neutral font-semibold">
                     {pendingCount}
                   </span>
                 </button>
@@ -651,10 +655,10 @@ export default function AdminNavbar({
                 <button
                   type="button"
                   onClick={goPaymentReview}
-                  className="btn btn-sm btn-outline btn-primary justify-between rounded-2xl text-xs font-black"
+                  className="btn btn-sm btn-outline btn-primary justify-between rounded-2xl text-xs font-semibold"
                 >
                   <span>💳 পেমেন্ট</span>
-                  <span className="badge badge-error badge-xs font-black text-white">
+                  <span className="badge badge-error badge-xs font-semibold text-white">
                     {pendingPayments.length}
                   </span>
                 </button>
@@ -665,9 +669,9 @@ export default function AdminNavbar({
                     setMobileOpen(false);
                     navigate("/home");
                   }}
-                  className="btn btn-sm btn-outline btn-primary rounded-2xl text-xs font-black"
+                  className="btn btn-sm btn-outline btn-primary rounded-2xl text-xs font-semibold"
                 >
-                  <span>🏠 হোম পেজ</span>
+                  <span>🏠 হোম</span>
                 </button>
 
                 {onOpenProfile && (
@@ -677,7 +681,7 @@ export default function AdminNavbar({
                       setMobileOpen(false);
                       onOpenProfile();
                     }}
-                    className="btn btn-sm btn-outline btn-primary rounded-2xl text-xs font-black"
+                    className="btn btn-sm btn-outline btn-primary rounded-2xl text-xs font-semibold"
                   >
                     <span>👤 প্রোফাইল</span>
                   </button>
@@ -690,9 +694,9 @@ export default function AdminNavbar({
                       setMobileOpen(false);
                       onGoStudentView();
                     }}
-                    className="btn btn-sm btn-outline btn-primary rounded-2xl text-xs font-black"
+                    className="btn btn-sm btn-outline btn-primary rounded-2xl text-xs font-semibold"
                   >
-                    <span>👁️ স্টুডেন্ট ভিউ</span>
+                    <span>স্টুডেন্ট👁️</span>
                   </button>
                 )}
 
@@ -703,9 +707,9 @@ export default function AdminNavbar({
                       setMobileOpen(false);
                       onLogout();
                     }}
-                    className="btn btn-sm btn-error col-span-2 rounded-2xl text-xs font-black text-white"
+                    className="btn btn-sm btn-error col-span-2 rounded-2xl text-xs font-semibold text-white"
                   >
-                    <span>⏻ লগআউট করুন</span>
+                    <span>⏻</span>
                   </button>
                 )}
               </div>

@@ -30,38 +30,38 @@ export default function AdminWrittenHub() {
       >
         <div className="card bg-base-100 border-primary/20 flex-row flex-wrap items-center justify-between gap-3 rounded-3xl border-2 p-4 shadow-md">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="badge badge-warning text-neutral font-black">
+            <span className="badge badge-warning text-neutral font-semibold">
               WRITTEN SUBJECT
             </span>
             <button
               type="button"
               onClick={() => setSubjectTab("cq")}
-              className={`btn btn-sm rounded-full font-black ${subjectTab === "cq" ? "btn-success text-white shadow-sm" : "btn-outline"}`}
+              className={`btn btn-sm rounded-full font-semibold ${subjectTab === "cq" ? "btn-success text-white shadow-sm" : "btn-outline"}`}
             >
               CQ Guide Builder
             </button>
             <button
               type="button"
               onClick={() => setSubjectTab("eng1")}
-              className={`btn btn-sm rounded-full font-black ${subjectTab === "eng1" ? "btn-primary text-white shadow-sm" : "btn-outline"}`}
+              className={`btn btn-sm rounded-full font-semibold ${subjectTab === "eng1" ? "btn-primary text-white shadow-sm" : "btn-outline"}`}
             >
               English 1st Paper (Part A)
             </button>
             <button
               type="button"
               onClick={() => setSubjectTab("eng2")}
-              className={`btn btn-sm rounded-full font-black ${subjectTab === "eng2" ? "btn-error text-white shadow-sm" : "btn-outline"}`}
+              className={`btn btn-sm rounded-full font-semibold ${subjectTab === "eng2" ? "btn-error text-white shadow-sm" : "btn-outline"}`}
             >
               English 2nd Paper (Grammar)
             </button>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black">Target Class:</span>
+            <span className="text-xs font-semibold">Target Class:</span>
             <select
               value={targetClass}
               onChange={(e) => setTargetClass(e.target.value)}
-              className="select select-bordered select-sm rounded-full border-amber-500 font-black"
+              className="select select-bordered select-sm rounded-full border-amber-500 font-semibold"
             >
               {CLASSES.map((cName) => (
                 <option key={cName} value={cName}>

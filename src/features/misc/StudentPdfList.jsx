@@ -66,7 +66,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
               📄
             </div>
             <div>
-              <h2 className="text-sm leading-tight font-black text-white sm:text-lg">
+              <h2 className="text-sm leading-tight font-semibold text-white sm:text-lg">
                 লেকচার শিট ও PDF ডাউনলোড
               </h2>
               <p className="hidden text-[11px] font-semibold text-amber-200/90 sm:block">
@@ -74,7 +74,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
               </p>
             </div>
           </div>
-          <span className="badge badge-warning badge-md text-neutral font-black shadow-xs">
+          <span className="badge badge-warning badge-md text-neutral font-semibold shadow-xs">
             📚 মোট {filteredPdfs.length}টি PDF
           </span>
         </div>
@@ -113,7 +113,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                     className="relative z-10 flex cursor-pointer items-start gap-3 pt-1"
                   >
                     <div
-                      className={`flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-2xl font-black text-white shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 ${
+                      className={`flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-2xl font-semibold text-white shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 ${
                         isEven
                           ? "from-primary to-secondary bg-gradient-to-br"
                           : "bg-gradient-to-br from-emerald-700 to-teal-500"
@@ -125,16 +125,16 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="badge badge-ghost border-base-300 text-primary text-[10px] font-black">
+                        <span className="badge badge-ghost border-base-300 text-primary text-[10px] font-semibold">
                           SHEET #{String(idx + 1).padStart(2, "0")}
                         </span>
                         {isNewItem(pdf.createdAt) && (
-                          <span className="badge badge-warning badge-xs text-neutral animate-pulse font-black">
+                          <span className="badge badge-warning badge-xs text-neutral animate-pulse font-semibold">
                             NEW
                           </span>
                         )}
                       </div>
-                      <p className="text-primary group-hover:text-secondary mt-1 line-clamp-2 text-xs leading-snug font-black break-words transition-colors duration-200 sm:text-sm">
+                      <p className="text-primary group-hover:text-secondary mt-1 line-clamp-2 text-xs leading-snug font-semibold break-words transition-colors duration-200 sm:text-sm">
                         {pdf.title}
                       </p>
                     </div>
@@ -154,7 +154,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                                 "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                             }
                       }
-                      className={`btn btn-xs sm:btn-sm flex-1 rounded-full font-black shadow-xs transition-all duration-300 group-hover:scale-[1.02] ${
+                      className={`btn btn-xs sm:btn-sm flex-1 rounded-full font-semibold shadow-xs transition-all duration-300 group-hover:scale-[1.02] ${
                         isReading
                           ? "btn-warning text-neutral"
                           : "border-amber-400/60 text-white"
@@ -180,7 +180,7 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                       rel="noopener noreferrer"
                       download
                       title="PDF ডাউনলোড করুন"
-                      className="btn btn-xs sm:btn-sm btn-outline btn-primary rounded-full px-3 font-black transition-transform duration-200 hover:scale-105"
+                      className="btn btn-xs sm:btn-sm btn-outline btn-primary rounded-full px-3 font-semibold transition-transform duration-200 hover:scale-105"
                     >
                       <svg
                         xmlns="http://w3.org"
@@ -215,10 +215,10 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
               className="flex w-full shrink-0 items-center justify-between gap-2 border-b-2 border-amber-400 px-3 py-2 text-white shadow-md sm:px-5"
             >
               <div className="flex min-w-0 flex-1 items-center gap-2">
-                <span className="badge badge-warning badge-sm text-neutral shrink-0 font-black">
+                <span className="badge badge-warning badge-sm text-neutral shrink-0 font-semibold">
                   PDF
                 </span>
-                <p className="truncate text-xs font-black tracking-wide sm:text-sm">
+                <p className="truncate text-xs font-semibold tracking-wide sm:text-sm">
                   {activePdf.title}
                 </p>
               </div>
@@ -228,14 +228,14 @@ export default function StudentPdfList({ subjectId, subjectPdfs }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   download
-                  className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
+                  className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-semibold"
                 >
                   ⬇ ডাউনলোড
                 </a>
                 <button
                   type="button"
                   onClick={() => setActivePdf(null)}
-                  className="btn btn-xs sm:btn-sm btn-error rounded-full font-black text-white"
+                  className="btn btn-xs sm:btn-sm btn-error rounded-full font-semibold text-white"
                 >
                   ✕ বন্ধ করুন
                 </button>

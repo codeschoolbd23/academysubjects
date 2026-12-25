@@ -484,15 +484,15 @@ export default function StudentSupportChat() {
           >
             <div className="flex items-start justify-between gap-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-300 bg-amber-400 text-xs font-black shadow-xs">
+                <div className="text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-300 bg-amber-400 text-xs font-semibold shadow-xs">
                   {(liveToastMsg.senderName || "M").slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 text-left">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate text-xs font-black text-amber-300">
+                    <span className="truncate text-xs font-semibold text-amber-300">
                       {liveToastMsg.senderName}
                     </span>
-                    <span className="badge badge-success badge-xs font-black text-white">
+                    <span className="badge badge-success badge-xs font-semibold text-white">
                       NEW
                     </span>
                   </div>
@@ -522,7 +522,7 @@ export default function StudentSupportChat() {
                   setIsOpen(true);
                   setLiveToastMsg(null);
                 }}
-                className="btn btn-xs btn-warning text-neutral rounded-full px-3 font-black shadow-xs"
+                className="btn btn-xs btn-warning text-neutral rounded-full px-3 font-semibold shadow-xs"
               >
                 💬 উত্তর দিন →
               </button>
@@ -636,7 +636,7 @@ export default function StudentSupportChat() {
                 </button>
               )}
 
-              <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-amber-400/85 bg-white/15 text-sm font-black shadow-sm">
+              <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-amber-400/85 bg-white/15 text-sm font-semibold shadow-sm">
                 {isAdminUser
                   ? activeAdminThread
                     ? (activeAdminThread.studentName || "S")
@@ -655,7 +655,7 @@ export default function StudentSupportChat() {
 
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <h3 className="truncate text-xs leading-tight font-black sm:text-sm">
+                  <h3 className="truncate text-xs leading-tight font-semibold sm:text-sm">
                     {isAdminUser
                       ? activeAdminThread
                         ? activeAdminThread.studentName
@@ -663,7 +663,7 @@ export default function StudentSupportChat() {
                       : "আপনার প্রিয় মারুফ স্যারের সাপোর্ট চ্যাট"}
                   </h3>
                   <span
-                    className={`badge badge-xs font-black ${
+                    className={`badge badge-xs font-semibold ${
                       isAdminUser || isAdminOnline
                         ? "badge-success text-white"
                         : "border-white/25 bg-white/15 text-slate-200"
@@ -691,7 +691,7 @@ export default function StudentSupportChat() {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="btn btn-xs btn-circle hover:bg-error border-white/25 bg-white/15 font-black text-white"
+              className="btn btn-xs btn-circle hover:bg-error border-white/25 bg-white/15 font-semibold text-white"
             >
               ✕
             </button>
@@ -746,7 +746,7 @@ export default function StudentSupportChat() {
                       <button
                         type="button"
                         onClick={() => setAdminSearch("")}
-                        className="text-error text-[9.5px] font-black"
+                        className="text-error text-[9.5px] font-semibold"
                       >
                         ✕
                       </button>
@@ -757,7 +757,7 @@ export default function StudentSupportChat() {
                     <button
                       type="button"
                       onClick={() => setMessengerFilter("all")}
-                      className={`btn btn-xs join-item h-6 min-h-6 rounded-full border-0 px-2 text-[9.5px] font-black whitespace-nowrap transition-all ${
+                      className={`btn btn-xs join-item h-6 min-h-6 rounded-full border-0 px-2 text-[9.5px] font-semibold whitespace-nowrap transition-all ${
                         messengerFilter === "all"
                           ? "btn-primary text-white shadow-2xs"
                           : "btn-ghost text-primary"
@@ -768,7 +768,7 @@ export default function StudentSupportChat() {
                     <button
                       type="button"
                       onClick={() => setMessengerFilter("unread")}
-                      className={`btn btn-xs join-item h-6 min-h-6 rounded-full border-0 px-2 text-[9.5px] font-black whitespace-nowrap transition-all ${
+                      className={`btn btn-xs join-item h-6 min-h-6 rounded-full border-0 px-2 text-[9.5px] font-semibold whitespace-nowrap transition-all ${
                         messengerFilter === "unread"
                           ? "btn-warning text-neutral shadow-2xs"
                           : "btn-ghost text-primary"
@@ -892,7 +892,7 @@ export default function StudentSupportChat() {
                                     }
                                   : undefined
                               }
-                              className={`flex h-11 w-11 items-center justify-center rounded-full border text-sm font-black shadow-2xs ${
+                              className={`flex h-11 w-11 items-center justify-center rounded-full border text-sm font-semibold shadow-2xs ${
                                 isSel
                                   ? "text-neutral border-white bg-amber-400"
                                   : "border-amber-400/65 text-amber-300"
@@ -905,7 +905,7 @@ export default function StudentSupportChat() {
 
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-1">
-                              <span className="truncate text-xs font-black">
+                              <span className="truncate text-xs font-semibold">
                                 {t.studentName}
                               </span>
                               <span
@@ -925,7 +925,7 @@ export default function StudentSupportChat() {
                                   isSel
                                     ? "font-semibold text-amber-100"
                                     : isLastFromStudent
-                                      ? "text-primary font-black"
+                                      ? "text-primary font-semibold"
                                       : "text-base-content/65 font-medium"
                                 }`}
                               >
@@ -935,7 +935,7 @@ export default function StudentSupportChat() {
                                 {t.lastMsg?.text || ""}
                               </p>
                               {threadUnseen > 0 ? (
-                                <span className="badge badge-error badge-xs shrink-0 font-black text-white">
+                                <span className="badge badge-error badge-xs shrink-0 font-semibold text-white">
                                   {threadUnseen}
                                 </span>
                               ) : isLastFromStudent ? (
@@ -944,7 +944,7 @@ export default function StudentSupportChat() {
                                 />
                               ) : (
                                 <span
-                                  className={`text-[10px] font-black ${isSel ? "text-amber-300" : "text-primary/45"}`}
+                                  className={`text-[10px] font-semibold ${isSel ? "text-amber-300" : "text-primary/45"}`}
                                 >
                                   ✓
                                 </span>
@@ -961,7 +961,7 @@ export default function StudentSupportChat() {
                   <button
                     type="button"
                     onClick={() => setMessengerFilter("all")}
-                    className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-black transition-all ${
+                    className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition-all ${
                       messengerFilter === "all"
                         ? "bg-primary/10 text-primary"
                         : "text-base-content/55 hover:text-primary"
@@ -973,7 +973,7 @@ export default function StudentSupportChat() {
                   <button
                     type="button"
                     onClick={() => setMessengerFilter("unread")}
-                    className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-black transition-all ${
+                    className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition-all ${
                       messengerFilter === "unread"
                         ? "text-primary bg-amber-400/20"
                         : "text-base-content/55 hover:text-primary"
@@ -1007,10 +1007,10 @@ export default function StudentSupportChat() {
                       >
                         💬
                       </div>
-                      <span className="badge badge-warning badge-xs text-neutral mt-3 font-black tracking-wider">
+                      <span className="badge badge-warning badge-xs text-neutral mt-3 font-semibold tracking-wider">
                         SMART LIVE INBOX
                       </span>
-                      <h4 className="text-primary mt-1.5 text-base font-black">
+                      <h4 className="text-primary mt-1.5 text-base font-semibold">
                         MedhaPulse Messenger
                       </h4>
                       <p className="text-base-content/70 mt-1 text-xs leading-relaxed font-semibold">
@@ -1028,7 +1028,7 @@ export default function StudentSupportChat() {
                             background:
                               "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                           }}
-                          className="btn btn-xs sm:btn-sm mt-4 w-full rounded-full border border-amber-400/80 font-black text-white shadow-md transition-transform hover:scale-105"
+                          className="btn btn-xs sm:btn-sm mt-4 w-full rounded-full border border-amber-400/80 font-semibold text-white shadow-md transition-transform hover:scale-105"
                         >
                           ⚡ সর্বশেষ মেসেজ খুলুন →
                         </button>
@@ -1074,7 +1074,7 @@ export default function StudentSupportChat() {
                           type="button"
                           disabled={sending}
                           onClick={() => sendDirectText(qr)}
-                          className="btn btn-xs border-primary/20 bg-base-200 text-primary hover:bg-primary h-auto min-h-6 rounded-full px-2.5 py-1 text-[10.5px] font-black hover:border-amber-400 hover:text-white"
+                          className="btn btn-xs border-primary/20 bg-base-200 text-primary hover:bg-primary h-auto min-h-6 rounded-full px-2.5 py-1 text-[10.5px] font-semibold hover:border-amber-400 hover:text-white"
                         >
                           {qr}
                         </button>
@@ -1100,7 +1100,7 @@ export default function StudentSupportChat() {
                             background:
                               "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                           }}
-                          className="btn btn-sm group h-10 min-h-10 shrink-0 rounded-full border-2 border-amber-400/85 px-4 text-xs font-black text-white shadow-md"
+                          className="btn btn-sm group h-10 min-h-10 shrink-0 rounded-full border-2 border-amber-400/85 px-4 text-xs font-semibold text-white shadow-md"
                         >
                           <span>পাঠান</span>
                           <svg
@@ -1185,7 +1185,7 @@ export default function StudentSupportChat() {
                     background:
                       "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                   }}
-                  className="btn btn-sm sm:btn-md group h-10 min-h-10 shrink-0 rounded-full border-2 border-amber-400/85 px-4 text-xs font-black text-white shadow-md transition-all duration-200 hover:scale-105 hover:border-amber-300 disabled:opacity-50"
+                  className="btn btn-sm sm:btn-md group h-10 min-h-10 shrink-0 rounded-full border-2 border-amber-400/85 px-4 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:scale-105 hover:border-amber-300 disabled:opacity-50"
                 >
                   {sending ? (
                     <span className="loading loading-spinner loading-xs text-amber-300" />
@@ -1286,7 +1286,7 @@ export default function StudentSupportChat() {
             style={{
               background: "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
             }}
-            className="badge badge-error badge-xs absolute -top-1.5 -left-1.5 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-amber-300 px-1 text-[9.5px] leading-none font-black text-white shadow-md"
+            className="badge badge-error badge-xs absolute -top-1.5 -left-1.5 z-20 flex h-4 min-w-4 items-center justify-center rounded-full border border-amber-300 px-1 text-[9.5px] leading-none font-semibold text-white shadow-md"
           >
             {unseenCount > 99 ? "99+" : unseenCount}
           </span>

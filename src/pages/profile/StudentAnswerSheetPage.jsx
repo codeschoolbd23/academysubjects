@@ -67,13 +67,13 @@ export default function StudentAnswerSheetPage() {
           <MedhaPulseLoader fullScreen={false} text="উত্তরপত্র লোড হচ্ছে..." />
         ) : !result ? (
           <div className="card border-primary/15 bg-base-100 space-y-3 rounded-3xl border p-8 text-center shadow-md">
-            <p className="text-primary text-sm font-black">
+            <p className="text-primary text-sm font-semibold">
               উত্তরপত্র খুঁজে পাওয়া যায়নি।
             </p>
             <button
               type="button"
               onClick={() => navigate("/results")}
-              className="btn btn-sm btn-primary mx-auto rounded-full font-black text-white"
+              className="btn btn-sm btn-primary mx-auto rounded-full font-semibold text-white"
             >
               ← ফলাফলে ফিরে যান
             </button>
@@ -92,11 +92,11 @@ export default function StudentAnswerSheetPage() {
                   <button
                     type="button"
                     onClick={() => navigate("/results")}
-                    className="btn btn-xs btn-warning text-neutral rounded-full font-black"
+                    className="btn btn-xs btn-warning text-neutral rounded-full font-semibold"
                   >
                     ← ফলাফল তালিকা
                   </button>
-                  <h1 className="pt-1 text-base font-black sm:text-xl">
+                  <h1 className="pt-1 text-base font-semibold sm:text-xl">
                     {result.quizTitle || "মডেল টেস্ট উত্তরপত্র"}
                   </h1>
                   <p className="text-xs font-semibold text-amber-200">
@@ -106,11 +106,11 @@ export default function StudentAnswerSheetPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   {(result.isBasicStudent ||
                     result.examMode === "Basic Student") && (
-                    <span className="badge badge-lg badge-info font-black text-white shadow-xs">
+                    <span className="badge badge-lg badge-info font-semibold text-white shadow-xs">
                       Basic Student
                     </span>
                   )}
-                  <span className="badge badge-lg badge-warning text-neutral px-4 py-3 text-xs font-black">
+                  <span className="badge badge-lg badge-warning text-neutral px-4 py-3 text-xs font-semibold">
                     নম্বর: {result.score} / {result.total}
                   </span>
                 </div>
@@ -122,28 +122,28 @@ export default function StudentAnswerSheetPage() {
                 <button
                   type="button"
                   onClick={() => setFilter("all")}
-                  className={`btn btn-xs sm:btn-sm rounded-full font-black ${filter === "all" ? "btn-primary text-white" : "btn-outline btn-primary"}`}
+                  className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${filter === "all" ? "btn-primary text-white" : "btn-outline btn-primary"}`}
                 >
                   সব ({processed.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setFilter("correct")}
-                  className={`btn btn-xs sm:btn-sm rounded-full font-black ${filter === "correct" ? "btn-success text-white" : "btn-outline btn-success"}`}
+                  className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${filter === "correct" ? "btn-success text-white" : "btn-outline btn-success"}`}
                 >
                   ✓ সঠিক ({correctCount})
                 </button>
                 <button
                   type="button"
                   onClick={() => setFilter("wrong")}
-                  className={`btn btn-xs sm:btn-sm rounded-full font-black ${filter === "wrong" ? "btn-error text-white" : "btn-outline btn-error"}`}
+                  className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${filter === "wrong" ? "btn-error text-white" : "btn-outline btn-error"}`}
                 >
                   ✕ ভুল ({wrongCount})
                 </button>
                 <button
                   type="button"
                   onClick={() => setFilter("skipped")}
-                  className={`btn btn-xs sm:btn-sm rounded-full font-black ${filter === "skipped" ? "btn-neutral text-white" : "btn-outline"}`}
+                  className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${filter === "skipped" ? "btn-neutral text-white" : "btn-outline"}`}
                 >
                   — বাদ ({skippedCount})
                 </button>
@@ -162,11 +162,11 @@ export default function StudentAnswerSheetPage() {
                     className="border-base-200 border-b pb-4 last:border-b-0 last:pb-0"
                   >
                     <div className="mb-2 flex items-start justify-between gap-2">
-                      <p className="text-primary text-xs leading-relaxed font-black sm:text-sm">
+                      <p className="text-primary text-xs leading-relaxed font-semibold sm:text-sm">
                         {item.idx + 1}. <MathText text={item.question} />
                       </p>
                       <span
-                        className={`badge badge-xs shrink-0 font-black ${item.isCorrect ? "badge-success text-white" : item.isSkipped ? "badge-ghost" : "badge-error text-white"}`}
+                        className={`badge badge-xs shrink-0 font-semibold ${item.isCorrect ? "badge-success text-white" : item.isSkipped ? "badge-ghost" : "badge-error text-white"}`}
                       >
                         {item.isCorrect
                           ? "✓ সঠিক"
@@ -194,7 +194,7 @@ export default function StudentAnswerSheetPage() {
                           >
                             <span className="flex min-w-0 items-center gap-2">
                               <span
-                                className={`badge badge-sm aspect-square shrink-0 rounded-full p-0 font-black ${isRight ? "badge-success text-white" : isWrong ? "badge-error text-white" : "badge-outline badge-primary"}`}
+                                className={`badge badge-sm aspect-square shrink-0 rounded-full p-0 font-semibold ${isRight ? "badge-success text-white" : isWrong ? "badge-error text-white" : "badge-outline badge-primary"}`}
                               >
                                 {letters[optIdx] || optIdx + 1}
                               </span>
@@ -203,12 +203,12 @@ export default function StudentAnswerSheetPage() {
                               </span>
                             </span>
                             {isRight && (
-                              <span className="shrink-0 text-xs font-black text-emerald-800">
+                              <span className="shrink-0 text-xs font-semibold text-emerald-800">
                                 ✓ সঠিক
                               </span>
                             )}
                             {isWrong && (
-                              <span className="shrink-0 text-xs font-black text-red-800">
+                              <span className="shrink-0 text-xs font-semibold text-red-800">
                                 ✕ ভুল
                               </span>
                             )}
@@ -219,7 +219,7 @@ export default function StudentAnswerSheetPage() {
 
                     {item.explanation && (
                       <div className="bg-base-200/75 text-base-content/85 mt-2 rounded-xl px-3 py-2 text-xs font-medium">
-                        <strong className="text-primary font-black">
+                        <strong className="text-primary font-semibold">
                           ব্যাখ্যা:
                         </strong>{" "}
                         <MathText text={item.explanation} />

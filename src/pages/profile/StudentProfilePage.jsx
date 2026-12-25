@@ -615,15 +615,15 @@ export default function StudentProfilePage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="badge badge-warning badge-sm text-neutral font-black tracking-wide uppercase shadow-xs">
+                      <span className="badge badge-warning badge-sm text-neutral font-semibold tracking-wide uppercase shadow-xs">
                         ✨ PREMIUM MEMBER
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/60 bg-emerald-500/25 px-2 py-0.5 text-[10px] font-black text-emerald-200">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/60 bg-emerald-500/25 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
                         <span className="h-1.5 w-1.5 animate-ping rounded-full bg-emerald-300" />
                         ACTIVE
                       </span>
                     </div>
-                    <h3 className="mt-1.5 text-sm leading-snug font-black tracking-tight text-white sm:text-lg">
+                    <h3 className="mt-1.5 text-sm leading-snug font-semibold tracking-tight text-white sm:text-lg">
                       মেধাপালস প্রিমিয়াম মেম্বারশিপ সক্রিয় আছে
                     </h3>
                   </div>
@@ -688,7 +688,7 @@ export default function StudentProfilePage() {
                     <>
                       {activeCourses.length > 0 && (
                         <div className="rounded-2xl border border-white/15 bg-black/20 p-2.5 backdrop-blur-xs sm:p-3">
-                          <span className="mb-2 flex items-center gap-1.5 text-[11px] font-black text-amber-300">
+                          <span className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
                             <span>📚</span>
                             <span>সক্রিয় কোর্সসমূহ (ট্যাপ করে বিষয় দেখুন):</span>
                           </span>
@@ -706,7 +706,7 @@ export default function StudentProfilePage() {
                                       true,
                                     )
                                   }
-                                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-black transition-all duration-200 active:scale-95 ${
+                                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
                                     isSel
                                       ? "scale-[1.03] border border-emerald-200 bg-emerald-500 text-white shadow-lg ring-2 shadow-emerald-500/40 ring-emerald-300/70"
                                       : "border border-emerald-400/50 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/30"
@@ -724,10 +724,10 @@ export default function StudentProfilePage() {
                       {effectiveCourse && (
                         <div className="rounded-2xl border border-white/15 bg-white/5 p-2.5 backdrop-blur-xs sm:p-3">
                           <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
-                            <span className="text-[11px] font-black text-sky-300">
+                            <span className="text-[11px] font-semibold text-sky-300">
                               📘 "{effectiveCourse}" কোর্সের বিষয়সমূহ
                             </span>
-                            <span className="badge badge-warning badge-xs text-neutral font-black">
+                            <span className="badge badge-warning badge-xs text-neutral font-semibold">
                               {visibleSubjectIds.length}টি বিষয়
                             </span>
                           </div>
@@ -785,29 +785,29 @@ export default function StudentProfilePage() {
                         className="border-secondary h-14 w-14 shrink-0 rounded-full border-2 object-cover shadow-sm"
                       />
                     ) : (
-                      <div className="bg-primary flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-xl font-black text-white shadow-sm">
+                      <div className="bg-primary flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-xl font-semibold text-white shadow-sm">
                         👤
                       </div>
                     )}
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-primary truncate text-base font-black tracking-wide uppercase sm:text-lg">
+                        <span className="text-primary truncate text-base font-semibold tracking-wide uppercase sm:text-lg">
                           {name || user?.displayName || "নাম সেট করা হয়নি"}
                         </span>
                         <span
                           title="Verified"
-                          className="badge badge-success badge-xs font-black text-white"
+                          className="badge badge-success badge-xs font-semibold text-white"
                         >
                           ✓
                         </span>
                       </div>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                        <span className="badge badge-primary badge-sm font-black text-white">
+                        <span className="badge badge-primary badge-sm font-semibold text-white">
                           🎓 {studentClass || "শ্রেণি নির্ধারিত নয়"}
                         </span>
                         {showPremiumBanner && (
-                          <span className="badge badge-warning badge-sm text-neutral font-black">
+                          <span className="badge badge-warning badge-sm text-neutral font-semibold">
                             👑 PRO
                           </span>
                         )}
@@ -821,7 +821,7 @@ export default function StudentProfilePage() {
                         key={idx}
                         className="border-base-300 bg-base-200/60 flex items-center gap-2.5 rounded-2xl border p-2.5"
                       >
-                        <span className="bg-primary/10 text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black">
+                        <span className="bg-primary/10 text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-semibold">
                           {item.icon}
                         </span>
                         <div className="min-w-0 flex-1">
@@ -829,7 +829,7 @@ export default function StudentProfilePage() {
                             {item.label}
                           </span>
                           <span
-                            className={`text-primary block truncate text-xs font-black sm:text-sm ${item.upper ? "uppercase" : ""}`}
+                            className={`text-primary block truncate text-xs font-semibold sm:text-sm ${item.upper ? "uppercase" : ""}`}
                           >
                             {item.value}
                           </span>
@@ -839,28 +839,28 @@ export default function StudentProfilePage() {
 
                     <div className="grid grid-cols-2 gap-2">
                       <div className="border-base-300 bg-base-200/60 flex items-center gap-2 rounded-2xl border p-2.5">
-                        <span className="bg-primary/10 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-black">
+                        <span className="bg-primary/10 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-semibold">
                           🎓
                         </span>
                         <div className="min-w-0">
                           <span className="text-base-content/65 block text-[10px] font-extrabold">
                             শ্রেণি / বিভাগ
                           </span>
-                          <span className="text-primary block truncate text-xs font-black">
+                          <span className="text-primary block truncate text-xs font-semibold">
                             {studentClass || "দেওয়া হয়নি"}
                           </span>
                         </div>
                       </div>
 
                       <div className="border-base-300 bg-base-200/60 flex items-center gap-2 rounded-2xl border p-2.5">
-                        <span className="bg-primary/10 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-black">
+                        <span className="bg-primary/10 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-semibold">
                           🆔
                         </span>
                         <div className="min-w-0">
                           <span className="text-base-content/65 block text-[10px] font-extrabold">
                             রোল নম্বর
                           </span>
-                          <span className="text-primary block truncate text-xs font-black">
+                          <span className="text-primary block truncate text-xs font-semibold">
                             {rollNumber || "দেওয়া হয়নি"}
                           </span>
                         </div>
@@ -872,7 +872,7 @@ export default function StudentProfilePage() {
                         key={idx}
                         className="border-base-300 bg-base-200/60 flex items-center gap-2.5 rounded-2xl border p-2.5"
                       >
-                        <span className="bg-primary/10 text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black">
+                        <span className="bg-primary/10 text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-semibold">
                           {item.icon}
                         </span>
                         <div className="min-w-0 flex-1">
@@ -880,7 +880,7 @@ export default function StudentProfilePage() {
                             {item.label}
                           </span>
                           <span
-                            className={`text-primary block truncate text-xs font-black sm:text-sm ${item.upper ? "uppercase" : ""}`}
+                            className={`text-primary block truncate text-xs font-semibold sm:text-sm ${item.upper ? "uppercase" : ""}`}
                           >
                             {item.value}
                           </span>
@@ -896,7 +896,7 @@ export default function StudentProfilePage() {
                 <div className="card border-primary/15 bg-base-100 space-y-3 rounded-3xl border p-4 shadow-lg sm:p-5">
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
-                      <h2 className="text-primary flex items-center gap-2 text-base font-black uppercase sm:text-lg">
+                      <h2 className="text-primary flex items-center gap-2 text-base font-semibold uppercase sm:text-lg">
                         <span>⚙️</span>
                         <span>অ্যাকাউন্ট সেটিংস</span>
                       </h2>
@@ -910,12 +910,12 @@ export default function StudentProfilePage() {
                         <button
                           type="button"
                           onClick={() => navigate("/profile/payment")}
-                          className="btn btn-xs sm:btn-sm btn-secondary rounded-full font-black text-white shadow-xs"
+                          className="btn btn-xs sm:btn-sm btn-secondary rounded-full font-semibold text-white shadow-xs"
                         >
                           💳 প্রিমিয়াম আনলক
                         </button>
                       ) : (
-                        <span className="badge badge-warning badge-lg text-neutral font-black shadow-xs">
+                        <span className="badge badge-warning badge-lg text-neutral font-semibold shadow-xs">
                           👑 প্রিমিয়াম সদস্য
                         </span>
                       )}
@@ -926,7 +926,7 @@ export default function StudentProfilePage() {
                             activePanel === "edit" ? "none" : "edit",
                           )
                         }
-                        className={`btn btn-xs sm:btn-sm rounded-full font-black ${activePanel === "edit" ? "btn-primary text-white" : "btn-outline btn-primary"}`}
+                        className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${activePanel === "edit" ? "btn-primary text-white" : "btn-outline btn-primary"}`}
                       >
                         {activePanel === "edit"
                           ? "✕ বন্ধ করুন"
@@ -935,7 +935,7 @@ export default function StudentProfilePage() {
                       <button
                         type="button"
                         onClick={handlePasswordReset}
-                        className="btn btn-xs sm:btn-sm btn-outline btn-secondary rounded-full font-black"
+                        className="btn btn-xs sm:btn-sm btn-outline btn-secondary rounded-full font-semibold"
                       >
                         🔒 পাসওয়ার্ড
                       </button>
@@ -949,7 +949,7 @@ export default function StudentProfilePage() {
                     >
                       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         <div>
-                          <label className="text-primary mb-1 block text-xs font-black">
+                          <label className="text-primary mb-1 block text-xs font-semibold">
                             পূর্ণ নাম *
                           </label>
                           <input
@@ -962,7 +962,7 @@ export default function StudentProfilePage() {
                           />
                         </div>
                         <div>
-                          <label className="text-primary mb-1 block text-xs font-black">
+                          <label className="text-primary mb-1 block text-xs font-semibold">
                             শ্রেণি / বিভাগ *
                           </label>
                           <select
@@ -1014,7 +1014,7 @@ export default function StudentProfilePage() {
 
                       <div className="flex flex-wrap items-end justify-between gap-2">
                         <div>
-                          <label className="text-primary mb-1 block text-xs font-black">
+                          <label className="text-primary mb-1 block text-xs font-semibold">
                             পড়াশোনার মাধ্যম
                           </label>
                           <select
@@ -1037,7 +1037,7 @@ export default function StudentProfilePage() {
                           <button
                             type="submit"
                             disabled={saving}
-                            className="btn btn-sm btn-success rounded-full px-5 font-black text-white"
+                            className="btn btn-sm btn-success rounded-full px-5 font-semibold text-white"
                           >
                             {saving ? "সেভ হচ্ছে..." : "💾 আপডেট সেভ করুন"}
                           </button>
@@ -1059,7 +1059,7 @@ export default function StudentProfilePage() {
                           {item.icon}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h3 className="text-primary text-sm font-black sm:text-base">
+                          <h3 className="text-primary text-sm font-semibold sm:text-base">
                             {item.title}
                           </h3>
                           <p className="text-base-content/75 mt-1 text-xs leading-snug font-semibold">
@@ -1072,7 +1072,7 @@ export default function StudentProfilePage() {
                         <button
                           type="button"
                           onClick={() => navigate(item.path)}
-                          className={`btn btn-xs sm:btn-sm rounded-full font-black text-white shadow-xs ${item.btnClass}`}
+                          className={`btn btn-xs sm:btn-sm rounded-full font-semibold text-white shadow-xs ${item.btnClass}`}
                         >
                           {item.btn}
                         </button>
@@ -1110,7 +1110,7 @@ export default function StudentProfilePage() {
               <div className="flex items-center gap-2">
                 <span className="text-lg">🎓</span>
                 <div>
-                  <h3 className="text-xs font-black sm:text-sm">
+                  <h3 className="text-xs font-semibold sm:text-sm">
                     আমার কোর্সসমূহ (My Active &amp; Free Courses)
                   </h3>
                   <p className="text-[10px] font-bold text-amber-200">
@@ -1121,7 +1121,7 @@ export default function StudentProfilePage() {
 
               <Link
                 to="/"
-                className="btn btn-xs btn-warning text-neutral rounded-full px-3 font-black shadow-xs"
+                className="btn btn-xs btn-warning text-neutral rounded-full px-3 font-semibold shadow-xs"
               >
                 + নতুন কোর্স কিনুন
               </Link>
@@ -1140,7 +1140,7 @@ export default function StudentProfilePage() {
                       background:
                         "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                     }}
-                    className="btn btn-xs sm:btn-sm shrink-0 rounded-full border border-amber-400 font-black text-white"
+                    className="btn btn-xs sm:btn-sm shrink-0 rounded-full border border-amber-400 font-semibold text-white"
                   >
                     🚀 কোর্স দেখুন
                   </Link>
@@ -1155,7 +1155,7 @@ export default function StudentProfilePage() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`badge badge-xs font-black ${
+                          className={`badge badge-xs font-semibold ${
                             item.isFree
                               ? "badge-info text-white"
                               : "badge-warning text-neutral"
@@ -1163,12 +1163,12 @@ export default function StudentProfilePage() {
                         >
                           {item.badge}
                         </span>
-                        <span className="badge badge-success badge-xs font-black text-white">
+                        <span className="badge badge-success badge-xs font-semibold text-white">
                           ✓ ACTIVE
                         </span>
                       </div>
 
-                      <h4 className="text-primary text-sm leading-snug font-black">
+                      <h4 className="text-primary text-sm leading-snug font-semibold">
                         {item.title}
                       </h4>
 
@@ -1182,7 +1182,7 @@ export default function StudentProfilePage() {
                           background:
                             "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                         }}
-                        className="btn btn-xs w-full rounded-full border border-amber-400/80 font-black text-white shadow-2xs"
+                        className="btn btn-xs w-full rounded-full border border-amber-400/80 font-semibold text-white shadow-2xs"
                       >
                         {item.isFree
                           ? "🚀 ফ্রি ক্লাসে প্রবেশ করুন →"
@@ -1230,16 +1230,16 @@ export default function StudentProfilePage() {
                 </span>
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="badge badge-warning badge-xs text-neutral font-black uppercase">
+                    <span className="badge badge-warning badge-xs text-neutral font-semibold uppercase">
                       ROLL LOGIN ACCESS
                     </span>
                     {profile?.hasPasswordSet && (
-                      <span className="badge badge-success badge-xs font-black text-white">
+                      <span className="badge badge-success badge-xs font-semibold text-white">
                         ✓ ACTIVE
                       </span>
                     )}
                   </div>
-                  <h3 className="text-primary mt-0.5 text-sm font-black sm:text-base">
+                  <h3 className="text-primary mt-0.5 text-sm font-semibold sm:text-base">
                     রোল নম্বর দিয়ে লগইন পাসওয়ার্ড
                   </h3>
                 </div>
@@ -1264,12 +1264,12 @@ export default function StudentProfilePage() {
                       }
                     }}
                     title="রোল নম্বর কপি করুন"
-                    className="border-primary/20 bg-base-200/70 hover:bg-primary group flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-black transition-all hover:border-amber-400 hover:text-white"
+                    className="border-primary/20 bg-base-200/70 hover:bg-primary group flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all hover:border-amber-400 hover:text-white"
                   >
                     <span className="font-mono tracking-wider">
                       {displayRoll}
                     </span>
-                    <span className="badge badge-warning badge-xs text-neutral font-black">
+                    <span className="badge badge-warning badge-xs text-neutral font-semibold">
                       📋 কপি
                     </span>
                   </button>
@@ -1345,7 +1345,7 @@ export default function StudentProfilePage() {
                     background:
                       "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                   }}
-                  className="btn btn-primary h-11 shrink-0 rounded-full border-amber-400 px-6 text-xs font-black text-white shadow-md transition-transform hover:scale-[1.02] sm:text-sm"
+                  className="btn btn-primary h-11 shrink-0 rounded-full border-amber-400 px-6 text-xs font-semibold text-white shadow-md transition-transform hover:scale-[1.02] sm:text-sm"
                 >
                   {rollPassSaving ? (
                     <span className="loading loading-spinner loading-xs" />
@@ -1370,7 +1370,7 @@ export default function StudentProfilePage() {
                     />
                   </div>
                   <span
-                    className={`text-[10px] font-black ${
+                    className={`text-[10px] font-semibold ${
                       rollPassInput.length >= 8
                         ? "text-success"
                         : rollPassInput.length >= 6
@@ -1389,7 +1389,7 @@ export default function StudentProfilePage() {
             </form>
 
             {rollPassMsg && (
-              <div className="alert alert-success mt-3 rounded-2xl py-2 text-xs font-black text-white shadow-xs">
+              <div className="alert alert-success mt-3 rounded-2xl py-2 text-xs font-semibold text-white shadow-xs">
                 <span>{rollPassMsg}</span>
               </div>
             )}

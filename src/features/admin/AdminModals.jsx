@@ -162,7 +162,7 @@ export default function AdminModals({
         <div className="mx-auto w-full max-w-4xl bg-transparent px-2 py-3">
           <div className="bg-base-100 border-primary/15 max-h-[92vh] w-full overflow-y-auto rounded-2xl border-2 p-2 p-2.5 shadow-2xl shadow-sm">
             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 bg-transparent pb-3">
-              <h3 className="text-base text-lg font-black">
+              <h3 className="text-base text-lg font-semibold">
                 {subjectAddMode === "single"
                   ? "📘 নতুন বিষয় যোগ করুন"
                   : "📚 একসাথে একাধিক বিষয় (Multi-Subject)"}
@@ -249,7 +249,7 @@ export default function AdminModals({
                           `[\n  { "title": "বাংলা ভাষা ও সাহিত্য", "subtitle": "Bangla", "badge": "বা" },\n  { "title": "English Language", "subtitle": "English", "badge": "EN" },\n  { "title": "সাধারণ বিজ্ঞান", "subtitle": "General Science", "badge": "SC" },\n  { "title": "কম্পিউটার ও তথ্যপ্রযুক্তি (ICT)", "subtitle": "ICT", "badge": "IC" }\n]`,
                         )
                       }
-                      className="rounded-lg border px-2.5 py-1 text-[11px] font-black"
+                      className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold"
                     >
                       ✨ স্যাম্পল JSON বসান
                     </button>
@@ -310,7 +310,7 @@ export default function AdminModals({
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="btn btn-sm btn-primary rounded-xl border px-2.5 py-2 text-xs font-black text-white shadow-sm shadow-xs transition transition-all duration-200"
+                  className="btn btn-sm btn-primary rounded-xl border px-2.5 py-2 text-xs font-semibold text-white shadow-sm shadow-xs transition transition-all duration-200"
                 >
                   {isSaving
                     ? "সেভ হচ্ছে..."
@@ -372,7 +372,7 @@ export default function AdminModals({
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="btn btn-sm btn-primary rounded-xl border px-2.5 py-2 text-xs font-black font-semibold text-white shadow-sm shadow-xs transition-all duration-200"
+                  className="btn btn-sm btn-primary rounded-xl border px-2.5 py-2 text-xs font-semibold text-white shadow-sm shadow-xs transition-all duration-200"
                 >
                   {isSaving ? "তৈরি হচ্ছে..." : "কুইজ সেট তৈরি করুন"}
                 </button>

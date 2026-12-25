@@ -1245,7 +1245,7 @@ export default function StudentGlobalHeader() {
   })();
 
   const pill = (active) =>
-    `btn btn-xs h-7 rounded-full px-2.5 text-[11px] font-black whitespace-nowrap transition ${active ? "btn-warning text-neutral shadow-xs" : "border-white/25 bg-white/15 text-white hover:border-amber-400 hover:bg-white/25"}`;
+    `btn btn-xs h-7 rounded-full px-2.5 text-[11px] font-semibold whitespace-nowrap transition ${active ? "btn-warning text-neutral shadow-xs" : "border-white/25 bg-white/15 text-white hover:border-amber-400 hover:bg-white/25"}`;
   const unreadCount = notifs.filter((n) => !seenIds.includes(n.id)).length;
 
   const handleOpenNotif = () => {
@@ -1272,7 +1272,7 @@ export default function StudentGlobalHeader() {
               background:
                 "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
             }}
-            className="flex items-center gap-2 rounded-2xl border-2 border-amber-400 px-5 py-3 text-xs font-black text-white shadow-2xl"
+            className="flex items-center gap-2 rounded-2xl border-2 border-amber-400 px-5 py-3 text-xs font-semibold text-white shadow-2xl"
           >
             <span>{accessToast}</span>
           </div>
@@ -1429,7 +1429,7 @@ export default function StudentGlobalHeader() {
                               </svg>
                             </div>
                             <div>
-                              <span className="block text-xs font-black tracking-wide text-white uppercase">
+                              <span className="block text-xs font-semibold tracking-wide text-white uppercase">
                                 বিষয় নির্বাচন (SUBJECT DIRECTORY)
                               </span>
                               <span className="text-[10px] font-bold text-amber-200/90">
@@ -1448,14 +1448,14 @@ export default function StudentGlobalHeader() {
                               placeholder="🔍 বিষয় খুঁজুন..."
                               className="input input-xs h-7 w-36 rounded-full border-amber-300/50 bg-white/15 px-3 text-[11px] font-bold text-white placeholder:text-white/70 focus:border-amber-300 focus:outline-none sm:w-44"
                             />
-                            <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black shadow-2xs">
+                            <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold shadow-2xs">
                               {scopedHeaderSubjects.length} টি
                             </span>
                           </div>
                         </div>
                         <div className="bg-base-200/35 grid grid-cols-1 gap-2.5 p-3.5 sm:grid-cols-2 lg:grid-cols-3">
                           {filteredSubs.length === 0 ? (
-                            <div className="text-primary/70 col-span-full py-6 text-center text-xs font-black">
+                            <div className="text-primary/70 col-span-full py-6 text-center text-xs font-semibold">
                               কোনো বিষয় খুঁজে পাওয়া যায়নি।
                             </div>
                           ) : (
@@ -1494,7 +1494,7 @@ export default function StudentGlobalHeader() {
                                     </span>
 
                                     <div className="min-w-0">
-                                      <div className="line-clamp-1 text-xs leading-snug font-black">
+                                      <div className="line-clamp-1 text-xs leading-snug font-semibold">
                                         {s.name || s.title}
                                       </div>
                                       <div className="text-base-content/55 mt-0.5 truncate text-[10px] font-bold transition-colors group-hover:text-amber-200">
@@ -1503,7 +1503,7 @@ export default function StudentGlobalHeader() {
                                     </div>
                                   </div>
 
-                                  <span className="bg-primary/5 text-primary relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white/15 group-hover:text-amber-300">
+                                  <span className="bg-primary/5 text-primary relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white/15 group-hover:text-amber-300">
                                     →
                                   </span>
                                 </button>
@@ -1521,11 +1521,11 @@ export default function StudentGlobalHeader() {
                                 className="group border-primary/15 bg-base-100 relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 rounded-2xl border p-3 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
                               >
                                 <div className="flex min-w-0 items-center gap-2.5">
-                                  <span className="group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-xs font-black text-amber-700 group-hover:bg-amber-400">
+                                  <span className="group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-xs font-semibold text-amber-700 group-hover:bg-amber-400">
                                     60M
                                   </span>
                                   <div className="min-w-0">
-                                    <div className="line-clamp-1 text-xs font-black">
+                                    <div className="line-clamp-1 text-xs font-semibold">
                                       English First Paper (Part A)
                                     </div>
                                     <div className="text-base-content/55 mt-0.5 truncate text-[10px] font-bold group-hover:text-amber-200">
@@ -1534,7 +1534,7 @@ export default function StudentGlobalHeader() {
                                     </div>
                                   </div>
                                 </div>
-                                <span className="bg-primary/5 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black group-hover:bg-white/15 group-hover:text-amber-300">
+                                <span className="bg-primary/5 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold group-hover:bg-white/15 group-hover:text-amber-300">
                                   ?
                                 </span>
                               </button>
@@ -1547,11 +1547,11 @@ export default function StudentGlobalHeader() {
                                 className="group border-primary/15 bg-base-100 relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 rounded-2xl border p-3 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
                               >
                                 <div className="flex min-w-0 items-center gap-2.5">
-                                  <span className="group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400/20 text-xs font-black text-sky-700 group-hover:bg-amber-400">
+                                  <span className="group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400/20 text-xs font-semibold text-sky-700 group-hover:bg-amber-400">
                                     2ND
                                   </span>
                                   <div className="min-w-0">
-                                    <div className="line-clamp-1 text-xs font-black">
+                                    <div className="line-clamp-1 text-xs font-semibold">
                                       English 2nd Paper (Grammar)
                                     </div>
                                     <div className="text-base-content/55 mt-0.5 truncate text-[10px] font-bold group-hover:text-amber-200">
@@ -1559,7 +1559,7 @@ export default function StudentGlobalHeader() {
                                     </div>
                                   </div>
                                 </div>
-                                <span className="bg-primary/5 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black group-hover:bg-white/15 group-hover:text-amber-300">
+                                <span className="bg-primary/5 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold group-hover:bg-white/15 group-hover:text-amber-300">
                                   ?
                                 </span>
                               </button>
@@ -1578,7 +1578,7 @@ export default function StudentGlobalHeader() {
                               setQuizMenuSearch("");
                               go("/quiz");
                             }}
-                            className="text-secondary font-black hover:underline"
+                            className="text-secondary font-semibold hover:underline"
                           >
                             সব বিষয় দেখুন →
                           </button>
@@ -1602,8 +1602,23 @@ export default function StudentGlobalHeader() {
 
             <button
               type="button"
-              onClick={() => go("/medhaseris")}
-              className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-black whitespace-nowrap transition-all ${location.pathname.startsWith("/medhaseris") ? "border-amber-400 bg-amber-400 text-[#090d3a] shadow-sm" : "border-white/20 bg-white/10 text-white hover:border-amber-300/70 hover:bg-white/20"}`}
+              onClick={() => {
+                try {
+                  localStorage.setItem(
+                    "medhapulse_last_portal_mode",
+                    activeRouteContext.mode === "job" ||
+                      location.pathname.startsWith("/job")
+                      ? "job"
+                      : activeRouteContext.mode || "academic",
+                  );
+                } catch {}
+                go(
+                  activeRouteContext.mode === "job"
+                    ? "/medhaseris?sector=job"
+                    : "/medhaseris",
+                );
+              }}
+              className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition-all ${location.pathname.startsWith("/medhaseris") ? "border-amber-400 bg-amber-400 text-[#090d3a] shadow-sm" : "border-white/20 bg-white/10 text-white hover:border-amber-300/70 hover:bg-white/20"}`}
             >
               <span>✍️</span>
               <span>মেধা সিরিজ বই</span>
@@ -1675,14 +1690,15 @@ export default function StudentGlobalHeader() {
                   <div
                     onMouseEnter={() => handleHoverOpen("lecture")}
                     onMouseLeave={handleHoverClose}
-                    className="card bg-base-100 text-primary fixed top-[54px] left-[2vw] z-[999] max-h-[82dvh] w-[96vw] overflow-hidden overflow-y-auto rounded-3xl border-2 border-amber-400/80 text-left shadow-2xl backdrop-blur-md transition-all duration-200 lg:left-[12.5vw] lg:w-[75vw]"
+                    className="card text-primary fixed top-13 left-[2vw] z-[999] max-h-[82dvh] min-h-52 w-[96vw] overflow-hidden overflow-y-auto rounded-none border-2 border-amber-400/80-t border-amber-300 bg-transparent/80 text-left shadow-2xl backdrop-blur-md transition-all duration-200 lg:left-[12.5vw] lg:w-[75vw]"
                   >
+                    
                     <div
                       style={{
                         background:
                           "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                       }}
-                      className="border-b border-amber-400/70 px-3.5 py-2 text-[11px] font-black tracking-wide text-white uppercase"
+                      className="border-b border-amber-400/70 px-3.5 py-2 text-[11px] font-semibold tracking-wide text-white uppercase"
                     >
                       🎓 লেকচার ও নোটস
                     </div>
@@ -1691,7 +1707,7 @@ export default function StudentGlobalHeader() {
                         <button
                           type="button"
                           onClick={() => go("/videos")}
-                          className="group text-primary hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-black transition-all duration-200 hover:translate-x-1 hover:text-white"
+                          className="group text-primary hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
                         >
                           <span className="bg-error/15 text-error flex h-6 w-6 items-center justify-center rounded-lg group-hover:bg-white/20 group-hover:text-white">
                             ▶
@@ -1703,7 +1719,7 @@ export default function StudentGlobalHeader() {
                         <button
                           type="button"
                           onClick={() => go("/lecture-pdfs")}
-                          className="group text-primary hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-black transition-all duration-200 hover:translate-x-1 hover:text-white"
+                          className="group text-primary hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
                         >
                           <span className="bg-secondary/15 text-secondary flex h-6 w-6 items-center justify-center rounded-lg group-hover:bg-white/20 group-hover:text-white">
                             📄
@@ -1715,7 +1731,7 @@ export default function StudentGlobalHeader() {
                         <button
                           type="button"
                           onClick={() => go("/animated-lectures")}
-                          className="group text-primary hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-black transition-all duration-200 hover:translate-x-1 hover:text-white"
+                          className="group text-primary hover:bg-primary flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-200 hover:translate-x-1 hover:text-white"
                         >
                           <span className="bg-warning/25 flex h-6 w-6 items-center justify-center rounded-lg text-amber-700 group-hover:bg-white/20 group-hover:text-white">
                             ✨
@@ -1739,7 +1755,7 @@ export default function StudentGlobalHeader() {
             >
               <span className="text-sm">🛒</span>
               {courseCartItems.length > 0 && (
-                <span className="badge badge-warning badge-xs text-neutral absolute -top-1 -right-1 font-black shadow-xs">
+                <span className="badge badge-warning badge-xs text-neutral absolute -top-1 -right-1 font-semibold shadow-xs">
                   {courseCartItems.length}
                 </span>
               )}
@@ -1760,10 +1776,10 @@ export default function StudentGlobalHeader() {
                   }}
                   className="flex items-center justify-between border-b-2 border-amber-400/80 px-3.5 py-2.5 text-white"
                 >
-                  <span className="text-xs font-black">
+                  <span className="text-xs font-semibold">
                     🛒 কোর্স কার্ট (Selected Cart)
                   </span>
-                  <span className="badge badge-warning badge-xs text-neutral font-black">
+                  <span className="badge badge-warning badge-xs text-neutral font-semibold">
                     {courseCartItems.length} টি
                   </span>
                 </div>
@@ -1772,10 +1788,10 @@ export default function StudentGlobalHeader() {
                   {courseCartItems.length === 0 ? (
                     <div className="space-y-2">
                       <div className="bg-base-200/70 flex items-center justify-between rounded-2xl border border-amber-400/50 px-3 py-2">
-                        <span className="text-primary text-[11px] font-black">
+                        <span className="text-primary text-[11px] font-semibold">
                           🎓 কোর্স সিলেক্ট করে কার্টে নিন
                         </span>
-                        <span className="badge badge-primary badge-xs font-black">
+                        <span className="badge badge-primary badge-xs font-semibold">
                           FREE / PAID
                         </span>
                       </div>
@@ -1799,24 +1815,24 @@ export default function StudentGlobalHeader() {
                             >
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="badge badge-primary badge-outline badge-xs text-[8.5px] font-black">
+                                  <span className="badge badge-primary badge-outline badge-xs text-[8.5px] font-semibold">
                                     {course.badge}
                                   </span>
-                                  <span className="text-secondary text-[11px] font-black">
+                                  <span className="text-secondary text-[11px] font-semibold">
                                     ৳{course.price}
                                   </span>
                                 </div>
-                                <div className="text-primary mt-0.5 text-xs leading-snug font-black">
+                                <div className="text-primary mt-0.5 text-xs leading-snug font-semibold">
                                   {course.title}
                                 </div>
                               </div>
 
                               {alreadyOwned ? (
-                                <span className="badge badge-success badge-xs shrink-0 font-black text-white">
+                                <span className="badge badge-success badge-xs shrink-0 font-semibold text-white">
                                   ✓ Active
                                 </span>
                               ) : (
-                                <span className="btn btn-xs btn-primary h-7 min-h-7 shrink-0 rounded-full px-2.5 text-[10px] font-black text-white">
+                                <span className="btn btn-xs btn-primary h-7 min-h-7 shrink-0 rounded-full px-2.5 text-[10px] font-semibold text-white">
                                   + Add
                                 </span>
                               )}
@@ -1838,13 +1854,13 @@ export default function StudentGlobalHeader() {
                             className="flex items-center justify-between gap-2 rounded-2xl border border-amber-400/80 p-2.5 text-white shadow-xs"
                           >
                             <div className="min-w-0">
-                              <span className="badge badge-warning badge-xs text-neutral text-[8.5px] font-black">
+                              <span className="badge badge-warning badge-xs text-neutral text-[8.5px] font-semibold">
                                 {item.badge}
                               </span>
-                              <div className="mt-0.5 text-xs leading-snug font-black text-white">
+                              <div className="mt-0.5 text-xs leading-snug font-semibold text-white">
                                 {item.title}
                               </div>
-                              <div className="text-[11px] font-black text-amber-300">
+                              <div className="text-[11px] font-semibold text-amber-300">
                                 ৳{item.price}
                               </div>
                             </div>
@@ -1852,7 +1868,7 @@ export default function StudentGlobalHeader() {
                               type="button"
                               onClick={() => toggleCartCourse(item)}
                               title="কার্ট থেকে সরান"
-                              className="btn btn-xs btn-circle hover:bg-error border-white/25 bg-white/15 font-black text-white"
+                              className="btn btn-xs btn-circle hover:bg-error border-white/25 bg-white/15 font-semibold text-white"
                             >
                               ✕
                             </button>
@@ -1860,9 +1876,9 @@ export default function StudentGlobalHeader() {
                         ))}
                       </div>
 
-                      <div className="text-primary flex items-center justify-between rounded-2xl border border-amber-400/70 bg-amber-400/15 px-3 py-2 text-xs font-black">
+                      <div className="text-primary flex items-center justify-between rounded-2xl border border-amber-400/70 bg-amber-400/15 px-3 py-2 text-xs font-semibold">
                         <span>সর্বমোট মূল্য:</span>
-                        <span className="badge badge-warning badge-sm text-neutral font-black">
+                        <span className="badge badge-warning badge-sm text-neutral font-semibold">
                           ৳{cartTotalAmount}
                         </span>
                       </div>
@@ -1876,7 +1892,7 @@ export default function StudentGlobalHeader() {
                             setOpenMenu(null);
                           }}
                           style={{ backgroundColor: "#e2136e" }}
-                          className="btn btn-xs h-8 min-h-8 rounded-full border-0 text-[11px] font-black text-white shadow-sm hover:brightness-110"
+                          className="btn btn-xs h-8 min-h-8 rounded-full border-0 text-[11px] font-semibold text-white shadow-sm hover:brightness-110"
                         >
                           bKash Pay
                         </button>
@@ -1888,7 +1904,7 @@ export default function StudentGlobalHeader() {
                             setOpenMenu(null);
                           }}
                           style={{ backgroundColor: "#f7941d" }}
-                          className="btn btn-xs h-8 min-h-8 rounded-full border-0 text-[11px] font-black text-white shadow-sm hover:brightness-110"
+                          className="btn btn-xs h-8 min-h-8 rounded-full border-0 text-[11px] font-semibold text-white shadow-sm hover:brightness-110"
                         >
                           Nagad Pay
                         </button>
@@ -1909,7 +1925,7 @@ export default function StudentGlobalHeader() {
             >
               <span className="text-sm">🔔</span>
               {unreadCount > 0 && (
-                <span className="badge badge-error badge-xs absolute -top-1 -right-1 animate-pulse font-black text-white">
+                <span className="badge badge-error badge-xs absolute -top-1 -right-1 animate-pulse font-semibold text-white">
                   {unreadCount}
                 </span>
               )}
@@ -1924,10 +1940,10 @@ export default function StudentGlobalHeader() {
                   }}
                   className="flex items-center justify-between border-b-2 border-amber-400/80 px-3.5 py-2.5 text-white"
                 >
-                  <span className="text-xs font-black">
+                  <span className="text-xs font-semibold">
                     🔔 সাম্প্রতিক নোটিফিকেশন
                   </span>
-                  <span className="badge badge-warning badge-xs text-neutral font-black">
+                  <span className="badge badge-warning badge-xs text-neutral font-semibold">
                     {notifs.length}
                   </span>
                 </div>
@@ -1946,7 +1962,7 @@ export default function StudentGlobalHeader() {
                       >
                         <div className="flex items-center justify-between gap-1.5">
                           <span
-                            className={`badge badge-xs font-black ${n.badgeColor || "badge-primary text-white"}`}
+                            className={`badge badge-xs font-semibold ${n.badgeColor || "badge-primary text-white"}`}
                           >
                             {n.type || "NEW"}
                           </span>
@@ -2022,7 +2038,7 @@ export default function StudentGlobalHeader() {
                         <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-[#090d3a] bg-emerald-400" />
                       </div>
                       <div className="min-w-0">
-                        <span className="block truncate text-xs font-black tracking-wide text-white">
+                        <span className="block truncate text-xs font-semibold tracking-wide text-white">
                           {userName || "SMART PORTAL"}
                         </span>
                         <span className="mt-0.5 flex items-center gap-1 text-[10px] font-bold text-amber-200">
@@ -2036,7 +2052,7 @@ export default function StudentGlobalHeader() {
                     </div>
 
                     {hasAccess && (
-                      <span className="badge badge-warning badge-xs sm:badge-sm text-neutral shrink-0 font-black shadow-xs">
+                      <span className="badge badge-warning badge-xs sm:badge-sm text-neutral shrink-0 font-semibold shadow-xs">
                         👑 PRO
                       </span>
                     )}
@@ -2092,7 +2108,7 @@ export default function StudentGlobalHeader() {
                             </span>
 
                             <div className="min-w-0">
-                              <div className="truncate text-xs font-black">
+                              <div className="truncate text-xs font-semibold">
                                 {item.label}
                               </div>
                               <div
@@ -2130,11 +2146,11 @@ export default function StudentGlobalHeader() {
                             className="flex w-full cursor-pointer items-center justify-between gap-2 text-left"
                           >
                             <div className="flex items-center gap-2.5">
-                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-purple-100 font-black text-purple-800">
+                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-purple-100 font-semibold text-purple-800">
                                 🎓
                               </span>
                               <div>
-                                <div className="text-primary text-xs font-black">
+                                <div className="text-primary text-xs font-semibold">
                                   আমার কোর্সসমূহ
                                 </div>
                                 <div className="text-base-content/55 text-[9px] font-bold">
@@ -2142,7 +2158,7 @@ export default function StudentGlobalHeader() {
                                 </div>
                               </div>
                             </div>
-                            <span className="badge badge-primary badge-xs font-black text-white">
+                            <span className="badge badge-primary badge-xs font-semibold text-white">
                               {headerEnrolledCourses.length}টি{" "}
                               {myCoursesDropdownOpen ? "▲" : "▼"}
                             </span>
@@ -2152,7 +2168,7 @@ export default function StudentGlobalHeader() {
                             <div className="border-base-200 mt-3 space-y-2.5 border-t pt-2.5">
                               {headerEnrolledCourses.length > 0 && (
                                 <div className="space-y-1">
-                                  <div className="text-primary text-[11px] font-black">
+                                  <div className="text-primary text-[11px] font-semibold">
                                     সক্রিয় কোর্সসমূহ (Switch Course)
                                   </div>
                                   <div className="flex flex-wrap gap-1.5">
@@ -2170,7 +2186,7 @@ export default function StudentGlobalHeader() {
                                               cTitle,
                                             )
                                           }
-                                          className="btn btn-xs btn-outline btn-primary rounded-full font-black"
+                                          className="btn btn-xs btn-outline btn-primary rounded-full font-semibold"
                                         >
                                           ✓ {cTitle}
                                         </button>
@@ -2188,11 +2204,11 @@ export default function StudentGlobalHeader() {
                                   className="rounded-2xl border-2 border-amber-400 p-2.5 shadow-xs"
                                 >
                                   <div className="flex items-center justify-between">
-                                    <span className="text-primary text-xs font-black">
+                                    <span className="text-primary text-xs font-semibold">
                                       🛒 সিলেক্টেড কার্ট ({courseCartItems.length}
                                       টি)
                                     </span>
-                                    <span className="badge badge-warning badge-sm text-neutral font-black">
+                                    <span className="badge badge-warning badge-sm text-neutral font-semibold">
                                       মোট: ৳{cartTotalAmount}
                                     </span>
                                   </div>
@@ -2207,7 +2223,7 @@ export default function StudentGlobalHeader() {
                                         setOpenMenu(null);
                                       }}
                                       style={{ backgroundColor: "#e2136e" }}
-                                      className="btn btn-xs h-8 min-h-8 rounded-full border-0 text-[11px] font-black text-white shadow-sm hover:brightness-110"
+                                      className="btn btn-xs h-8 min-h-8 rounded-full border-0 text-[11px] font-semibold text-white shadow-sm hover:brightness-110"
                                     >
                                       bKash Pay
                                     </button>
@@ -2221,7 +2237,7 @@ export default function StudentGlobalHeader() {
                                         setOpenMenu(null);
                                       }}
                                       style={{ backgroundColor: "#f7941d" }}
-                                      className="btn btn-xs h-8 min-h-8 rounded-full border-0 text-[11px] font-black text-white shadow-sm hover:brightness-110"
+                                      className="btn btn-xs h-8 min-h-8 rounded-full border-0 text-[11px] font-semibold text-white shadow-sm hover:brightness-110"
                                     >
                                       Nagad Pay
                                     </button>
@@ -2230,7 +2246,7 @@ export default function StudentGlobalHeader() {
                               )}
                               <div className="space-y-1.5">
                                 <div className="flex items-center justify-between px-0.5">
-                                  <span className="text-primary text-[11px] font-black">
+                                  <span className="text-primary text-[11px] font-semibold">
                                     🎓 Admission &amp; Job কোর্সসমূহ
                                   </span>
                                   <span className="text-secondary text-[9.5px] font-bold">
@@ -2275,7 +2291,7 @@ export default function StudentGlobalHeader() {
                                         <div className="min-w-0 flex-1">
                                           <div className="flex items-center gap-1.5">
                                             <span
-                                              className={`badge badge-xs text-[8.5px] font-black ${
+                                              className={`badge badge-xs text-[8.5px] font-semibold ${
                                                 inCart
                                                   ? "badge-warning text-neutral"
                                                   : "badge-primary badge-outline"
@@ -2284,7 +2300,7 @@ export default function StudentGlobalHeader() {
                                               {course.badge}
                                             </span>
                                             <span
-                                              className={`text-[11px] font-black ${
+                                              className={`text-[11px] font-semibold ${
                                                 inCart
                                                   ? "text-amber-300"
                                                   : "text-secondary"
@@ -2294,7 +2310,7 @@ export default function StudentGlobalHeader() {
                                             </span>
                                           </div>
                                           <div
-                                            className={`mt-1 text-xs leading-snug font-black ${
+                                            className={`mt-1 text-xs leading-snug font-semibold ${
                                               inCart
                                                 ? "text-white"
                                                 : "text-primary"
@@ -2305,12 +2321,12 @@ export default function StudentGlobalHeader() {
                                         </div>
 
                                         {alreadyOwned ? (
-                                          <span className="badge badge-success badge-xs shrink-0 font-black text-white">
+                                          <span className="badge badge-success badge-xs shrink-0 font-semibold text-white">
                                             ✓ Active
                                           </span>
                                         ) : (
                                           <span
-                                            className={`btn btn-xs h-7 min-h-7 shrink-0 rounded-full px-2.5 text-[10px] font-black ${
+                                            className={`btn btn-xs h-7 min-h-7 shrink-0 rounded-full px-2.5 text-[10px] font-semibold ${
                                               inCart
                                                 ? "btn-warning text-neutral"
                                                 : "btn-primary text-white"
@@ -2399,14 +2415,14 @@ export default function StudentGlobalHeader() {
                             </svg>
                           </span>
                           <div>
-                            <div className="text-xs font-black">লগআউট</div>
+                            <div className="text-xs font-semibold">লগআউট</div>
 
                             <div className="text-[9px] font-bold opacity-75">
                               Sign Out Safely
                             </div>
                           </div>
                         </div>
-                        <span className="text-xs font-black">→</span>
+                        <span className="text-xs font-semibold">→</span>
                       </button>
                     </div>
                   )}
@@ -2479,10 +2495,10 @@ export default function StudentGlobalHeader() {
                     }}
                     className="flex shrink-0 items-center justify-between border-b-2 border-amber-400/80 px-4 py-2.5 text-white"
                   >
-                    <span className="text-xs font-black tracking-wider uppercase">
+                    <span className="text-xs font-semibold tracking-wider uppercase">
                       MEDHAPULSE NAVIGATION
                     </span>
-                    <span className="badge badge-warning badge-xs text-neutral font-black">
+                    <span className="badge badge-warning badge-xs text-neutral font-semibold">
                       SMART MENU
                     </span>
                   </div>
@@ -2587,10 +2603,10 @@ export default function StudentGlobalHeader() {
                               }`}
                             >
                               <div className="flex w-full items-center justify-between">
-                                <span className="text-xs font-black">
+                                <span className="text-xs font-semibold">
                                   {nav.label}
                                 </span>
-                                <span className="badge badge-warning badge-xs text-neutral text-[9px] font-black">
+                                <span className="badge badge-warning badge-xs text-neutral text-[9px] font-semibold">
                                   {nav.badge}
                                 </span>
                               </div>
@@ -2606,28 +2622,28 @@ export default function StudentGlobalHeader() {
 
                     {hasAccess && (
                       <div className="border-base-200 space-y-1.5 border-t pt-2.5">
-                        <div className="text-secondary px-1 text-[10px] font-black tracking-wider uppercase">
+                        <div className="text-secondary px-1 text-[10px] font-semibold tracking-wider uppercase">
                           🎓 লেকচার ও ডিজিটাল ক্লাস
                         </div>
                         <div className="grid grid-cols-3 gap-2">
                           <button
                             type="button"
                             onClick={() => go("/videos")}
-                            className="rounded-none border border-rose-200 bg-rose-50 p-2.5 text-center text-[11px] font-black text-rose-700 transition-transform active:scale-95"
+                            className="rounded-none border border-rose-200 bg-rose-50 p-2.5 text-center text-[11px] font-semibold text-rose-700 transition-transform active:scale-95"
                           >
                             ▶ ভিডিও ক্লাস
                           </button>
                           <button
                             type="button"
                             onClick={() => go("/lecture-pdfs")}
-                            className="rounded-none border border-indigo-200 bg-indigo-50 p-2.5 text-center text-[11px] font-black text-indigo-800 transition-transform active:scale-95"
+                            className="rounded-none border border-indigo-200 bg-indigo-50 p-2.5 text-center text-[11px] font-semibold text-indigo-800 transition-transform active:scale-95"
                           >
                             📄 লেকচার PDF
                           </button>
                           <button
                             type="button"
                             onClick={() => go("/animated-lectures")}
-                            className="rounded-none border border-amber-300 bg-amber-50 p-2.5 text-center text-[11px] font-black text-amber-800 transition-transform active:scale-95"
+                            className="rounded-none border border-amber-300 bg-amber-50 p-2.5 text-center text-[11px] font-semibold text-amber-800 transition-transform active:scale-95"
                           >
                             ✨ অ্যানিমেটেড
                           </button>
@@ -2670,14 +2686,14 @@ export default function StudentGlobalHeader() {
                   >
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="badge badge-warning badge-xs text-neutral font-black">
+                        <span className="badge badge-warning badge-xs text-neutral font-semibold">
                           {selectedCourseDetail.badge}
                         </span>
-                        <span className="badge badge-success badge-xs font-black text-white">
+                        <span className="badge badge-success badge-xs font-semibold text-white">
                           PREMIUM BATCH
                         </span>
                       </div>
-                      <h3 className="mt-1.5 text-base leading-snug font-black sm:text-lg">
+                      <h3 className="mt-1.5 text-base leading-snug font-semibold sm:text-lg">
                         {selectedCourseDetail.title}
                       </h3>
                       <p className="mt-0.5 text-xs font-bold text-amber-200">
@@ -2687,7 +2703,7 @@ export default function StudentGlobalHeader() {
                     <button
                       type="button"
                       onClick={() => setSelectedCourseDetail(null)}
-                      className="btn btn-xs btn-circle hover:bg-error shrink-0 border-white/30 bg-white/15 font-black text-white"
+                      className="btn btn-xs btn-circle hover:bg-error shrink-0 border-white/30 bg-white/15 font-semibold text-white"
                     >
                       ✕
                     </button>
@@ -2696,20 +2712,20 @@ export default function StudentGlobalHeader() {
                   <div className="mp-sleek-scroll space-y-3 overflow-y-auto p-4">
                     <div className="flex items-center justify-between rounded-none border border-amber-400/70 bg-amber-400/15 px-3.5 py-2.5">
                       <div>
-                        <div className="text-primary text-xs font-black">
+                        <div className="text-primary text-xs font-semibold">
                           ✨ সম্পূর্ণ কোর্স ফি
                         </div>
                         <div className="text-base-content/70 text-[10.5px] font-bold">
                           সব বিষয়, মডেল টেস্ট, PDF ও লাইভ সাপোর্ট
                         </div>
                       </div>
-                      <span className="badge badge-warning badge-lg text-neutral font-black">
+                      <span className="badge badge-warning badge-lg text-neutral font-semibold">
                         ৳{selectedCourseDetail.price}
                       </span>
                     </div>
 
                     <div className="space-y-1.5">
-                      <div className="text-secondary text-xs font-black">
+                      <div className="text-secondary text-xs font-semibold">
                         🚀 এই কোর্সে যা যা পাবেন (Premium Features):
                       </div>
                       {info.features.map((feat, fIdx) => (
@@ -2717,7 +2733,7 @@ export default function StudentGlobalHeader() {
                           key={fIdx}
                           className="border-primary/10 bg-base-200/60 text-primary flex items-start gap-2 rounded-xl border p-2.5 text-xs font-bold"
                         >
-                          <span className="badge badge-success badge-xs mt-0.5 shrink-0 font-black text-white">
+                          <span className="badge badge-success badge-xs mt-0.5 shrink-0 font-semibold text-white">
                             ✓
                           </span>
                           <span>{feat}</span>
@@ -2741,7 +2757,7 @@ export default function StudentGlobalHeader() {
                           background:
                             "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                         }}
-                        className="btn btn-sm w-full rounded-full border border-amber-400 font-black text-white"
+                        className="btn btn-sm w-full rounded-full border border-amber-400 font-semibold text-white"
                       >
                         ✓ ইতিমধ্যে অ্যাক্টিভ — কোর্সে প্রবেশ করুন →
                       </button>
@@ -2754,7 +2770,7 @@ export default function StudentGlobalHeader() {
                             setSelectedCourseDetail(null);
                             setOpenMenu("cart");
                           }}
-                          className="btn btn-xs sm:btn-sm btn-primary rounded-full font-black text-white"
+                          className="btn btn-xs sm:btn-sm btn-primary rounded-full font-semibold text-white"
                         >
                           🛒 Add Cart
                         </button>
@@ -2774,7 +2790,7 @@ export default function StudentGlobalHeader() {
                               setPayModalOpen(true);
                             }}
                             style={{ backgroundColor: "#e2136e" }}
-                            className="btn btn-xs sm:btn-sm rounded-full border-0 font-black text-white"
+                            className="btn btn-xs sm:btn-sm rounded-full border-0 font-semibold text-white"
                           >
                             bKash Pay
                           </button>
@@ -2793,7 +2809,7 @@ export default function StudentGlobalHeader() {
                               setPayModalOpen(true);
                             }}
                             style={{ backgroundColor: "#f7941d" }}
-                            className="btn btn-xs sm:btn-sm rounded-full border-0 font-black text-white"
+                            className="btn btn-xs sm:btn-sm rounded-full border-0 font-semibold text-white"
                           >
                             Nagad Pay
                           </button>
@@ -2828,7 +2844,7 @@ export default function StudentGlobalHeader() {
                 className="flex items-center justify-between px-4 py-3 text-white"
               >
                 <div>
-                  <h3 className="text-sm font-black sm:text-base">
+                  <h3 className="text-sm font-semibold sm:text-base">
                     {payMethod} Instant Checkout
                   </h3>
                   <p className="text-[11px] font-bold text-white/95">
@@ -2839,7 +2855,7 @@ export default function StudentGlobalHeader() {
                 <button
                   type="button"
                   onClick={() => setPayModalOpen(false)}
-                  className="btn btn-xs btn-circle border-white/30 bg-black/20 font-black text-white"
+                  className="btn btn-xs btn-circle border-white/30 bg-black/20 font-semibold text-white"
                 >
                   ✕
                 </button>
@@ -2855,7 +2871,7 @@ export default function StudentGlobalHeader() {
                         ? { backgroundColor: "#e2136e" }
                         : undefined
                     }
-                    className={`btn btn-xs sm:btn-sm rounded-full font-black ${
+                    className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${
                       payMethod === "bKash"
                         ? "border-0 text-white"
                         : "btn-outline"
@@ -2871,7 +2887,7 @@ export default function StudentGlobalHeader() {
                         ? { backgroundColor: "#f7941d" }
                         : undefined
                     }
-                    className={`btn btn-xs sm:btn-sm rounded-full font-black ${
+                    className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${
                       payMethod === "Nagad"
                         ? "border-0 text-white"
                         : "btn-outline"
@@ -2882,10 +2898,10 @@ export default function StudentGlobalHeader() {
                 </div>
 
                 <div className="bg-base-200/70 rounded-2xl border border-amber-400/70 p-3 text-xs">
-                  <div className="text-primary font-black">
+                  <div className="text-primary font-semibold">
                     নিচের {payMethod} নম্বরে ৳{cartTotalAmount} Send Money করুন:
                   </div>
-                  <div className="bg-base-100 text-secondary mt-1 flex items-center justify-between rounded-xl px-3 py-2 font-mono text-sm font-black">
+                  <div className="bg-base-100 text-secondary mt-1 flex items-center justify-between rounded-xl px-3 py-2 font-mono text-sm font-semibold">
                     <span>
                       {payMethod === "bKash"
                         ? paymentConfig.bkash
@@ -2901,7 +2917,7 @@ export default function StudentGlobalHeader() {
                         );
                         alert("Number Copied!");
                       }}
-                      className="btn btn-xs btn-warning text-neutral rounded-full font-black"
+                      className="btn btn-xs btn-warning text-neutral rounded-full font-semibold"
                     >
                       Copy
                     </button>
@@ -2909,7 +2925,7 @@ export default function StudentGlobalHeader() {
                 </div>
 
                 <div>
-                  <label className="text-primary mb-1 block text-xs font-black">
+                  <label className="text-primary mb-1 block text-xs font-semibold">
                     আপনার {payMethod} নম্বর *
                   </label>
                   <input
@@ -2923,7 +2939,7 @@ export default function StudentGlobalHeader() {
                 </div>
 
                 <div>
-                  <label className="text-primary mb-1 block text-xs font-black">
+                  <label className="text-primary mb-1 block text-xs font-semibold">
                     Transaction ID (TrxID) *
                   </label>
                   <input
@@ -2941,7 +2957,7 @@ export default function StudentGlobalHeader() {
                 <button
                   type="button"
                   onClick={() => setPayModalOpen(false)}
-                  className="btn btn-xs sm:btn-sm btn-ghost rounded-full font-black"
+                  className="btn btn-xs sm:btn-sm btn-ghost rounded-full font-semibold"
                 >
                   বাতিল
                 </button>
@@ -2952,7 +2968,7 @@ export default function StudentGlobalHeader() {
                     backgroundColor:
                       payMethod === "bKash" ? "#e2136e" : "#f7941d",
                   }}
-                  className="btn btn-xs sm:btn-sm rounded-full border-0 px-5 font-black text-white shadow-md"
+                  className="btn btn-xs sm:btn-sm rounded-full border-0 px-5 font-semibold text-white shadow-md"
                 >
                   {submittingPay
                     ? "পাঠানো হচ্ছে..."

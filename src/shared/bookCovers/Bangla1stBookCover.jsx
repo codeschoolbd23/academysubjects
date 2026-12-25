@@ -59,19 +59,19 @@ export default function Bangla1stBookCover({
           <div className="h-4 origin-top-left scale-[0.40]">
             <MedhaPulseLogo size="sm" subtitle="MEDHAPULSE PRESS" />
           </div>
-          <span className="rounded bg-amber-300 px-1 py-[1px] font-mono text-[7.5px] font-black text-[#172554]">
+          <span className="rounded bg-amber-300 px-1 py-[1px] font-mono text-[7.5px] font-semibold text-[#172554]">
             BANGLA 1ST
           </span>
         </div>
 
         <div className="mt-1">
-          <div className="inline-block rounded border border-amber-300/70 bg-white/15 px-1.5 py-[1px] text-[8.5px] font-black tracking-wide text-amber-200">
+          <div className="inline-block rounded border border-amber-300/70 bg-white/15 px-1.5 py-[1px] text-[8.5px] font-semibold tracking-wide text-amber-200">
             {bnClassOnly}
           </div>
-          <h2 className="mt-0.5 font-serif text-[12px] leading-tight font-black text-white">
+          <h2 className="mt-0.5 font-serif text-[12px] leading-tight font-semibold text-white">
             বাংলা ১ম পত্র
           </h2>
-          <div className="mt-0.5 inline-block rounded bg-white px-1.5 py-[1px] text-[8px] font-black text-[#172554]">
+          <div className="mt-0.5 inline-block rounded bg-white px-1.5 py-[1px] text-[8px] font-semibold text-[#172554]">
             {isMcq ? "বহুনির্বাচনি" : "সৃজনশীল"}
           </div>
         </div>
@@ -85,7 +85,7 @@ export default function Bangla1stBookCover({
           style={{
             background: "linear-gradient(90deg, #172554 0%, #1d4ed8 100%)",
           }}
-          className="w-full rounded-md py-[3px] text-center text-[8px] font-black tracking-wide text-white shadow-xs"
+          className="w-full rounded-md py-[3px] text-center text-[8px] font-semibold tracking-wide text-white shadow-xs"
         >
           {readMode === "guide" ? "Open Book →" : "Start Exam →"}
         </div>

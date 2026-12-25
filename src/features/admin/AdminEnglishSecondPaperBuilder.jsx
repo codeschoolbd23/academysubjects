@@ -146,15 +146,15 @@ export default function AdminEnglishSecondPaperBuilder({
         className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-amber-400 p-5 text-white shadow-xl"
       >
         <div>
-          <span className="badge badge-warning text-neutral mb-1 font-black">
+          <span className="badge badge-warning text-neutral mb-1 font-semibold">
             BULK GRAMMAR JSON STUDIO
           </span>
-          <h2 className="text-lg font-black text-amber-300 sm:text-xl">
+          <h2 className="text-lg font-semibold text-amber-300 sm:text-xl">
             English 2nd Paper (Q. 1 to Q. 12) Question Bank
           </h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <label className="btn btn-xs sm:btn-sm cursor-pointer rounded-full bg-emerald-400 font-black text-slate-950">
+          <label className="btn btn-xs sm:btn-sm cursor-pointer rounded-full bg-emerald-400 font-semibold text-slate-950">
             Upload .json Files
             <input
               type="file"
@@ -184,7 +184,7 @@ export default function AdminEnglishSecondPaperBuilder({
             type="button"
             disabled={saving}
             onClick={save}
-            className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-5 font-black"
+            className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-5 font-semibold"
           >
             {saving ? "Saving..." : editId ? "Update Set" : "Publish All Sets"}
           </button>
@@ -192,7 +192,7 @@ export default function AdminEnglishSecondPaperBuilder({
       </div>
 
       {msg && (
-        <div className="alert alert-success rounded-2xl py-2 text-xs font-black">
+        <div className="alert alert-success rounded-2xl py-2 text-xs font-semibold">
           <span>{msg}</span>
         </div>
       )}
@@ -201,7 +201,7 @@ export default function AdminEnglishSecondPaperBuilder({
         <button
           type="button"
           onClick={() => setFilterQ("ALL")}
-          className={`btn btn-xs rounded-full font-black ${filterQ === "ALL" ? "btn-primary text-white" : "btn-outline"}`}
+          className={`btn btn-xs rounded-full font-semibold ${filterQ === "ALL" ? "btn-primary text-white" : "btn-outline"}`}
         >
           All ({exams.length})
         </button>
@@ -219,7 +219,7 @@ export default function AdminEnglishSecondPaperBuilder({
                   JSON.stringify([getSample(n), getSample(n)], null, 2),
                 );
               }}
-              className={`btn btn-xs rounded-full font-black ${filterQ === n ? "btn-error text-white" : "btn-outline"}`}
+              className={`btn btn-xs rounded-full font-semibold ${filterQ === n ? "btn-error text-white" : "btn-outline"}`}
             >
               Q.{n} ({cnt})
             </button>
@@ -229,7 +229,7 @@ export default function AdminEnglishSecondPaperBuilder({
 
       <div className="card bg-base-100 grid grid-cols-1 gap-3 rounded-3xl border p-4 sm:grid-cols-2">
         <label className="form-control">
-          <span className="label-text mb-1 text-xs font-black">
+          <span className="label-text mb-1 text-xs font-semibold">
             Select Question No (1 to 12)
           </span>
           <select
@@ -245,7 +245,7 @@ export default function AdminEnglishSecondPaperBuilder({
                 ),
               );
             }}
-            className="select select-bordered select-sm font-black"
+            className="select select-bordered select-sm font-semibold"
           >
             {ITEMS.map(([k, l]) => (
               <option key={k} value={k}>
@@ -255,7 +255,7 @@ export default function AdminEnglishSecondPaperBuilder({
           </select>
         </label>
         <label className="form-control">
-          <span className="label-text mb-1 text-xs font-black">
+          <span className="label-text mb-1 text-xs font-semibold">
             Batch / Board Label
           </span>
           <input
@@ -269,7 +269,7 @@ export default function AdminEnglishSecondPaperBuilder({
 
       <div className="card bg-base-100 space-y-2 rounded-3xl border border-amber-400/60 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-black text-amber-800">
+          <span className="text-xs font-semibold text-amber-800">
             JSON Example for Q. {itemType} (Add 20-50 sets inside [ ... ] at
             once)
           </span>
@@ -280,7 +280,7 @@ export default function AdminEnglishSecondPaperBuilder({
                 navigator.clipboard?.writeText(bulkSample);
                 setMsg("Copied Q." + itemType + " JSON Example!");
               }}
-              className="btn btn-xs btn-outline rounded-full font-black"
+              className="btn btn-xs btn-outline rounded-full font-semibold"
             >
               Copy Example
             </button>
@@ -294,14 +294,14 @@ export default function AdminEnglishSecondPaperBuilder({
                 a.download = "eng2-q" + itemType + "-sample.json";
                 a.click();
               }}
-              className="btn btn-xs btn-outline rounded-full font-black"
+              className="btn btn-xs btn-outline rounded-full font-semibold"
             >
               Download Sample .json
             </button>
             <button
               type="button"
               onClick={() => setJsonText(bulkSample)}
-              className="btn btn-xs btn-warning text-neutral rounded-full font-black"
+              className="btn btn-xs btn-warning text-neutral rounded-full font-semibold"
             >
               Load Example
             </button>
@@ -314,7 +314,7 @@ export default function AdminEnglishSecondPaperBuilder({
 
       <div className="card bg-base-100 space-y-1.5 rounded-3xl border p-4">
         <div className="flex items-center justify-between">
-          <span className="text-primary text-xs font-black">
+          <span className="text-primary text-xs font-semibold">
             Paste Bulk JSON Array [ ... ] or Single Object
           </span>
           <span className="badge badge-ghost badge-sm font-mono font-bold">
@@ -339,7 +339,7 @@ export default function AdminEnglishSecondPaperBuilder({
       </div>
 
       <div className="card bg-base-100 space-y-1.5 rounded-3xl border p-4">
-        <div className="text-xs font-black">
+        <div className="text-xs font-semibold">
           Published Grammar Questions ({shownList.length})
         </div>
         <div className="max-h-64 space-y-1 overflow-y-auto">

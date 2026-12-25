@@ -1,3 +1,4 @@
+import BcsBookCover from "./BcsBookCover";
 import IslamBookCover from "./IslamBookCover";
 import HinduismBookCover from "./HinduismBookCover";
 import SociologyBookCover from "./SociologyBookCover";
@@ -22,6 +23,8 @@ import DefaultBookCover from "./DefaultBookCover";
 
 export default function BookCoverRenderer(props) {
   const { book } = props;
+  if (String(book.key || "").startsWith("bcs_"))
+    return <BcsBookCover {...props} />;
   if (book.key === "eng1" || book.key === "eng2")
     return <EnglishBookCover {...props} />;
   if (book.key === "bangla1" || book.key === "bangla")

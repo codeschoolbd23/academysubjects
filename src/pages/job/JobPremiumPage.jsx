@@ -118,7 +118,7 @@ export default function JobPremiumPage() {
             }}
             className="p-4 text-white sm:p-6"
           >
-            <h1 className="text-base font-black sm:text-xl">
+            <h1 className="text-base font-semibold sm:text-xl">
               💎 প্রিমিয়াম কোর্স পেমেন্ট (bKash / Nagad / Rocket)
             </h1>
             <p className="mt-1 text-xs font-semibold text-amber-200">
@@ -128,7 +128,7 @@ export default function JobPremiumPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-6">
             <div>
-              <label className="text-primary mb-2 block text-xs font-black">
+              <label className="text-primary mb-2 block text-xs font-semibold">
                 ১. পেমেন্ট মাধ্যম নির্বাচন করুন:
               </label>
               <div className="grid grid-cols-3 gap-2.5">
@@ -141,8 +141,10 @@ export default function JobPremiumPage() {
                       onClick={() => setMethod(pm.id)}
                       className={`btn h-auto flex-col gap-1 rounded-2xl border-2 py-3 ${active ? pm.activeClass : "btn-outline border-base-300 bg-base-100 text-primary"}`}
                     >
-                      <span className="badge badge-xs font-black">{pm.id}</span>
-                      <span className="text-xs font-black">{pm.name}</span>
+                      <span className="badge badge-xs font-semibold">
+                        {pm.id}
+                      </span>
+                      <span className="text-xs font-semibold">{pm.name}</span>
                     </button>
                   );
                 })}
@@ -152,17 +154,17 @@ export default function JobPremiumPage() {
             <div
               className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl p-4 shadow-xs ${activeMethodObj.activeClass}`}
             >
-              <span className="text-xs font-black">
+              <span className="text-xs font-semibold">
                 {activeMethodObj.name} Send Money নম্বর:
               </span>
-              <span className="badge badge-lg text-neutral bg-white px-4 py-3 text-sm font-black tracking-wider">
+              <span className="badge badge-lg text-neutral bg-white px-4 py-3 text-sm font-semibold tracking-wider">
                 {activeMethodObj.number}
               </span>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   ২. কোর্স নির্বাচন করুন
                 </label>
                 <select
@@ -181,7 +183,7 @@ export default function JobPremiumPage() {
                 </select>
               </div>
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   ৩. পেমেন্টের পরিমাণ (টাকা)
                 </label>
                 <input
@@ -196,7 +198,7 @@ export default function JobPremiumPage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   ৪. যে নম্বর থেকে টাকা পাঠিয়েছেন
                 </label>
                 <input
@@ -209,7 +211,7 @@ export default function JobPremiumPage() {
                 />
               </div>
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   ৫. Transaction ID (TrxID)
                 </label>
                 <input
@@ -218,7 +220,7 @@ export default function JobPremiumPage() {
                   onChange={(e) => setTrxId(e.target.value)}
                   placeholder="যেমন: 9A7B5C3D1E"
                   required
-                  className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-black uppercase"
+                  className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-semibold uppercase"
                 />
               </div>
             </div>
@@ -241,7 +243,7 @@ export default function JobPremiumPage() {
                 background:
                   "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
               }}
-              className="btn btn-md h-12 w-full rounded-2xl border-amber-400/70 text-sm font-black text-white shadow-md"
+              className="btn btn-md h-12 w-full rounded-2xl border-amber-400/70 text-sm font-semibold text-white shadow-md"
             >
               {submitting ? "জমা হচ্ছে..." : "✅ পেমেন্ট তথ্য জমা দিন"}
             </button>

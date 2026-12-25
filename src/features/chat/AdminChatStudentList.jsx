@@ -9,10 +9,10 @@ export default function AdminChatStudentList({
     <div className="border-base-300 bg-base-200/50 flex flex-col border-b md:col-span-4 md:border-r md:border-b-0">
       <div className="border-base-300 bg-base-100 space-y-2.5 border-b p-3 text-left">
         <div className="flex items-center justify-between">
-          <h2 className="text-primary text-sm font-black sm:text-base">
+          <h2 className="text-primary text-sm font-semibold sm:text-base">
             সকল শিক্ষার্থী ({conversations.length})
           </h2>
-          <span className="badge badge-secondary badge-sm font-black text-white">
+          <span className="badge badge-secondary badge-sm font-semibold text-white">
             ডাইরেক্ট চ্যাট
           </span>
         </div>
@@ -46,7 +46,7 @@ export default function AdminChatStudentList({
               >
                 <div className="flex items-center justify-between gap-2">
                   <p
-                    className={`truncate text-xs font-black sm:text-sm ${isSelected ? "text-white" : "text-primary"}`}
+                    className={`truncate text-xs font-semibold sm:text-sm ${isSelected ? "text-white" : "text-primary"}`}
                   >
                     {conv.studentName}{" "}
                     {conv.studentRoll ? `(রোল: ${conv.studentRoll})` : ""}

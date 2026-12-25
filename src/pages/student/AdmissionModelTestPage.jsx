@@ -206,14 +206,14 @@ export default function AdmissionModelTestPage() {
           >
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="badge badge-warning badge-sm text-neutral font-black uppercase">
+                <span className="badge badge-warning badge-sm text-neutral font-semibold uppercase">
                   🎯 {activeTrack.badge}
                 </span>
-                <span className="badge badge-success badge-sm font-black text-white">
+                <span className="badge badge-success badge-sm font-semibold text-white">
                   📚 {loading ? "..." : totalPoolCount} MCQ READY
                 </span>
               </div>
-              <h1 className="mt-2 text-lg leading-tight font-black sm:text-2xl">
+              <h1 className="mt-2 text-lg leading-tight font-semibold sm:text-2xl">
                 {activeTrack.icon} {activeTrack.title}
               </h1>
               <p className="mt-1 text-xs font-semibold text-amber-100/90 sm:text-sm">
@@ -225,7 +225,7 @@ export default function AdmissionModelTestPage() {
               <button
                 type="button"
                 onClick={() => navigate(`/admission?track=${activeTrack.id}`)}
-                className="btn btn-xs sm:btn-sm btn-outline rounded-full border-amber-300/70 font-black text-amber-200 hover:bg-white/15"
+                className="btn btn-xs sm:btn-sm btn-outline rounded-full border-amber-300/70 font-semibold text-amber-200 hover:bg-white/15"
               >
                 ← ভর্তি ড্যাশবোর্ড
               </button>
@@ -234,7 +234,7 @@ export default function AdmissionModelTestPage() {
                 onClick={() =>
                   launchModelTest(activeTrack.title, activeTrack.totalMarks)
                 }
-                className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-4 font-black shadow-md"
+                className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-4 font-semibold shadow-md"
               >
                 ⚡ ১০০ নম্বরের পরীক্ষা শুরু করুন
               </button>
@@ -244,7 +244,7 @@ export default function AdmissionModelTestPage() {
 
         {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="space-y-2.5 text-left">
-          <h2 className="text-primary px-1 text-sm font-black sm:text-base">
+          <h2 className="text-primary px-1 text-sm font-semibold sm:text-base">
             🏆 পূর্ণাঙ্গ মডেল টেস্ট সেটসমূহ (Full-Length Model Tests)
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -268,7 +268,7 @@ export default function AdmissionModelTestPage() {
                 <div>
                   <div className="mb-2.5 flex items-center justify-between gap-2">
                     <span
-                      className={`badge badge-xs font-black ${
+                      className={`badge badge-xs font-semibold ${
                         set.featured
                           ? "badge-warning text-neutral"
                           : "badge-primary badge-outline"
@@ -277,7 +277,7 @@ export default function AdmissionModelTestPage() {
                       {set.badge}
                     </span>
                     <span
-                      className={`badge badge-xs font-black ${
+                      className={`badge badge-xs font-semibold ${
                         set.featured
                           ? "border-amber-300/60 bg-white/15 text-amber-200"
                           : "badge-ghost text-secondary"
@@ -287,7 +287,7 @@ export default function AdmissionModelTestPage() {
                     </span>
                   </div>
 
-                  <h3 className="text-base leading-snug font-black">
+                  <h3 className="text-base leading-snug font-semibold">
                     {set.title}
                   </h3>
                   <p
@@ -304,7 +304,7 @@ export default function AdmissionModelTestPage() {
                 <button
                   type="button"
                   onClick={() => launchModelTest(set.title, set.marks)}
-                  className={`btn btn-sm w-full rounded-full font-black shadow-md ${
+                  className={`btn btn-sm w-full rounded-full font-semibold shadow-md ${
                     set.featured
                       ? "btn-warning text-neutral"
                       : "btn-primary text-white"
@@ -319,7 +319,7 @@ export default function AdmissionModelTestPage() {
 
         {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="space-y-2.5 text-left">
-          <h2 className="text-primary px-1 text-sm font-black sm:text-base">
+          <h2 className="text-primary px-1 text-sm font-semibold sm:text-base">
             📚 বিষয়ভিত্তিক স্পেশাল মডেল টেস্ট (Subject-Wise Model Tests)
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -332,14 +332,14 @@ export default function AdmissionModelTestPage() {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="badge badge-warning badge-xs text-neutral font-black">
+                      <span className="badge badge-warning badge-xs text-neutral font-semibold">
                         মানবণ্টন: {subItem.marks} নম্বর
                       </span>
-                      <span className="badge badge-success badge-xs font-black text-white">
+                      <span className="badge badge-success badge-xs font-semibold text-white">
                         {count} MCQ
                       </span>
                     </div>
-                    <h3 className="text-primary mt-2 text-sm font-black sm:text-base">
+                    <h3 className="text-primary mt-2 text-sm font-semibold sm:text-base">
                       {subItem.name}
                     </h3>
                     <p className="text-base-content/70 mt-0.5 text-[11px] font-semibold">
@@ -361,7 +361,7 @@ export default function AdmissionModelTestPage() {
                       background:
                         "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                     }}
-                    className="btn btn-xs sm:btn-sm w-full rounded-full border border-amber-400/80 font-black text-white shadow-2xs"
+                    className="btn btn-xs sm:btn-sm w-full rounded-full border border-amber-400/80 font-semibold text-white shadow-2xs"
                   >
                     🎯 {subItem.marks} নম্বরের টেস্ট দিন →
                   </button>

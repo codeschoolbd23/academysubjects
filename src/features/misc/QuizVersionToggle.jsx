@@ -25,7 +25,7 @@ export default function QuizVersionToggle({ version = "bn", setVersion }) {
       <button
         type="button"
         onClick={() => setVersion && setVersion("bn")}
-        className={`btn btn-xs join-item rounded-full border-0 px-3 font-black ${
+        className={`btn btn-xs join-item rounded-full border-0 px-3 font-semibold ${
           version === "bn" ? "btn-primary text-white" : "btn-ghost text-primary"
         }`}
       >
@@ -34,7 +34,7 @@ export default function QuizVersionToggle({ version = "bn", setVersion }) {
       <button
         type="button"
         onClick={() => setVersion && setVersion("en")}
-        className={`btn btn-xs join-item rounded-full border-0 px-3 font-black ${
+        className={`btn btn-xs join-item rounded-full border-0 px-3 font-semibold ${
           version === "en" ? "btn-primary text-white" : "btn-ghost text-primary"
         }`}
       >

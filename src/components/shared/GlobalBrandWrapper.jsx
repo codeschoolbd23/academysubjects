@@ -93,7 +93,7 @@ export default function GlobalBrandWrapper({ children }) {
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="btn btn-xs sm:btn-sm rounded-full border-white/30 bg-white/15 font-black text-white hover:bg-white/25"
+                className="btn btn-xs sm:btn-sm rounded-full border-white/30 bg-white/15 font-semibold text-white hover:bg-white/25"
               >
                 ← ফিরে যান
               </button>

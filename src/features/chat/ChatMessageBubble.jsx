@@ -55,7 +55,7 @@ export default function ChatMessageBubble({
       className={`chat ${isOwnMessage ? "chat-end" : "chat-start"} group py-1`}
     >
       {/* সেকশন ও কম্পোনেন্ট অংশ */}
-      <div className="chat-header text-primary/75 mb-0.5 flex items-center gap-1.5 text-[10.5px] font-black">
+      <div className="chat-header text-primary/75 mb-0.5 flex items-center gap-1.5 text-[10.5px] font-semibold">
         <span>{senderLabel}</span>
         {timeLabel && (
           <time className="text-[9.5px] font-bold opacity-60">{timeLabel}</time>
@@ -100,7 +100,7 @@ export default function ChatMessageBubble({
                         setEditText(msg.text);
                         setIsEditing(true);
                       }}
-                      className="text-primary text-xs font-black"
+                      className="text-primary text-xs font-semibold"
                     >
                       <span>✏️</span>
                       <span>এডিট</span>
@@ -115,7 +115,7 @@ export default function ChatMessageBubble({
                         setMenuOpen(false);
                         onDelete(msg.id);
                       }}
-                      className="text-error text-xs font-black"
+                      className="text-error text-xs font-semibold"
                     >
                       <span>🗑️</span>
                       <span>ডিলিট</span>
@@ -141,14 +141,14 @@ export default function ChatMessageBubble({
             />
             <button
               type="submit"
-              className="btn btn-xs btn-success rounded-xl font-black text-white"
+              className="btn btn-xs btn-success rounded-xl font-semibold text-white"
             >
               ✓
             </button>
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="btn btn-xs btn-ghost rounded-xl font-black"
+              className="btn btn-xs btn-ghost rounded-xl font-semibold"
             >
               ✕
             </button>
@@ -204,7 +204,7 @@ export default function ChatMessageBubble({
                         setEditText(msg.text);
                         setIsEditing(true);
                       }}
-                      className="text-primary text-xs font-black"
+                      className="text-primary text-xs font-semibold"
                     >
                       <span>✏️</span>
                       <span>এডিট</span>
@@ -219,7 +219,7 @@ export default function ChatMessageBubble({
                         setMenuOpen(false);
                         onDelete(msg.id);
                       }}
-                      className="text-error text-xs font-black"
+                      className="text-error text-xs font-semibold"
                     >
                       <span>🗑️</span>
                       <span>ডিলিট</span>

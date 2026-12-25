@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
 import {
   collection,
@@ -21,7 +21,14 @@ const ADULT_REGEX =
 export default function AdminDatabaseControlPage() {
   const navigate = useNavigate();
   const [adminUser, setAdminUser] = useState(null);
-  const [activeSection, setActiveSection] = useState("overview");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [activeSection, setActiveSection] = useState(
+    searchParams.get("section") || "overview",
+  );
+  useEffect(() => {
+    const s = searchParams.get("section");
+    if (s) setActiveSection(s);
+  }, [searchParams]);
 
   const [subjects, setSubjects] = useState([]);
   const [quizBanks, setQuizBanks] = useState([]);
@@ -39,54 +46,72 @@ export default function AdminDatabaseControlPage() {
   const [busyAction, setBusyAction] = useState("");
 
   useEffect(() => {
+    let unsubs = [];
     const unsubAuth = onAuthStateChanged(auth, (u) => {
-      if (!u) navigate("/", { replace: true });
-      else setAdminUser(u);
+      unsubs.forEach((fn) => fn && fn());
+      unsubs = [];
+      if (!u) {
+        navigate("/", { replace: true });
+        return;
+      }
+      setAdminUser(u);
+      unsubs = [
+        onSnapshot(
+          collection(db, "subjects"),
+          (s) => setSubjects(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          () => {},
+        ),
+        onSnapshot(
+          collection(db, "quizBanks"),
+          (s) => setQuizBanks(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          () => {},
+        ),
+        onSnapshot(
+          collection(db, "quizzes"),
+          (s) => setQuestions(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          () => {},
+        ),
+        onSnapshot(
+          collection(db, "creativeQuestions"),
+          (s) => setCreativeQs(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          () => {},
+        ),
+        onSnapshot(
+          collection(db, "subjectPdfs"),
+          (s) => setPdfs(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          () => {},
+        ),
+        onSnapshot(
+          collection(db, "subjectVideos"),
+          (s) => setVideos(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          () => {},
+        ),
+        onSnapshot(
+          collection(db, "academicBooks"),
+          (s) => setBooks(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          () => {},
+        ),
+        onSnapshot(
+          collection(db, "users"),
+          (s) => setUsers(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          () => {},
+        ),
+        onSnapshot(
+          collection(db, "results"),
+          (s) => setResults(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          () => {},
+        ),
+        onSnapshot(
+          collection(db, "userActivityLogs"),
+          (s) =>
+            setActivityLogs(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+          () => {},
+        ),
+      ];
     });
-    const u1 = onSnapshot(collection(db, "subjects"), (s) =>
-      setSubjects(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
-    );
-    const u2 = onSnapshot(collection(db, "quizBanks"), (s) =>
-      setQuizBanks(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
-    );
-    const u3 = onSnapshot(collection(db, "quizzes"), (s) =>
-      setQuestions(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
-    );
-    const u4 = onSnapshot(collection(db, "creativeQuestions"), (s) =>
-      setCreativeQs(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
-    );
-    const u5 = onSnapshot(collection(db, "subjectPdfs"), (s) =>
-      setPdfs(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
-    );
-    const u6 = onSnapshot(collection(db, "subjectVideos"), (s) =>
-      setVideos(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
-    );
-    const u7 = onSnapshot(collection(db, "academicBooks"), (s) =>
-      setBooks(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
-    );
-    const u8 = onSnapshot(collection(db, "users"), (s) =>
-      setUsers(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
-    );
-    const u9 = onSnapshot(collection(db, "results"), (s) =>
-      setResults(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
-    );
-    const u10 = onSnapshot(
-      collection(db, "userActivityLogs"),
-      (s) => setActivityLogs(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
-      () => {},
-    );
     return () => {
       unsubAuth();
-      u1();
-      u2();
-      u3();
-      u4();
-      u5();
-      u6();
-      u7();
-      u8();
-      u9();
-      u10();
+      unsubs.forEach((fn) => fn && fn());
     };
   }, [navigate]);
 
@@ -459,9 +484,9 @@ export default function AdminDatabaseControlPage() {
         style={{ paddingTop: "86px" }}
         className="mx-auto flex max-w-7xl flex-col gap-5 px-3 sm:px-5 lg:flex-row lg:items-start"
       >
-        <aside className="card bg-base-100 border-primary/20 w-full shrink-0 rounded-3xl border-2 p-3.5 shadow-md lg:sticky lg:top-[86px] lg:w-72">
+        <aside className="card bg-base-100 border-primary/20 w-full shrink-0 rounded-3xl border-2 p-3.5 shadow-md lg:sticky lg:top-[96px] lg:w-72">
           <div className="border-b pb-2.5">
-            <div className="text-xs font-black tracking-wide text-indigo-950 uppercase">
+            <div className="text-xs font-semibold tracking-wide text-indigo-950 uppercase">
               Database Control
             </div>
             <div className="mt-0.5 truncate text-[11px] font-semibold text-slate-500">
@@ -473,12 +498,15 @@ export default function AdminDatabaseControlPage() {
               <button
                 key={btn.id}
                 type="button"
-                onClick={() => setActiveSection(btn.id)}
-                className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-left text-xs font-black transition-all ${activeSection === btn.id ? "bg-primary text-white shadow-sm" : "bg-slate-50 text-slate-800 hover:bg-indigo-50"}`}
+                onClick={() => {
+                  setActiveSection(btn.id);
+                  setSearchParams({ section: btn.id });
+                }}
+                className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-left text-xs font-semibold transition-all ${activeSection === btn.id ? "bg-primary text-white shadow-sm" : "bg-slate-50 text-slate-800 hover:bg-indigo-50"}`}
               >
                 <span>{btn.label}</span>
                 <span
-                  className={`badge badge-xs font-mono font-black ${activeSection === btn.id ? "badge-warning text-neutral" : "badge-ghost"}`}
+                  className={`badge badge-xs font-mono font-semibold ${activeSection === btn.id ? "badge-warning text-neutral" : "badge-ghost"}`}
                 >
                   {btn.badge}
                 </span>
@@ -486,12 +514,11 @@ export default function AdminDatabaseControlPage() {
             ))}
           </nav>
         </aside>
-
         <main className="min-w-0 flex-1 space-y-4">
           {activeSection === "overview" && (
             <div className="card bg-base-100 border-primary/20 space-y-4 rounded-3xl border-2 p-5 shadow-md">
               <div className="border-b pb-3">
-                <h1 className="text-base font-black text-slate-900 sm:text-lg">
+                <h1 className="text-base font-semibold text-slate-900 sm:text-lg">
                   Database Overview &amp; Admin Information
                 </h1>
                 <p className="text-xs font-semibold text-slate-600">
@@ -507,7 +534,7 @@ export default function AdminDatabaseControlPage() {
                   <div className="text-[11px] font-bold text-slate-500">
                     Total DB Records
                   </div>
-                  <div className="text-xl font-black text-slate-900">
+                  <div className="text-xl font-semibold text-slate-900">
                     {totalDocsCount}
                   </div>
                 </div>
@@ -515,7 +542,7 @@ export default function AdminDatabaseControlPage() {
                   <div className="text-[11px] font-bold text-slate-500">
                     Est. DB Size
                   </div>
-                  <div className="text-xl font-black text-indigo-900">
+                  <div className="text-xl font-semibold text-indigo-900">
                     {estDbKb} KB
                   </div>
                 </div>
@@ -523,7 +550,7 @@ export default function AdminDatabaseControlPage() {
                   <div className="text-[11px] font-bold text-slate-500">
                     Registered Students
                   </div>
-                  <div className="text-xl font-black text-emerald-800">
+                  <div className="text-xl font-semibold text-emerald-800">
                     {studentsList.length}
                   </div>
                 </div>
@@ -531,7 +558,7 @@ export default function AdminDatabaseControlPage() {
                   <div className="text-[11px] font-bold text-slate-500">
                     Exam Results
                   </div>
-                  <div className="text-xl font-black text-purple-900">
+                  <div className="text-xl font-semibold text-purple-900">
                     {results.length}
                   </div>
                 </div>
@@ -546,35 +573,41 @@ export default function AdminDatabaseControlPage() {
                 <tbody>
                   <tr>
                     <td className="font-bold">Subjects</td>
-                    <td className="font-mono font-black">{subjects.length}</td>
+                    <td className="font-mono font-semibold">
+                      {subjects.length}
+                    </td>
                   </tr>
                   <tr>
                     <td className="font-bold">Chapters / Quiz Banks</td>
-                    <td className="font-mono font-black">{quizBanks.length}</td>
+                    <td className="font-mono font-semibold">
+                      {quizBanks.length}
+                    </td>
                   </tr>
                   <tr>
                     <td className="font-bold">MCQ Quizzes</td>
-                    <td className="font-mono font-black">{questions.length}</td>
+                    <td className="font-mono font-semibold">
+                      {questions.length}
+                    </td>
                   </tr>
                   <tr>
                     <td className="font-bold">Creative Questions (CQ)</td>
-                    <td className="font-mono font-black">
+                    <td className="font-mono font-semibold">
                       {creativeQs.length}
                     </td>
                   </tr>
                   <tr>
                     <td className="font-bold">PDF &amp; Lecture Notes</td>
-                    <td className="font-mono font-black">{pdfs.length}</td>
+                    <td className="font-mono font-semibold">{pdfs.length}</td>
                   </tr>
                   <tr>
                     <td className="font-bold">Videos &amp; YouTube</td>
-                    <td className="font-mono font-black">
+                    <td className="font-mono font-semibold">
                       {videos.length} ({youtubeVideosCount} YouTube)
                     </td>
                   </tr>
                   <tr>
                     <td className="font-bold">Books &amp; Guides</td>
-                    <td className="font-mono font-black">{books.length}</td>
+                    <td className="font-mono font-semibold">{books.length}</td>
                   </tr>
                 </tbody>
               </table>
@@ -583,7 +616,7 @@ export default function AdminDatabaseControlPage() {
 
           {activeSection === "quiz_subject" && (
             <div className="card bg-base-100 border-primary/20 space-y-4 rounded-3xl border-2 p-5 shadow-md">
-              <h2 className="border-b pb-2.5 text-base font-black text-slate-900">
+              <h2 className="border-b pb-2.5 text-base font-semibold text-slate-900">
                 Subject &amp; Quiz Information ({subjects.length} Subjects /{" "}
                 {questions.length} MCQs)
               </h2>
@@ -600,7 +633,7 @@ export default function AdminDatabaseControlPage() {
                   <tbody>
                     {subjects.slice(0, 60).map((s) => (
                       <tr key={s.id} className="hover">
-                        <td className="font-black">{s.title || s.name}</td>
+                        <td className="font-semibold">{s.title || s.name}</td>
                         <td className="font-mono">
                           {quizBanks.filter((q) => q.subjectId === s.id).length}
                         </td>
@@ -620,7 +653,7 @@ export default function AdminDatabaseControlPage() {
 
           {activeSection === "media_info" && (
             <div className="card bg-base-100 border-primary/20 space-y-4 rounded-3xl border-2 p-5 shadow-md">
-              <h2 className="border-b pb-2.5 text-base font-black text-slate-900">
+              <h2 className="border-b pb-2.5 text-base font-semibold text-slate-900">
                 PDF, Lecture, Video, YouTube &amp; Book Information
               </h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -628,21 +661,23 @@ export default function AdminDatabaseControlPage() {
                   <div className="text-[11px] font-bold">
                     PDFs &amp; Lectures
                   </div>
-                  <div className="text-xl font-black">{pdfs.length}</div>
+                  <div className="text-xl font-semibold">{pdfs.length}</div>
                 </div>
                 <div className="rounded-2xl border bg-sky-50 p-3">
                   <div className="text-[11px] font-bold">Total Videos</div>
-                  <div className="text-xl font-black">{videos.length}</div>
+                  <div className="text-xl font-semibold">{videos.length}</div>
                 </div>
                 <div className="rounded-2xl border bg-red-50 p-3">
                   <div className="text-[11px] font-bold">YouTube Videos</div>
-                  <div className="text-xl font-black">{youtubeVideosCount}</div>
+                  <div className="text-xl font-semibold">
+                    {youtubeVideosCount}
+                  </div>
                 </div>
                 <div className="rounded-2xl border bg-amber-50 p-3">
                   <div className="text-[11px] font-bold">
                     Books &amp; Guides
                   </div>
-                  <div className="text-xl font-black">{books.length}</div>
+                  <div className="text-xl font-semibold">{books.length}</div>
                 </div>
               </div>
             </div>
@@ -650,7 +685,7 @@ export default function AdminDatabaseControlPage() {
           {activeSection === "students" && (
             <div className="card bg-base-100 border-primary/20 rounded-3xl border-2 p-5 shadow-md">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
-                <h2 className="text-base font-black text-slate-900">
+                <h2 className="text-base font-semibold text-slate-900">
                   Student List &amp; Activity Progress (
                   {filteredStudents.length})
                 </h2>
@@ -699,7 +734,7 @@ export default function AdminDatabaseControlPage() {
                       return (
                         <tr key={st.id} className="hover">
                           <td>
-                            <div className="font-black text-slate-900">
+                            <div className="font-semibold text-slate-900">
                               {st.name || st.displayName || "Student"}
                             </div>
                             <div className="text-[11px] text-slate-500">
@@ -709,7 +744,7 @@ export default function AdminDatabaseControlPage() {
                           <td className="font-bold">
                             {st.studentClass || st.targetClass || "General"}
                           </td>
-                          <td className="font-mono font-black">
+                          <td className="font-mono font-semibold">
                             {stRes.length}
                           </td>
                           <td>
@@ -719,22 +754,22 @@ export default function AdminDatabaseControlPage() {
                                 value={avgPct}
                                 max="100"
                               />
-                              <span className="font-mono text-[11px] font-black">
+                              <span className="font-mono text-[11px] font-semibold">
                                 {avgPct}%
                               </span>
                             </div>
                           </td>
                           <td>
                             {st.isBlocked ? (
-                              <span className="badge badge-error badge-xs font-black text-white">
+                              <span className="badge badge-error badge-xs font-semibold text-white">
                                 Blocked
                               </span>
                             ) : st.isApproved || st.approved ? (
-                              <span className="badge badge-success badge-xs font-black text-white">
+                              <span className="badge badge-success badge-xs font-semibold text-white">
                                 Active
                               </span>
                             ) : (
-                              <span className="badge badge-warning badge-xs font-black">
+                              <span className="badge badge-warning badge-xs font-semibold">
                                 Pending
                               </span>
                             )}
@@ -745,7 +780,7 @@ export default function AdminDatabaseControlPage() {
                               onClick={() =>
                                 handleToggleBlockUser(st.id, st.isBlocked)
                               }
-                              className="btn btn-xs btn-outline font-black"
+                              className="btn btn-xs btn-outline font-semibold"
                             >
                               {st.isBlocked ? "Unblock" : "Block"}
                             </button>
@@ -762,11 +797,11 @@ export default function AdminDatabaseControlPage() {
           {activeSection === "safety" && (
             <div className="card bg-base-100 rounded-3xl border-2 border-rose-300 p-5 shadow-md">
               <div className="mb-3 flex items-center justify-between border-b pb-2.5">
-                <h2 className="text-base font-black text-rose-900">
+                <h2 className="text-base font-semibold text-rose-900">
                   Content Safety &amp; Adult / XXX Activity Monitor (
                   {flaggedAdultRecords.length})
                 </h2>
-                <span className="badge badge-success font-black text-white">
+                <span className="badge badge-success font-semibold text-white">
                   {flaggedAdultRecords.length > 0
                     ? `${flaggedAdultRecords.length} Flagged`
                     : "Clean (0 Violations)"}
@@ -784,7 +819,7 @@ export default function AdminDatabaseControlPage() {
                     className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs"
                   >
                     <div>
-                      <div className="font-black text-rose-950">
+                      <div className="font-semibold text-rose-950">
                         {item.name} ({item.email})
                       </div>
                       <div className="text-rose-800">{item.detail}</div>
@@ -795,7 +830,7 @@ export default function AdminDatabaseControlPage() {
                         onClick={() =>
                           handleToggleBlockUser(item.userId, item.blocked)
                         }
-                        className="btn btn-xs btn-error font-black text-white"
+                        className="btn btn-xs btn-error font-semibold text-white"
                       >
                         {item.blocked ? "Unblock" : "Block User"}
                       </button>
@@ -809,7 +844,7 @@ export default function AdminDatabaseControlPage() {
           {activeSection === "maintenance" && (
             <div className="space-y-4">
               <div className="card bg-base-100 space-y-3 rounded-3xl border-2 border-amber-300 p-5 shadow-md">
-                <h3 className="text-base font-black text-amber-950">
+                <h3 className="text-base font-semibold text-amber-950">
                   Orphan Data Return &amp; Delete ({orphanData.total})
                 </h3>
                 <p className="text-xs font-semibold text-slate-700">
@@ -834,7 +869,7 @@ export default function AdminDatabaseControlPage() {
                     type="button"
                     disabled={Boolean(busyAction) || orphanData.total === 0}
                     onClick={handleReturnOrphans}
-                    className="btn btn-sm btn-success font-black text-white"
+                    className="btn btn-sm btn-success font-semibold text-white"
                   >
                     Return Orphans
                   </button>
@@ -842,14 +877,14 @@ export default function AdminDatabaseControlPage() {
                     type="button"
                     disabled={Boolean(busyAction) || orphanData.total === 0}
                     onClick={handleDeleteOrphans}
-                    className="btn btn-sm btn-error font-black text-white"
+                    className="btn btn-sm btn-error font-semibold text-white"
                   >
                     Delete Orphans
                   </button>
                 </div>
               </div>
               <div className="card bg-base-100 space-y-3 rounded-3xl border-2 border-indigo-300 p-5 shadow-md">
-                <h3 className="text-base font-black text-indigo-950">
+                <h3 className="text-base font-semibold text-indigo-950">
                   Duplicate Data Merge System
                 </h3>
                 <p className="text-xs font-semibold text-slate-700">
@@ -864,7 +899,7 @@ export default function AdminDatabaseControlPage() {
                       Boolean(busyAction) || duplicateStudents.length === 0
                     }
                     onClick={handleMergeDuplicateStudents}
-                    className="btn btn-sm btn-primary font-black text-white"
+                    className="btn btn-sm btn-primary font-semibold text-white"
                   >
                     Merge Students ({duplicateStudents.length})
                   </button>
@@ -874,7 +909,7 @@ export default function AdminDatabaseControlPage() {
                       Boolean(busyAction) || duplicateQuestions.length === 0
                     }
                     onClick={handleCleanDuplicateMcqs}
-                    className="btn btn-sm btn-secondary font-black text-white"
+                    className="btn btn-sm btn-secondary font-semibold text-white"
                   >
                     Merge/Clean MCQs ({duplicateQuestions.length})
                   </button>
@@ -885,7 +920,7 @@ export default function AdminDatabaseControlPage() {
 
           {activeSection === "reset" && (
             <div className="card bg-base-100 space-y-3 rounded-3xl border-2 border-rose-300 p-5 shadow-md">
-              <h3 className="text-base font-black text-rose-950">
+              <h3 className="text-base font-semibold text-rose-950">
                 Reset Input Data / Quiz / Database Tools
               </h3>
               <p className="text-xs font-semibold text-slate-600">
@@ -897,7 +932,7 @@ export default function AdminDatabaseControlPage() {
                   onClick={() =>
                     handleResetCollection("quizzes", "All MCQ Quizzes")
                   }
-                  className="btn btn-sm btn-outline btn-error font-black"
+                  className="btn btn-sm btn-outline btn-error font-semibold"
                 >
                   Reset All Quizzes
                 </button>
@@ -909,7 +944,7 @@ export default function AdminDatabaseControlPage() {
                       "All Creative Questions",
                     )
                   }
-                  className="btn btn-sm btn-outline btn-error font-black"
+                  className="btn btn-sm btn-outline btn-error font-semibold"
                 >
                   Reset CQ Input Data
                 </button>
@@ -918,7 +953,7 @@ export default function AdminDatabaseControlPage() {
                   onClick={() =>
                     handleResetCollection("results", "All Student Results")
                   }
-                  className="btn btn-sm btn-outline btn-warning font-black"
+                  className="btn btn-sm btn-outline btn-warning font-semibold"
                 >
                   Reset Student Results
                 </button>
@@ -927,7 +962,7 @@ export default function AdminDatabaseControlPage() {
                   onClick={() =>
                     handleResetCollection("subjectPdfs", "All PDF Lectures")
                   }
-                  className="btn btn-sm btn-outline btn-error font-black"
+                  className="btn btn-sm btn-outline btn-error font-semibold"
                 >
                   Reset PDF Data
                 </button>

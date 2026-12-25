@@ -67,10 +67,10 @@ export default function AdminSubjectSelector({
             {u("📚")}
           </span>
           <div>
-            <span className="text-secondary text-[10px] font-black tracking-widest uppercase">
+            <span className="text-secondary text-[10px] font-semibold tracking-widest uppercase">
               SUBJECT CATALOG ({sorted.length})
             </span>
-            <h2 className="text-primary text-sm font-black sm:text-base">
+            <h2 className="text-primary text-sm font-semibold sm:text-base">
               {u("বিষয় নির্বাচন করুন")}
             </h2>
           </div>
@@ -82,7 +82,7 @@ export default function AdminSubjectSelector({
             background:
               "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
           }}
-          className="btn btn-xs sm:btn-sm rounded-full border-amber-400/75 px-3 font-black text-white"
+          className="btn btn-xs sm:btn-sm rounded-full border-amber-400/75 px-3 font-semibold text-white"
         >
           {u("+ বিষয় যোগ")}
         </button>
@@ -90,7 +90,7 @@ export default function AdminSubjectSelector({
       {sorted.length > 0 ? (
         <div className="space-y-3">
           <div>
-            <label className="text-primary/80 mb-1 block text-[11px] font-black">
+            <label className="text-primary/80 mb-1 block text-[11px] font-semibold">
               {u("তালিকা থেকে বিষয় বাছাই করুন")}
             </label>
             <button
@@ -128,7 +128,7 @@ export default function AdminSubjectSelector({
                       <button
                         type="button"
                         onClick={() => setOpenMenu(false)}
-                        className="btn btn-sm btn-circle btn-ghost font-black"
+                        className="btn btn-sm btn-circle btn-ghost font-semibold"
                       >
                         {u("✕")}
                       </button>
@@ -155,11 +155,11 @@ export default function AdminSubjectSelector({
                             className={`cursor-pointer space-y-2 rounded-xl border p-2.5 transition-colors ${picked ? "border-primary bg-primary/10" : "border-base-300 bg-base-100 hover:bg-base-200"}`}
                           >
                             <div className="flex items-center justify-between gap-1.5">
-                              <span className="text-base-content min-w-0 flex-1 truncate text-xs font-black">
+                              <span className="text-base-content min-w-0 flex-1 truncate text-xs font-semibold">
                                 {picked ? "✓ " : ""}
                                 {idx}. {sub.title}
                               </span>
-                              <span className="badge badge-warning badge-xs text-neutral shrink-0 font-black">
+                              <span className="badge badge-warning badge-xs text-neutral shrink-0 font-semibold">
                                 {m}M • {p}P
                               </span>
                               <div
@@ -182,7 +182,7 @@ export default function AdminSubjectSelector({
                                   type="button"
                                   onClick={() => handleDeleteSubject(sub.id)}
                                   title={u("ডিলিট")}
-                                  className="btn btn-xs btn-circle btn-error font-black text-white"
+                                  className="btn btn-xs btn-circle btn-error font-semibold text-white"
                                 >
                                   {u("✕")}
                                 </button>
@@ -218,10 +218,10 @@ export default function AdminSubjectSelector({
           {activeSub && (
             <div className="border-base-300 bg-base-100 flex items-center justify-between gap-2 rounded-xl border p-2.5">
               <div className="min-w-0">
-                <div className="text-primary truncate text-xs font-black sm:text-sm">
+                <div className="text-primary truncate text-xs font-semibold sm:text-sm">
                   {activeSub.title}
                 </div>
-                <span className="badge badge-warning badge-xs text-neutral font-black">
+                <span className="badge badge-warning badge-xs text-neutral font-semibold">
                   {mcqCnt} MCQ • {pdfCnt} PDF
                 </span>
               </div>
@@ -251,7 +251,7 @@ export default function AdminSubjectSelector({
         <button
           type="button"
           onClick={() => setShowSubjectModal?.(true)}
-          className="btn btn-xs btn-warning text-neutral w-full rounded-xl font-black"
+          className="btn btn-xs btn-warning text-neutral w-full rounded-xl font-semibold"
         >
           {u("+ প্রথম বিষয় তৈরি করুন")}
         </button>

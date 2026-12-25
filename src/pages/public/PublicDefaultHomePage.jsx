@@ -484,11 +484,11 @@ export default function PublicDefaultHomePage() {
           <div className="flex flex-col justify-between gap-3.5 lg:flex-row lg:items-center">
             <div>
               <div className="flex items-center gap-2">
-                <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black">
+                <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold">
                   COURSE & CLASS EXPLORER
                 </span>
               </div>
-              <h2 className="text-primary mt-1 text-base font-black uppercase sm:text-xl">
+              <h2 className="text-primary mt-1 text-base font-semibold uppercase sm:text-xl">
                 📚 কোর্স ও শ্রেণি নির্বাচন করুন
               </h2>
               <p className="text-base-content/75 mt-0.5 text-xs font-semibold">
@@ -513,7 +513,7 @@ export default function PublicDefaultHomePage() {
                           }
                         : undefined
                     }
-                    className={`btn btn-sm h-10 min-h-10 rounded-2xl px-3.5 text-[11px] font-black whitespace-nowrap uppercase transition-all duration-200 sm:text-xs ${
+                    className={`btn btn-sm h-10 min-h-10 rounded-2xl px-3.5 text-[11px] font-semibold whitespace-nowrap uppercase transition-all duration-200 sm:text-xs ${
                       isActive
                         ? "border-amber-400 text-white shadow-md"
                         : "btn-outline border-primary/25 text-primary hover:bg-primary hover:border-amber-400 hover:text-white"
@@ -567,12 +567,12 @@ export default function PublicDefaultHomePage() {
                     >
                       {item.icon || "📘"}
                     </span>
-                    <span className="line-clamp-2 text-[11.5px] leading-snug font-black sm:text-[13px]">
+                    <span className="line-clamp-2 text-[11.5px] leading-snug font-semibold sm:text-[13px]">
                       {item.name}
                     </span>
                   </div>
                   <span
-                    className={`badge badge-sm sm:badge-md shrink-0 rounded-full px-3 py-2.5 text-[11px] font-black tracking-wide shadow-xs ${
+                    className={`badge badge-sm sm:badge-md shrink-0 rounded-full px-3 py-2.5 text-[11px] font-semibold tracking-wide shadow-xs ${
                       isSelected
                         ? "badge-warning text-neutral border-amber-200"
                         : isFreeTrackItem
@@ -591,17 +591,17 @@ export default function PublicDefaultHomePage() {
           <div className="from-base-200/70 to-base-100 mt-5 rounded-3xl border border-amber-400/35 bg-gradient-to-b p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-secondary flex items-center gap-1.5 text-[10px] font-black tracking-wider uppercase">
+                <div className="text-secondary flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase">
                   <span className="bg-secondary h-2 w-2 animate-ping rounded-full" />
                   <span>SELECTED COURSE / CLASS FEATURES</span>
                 </div>
-                <div className="text-primary mt-1 text-base font-black uppercase sm:text-xl">
+                <div className="text-primary mt-1 text-base font-semibold uppercase sm:text-xl">
                   {selectedItem?.name}
                 </div>
               </div>
               {!isClass6To10 ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="badge badge-warning badge-md text-neutral font-black">
+                  <span className="badge badge-warning badge-md text-neutral font-semibold">
                     কোর্স ফি: {selectedItem?.fee}
                   </span>
                   <button
@@ -611,13 +611,13 @@ export default function PublicDefaultHomePage() {
                       background:
                         "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                     }}
-                    className="btn btn-sm rounded-full border-amber-400/75 px-5 text-xs font-black text-white uppercase shadow-md transition-transform duration-200 hover:scale-105"
+                    className="btn btn-sm rounded-full border-amber-400/75 px-5 text-xs font-semibold text-white uppercase shadow-md transition-transform duration-200 hover:scale-105"
                   >
                     🎓 এই কোর্সে ENROLL করুন →
                   </button>
                 </div>
               ) : (
-                <span className="badge badge-success badge-md font-black text-white">
+                <span className="badge badge-success badge-md font-semibold text-white">
                   ✅ সকল বিষয় সম্পূর্ণ FREE
                 </span>
               )}
@@ -643,7 +643,7 @@ export default function PublicDefaultHomePage() {
                   <div className="bg-primary/10 flex h-9 w-9 items-center justify-center rounded-xl text-lg">
                     {feat.icon}
                   </div>
-                  <div className="text-primary mt-2 text-xs font-black uppercase">
+                  <div className="text-primary mt-2 text-xs font-semibold uppercase">
                     {feat.title}
                   </div>
                   <p className="text-base-content/75 mt-1 text-[11px] leading-relaxed font-semibold">
@@ -656,12 +656,12 @@ export default function PublicDefaultHomePage() {
             {matchedSubjects.length > 0 && (
               <div className="mt-6">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-primary text-xs font-black uppercase">
+                  <span className="text-primary text-xs font-semibold uppercase">
                     {isClass6To10
                       ? "📖 অন্তর্ভুক্ত বিষয়সমূহ (সকল বিষয় সম্পূর্ণ FREE)"
                       : "📖 অন্তর্ভুক্ত বিষয়সমূহ (১ম বিষয় DEFAULT FREE, বাকি PREMIUM)"}
                   </span>
-                  <span className="badge badge-primary badge-xs sm:badge-sm font-black text-white">
+                  <span className="badge badge-primary badge-xs sm:badge-sm font-semibold text-white">
                     {matchedSubjects.length} টি বিষয়
                   </span>
                 </div>
@@ -743,7 +743,7 @@ export default function PublicDefaultHomePage() {
                                     }
                                   : undefined
                               }
-                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase shadow-sm ${
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase shadow-sm ${
                                 isFree
                                   ? "badge badge-success badge-sm text-white"
                                   : "border border-amber-400/90 text-amber-300"
@@ -757,7 +757,7 @@ export default function PublicDefaultHomePage() {
                             </span>
                           </div>
 
-                          <h3 className="text-primary group-hover:text-secondary mt-3 line-clamp-2 text-xs leading-snug font-black uppercase transition-colors sm:text-[13px]">
+                          <h3 className="text-primary group-hover:text-secondary mt-3 line-clamp-2 text-xs leading-snug font-semibold uppercase transition-colors sm:text-[13px]">
                             {sub.title || sub.name}
                           </h3>
 
@@ -782,7 +782,7 @@ export default function PublicDefaultHomePage() {
                                   }
                                 : undefined
                             }
-                            className={`btn btn-xs sm:btn-sm w-full rounded-full text-[11px] font-black shadow-xs transition-transform duration-200 group-hover:scale-[1.02] ${
+                            className={`btn btn-xs sm:btn-sm w-full rounded-full text-[11px] font-semibold shadow-xs transition-transform duration-200 group-hover:scale-[1.02] ${
                               isFree
                                 ? "btn-success text-white"
                                 : "border-amber-400/60 text-white"
@@ -801,13 +801,13 @@ export default function PublicDefaultHomePage() {
         </div>
 
         <div className="border-primary/15 bg-base-100 mt-8 mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border p-3 shadow-xs sm:rounded-3xl sm:px-5">
-          <div className="text-sm font-black uppercase">
+          <div className="text-sm font-semibold uppercase">
             ✨ ডিফল্ট ফ্রি সেবাসমূহ (FREE ACCESS)
           </div>
           <button
             type="button"
             onClick={() => openEnrollModal()}
-            className="btn btn-sm btn-primary rounded-full px-5 text-xs font-black text-white uppercase shadow-sm"
+            className="btn btn-sm btn-primary rounded-full px-5 text-xs font-semibold text-white uppercase shadow-sm"
           >
             🎓 COURSE ENROLL (এনরোল করুন)
           </button>
@@ -832,12 +832,12 @@ export default function PublicDefaultHomePage() {
                       color: "#ffffff",
                       WebkitTextFillColor: "#ffffff",
                     }}
-                    className="absolute top-2 right-2 rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase shadow-sm"
+                    className="absolute top-2 right-2 rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase shadow-sm"
                   >
                     FREE
                   </span>
                 </div>
-                <div className="mt-2.5 text-base font-black uppercase">
+                <div className="mt-2.5 text-base font-semibold uppercase">
                   {item.title}
                 </div>
                 <p className="mt-1 text-xs opacity-80">{item.desc}</p>
@@ -850,7 +850,7 @@ export default function PublicDefaultHomePage() {
                     background:
                       "linear-gradient(135deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                   }}
-                  className="btn btn-sm w-full rounded-full border-amber-400/60 px-4 text-xs font-black text-white uppercase shadow-xs transition-transform duration-200 hover:scale-[1.02]"
+                  className="btn btn-sm w-full rounded-full border-amber-400/60 px-4 text-xs font-semibold text-white uppercase shadow-xs transition-transform duration-200 hover:scale-[1.02]"
                 >
                   ফ্রি প্রবেশ করুন →
                 </button>
@@ -870,13 +870,13 @@ export default function PublicDefaultHomePage() {
               }}
               className="flex items-center justify-between border-b-2 border-amber-400 px-5 py-3.5 text-white"
             >
-              <div className="text-sm font-black uppercase sm:text-base">
+              <div className="text-sm font-semibold uppercase sm:text-base">
                 🎓 COURSE ENROLLMENT
               </div>
               <button
                 type="button"
                 onClick={() => setEnrollModalOpen(false)}
-                className="btn btn-xs btn-circle border-white/30 bg-white/15 font-black text-white hover:bg-white/25"
+                className="btn btn-xs btn-circle border-white/30 bg-white/15 font-semibold text-white hover:bg-white/25"
               >
                 ✕
               </button>
@@ -890,7 +890,7 @@ export default function PublicDefaultHomePage() {
 
               <div className="mt-4 space-y-3">
                 <div>
-                  <label className="text-primary mb-1 block text-xs font-black uppercase">
+                  <label className="text-primary mb-1 block text-xs font-semibold uppercase">
                     ১. ক্যাটাগরি নির্বাচন করুন (CLASS / ADMISSION / JOB)
                   </label>
                   <select
@@ -900,7 +900,7 @@ export default function PublicDefaultHomePage() {
                       setEnrollTrack(t);
                       setEnrollTarget(TRACK_DATA[t].items[0].name);
                     }}
-                    className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-black"
+                    className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-semibold"
                   >
                     <option value="class">একাডেমিক (CLASS 6-12)</option>
                     <option value="admission">
@@ -913,13 +913,13 @@ export default function PublicDefaultHomePage() {
                 </div>
 
                 <div>
-                  <label className="text-primary mb-1 block text-xs font-black uppercase">
+                  <label className="text-primary mb-1 block text-xs font-semibold uppercase">
                     ২. নির্দিষ্ট কোর্স বা শ্রেণি নির্বাচন করুন
                   </label>
                   <select
                     value={enrollTarget}
                     onChange={(e) => setEnrollTarget(e.target.value)}
-                    className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-black"
+                    className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-semibold"
                   >
                     {TRACK_DATA[enrollTrack].items.map((it) => (
                       <option key={it.id} value={it.name}>
@@ -934,7 +934,7 @@ export default function PublicDefaultHomePage() {
                 <button
                   type="button"
                   onClick={() => setEnrollModalOpen(false)}
-                  className="btn btn-sm btn-outline btn-primary rounded-full px-4 text-xs font-black uppercase"
+                  className="btn btn-sm btn-outline btn-primary rounded-full px-4 text-xs font-semibold uppercase"
                 >
                   বাতিল
                 </button>
@@ -945,7 +945,7 @@ export default function PublicDefaultHomePage() {
                     background:
                       "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                   }}
-                  className="btn btn-sm rounded-full border-amber-400/75 px-5 text-xs font-black text-white uppercase shadow-md"
+                  className="btn btn-sm rounded-full border-amber-400/75 px-5 text-xs font-semibold text-white uppercase shadow-md"
                 >
                   লগইন ও ENROLL সম্পন্ন করুন →
                 </button>

@@ -462,13 +462,13 @@ export default function StudentVideosPage() {
         {isAdminUser && (
           <div className="card border-primary/15 bg-base-100 mx-2 rounded-2xl border p-3.5 shadow-sm sm:mx-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-primary text-xs font-black">
+              <span className="text-primary text-xs font-semibold">
                 📂 Google Drive ভিডিও / ফোল্ডার ইম্পোর্ট (API ছাড়া)
               </span>
               <button
                 type="button"
                 onClick={() => setShowDriveAdd((s) => !s)}
-                className="btn btn-xs sm:btn-sm btn-primary rounded-full font-black text-white"
+                className="btn btn-xs sm:btn-sm btn-primary rounded-full font-semibold text-white"
               >
                 {showDriveAdd ? "✖ বন্ধ করুন" : "+ Drive ভিডিও / ফোল্ডার যুক্ত করুন"}
               </button>
@@ -481,7 +481,7 @@ export default function StudentVideosPage() {
                 <select
                   value={targetSubId || activeSubjectId}
                   onChange={(e) => setTargetSubId(e.target.value)}
-                  className="select select-bordered select-xs sm:select-sm border-primary/25 text-primary rounded-xl font-black"
+                  className="select select-bordered select-xs sm:select-sm border-primary/25 text-primary rounded-xl font-semibold"
                 >
                   {validSubjects.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -507,7 +507,7 @@ export default function StudentVideosPage() {
                 <button
                   type="submit"
                   disabled={importingDrive}
-                  className="btn btn-xs sm:btn-sm btn-success rounded-xl font-black text-white"
+                  className="btn btn-xs sm:btn-sm btn-success rounded-xl font-semibold text-white"
                 >
                   {importingDrive ? "Importing..." : "✓ যুক্ত করুন"}
                 </button>
@@ -525,10 +525,10 @@ export default function StudentVideosPage() {
             className="card overflow-hidden rounded-none border-b-2 border-amber-400/80 p-3.5 text-white shadow-lg sm:rounded-3xl sm:border"
           >
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-xs font-black tracking-wide text-amber-300 uppercase">
+              <span className="text-xs font-semibold tracking-wide text-amber-300 uppercase">
                 🎬 রেকর্ডেড স্মার্ট ক্লাসরুম • বিষয় নির্বাচন করুন
               </span>
-              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black">
+              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold">
                 {filteredVideos.length}টি ভিডিও
               </span>
             </div>
@@ -538,7 +538,7 @@ export default function StudentVideosPage() {
                   key={sub.id}
                   type="button"
                   onClick={() => setSelectedSubjectFilter(sub.id)}
-                  className={`btn btn-xs sm:btn-sm rounded-full font-black transition-all duration-200 ${
+                  className={`btn btn-xs sm:btn-sm rounded-full font-semibold transition-all duration-200 ${
                     activeSubjectId === sub.id
                       ? "btn-warning text-neutral shadow-md"
                       : "border-white/30 bg-white/15 text-white hover:bg-white/25"
@@ -554,7 +554,7 @@ export default function StudentVideosPage() {
         {loading ? (
           <div className="card border-primary/15 bg-base-100 mx-2 rounded-3xl border p-8 text-center shadow-md sm:mx-0">
             <span className="loading loading-spinner loading-md text-primary mx-auto" />
-            <p className="text-primary mt-2 text-sm font-black">
+            <p className="text-primary mt-2 text-sm font-semibold">
               স্মার্ট ক্লাসরুম লোড হচ্ছে...
             </p>
           </div>

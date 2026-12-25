@@ -257,7 +257,7 @@ export default function AdminCreativeQuestionBuilder({
         className="card bg-base-100 border-primary/20 space-y-4 rounded-3xl border-2 p-5 shadow-md"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-          <h2 className="text-base font-black text-slate-900">
+          <h2 className="text-base font-semibold text-slate-900">
             {
               "\u09B8\u09C3\u099C\u09A8\u09B6\u09C0\u09B2 (CQ) \u09AA\u09CD\u09B0\u09B6\u09CD\u09A8 \u0993 \u0989\u09A4\u09CD\u09A4\u09B0"
             }
@@ -381,7 +381,7 @@ export default function AdminCreativeQuestionBuilder({
         <button
           type="submit"
           disabled={saving}
-          className="btn btn-primary w-full rounded-xl font-black text-white"
+          className="btn btn-primary w-full rounded-xl font-semibold text-white"
         >
           {saving ? "Saving..." : "Save Creative Question (CQ)"}
         </button>
@@ -391,7 +391,7 @@ export default function AdminCreativeQuestionBuilder({
       <div className="card bg-base-100 space-y-3 rounded-3xl border-2 border-indigo-200 p-5 shadow-md">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
           <div>
-            <h3 className="text-sm font-black text-indigo-950">
+            <h3 className="text-sm font-semibold text-indigo-950">
               JSON Format &amp; Multi-File CQ Upload
             </h3>
             <p className="text-[11px] font-semibold text-slate-600">
@@ -401,7 +401,7 @@ export default function AdminCreativeQuestionBuilder({
           <button
             type="button"
             onClick={() => setJsonInput(sampleJsonTemplate)}
-            className="btn btn-xs btn-outline btn-primary rounded-full font-black"
+            className="btn btn-xs btn-outline btn-primary rounded-full font-semibold"
           >
             Load Sample JSON Format
           </button>
@@ -409,7 +409,7 @@ export default function AdminCreativeQuestionBuilder({
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div className="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-3.5">
-            <label className="mb-1.5 block text-xs font-black text-indigo-950">
+            <label className="mb-1.5 block text-xs font-semibold text-indigo-950">
               Select Multiple JSON Files (.json)
             </label>
             <input
@@ -436,7 +436,7 @@ export default function AdminCreativeQuestionBuilder({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-black text-slate-800">
+            <label className="mb-1 block text-xs font-semibold text-slate-800">
               Or Paste JSON Array Directly
             </label>
             <textarea
@@ -450,7 +450,7 @@ export default function AdminCreativeQuestionBuilder({
         </div>
 
         {bulkStatus && (
-          <div className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-900">
+          <div className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900">
             {bulkStatus}
           </div>
         )}
@@ -461,7 +461,7 @@ export default function AdminCreativeQuestionBuilder({
             saving || (selectedJsonFiles.length === 0 && !jsonInput.trim())
           }
           onClick={handleBulkJsonSubmit}
-          className="btn btn-secondary w-full rounded-xl font-black text-white shadow-sm"
+          className="btn btn-secondary w-full rounded-xl font-semibold text-white shadow-sm"
         >
           {saving
             ? "Uploading JSON..."
@@ -469,14 +469,14 @@ export default function AdminCreativeQuestionBuilder({
         </button>
       </div>
       <div className="card bg-base-100 space-y-2 rounded-3xl border p-5 shadow-sm">
-        <h3 className="text-sm font-black">Saved CQs ({subCqs.length})</h3>
+        <h3 className="text-sm font-semibold">Saved CQs ({subCqs.length})</h3>
         {subCqs.map((it, i) => (
           <div
             key={it.id}
             className="flex items-start justify-between gap-2 rounded-xl border bg-amber-50/40 p-3 text-xs"
           >
             <div>
-              <div className="font-black">
+              <div className="font-semibold">
                 {i + 1}. {it.chapterTitle || it.subjectTitle}
               </div>
               <div>{it.uddipok}</div>

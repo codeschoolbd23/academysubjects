@@ -321,14 +321,14 @@ export default function AdminQuestionManagerSection({
             <div className="bg-transparent p-2">
               {/* সেকশন ও কম্পোনেন্ট অংশ */}
               <div className="border-primary/20 bg-base-200/80 mb-2.5 flex items-center gap-1.5 rounded-2xl border p-1.5 shadow-2xs">
-                <span className="text-primary shrink-0 pl-1.5 text-[11px] font-black">
+                <span className="text-primary shrink-0 pl-1.5 text-[11px] font-semibold">
                   🌐 ভার্সন:
                 </span>
                 <div className="grid flex-1 grid-cols-2 gap-1">
                   <button
                     type="button"
                     onClick={() => setUploadVersion("bn")}
-                    className={`btn btn-xs h-8 min-h-8 w-full rounded-xl px-2 text-[11px] font-black whitespace-nowrap transition-all ${
+                    className={`btn btn-xs h-8 min-h-8 w-full rounded-xl px-2 text-[11px] font-semibold whitespace-nowrap transition-all ${
                       uploadVersion === "bn"
                         ? "btn-success text-white shadow-xs"
                         : "btn-ghost bg-base-100/70 text-primary hover:bg-base-100"
@@ -342,7 +342,7 @@ export default function AdminQuestionManagerSection({
                   <button
                     type="button"
                     onClick={() => setUploadVersion("en")}
-                    className={`btn btn-xs h-8 min-h-8 w-full rounded-xl px-2 text-[11px] font-black whitespace-nowrap transition-all ${
+                    className={`btn btn-xs h-8 min-h-8 w-full rounded-xl px-2 text-[11px] font-semibold whitespace-nowrap transition-all ${
                       uploadVersion === "en"
                         ? "btn-warning text-neutral shadow-xs"
                         : "btn-ghost bg-base-100/70 text-primary hover:bg-base-100"
@@ -368,7 +368,7 @@ export default function AdminQuestionManagerSection({
                         }
                       : undefined
                   }
-                  className={`btn btn-xs h-8 min-h-8 w-full rounded-xl px-1.5 text-[10.5px] font-black whitespace-nowrap transition-all ${
+                  className={`btn btn-xs h-8 min-h-8 w-full rounded-xl px-1.5 text-[10.5px] font-semibold whitespace-nowrap transition-all ${
                     importMode === "paste"
                       ? "border-amber-400 text-white shadow-xs"
                       : "btn-ghost bg-base-100 text-primary hover:border-amber-400"
@@ -388,7 +388,7 @@ export default function AdminQuestionManagerSection({
                         }
                       : undefined
                   }
-                  className={`btn btn-xs h-8 min-h-8 w-full rounded-xl px-1.5 text-[10.5px] font-black whitespace-nowrap transition-all ${
+                  className={`btn btn-xs h-8 min-h-8 w-full rounded-xl px-1.5 text-[10.5px] font-semibold whitespace-nowrap transition-all ${
                     importMode === "file"
                       ? "border-amber-400 text-white shadow-xs"
                       : "btn-ghost bg-base-100 text-primary hover:border-amber-400"
@@ -408,7 +408,7 @@ export default function AdminQuestionManagerSection({
                         }
                       : undefined
                   }
-                  className={`btn btn-xs h-8 min-h-8 w-full rounded-xl px-1.5 text-[10.5px] font-black whitespace-nowrap transition-all ${
+                  className={`btn btn-xs h-8 min-h-8 w-full rounded-xl px-1.5 text-[10.5px] font-semibold whitespace-nowrap transition-all ${
                     importMode === "manual"
                       ? "border-amber-400 text-white shadow-xs"
                       : "btn-ghost bg-base-100 text-primary hover:border-amber-400"
@@ -445,10 +445,10 @@ export default function AdminQuestionManagerSection({
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="mb-1 flex items-center justify-between gap-2">
-                        <span className="text-primary text-[11px] font-black">
+                        <span className="text-primary text-[11px] font-semibold">
                           📂 একাধিক JSON ফাইল সিলেক্ট করুন
                         </span>
-                        <span className="badge badge-warning badge-xs text-neutral font-black">
+                        <span className="badge badge-warning badge-xs text-neutral font-semibold">
                           .JSON (MULTI)
                         </span>
                       </div>
@@ -463,7 +463,7 @@ export default function AdminQuestionManagerSection({
                   </label>
 
                   {uploadedFilesInfo && (
-                    <div className="mb-2 flex items-center justify-between rounded-xl border border-emerald-400/60 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-black text-emerald-700">
+                    <div className="mb-2 flex items-center justify-between rounded-xl border border-emerald-400/60 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">
                       <span>
                         ✅ {uploadedFilesInfo.fileCount}টি JSON ফাইল থেকে মোট{" "}
                         {uploadedFilesInfo.questionCount}টি প্রশ্ন একত্রিত হয়েছে
@@ -474,7 +474,7 @@ export default function AdminQuestionManagerSection({
                           setJsonText("");
                           setUploadedFilesInfo(null);
                         }}
-                        className="btn btn-xs btn-ghost text-error font-black"
+                        className="btn btn-xs btn-ghost text-error font-semibold"
                       >
                         ক্লিয়ার
                       </button>
@@ -486,7 +486,7 @@ export default function AdminQuestionManagerSection({
               {importMode === "manual" ? (
                 <div className="space-y-2.5">
                   <div>
-                    <label className="text-primary mb-1 block text-[11px] font-black">
+                    <label className="text-primary mb-1 block text-[11px] font-semibold">
                       {uploadVersion === "en"
                         ? "Question Text (English) *"
                         : "প্রশ্নটি লিখুন (বাংলা) *"}
@@ -505,13 +505,13 @@ export default function AdminQuestionManagerSection({
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="text-primary flex items-center justify-between text-[10.5px] font-black">
+                    <div className="text-primary flex items-center justify-between text-[10.5px] font-semibold">
                       <span>
                         {uploadVersion === "en"
                           ? "4 Options (Select correct radio)"
                           : "৪টি অপশন (সঠিক উত্তরে টিক দিন)"}
                       </span>
-                      <span className="badge badge-success badge-xs font-black text-white">
+                      <span className="badge badge-success badge-xs font-semibold text-white">
                         {uploadVersion === "en"
                           ? ["A", "B", "C", "D"][manualAnswer]
                           : ["ক", "খ", "গ", "ঘ"][manualAnswer]}{" "}
@@ -539,7 +539,7 @@ export default function AdminQuestionManagerSection({
                             type="button"
                             onClick={() => setManualAnswer(optIdx)}
                             title="সঠিক উত্তর হিসেবে সিলেক্ট করুন"
-                            className={`btn btn-xs btn-circle aspect-square shrink-0 font-black ${
+                            className={`btn btn-xs btn-circle aspect-square shrink-0 font-semibold ${
                               isAns
                                 ? "btn-success text-white"
                                 : "btn-outline border-primary/30 text-primary"
@@ -575,7 +575,7 @@ export default function AdminQuestionManagerSection({
                       background:
                         "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                     }}
-                    className="btn btn-sm mt-1 w-full rounded-full border-2 border-amber-400/80 text-xs font-black text-white shadow-md transition-transform hover:scale-[1.01]"
+                    className="btn btn-sm mt-1 w-full rounded-full border-2 border-amber-400/80 text-xs font-semibold text-white shadow-md transition-transform hover:scale-[1.01]"
                   >
                     {uploading ? "সংরক্ষণ হচ্ছে..." : "✓ কুইজ প্রশ্ন যোগ করুন"}
                   </button>
@@ -623,7 +623,7 @@ export default function AdminQuestionManagerSection({
                               );
                         setJsonText(sample);
                       }}
-                      className="btn btn-xs btn-warning text-neutral rounded-full px-3.5 font-black shadow-xs transition-transform hover:scale-105"
+                      className="btn btn-xs btn-warning text-neutral rounded-full px-3.5 font-semibold shadow-xs transition-transform hover:scale-105"
                     >
                       {uploadVersion === "en"
                         ? "? English JSON Example"
@@ -636,7 +636,7 @@ export default function AdminQuestionManagerSection({
                         const raw = String(jsonText || "").trim();
                         if (!raw) {
                           return (
-                            <span className="text-primary/70 text-[11px] font-black">
+                            <span className="text-primary/70 text-[11px] font-semibold">
                               📝 JSON অ্যারে পেস্ট করুন
                             </span>
                           );
@@ -645,13 +645,13 @@ export default function AdminQuestionManagerSection({
                           const parsed = JSON.parse(raw);
                           const cnt = Array.isArray(parsed) ? parsed.length : 1;
                           return (
-                            <span className="badge badge-success badge-xs font-black text-white">
+                            <span className="badge badge-success badge-xs font-semibold text-white">
                               ✓ {cnt}টি প্রশ্ন প্রস্তুত
                             </span>
                           );
                         } catch {
                           return (
-                            <span className="badge badge-error badge-xs font-black text-white">
+                            <span className="badge badge-error badge-xs font-semibold text-white">
                               ⚠️ JSON ফরম্যাট চেক করুন
                             </span>
                           );
@@ -662,7 +662,7 @@ export default function AdminQuestionManagerSection({
                         <button
                           type="button"
                           onClick={() => setJsonText("")}
-                          className="btn btn-xs btn-ghost text-error h-5 min-h-5 rounded-full px-2 text-[10.5px] font-black"
+                          className="btn btn-xs btn-ghost text-error h-5 min-h-5 rounded-full px-2 text-[10.5px] font-semibold"
                         >
                           ✕ মুছুন
                         </button>
@@ -690,7 +690,7 @@ export default function AdminQuestionManagerSection({
                     type="button"
                     disabled={uploading}
                     onClick={handleSaveJsonQuestions}
-                    className="btn btn-sm mt-2 w-full rounded-full border-2 border-amber-400/80 text-xs font-black text-white shadow-md transition-transform hover:scale-[1.01]"
+                    className="btn btn-sm mt-2 w-full rounded-full border-2 border-amber-400/80 text-xs font-semibold text-white shadow-md transition-transform hover:scale-[1.01]"
                   >
                     {uploading ? "প্রশ্ন সেভ হচ্ছে..." : "সাবমিট"}
                   </button>
@@ -712,11 +712,11 @@ export default function AdminQuestionManagerSection({
             {/* সেকশন ও কম্পোনেন্ট অংশ */}
             <div className="border-primary/15 flex flex-col justify-between gap-3 border-b pb-3.5 lg:flex-row lg:items-center">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-primary text-base font-black sm:text-lg">
+                <h3 className="text-primary text-base font-semibold sm:text-lg">
                   📋 প্রশ্ন তালিকা ({filteredQuestions.length}/
                   {bankQuestions.length}টি)
                 </h3>
-                <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black">
+                <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold">
                   BN + EN • LaTeX
                 </span>
               </div>
@@ -730,7 +730,7 @@ export default function AdminQuestionManagerSection({
                       setListVersionFilter("all");
                       setSelectedQIds([]);
                     }}
-                    className={`btn btn-xs join-item rounded-xl px-2.5 text-[11px] font-black ${
+                    className={`btn btn-xs join-item rounded-xl px-2.5 text-[11px] font-semibold ${
                       listVersionFilter === "all"
                         ? "btn-primary text-white shadow-2xs"
                         : "btn-ghost text-primary"
@@ -744,7 +744,7 @@ export default function AdminQuestionManagerSection({
                       setListVersionFilter("bn");
                       setSelectedQIds([]);
                     }}
-                    className={`btn btn-xs join-item rounded-xl px-2.5 text-[11px] font-black ${
+                    className={`btn btn-xs join-item rounded-xl px-2.5 text-[11px] font-semibold ${
                       listVersionFilter === "bn"
                         ? "btn-success text-white shadow-2xs"
                         : "btn-ghost text-primary"
@@ -758,7 +758,7 @@ export default function AdminQuestionManagerSection({
                       setListVersionFilter("en");
                       setSelectedQIds([]);
                     }}
-                    className={`btn btn-xs join-item rounded-xl px-2.5 text-[11px] font-black ${
+                    className={`btn btn-xs join-item rounded-xl px-2.5 text-[11px] font-semibold ${
                       listVersionFilter === "en"
                         ? "btn-warning text-neutral shadow-2xs"
                         : "btn-ghost text-primary"
@@ -781,26 +781,28 @@ export default function AdminQuestionManagerSection({
             {/* সেকশন ও কম্পোনেন্ট অংশ */}
             <div className="border-primary/15 bg-base-200/60 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-primary text-xs font-black">রেঞ্জ:</span>
+                <span className="text-primary text-xs font-semibold">
+                  রেঞ্জ:
+                </span>
                 <input
                   type="number"
                   min="1"
                   value={rangeFrom}
                   onChange={(e) => setRangeFrom(e.target.value)}
-                  className="input input-bordered input-xs text-primary w-14 rounded-lg text-center font-black"
+                  className="input input-bordered input-xs text-primary w-14 rounded-lg text-center font-semibold"
                 />
-                <span className="text-primary text-xs font-black">-</span>
+                <span className="text-primary text-xs font-semibold">-</span>
                 <input
                   type="number"
                   min="1"
                   value={rangeTo}
                   onChange={(e) => setRangeTo(e.target.value)}
-                  className="input input-bordered input-xs text-primary w-14 rounded-lg text-center font-black"
+                  className="input input-bordered input-xs text-primary w-14 rounded-lg text-center font-semibold"
                 />
                 <button
                   type="button"
                   onClick={handleSelectRange}
-                  className="btn btn-xs btn-primary rounded-full px-3.5 font-black text-white shadow-2xs"
+                  className="btn btn-xs btn-primary rounded-full px-3.5 font-semibold text-white shadow-2xs"
                 >
                   সিলেক্ট
                 </button>
@@ -808,7 +810,7 @@ export default function AdminQuestionManagerSection({
                   <button
                     type="button"
                     onClick={() => setSelectedQIds([])}
-                    className="btn btn-xs btn-outline btn-primary rounded-full font-black"
+                    className="btn btn-xs btn-outline btn-primary rounded-full font-semibold"
                   >
                     ক্লিয়ার ({selectedQIds.length})
                   </button>
@@ -820,7 +822,7 @@ export default function AdminQuestionManagerSection({
                   type="button"
                   disabled={bulkDeleting}
                   onClick={handleBulkPermanentDelete}
-                  className="btn btn-xs btn-error rounded-full px-3.5 font-black text-white shadow-sm"
+                  className="btn btn-xs btn-error rounded-full px-3.5 font-semibold text-white shadow-sm"
                 >
                   {bulkDeleting
                     ? "ডিলিট হচ্ছে..."
@@ -832,7 +834,7 @@ export default function AdminQuestionManagerSection({
             {/* সেকশন ও কম্পোনেন্ট অংশ */}
             <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredQuestions.length === 0 ? (
-                <div className="border-primary/25 text-base-content/60 col-span-full rounded-2xl border border-dashed p-8 text-center text-sm font-black">
+                <div className="border-primary/25 text-base-content/60 col-span-full rounded-2xl border border-dashed p-8 text-center text-sm font-semibold">
                   এই ভার্সনে এখনো কোনো প্রশ্ন যুক্ত করা হয়নি।
                 </div>
               ) : (
@@ -856,11 +858,11 @@ export default function AdminQuestionManagerSection({
                               onChange={() => toggleSelectQ(q.id)}
                               className="checkbox checkbox-xs checkbox-primary"
                             />
-                            <span className="text-primary text-xs font-black">
+                            <span className="text-primary text-xs font-semibold">
                               {idx + 1}.
                             </span>
                             <span
-                              className={`badge badge-xs font-black ${
+                              className={`badge badge-xs font-semibold ${
                                 isEnItem
                                   ? "badge-warning text-neutral"
                                   : "badge-success text-white"
@@ -870,13 +872,13 @@ export default function AdminQuestionManagerSection({
                             </span>
                           </div>
 
-                          <h4 className="text-primary text-xs leading-snug font-black sm:text-sm">
+                          <h4 className="text-primary text-xs leading-snug font-semibold sm:text-sm">
                             <MathText text={q.question} />
                           </h4>
 
                           {hasEnglish && !isEnItem && (
                             <p className="text-secondary text-xs font-bold">
-                              <span className="badge badge-warning badge-xs text-neutral mr-1.5 font-black">
+                              <span className="badge badge-warning badge-xs text-neutral mr-1.5 font-semibold">
                                 EN
                               </span>
                               <MathText text={q.questionEn} />
@@ -889,7 +891,7 @@ export default function AdminQuestionManagerSection({
                             <button
                               type="button"
                               onClick={() => onEditQuestion(q)}
-                              className="btn btn-xs btn-outline btn-primary rounded-lg font-black"
+                              className="btn btn-xs btn-outline btn-primary rounded-lg font-semibold"
                             >
                               এডিট
                             </button>
@@ -897,7 +899,7 @@ export default function AdminQuestionManagerSection({
                           <button
                             type="button"
                             onClick={() => handleDeleteQuestion(q.id)}
-                            className="btn btn-xs btn-error rounded-lg font-black text-white"
+                            className="btn btn-xs btn-error rounded-lg font-semibold text-white"
                           >
                             ✕
                           </button>
@@ -923,12 +925,12 @@ export default function AdminQuestionManagerSection({
                               }
                               className={`flex items-center justify-start gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-bold ${
                                 isCorrect
-                                  ? "border-emerald-400 bg-emerald-100 font-black text-emerald-900"
+                                  ? "border-emerald-400 bg-emerald-100 font-semibold text-emerald-900"
                                   : "border-primary/10 bg-base-100 text-primary"
                               }`}
                             >
                               <span
-                                className={`badge badge-xs aspect-square shrink-0 rounded-full p-0 font-black ${
+                                className={`badge badge-xs aspect-square shrink-0 rounded-full p-0 font-semibold ${
                                   isCorrect
                                     ? "badge-success text-white"
                                     : "badge-outline badge-primary"
@@ -945,7 +947,7 @@ export default function AdminQuestionManagerSection({
                                   : ""}
                               </span>
                               {isCorrect && (
-                                <span className="ml-auto shrink-0 text-[10px] font-black text-emerald-700">
+                                <span className="ml-auto shrink-0 text-[10px] font-semibold text-emerald-700">
                                   ✓
                                 </span>
                               )}

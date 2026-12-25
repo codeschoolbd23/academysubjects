@@ -69,7 +69,7 @@ export default function AdminBannerSlider() {
         }}
         className="pointer-events-none absolute top-1/2 left-0 z-30 flex -translate-y-1/2 items-center justify-center rounded-r-xl border-y-2 border-r-2 border-white/80 px-1 py-3 shadow-lg lg:hidden"
       >
-        <span className="rotate-180 text-[10px] leading-none font-black tracking-[0.22em] text-[#090d3a] uppercase [writing-mode:vertical-rl]">
+        <span className="rotate-180 text-[10px] leading-none font-semibold tracking-[0.22em] text-[#090d3a] uppercase [writing-mode:vertical-rl]">
           ADMIN
         </span>
       </div>
@@ -96,7 +96,7 @@ export default function AdminBannerSlider() {
           }}
         />
         <div
-          className="absolute right-0 bottom-0 left-0 hidden py-1 pr-4 pl-7 text-right text-[11px] font-black sm:block lg:px-5"
+          className="absolute right-0 bottom-0 left-0 hidden py-1 pr-4 pl-7 text-right text-[11px] font-semibold sm:block lg:px-5"
           style={{
             background:
               "linear-gradient(0deg, rgba(9, 13, 58, 0.85) 0%, transparent 100%)",
@@ -125,13 +125,13 @@ export default function AdminBannerSlider() {
               color: "#090d3a",
               WebkitTextFillColor: "#090d3a",
             }}
-            className="inline-block rounded-none px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase"
+            className="inline-block rounded-none px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase"
           >
             {cur.tag}
           </span>
           <h2
             style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff" }}
-            className="mt-0 text-xs leading-snug font-black sm:text-lg"
+            className="mt-0 text-xs leading-snug font-semibold sm:text-lg"
           >
             {cur.title}
           </h2>
@@ -162,7 +162,7 @@ export default function AdminBannerSlider() {
           <button
             type="button"
             onClick={() => navigate(cur.btnPath)}
-            className="btn btn-xs sm:btn-sm btn-warning rounded-none font-black uppercase"
+            className="btn btn-xs sm:btn-sm btn-warning rounded-none font-semibold uppercase"
           >
             {cur.btnLabel}
           </button>

@@ -9,6 +9,7 @@ import BookCoverRenderer from "../bookCovers/BookCoverRenderer";
 import Footer from "../../components/shared/Footer";
 
 const CLASS_OPTIONS = [
+  { code: "bcs", label: "বিসিএস (BCS) ও জব প্রস্তুতি" },
   { code: "6", label: "ষষ্ঠ শ্রেণি" },
   { code: "7", label: "সপ্তম শ্রেণি" },
   { code: "8", label: "অষ্টম শ্রেণি" },
@@ -19,6 +20,19 @@ const CLASS_OPTIONS = [
   { code: "11-12-arts", label: "একাদশ-দ্বাদশ (মানবিক)" },
   { code: "11-12-com", label: "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)" },
 ];
+const BCS_BOOK_CATALOG = [
+  { key: "bcs_bangla", title: "বাংলা ভাষা ও সাহিত্য" },
+  { key: "bcs_english", title: "English Language" },
+  { key: "bcs_bd", title: "বাংলাদেশ বিষয়াবলি" },
+  { key: "bcs_intl", title: "আন্তর্জাতিক বিষয়াবলি" },
+  { key: "bcs_math", title: "গাণিতিক যুক্তি (Math)" },
+  { key: "bcs_mental", title: "মানসিক দক্ষতা (Mental Ability)" },
+  { key: "bcs_science", title: "সাধারণ বিজ্ঞান (General Science)" },
+  { key: "bcs_ict", title: "কম্পিউটার ও ICT" },
+  { key: "bcs_geo", title: "ভূগোল ও পরিবেশ" },
+  { key: "bcs_ethics", title: "নৈতিকতা ও সুশাসন" },
+];
+
 const BOOK_CATALOG = [
   { key: "bangla1", title: "বাংলা ১ম পত্র", groups: ["all"] },
   { key: "bangla2", title: "বাংলা ২য় পত্র", groups: ["all"] },
@@ -77,6 +91,16 @@ const BOOK_CATALOG = [
 
 const toGroupCode = (label) => {
   const s = String(label || "").toLowerCase();
+  if (
+    s.includes("bcs") ||
+    s.includes("বিসিএস") ||
+    s.includes("job") ||
+    s.includes("জব") ||
+    s.includes("প্রাথমিক") ||
+    s.includes("ব্যাংক") ||
+    s.includes("নিবন্ধন")
+  )
+    return "bcs";
   const isSci = s.includes("science") || s.includes("বিজ্ঞান");
   const isArts =
     s.includes("arts") || s.includes("humanities") || s.includes("মানবিক");
@@ -111,7 +135,13 @@ export default function StudentWrittenHubPage() {
   const [subjects, setSubjects] = useState([]);
   const userChangedRef = useRef(false);
   const [selectedCode, setSelectedCode] = useState(() => {
-    const fromUrl = new URLSearchParams(window.location.search).get("class");
+    const spInit = new URLSearchParams(window.location.search);
+    if (
+      spInit.get("sector") === "job" ||
+      localStorage.getItem("medhapulse_last_portal_mode") === "job"
+    )
+      return "bcs";
+    const fromUrl = spInit.get("class");
     const fromLs = localStorage.getItem("medhapulse_student_class");
     return toGroupCode(fromUrl || fromLs || "11-12-sci");
   });
@@ -132,6 +162,13 @@ export default function StudentWrittenHubPage() {
 
   useEffect(() => {
     const syncClass = () => {
+      if (
+        searchParams.get("sector") === "job" ||
+        localStorage.getItem("medhapulse_last_portal_mode") === "job"
+      ) {
+        setSelectedCode("bcs");
+        return;
+      }
       const fromUrl = searchParams.get("class");
       const fromLs = localStorage.getItem("medhapulse_student_class");
       const active = fromUrl || fromLs;
@@ -165,6 +202,10 @@ export default function StudentWrittenHubPage() {
             ]
               .filter(Boolean)
               .join(" ");
+            if (searchParams.get("sector") === "job") {
+              setSelectedCode("bcs");
+              return;
+            }
             if (combined.trim()) setSelectedCode(toGroupCode(combined));
           }
         },
@@ -181,6 +222,130 @@ export default function StudentWrittenHubPage() {
 
   const shelves = useMemo(() => {
     const gCode = selectedCode;
+    if (gCode === "bcs") {
+      const UNIQUE_BCS_BOOKS = [
+        {
+          key: "bcs_bangla",
+          code: "BCS",
+          badge: "BANGLA",
+          title: "বাংলা ভাষা ও সাহিত্য",
+        },
+        {
+          key: "bcs_english",
+          code: "BCS",
+          badge: "ENGLISH",
+          title: "English Language",
+        },
+        {
+          key: "bcs_bd",
+          code: "BCS",
+          badge: "BD AFFAIRS",
+          title: "বাংলাদেশ বিষয়াবলি",
+        },
+        {
+          key: "bcs_intl",
+          code: "BCS",
+          badge: "INTL AFFAIRS",
+          title: "আন্তর্জাতিক বিষয়াবলি",
+        },
+        { key: "bcs_math", code: "BCS", badge: "MATH", title: "গাণিতিক যুক্তি" },
+        {
+          key: "bcs_mental",
+          code: "BCS",
+          badge: "MENTAL",
+          title: "মানসিক দক্ষতা",
+        },
+        {
+          key: "bcs_science",
+          code: "BCS",
+          badge: "SCIENCE",
+          title: "সাধারণ বিজ্ঞান",
+        },
+        { key: "bcs_ict", code: "BCS", badge: "ICT", title: "কম্পিউটার ও ICT" },
+        {
+          key: "bcs_geo",
+          code: "BCS",
+          badge: "GEOGRAPHY",
+          title: "ভূগোল ও পরিবেশ",
+        },
+        {
+          key: "bcs_ethics",
+          code: "BCS",
+          badge: "ETHICS",
+          title: "নৈতিকতা ও সুশাসন",
+        },
+      ];
+      const bcsSubjects = subjects.filter((s) =>
+        /bcs|বিসিএস|job|জব/i.test(
+          [s.sector, s.category, s.targetClass, s.className, s.title, s.name]
+            .filter(Boolean)
+            .join(" "),
+        ),
+      );
+      const books = UNIQUE_BCS_BOOKS.map((item) => {
+        const needle = item.title
+          .split("(")[0]
+          .split(" ")[0]
+          .trim()
+          .toLowerCase();
+        const dbMatch =
+          bcsSubjects.find((s) =>
+            String(s.name || s.title || "")
+              .toLowerCase()
+              .includes(needle),
+          ) ||
+          subjects.find((s) =>
+            String(s.name || s.title || "")
+              .toLowerCase()
+              .includes(needle),
+          );
+        const subId = dbMatch?.id || "";
+        return {
+          key: item.key,
+          subjectId: subId,
+          qtype: "mcq",
+          code: item.code,
+          badge: item.badge,
+          title: item.title,
+          sub: "প্রিলি, লিখিত গাইড ও ব্যাখ্যা",
+          className: "বিসিএস (BCS) ও জব প্রস্তুতি",
+          examRoute: subId ? "/quiz/subject/" + subId : "/job-model-test",
+        };
+      });
+      const leftBooks = books.slice(0, 2);
+      const centerBooks = books.slice(2, 8);
+      const rightBooks = books.slice(8, 10);
+      const toRows = (arr, cols) => {
+        const r = [];
+        for (let i = 0; i < arr.length; i += cols)
+          r.push(arr.slice(i, i + cols));
+        while (r.length < 2) r.push([]);
+        return r.reverse();
+      };
+      return [
+        {
+          rows: toRows(leftBooks, 2),
+          cols: 2,
+          span: "lg:col-span-3",
+          sideClass: "mp-wall-left",
+          label: "Left Wall Shelf",
+        },
+        {
+          rows: toRows(centerBooks, 3),
+          cols: 3,
+          span: "lg:col-span-6",
+          sideClass: "mp-wall-back",
+          label: "Main Center Bookshelf",
+        },
+        {
+          rows: toRows(rightBooks, 2),
+          cols: 2,
+          span: "lg:col-span-3",
+          sideClass: "mp-wall-right",
+          label: "Right Wall Shelf",
+        },
+      ];
+    }
     const baseCode = gCode.startsWith("9-10")
       ? "9-10"
       : gCode.startsWith("11-12")
@@ -322,7 +487,7 @@ export default function StudentWrittenHubPage() {
       }}
       className={`mp-shelf-stage ${span} ${sideClass} relative overflow-hidden rounded-none border-x-[8px] border-t-[10px] border-[#3d2314] pt-2 pb-1 sm:border-x-[12px] sm:border-t-[12px]`}
     >
-      <div className="mx-2 mb-1.5 border-b border-amber-400/30 bg-black/45 py-1 text-center font-mono text-[9px] font-black tracking-[0.2em] text-amber-300 uppercase shadow-inner">
+      <div className="mx-2 mb-1.5 border-b border-amber-400/30 bg-black/45 py-1 text-center font-mono text-[9px] font-semibold tracking-[0.2em] text-amber-300 uppercase shadow-inner">
         {label}
       </div>
       <div className="space-y-2.5">
@@ -333,7 +498,7 @@ export default function StudentWrittenHubPage() {
                 background:
                   "radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.16) 0%, rgba(28, 16, 8, 0.45) 58%, rgba(8, 4, 2, 0.88) 100%)",
               }}
-              className={`relative grid min-h-[195px] items-end justify-items-center gap-1.5 px-1.5 pt-1.5 pb-1 sm:min-h-[162px] sm:gap-1.5 sm:px-2 ${cols === 5 ? "grid-cols-2 sm:grid-cols-5" : "grid-cols-2"}`}
+              className={`relative grid min-h-[195px] items-end justify-items-center gap-1.5 px-1.5 pt-1.5 pb-1 sm:min-h-[162px] sm:gap-1.5 sm:px-2 ${cols === 5 ? "grid-cols-2 sm:grid-cols-5" : cols === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2"}`}
             >
               <div
                 style={{

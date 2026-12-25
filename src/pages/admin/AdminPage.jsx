@@ -283,7 +283,7 @@ export default function AdminPage() {
           "ভর্তি",
           "medical",
           "engineering",
-          "varsity",
+          "varsity||university",
           "gst",
         ].some((k) => joined.includes(k));
         if (!isAdm) return false;
@@ -402,109 +402,136 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-transparent font-sans">
-      <AdminHeaderBar
-        adminSector={adminSector}
-        setAdminSector={setAdminSector}
-        adminClassFilter={adminClassFilter}
-        setAdminClassFilter={setAdminClassFilter}
-        CLASS_OPTIONS={CLASS_OPTIONS}
-        counts={{
-          quizzes: typeof quizBanks !== "undefined" ? quizBanks.length : 0,
-          circulars: typeof circulars !== "undefined" ? circulars.length : 0,
-          students: typeof students !== "undefined" ? students.length : 0,
-          messages:
-            typeof unreadMessagesCount !== "undefined"
-              ? unreadMessagesCount
-              : 0,
-          payments:
-            typeof pendingPaymentsCount !== "undefined"
-              ? pendingPaymentsCount
-              : 0,
-          pdfs: typeof pdfs !== "undefined" ? pdfs.length : 0,
-          videos: typeof videos !== "undefined" ? videos.length : 0,
-          books: typeof books !== "undefined" ? books.length : 0,
-        }}
-        onTabSelect={(id) => {
-          if (id !== "results" && typeof setResultStudentQuery === "function") {
-            setResultStudentQuery("");
-          }
-        }}
-      />
-      <main className="m-0 w-full max-w-full bg-transparent p-0 pt-[52px]">
-        {activeTab !== "english60" && activeTab !== "english2nd" && (
-          <div className="mb-5 w-full">
-            <AdminBannerSlider />
-          </div>
-        )}
-        {!isModalPageRoute && (
-          <>
-            {loading && subjects.length === 0 ? (
-              <div className="mx-auto w-full max-w-[1440px] space-y-4 p-3 sm:p-4">
-                <div className="bg-base-100 border-primary/15 h-36 w-full animate-pulse rounded-3xl border shadow-sm" />
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                  <div className="bg-base-100 border-primary/15 h-72 animate-pulse rounded-2xl border p-4 shadow-sm lg:col-span-4" />
-                  <div className="bg-base-100 border-primary/15 h-72 animate-pulse rounded-2xl border p-4 shadow-sm lg:col-span-8" />
+    <>
+      <div className="flex min-h-screen flex-col bg-transparent font-sans">
+        <AdminHeaderBar
+          adminSector={adminSector}
+          setAdminSector={setAdminSector}
+          adminClassFilter={adminClassFilter}
+          setAdminClassFilter={setAdminClassFilter}
+          CLASS_OPTIONS={CLASS_OPTIONS}
+          counts={{
+            quizzes: typeof quizBanks !== "undefined" ? quizBanks.length : 0,
+            circulars: typeof circulars !== "undefined" ? circulars.length : 0,
+            students: typeof students !== "undefined" ? students.length : 0,
+            messages:
+              typeof unreadMessagesCount !== "undefined"
+                ? unreadMessagesCount
+                : 0,
+            payments:
+              typeof pendingPaymentsCount !== "undefined"
+                ? pendingPaymentsCount
+                : 0,
+            pdfs: typeof pdfs !== "undefined" ? pdfs.length : 0,
+            videos: typeof videos !== "undefined" ? videos.length : 0,
+            books: typeof books !== "undefined" ? books.length : 0,
+          }}
+          onTabSelect={(id) => {
+            if (
+              id !== "results" &&
+              typeof setResultStudentQuery === "function"
+            ) {
+              setResultStudentQuery("");
+            }
+          }}
+        />
+        <main className="m-0 w-full max-w-full bg-transparent p-0 pt-13">
+          {activeTab !== "english60" && activeTab !== "english2nd" && (
+            <div className="t mb-5 w-full">
+              <AdminBannerSlider />
+            </div>
+          )}
+          {!isModalPageRoute && (
+            <>
+              {loading && subjects.length === 0 ? (
+                <div className="mx-auto w-full max-w-360 space-y-4 p-3 sm:p-4">
+                  <div className="bg-base-100 border-primary/15 h-36 w-full animate-pulse rounded-3xl border shadow-sm" />
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                    <div className="bg-base-100 border-primary/15 h-72 animate-pulse rounded-2xl border p-4 shadow-sm lg:col-span-4" />
+                    <div className="bg-base-100 border-primary/15 h-72 animate-pulse rounded-2xl border p-4 shadow-sm lg:col-span-8" />
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <>
-                {activeTab === "quizzes" && (
-                  <div className="mx-auto w-full max-w-[1440px] space-y-3 bg-transparent p-2 sm:p-3">
-                    <div className="grid w-full grid-cols-1 items-stretch gap-2.5 bg-transparent lg:grid-cols-12">
-                      <div className="card border-primary/20 bg-base-100 relative flex h-fit min-w-0 flex-col self-start overflow-visible rounded-2xl border shadow-lg lg:col-span-4">
-                        <div className="flex h-1.5 w-full shrink-0 bg-transparent">
-                          <div className="flex-1 bg-transparent" />
-                          <div className="flex-1 bg-transparent" />
-                          <div className="flex-1 bg-transparent" />
+              ) : (
+                <>
+                  {activeTab === "quizzes" && (
+                    <div className="max-w-[1440 mx-auto w-full space-y-3 bg-transparent p-2 sm:p-3">
+                      <div className="grid w-full grid-cols-1 items-stretch gap-2.5 bg-transparent lg:grid-cols-12">
+                        <div className="card border-primary/20 bg-base-100 relative flex h-fit min-w-0 flex-col self-start overflow-visible rounded-2xl border shadow-lg lg:col-span-4">
+                          <div className="flex h-1.5 w-full shrink-0 bg-transparent">
+                            <div className="flex-1 bg-transparent" />
+                            <div className="flex-1 bg-transparent" />
+                            <div className="flex-1 bg-transparent" />
+                          </div>
+                          <div className="flex flex-1 flex-col justify-between bg-transparent p-2">
+                            <AdminSubjectSelector
+                              adminSector={adminSector}
+                              filteredAdminSubjects={filteredAdminSubjects}
+                              questions={questions}
+                              allQuestions={questions}
+                              pdfs={pdfs}
+                              selectedSubjectId={selectedSubjectId}
+                              setSelectedSubjectId={setSelectedSubjectId}
+                              setShowSubjectModal={(v) =>
+                                navigate(
+                                  v ? "/admin/add-subject" : "/admin/quizzes",
+                                )
+                              }
+                              setEditingSubject={setEditingSubject}
+                              handleDeleteSubject={handleDeleteSubject}
+                              handleUpdateSubjectClass={
+                                handleUpdateSubjectClass
+                              }
+                              CLASS_OPTIONS={activeSectorOptions}
+                            />
+                          </div>
                         </div>
-                        <div className="flex flex-1 flex-col justify-between bg-transparent p-2">
-                          <AdminSubjectSelector
-                            adminSector={adminSector}
-                            filteredAdminSubjects={filteredAdminSubjects}
-                            questions={questions}
-                            allQuestions={questions}
-                            pdfs={pdfs}
-                            selectedSubjectId={selectedSubjectId}
-                            setSelectedSubjectId={setSelectedSubjectId}
-                            setShowSubjectModal={(v) =>
-                              navigate(
-                                v ? "/admin/add-subject" : "/admin/quizzes",
-                              )
-                            }
-                            setEditingSubject={setEditingSubject}
-                            handleDeleteSubject={handleDeleteSubject}
-                            handleUpdateSubjectClass={handleUpdateSubjectClass}
-                            CLASS_OPTIONS={activeSectorOptions}
-                          />
-                        </div>
-                      </div>
 
-                      <div className="card border-primary/20 bg-base-100 relative flex h-fit min-w-0 flex-col self-start overflow-visible rounded-2xl border shadow-lg lg:col-span-4">
-                        <div className="flex h-1.5 w-full shrink-0 bg-transparent">
-                          <div className="flex-1 bg-transparent" />
-                          <div className="flex-1 bg-transparent" />
-                          <div className="flex-1 bg-transparent" />
+                        <div className="card border-primary/20 bg-base-100 relative flex h-fit min-w-0 flex-col self-start overflow-visible rounded-2xl border shadow-lg lg:col-span-4">
+                          <div className="flex h-1.5 w-full shrink-0 bg-transparent">
+                            <div className="flex-1 bg-transparent" />
+                            <div className="flex-1 bg-transparent" />
+                            <div className="flex-1 bg-transparent" />
+                          </div>
+                          <div className="flex flex-1 flex-col justify-between bg-transparent p-2">
+                            <AdminQuizBankSection
+                              activeSubject={activeSubject}
+                              subjectQuizBanks={subjectQuizBanks}
+                              questions={questions}
+                              selectedQuizId={selectedQuizId}
+                              setSelectedQuizId={setSelectedQuizId}
+                              setShowQuizModal={(v) =>
+                                navigate(
+                                  v ? "/admin/add-chapter" : "/admin/quizzes",
+                                )
+                              }
+                              setEditingQuizBank={setEditingQuizBank}
+                              handleDeleteQuizBank={handleDeleteQuizBank}
+                            />
+                          </div>
                         </div>
-                        <div className="flex flex-1 flex-col justify-between bg-transparent p-2">
-                          <AdminQuizBankSection
+
+                        <div className="flex min-w-0 flex-col bg-transparent lg:col-span-4">
+                          <AdminQuestionManagerSection
                             activeSubject={activeSubject}
-                            subjectQuizBanks={subjectQuizBanks}
-                            questions={questions}
-                            selectedQuizId={selectedQuizId}
-                            setSelectedQuizId={setSelectedQuizId}
-                            setShowQuizModal={(v) =>
-                              navigate(
-                                v ? "/admin/add-chapter" : "/admin/quizzes",
-                              )
+                            selectedQuizBank={
+                              selectedQuizId === "__UNASSIGNED__"
+                                ? {
+                                    id: "__UNASSIGNED__",
+                                    chapter: "অধ্যায় ছাড়া MCQ",
+                                    title: "অধ্যায় ছাড়া MCQ",
+                                  }
+                                : subjectQuizBanks.find(
+                                    (qb) => qb.id === selectedQuizId,
+                                  )
                             }
-                            setEditingQuizBank={setEditingQuizBank}
-                            handleDeleteQuizBank={handleDeleteQuizBank}
+                            questions={questions}
+                            mode="form"
                           />
                         </div>
                       </div>
 
-                      <div className="flex min-w-0 flex-col bg-transparent lg:col-span-4">
+                      {/* সেকশন ও কম্পোনেন্ট অংশ */}
+                      <div className="w-full min-w-0 bg-transparent">
                         <AdminQuestionManagerSection
                           activeSubject={activeSubject}
                           selectedQuizBank={
@@ -519,231 +546,215 @@ export default function AdminPage() {
                                 )
                           }
                           questions={questions}
-                          mode="form"
+                          mode="list"
                         />
                       </div>
                     </div>
+                  )}
 
-                    {/* সেকশন ও কম্পোনেন্ট অংশ */}
-                    <div className="w-full min-w-0 bg-transparent">
-                      <AdminQuestionManagerSection
-                        activeSubject={activeSubject}
-                        selectedQuizBank={
-                          selectedQuizId === "__UNASSIGNED__"
-                            ? {
-                                id: "__UNASSIGNED__",
-                                chapter: "অধ্যায় ছাড়া MCQ",
-                                title: "অধ্যায় ছাড়া MCQ",
+                  {/* TAB 2: STUDENT RESULTS */}
+                  {activeTab === "results" && (
+                    <AdminResultsTab
+                      initialSearchQuery={resultStudentQuery}
+                      results={results}
+                      students={students}
+                      filteredAdminSubjects={filteredAdminSubjects}
+                      onReviewResult={setSelectedResultForReview}
+                    />
+                  )}
+
+                  {/* TAB 3: REGISTERED STUDENTS */}
+                  {activeTab === "students" && (
+                    <AdminStudentsTab
+                      onViewStudentResult={(st) => {
+                        setResultStudentQuery(
+                          st?.email || st?.name || st?.displayName || "",
+                        );
+                        setActiveTab("results");
+                      }}
+                      students={students}
+                      results={results}
+                      subjects={subjects}
+                    />
+                  )}
+
+                  {/* TAB 4: MESSAGES */}
+
+                  {activeTab === "pdfs" && (
+                    <div className="w-full bg-transparent">
+                      <div className="card border-primary/15 bg-base-100 max-w-[1440 mx-auto mb-3 rounded-2xl border p-3 shadow-sm">
+                        <div className="max-shrink-0 mx-auto flex shrink-0 flex-wrap items-center justify-between gap-1.5 bg-transparent whitespace-nowrap">
+                          <div className="flex flex-wrap items-center gap-1 bg-transparent">
+                            <select
+                              value={adminClassFilter}
+                              onChange={(e) =>
+                                setAdminClassFilter(e.target.value)
                               }
-                            : subjectQuizBanks.find(
-                                (qb) => qb.id === selectedQuizId,
-                              )
-                        }
-                        questions={questions}
-                        mode="list"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* TAB 2: STUDENT RESULTS */}
-                {activeTab === "results" && (
-                  <AdminResultsTab
-                    initialSearchQuery={resultStudentQuery}
-                    results={results}
-                    students={students}
-                    filteredAdminSubjects={filteredAdminSubjects}
-                    onReviewResult={setSelectedResultForReview}
-                  />
-                )}
-
-                {/* TAB 3: REGISTERED STUDENTS */}
-                {activeTab === "students" && (
-                  <AdminStudentsTab
-                    onViewStudentResult={(st) => {
-                      setResultStudentQuery(
-                        st?.email || st?.name || st?.displayName || "",
-                      );
-                      setActiveTab("results");
-                    }}
-                    students={students}
-                    results={results}
-                    subjects={subjects}
-                  />
-                )}
-
-                {/* TAB 4: MESSAGES */}
-
-                {activeTab === "pdfs" && (
-                  <div className="w-full bg-transparent">
-                    <div className="card border-primary/15 bg-base-100 mx-auto mb-3 max-w-[1440px] rounded-2xl border p-3 shadow-sm">
-                      <div className="max-shrink-0 mx-auto flex shrink-0 flex-wrap items-center justify-between gap-1.5 bg-transparent whitespace-nowrap">
-                        <div className="flex flex-wrap items-center gap-1 bg-transparent">
-                          <select
-                            value={adminClassFilter}
-                            onChange={(e) =>
-                              setAdminClassFilter(e.target.value)
-                            }
-                            className="select select-bordered select-xs sm:select-sm border-primary/25 text-primary rounded-xl font-black"
-                          >
-                            <option value="all">🎓 সকল শ্রেণি</option>
-                            {CLASS_OPTIONS.map((opt) => (
-                              <option key={opt} value={opt}>
-                                {opt}
-                              </option>
-                            ))}
-                          </select>
-                          <span className="badge badge-primary badge-md font-black text-white">
-                            মোট PDF: {pdfs.length}টি
-                          </span>
+                              className="select select-bordered select-xs sm:select-sm border-primary/25 text-primary rounded-xl font-semibold"
+                            >
+                              <option value="all">🎓 সকল শ্রেণি</option>
+                              {CLASS_OPTIONS.map((opt) => (
+                                <option key={opt} value={opt}>
+                                  {opt}
+                                </option>
+                              ))}
+                            </select>
+                            <span className="badge badge-primary badge-md font-semibold text-white">
+                              মোট PDF: {pdfs.length}টি
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="mx-auto w-full max-w-full space-y-1 bg-transparent p-1 sm:p-1">
-                      <AdminSubjectSelector
-                        adminSector={adminSector}
-                        filteredAdminSubjects={filteredAdminSubjects}
-                        questions={questions}
-                        allQuestions={questions}
-                        pdfs={pdfs}
-                        selectedSubjectId={selectedSubjectId}
-                        setSelectedSubjectId={setSelectedSubjectId}
-                        setShowSubjectModal={(v) =>
-                          navigate(v ? "/admin/add-subject" : "/admin/quizzes")
-                        }
-                        setEditingSubject={setEditingSubject}
-                        handleDeleteSubject={handleDeleteSubject}
-                        handleUpdateSubjectClass={handleUpdateSubjectClass}
-                        CLASS_OPTIONS={activeSectorOptions}
-                      />
-
-                      {activeSubject && (
-                        <AdminPdfSection
-                          activeSubject={activeSubject}
+                      <div className="mx-auto w-full max-w-full space-y-1 bg-transparent p-1 sm:p-1">
+                        <AdminSubjectSelector
+                          adminSector={adminSector}
+                          filteredAdminSubjects={filteredAdminSubjects}
+                          questions={questions}
+                          allQuestions={questions}
                           pdfs={pdfs}
+                          selectedSubjectId={selectedSubjectId}
+                          setSelectedSubjectId={setSelectedSubjectId}
+                          setShowSubjectModal={(v) =>
+                            navigate(
+                              v ? "/admin/add-subject" : "/admin/quizzes",
+                            )
+                          }
+                          setEditingSubject={setEditingSubject}
+                          handleDeleteSubject={handleDeleteSubject}
+                          handleUpdateSubjectClass={handleUpdateSubjectClass}
+                          CLASS_OPTIONS={activeSectorOptions}
                         />
-                      )}
-                    </div>
-                  </div>
-                )}
 
-                {activeTab === "videos" && (
-                  <div className="w-full bg-transparent">
-                    <div className="card border-primary/15 bg-base-100 mx-auto mb-3 max-w-[1440px] rounded-2xl border p-3 shadow-sm">
-                      <div className="mx-auto flex w-full max-w-full flex-wrap items-center justify-between gap-1.5 bg-transparent">
-                        <div className="flex flex-wrap items-center gap-1 bg-transparent">
-                          <select
-                            value={adminClassFilter}
-                            onChange={(e) =>
-                              setAdminClassFilter(e.target.value)
-                            }
-                            className="select select-bordered select-xs sm:select-sm border-primary/25 text-primary rounded-xl font-black"
-                          >
-                            <option value="all">🎓 সকল শ্রেণি</option>
-                            {CLASS_OPTIONS.map((opt) => (
-                              <option key={opt} value={opt}>
-                                {opt}
-                              </option>
-                            ))}
-                          </select>
-                          <span className="badge badge-primary badge-md font-black text-white">
-                            মোট ভিডিও: {videos.length}টি
+                        {activeSubject && (
+                          <AdminPdfSection
+                            activeSubject={activeSubject}
+                            pdfs={pdfs}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === "videos" && (
+                    <div className="w-full bg-transparent">
+                      <div className="card border-primary/15 bg-base-100 max-w-[1440 mx-auto mb-3 rounded-2xl border p-3 shadow-sm">
+                        <div className="mx-auto flex w-full max-w-full flex-wrap items-center justify-between gap-1.5 bg-transparent">
+                          <div className="flex flex-wrap items-center gap-1 bg-transparent">
+                            <select
+                              value={adminClassFilter}
+                              onChange={(e) =>
+                                setAdminClassFilter(e.target.value)
+                              }
+                              className="select select-bordered select-xs sm:select-sm border-primary/25 text-primary rounded-xl font-semibold"
+                            >
+                              <option value="all">🎓 সকল শ্রেণি</option>
+                              {CLASS_OPTIONS.map((opt) => (
+                                <option key={opt} value={opt}>
+                                  {opt}
+                                </option>
+                              ))}
+                            </select>
+                            <span className="badge badge-primary badge-md font-semibold text-white">
+                              মোট ভিডিও: {videos.length}টি
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mx-auto w-full max-w-full space-y-1 bg-transparent p-1 sm:p-1">
+                        <AdminSubjectSelector
+                          adminSector={adminSector}
+                          filteredAdminSubjects={filteredAdminSubjects}
+                          questions={questions}
+                          allQuestions={questions}
+                          pdfs={pdfs}
+                          selectedSubjectId={selectedSubjectId}
+                          setSelectedSubjectId={setSelectedSubjectId}
+                          setShowSubjectModal={(v) =>
+                            navigate(
+                              v ? "/admin/add-subject" : "/admin/quizzes",
+                            )
+                          }
+                          setEditingSubject={setEditingSubject}
+                          handleDeleteSubject={handleDeleteSubject}
+                          handleUpdateSubjectClass={handleUpdateSubjectClass}
+                          CLASS_OPTIONS={activeSectorOptions}
+                        />
+
+                        {activeSubject && (
+                          <AdminVideoSection
+                            activeSubject={activeSubject}
+                            videos={videos}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === "books" && (
+                    <div className="w-full bg-transparent">
+                      <div className="card border-primary/15 bg-base-100 max-w-[1440 mx-auto mb-3 rounded-2xl border p-3 shadow-sm">
+                        <div className="mx-auto flex w-full max-w-full flex-wrap items-center justify-between gap-1.5 bg-transparent">
+                          <span className="badge badge-primary badge-md font-semibold text-white">
+                            মোট বই: {books.length}টি
                           </span>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="mx-auto w-full max-w-full space-y-1 bg-transparent p-1 sm:p-1">
-                      <AdminSubjectSelector
-                        adminSector={adminSector}
-                        filteredAdminSubjects={filteredAdminSubjects}
-                        questions={questions}
-                        allQuestions={questions}
-                        pdfs={pdfs}
-                        selectedSubjectId={selectedSubjectId}
-                        setSelectedSubjectId={setSelectedSubjectId}
-                        setShowSubjectModal={(v) =>
-                          navigate(v ? "/admin/add-subject" : "/admin/quizzes")
-                        }
-                        setEditingSubject={setEditingSubject}
-                        handleDeleteSubject={handleDeleteSubject}
-                        handleUpdateSubjectClass={handleUpdateSubjectClass}
-                        CLASS_OPTIONS={activeSectorOptions}
-                      />
-
-                      {activeSubject && (
-                        <AdminVideoSection
-                          activeSubject={activeSubject}
-                          videos={videos}
-                        />
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === "books" && (
-                  <div className="w-full bg-transparent">
-                    <div className="card border-primary/15 bg-base-100 mx-auto mb-3 max-w-[1440px] rounded-2xl border p-3 shadow-sm">
-                      <div className="mx-auto flex w-full max-w-full flex-wrap items-center justify-between gap-1.5 bg-transparent">
-                        <span className="badge badge-primary badge-md font-black text-white">
-                          মোট বই: {books.length}টি
-                        </span>
+                      <div className="mx-auto w-full max-w-full bg-transparent p-1 sm:p-1">
+                        <AdminBookSection books={books} />
                       </div>
                     </div>
+                  )}
 
-                    <div className="mx-auto w-full max-w-full bg-transparent p-1 sm:p-1">
-                      <AdminBookSection books={books} />
-                    </div>
-                  </div>
-                )}
+                  {activeTab === "circulars" && <AdminCircularsTab />}
+                  {activeTab === "english60" && <AdminEnglishPartABuilder />}
+                  {activeTab === "english2nd" && (
+                    <AdminEnglishSecondPaperBuilder />
+                  )}
+                </>
+              )}
+            </>
+          )}
 
-                {activeTab === "circulars" && <AdminCircularsTab />}
-                {activeTab === "english60" && <AdminEnglishPartABuilder />}
-                {activeTab === "english2nd" && (
-                  <AdminEnglishSecondPaperBuilder />
-                )}
-              </>
-            )}
-          </>
-        )}
+          <AnswerReviewModal
+            result={selectedResultForReview}
+            onClose={() => {
+              setSelectedResultForReview(null);
+              if (location.pathname === "/admin/answer-review")
+                navigate("/admin/results");
+            }}
+          />
 
-        <AnswerReviewModal
-          result={selectedResultForReview}
+          <AdminModals
+            showSubjectModal={showSubjectModal}
+            onCloseSubjectModal={() => navigate("/admin/quizzes")}
+            showQuizModal={showQuizModal}
+            onCloseQuizModal={() => navigate("/admin/quizzes")}
+            selectedSubjectId={selectedSubjectId}
+            onQuizCreated={(newId) => setSelectedQuizId(newId)}
+          />
+
+          <EditSubjectModal
+            subject={editingSubject}
+            onClose={() => {
+              setEditingSubject(null);
+              if (location.pathname === "/admin/edit-subject")
+                navigate("/admin/quizzes");
+            }}
+          />
+        </main>
+        <EditQuizBankModal
+          quizBank={editingQuizBank}
           onClose={() => {
-            setSelectedResultForReview(null);
-            if (location.pathname === "/admin/answer-review")
-              navigate("/admin/results");
-          }}
-        />
-
-        <AdminModals
-          showSubjectModal={showSubjectModal}
-          onCloseSubjectModal={() => navigate("/admin/quizzes")}
-          showQuizModal={showQuizModal}
-          onCloseQuizModal={() => navigate("/admin/quizzes")}
-          selectedSubjectId={selectedSubjectId}
-          onQuizCreated={(newId) => setSelectedQuizId(newId)}
-        />
-
-        <EditSubjectModal
-          subject={editingSubject}
-          onClose={() => {
-            setEditingSubject(null);
-            if (location.pathname === "/admin/edit-subject")
+            setEditingQuizBank(null);
+            if (location.pathname === "/admin/edit-chapter")
               navigate("/admin/quizzes");
           }}
         />
-      </main>
-      <EditQuizBankModal
-        quizBank={editingQuizBank}
-        onClose={() => {
-          setEditingQuizBank(null);
-          if (location.pathname === "/admin/edit-chapter")
-            navigate("/admin/quizzes");
-        }}
-      />
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </>
   );
 }

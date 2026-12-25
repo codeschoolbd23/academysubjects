@@ -102,7 +102,7 @@ export default function AuthActionPage() {
 
         <div className="space-y-4 p-5 sm:p-6">
           {status === "verifying" && (
-            <div className="text-primary flex items-center justify-center gap-2 py-4 text-xs font-black">
+            <div className="text-primary flex items-center justify-center gap-2 py-4 text-xs font-semibold">
               <span className="loading loading-spinner loading-sm" />
               <span>নিরাপত্তা লিংক যাচাই করা হচ্ছে...</span>
             </div>
@@ -110,13 +110,13 @@ export default function AuthActionPage() {
 
           {status === "invalid" && (
             <div className="space-y-3 text-center">
-              <div className="alert alert-error rounded-xl text-xs font-black text-white">
+              <div className="alert alert-error rounded-xl text-xs font-semibold text-white">
                 <span>{errorMsg}</span>
               </div>
               <button
                 type="button"
                 onClick={() => navigate("/login", { replace: true })}
-                className="btn btn-sm btn-primary rounded-full px-5 font-black text-white"
+                className="btn btn-sm btn-primary rounded-full px-5 font-semibold text-white"
               >
                 লগইন পেজে ফিরে যান →
               </button>
@@ -126,7 +126,7 @@ export default function AuthActionPage() {
           {status === "ready" && (
             <form onSubmit={handleResetSubmit} className="space-y-3.5">
               <div>
-                <h2 className="text-primary text-base font-black sm:text-lg">
+                <h2 className="text-primary text-base font-semibold sm:text-lg">
                   🔐 নতুন পাসওয়ার্ড সেট করুন
                 </h2>
                 <p className="text-base-content/75 mt-0.5 text-xs font-semibold">
@@ -141,7 +141,7 @@ export default function AuthActionPage() {
               )}
 
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   নতুন পাসওয়ার্ড *
                 </label>
                 <input
@@ -155,7 +155,7 @@ export default function AuthActionPage() {
               </div>
 
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   পাসওয়ার্ড নিশ্চিত করুন *
                 </label>
                 <input
@@ -171,7 +171,7 @@ export default function AuthActionPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="btn btn-sm sm:btn-md btn-primary w-full rounded-full font-black text-white shadow-md"
+                className="btn btn-sm sm:btn-md btn-primary w-full rounded-full font-semibold text-white shadow-md"
               >
                 {saving ? "সেভ হচ্ছে..." : "💾 নতুন পাসওয়ার্ড সেভ করুন"}
               </button>
@@ -180,7 +180,7 @@ export default function AuthActionPage() {
 
           {(status === "done" || status === "verified") && (
             <div className="space-y-3 text-center">
-              <div className="alert alert-success rounded-xl text-xs font-black text-white">
+              <div className="alert alert-success rounded-xl text-xs font-semibold text-white">
                 <span>
                   {status === "done"
                     ? "✅ আপনার পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে!"
@@ -190,7 +190,7 @@ export default function AuthActionPage() {
               <button
                 type="button"
                 onClick={() => navigate("/login", { replace: true })}
-                className="btn btn-sm btn-primary w-full rounded-full font-black text-white"
+                className="btn btn-sm btn-primary w-full rounded-full font-semibold text-white"
               >
                 এখন লগইন করুন →
               </button>

@@ -12,11 +12,11 @@ export default function NotFoundPage({ isAdmin = false, isLoggedIn = false }) {
       {isLoggedIn && !isAdmin && <StudentGlobalHeader />}
       <div className="card border-primary/20 bg-base-100 w-full max-w-md overflow-hidden rounded-3xl border text-center shadow-2xl">
         <div className="p-6">
-          <span className="badge badge-warning badge-sm font-black uppercase">
+          <span className="badge badge-warning badge-sm font-semibold uppercase">
             MEDHAPULSE • ERROR 404
           </span>
-          <div className="text-primary mt-3 text-6xl font-black">৪০৪</div>
-          <p className="text-base-content mt-2 text-sm font-black">
+          <div className="text-primary mt-3 text-6xl font-semibold">৪০৪</div>
+          <p className="text-base-content mt-2 text-sm font-semibold">
             দুঃখিত! আপনি যে পেজটি খুঁজছেন তা পাওয়া যায়নি।
           </p>
         </div>
@@ -34,14 +34,14 @@ export default function NotFoundPage({ isAdmin = false, isLoggedIn = false }) {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="btn btn-sm rounded-full border-white/30 bg-white/15 font-black text-white"
+              className="btn btn-sm rounded-full border-white/30 bg-white/15 font-semibold text-white"
             >
               ← আগের পেজ
             </button>
             <button
               type="button"
               onClick={goHome}
-              className="btn btn-sm btn-warning text-neutral rounded-full font-black"
+              className="btn btn-sm btn-warning text-neutral rounded-full font-semibold"
             >
               🏠 হোম পেজে ফিরুন
             </button>

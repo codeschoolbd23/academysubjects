@@ -188,11 +188,11 @@ function StudyAnalyticsCharts({ results = [], stats }) {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
           </span>
-          <span className="text-primary text-xs font-black">
+          <span className="text-primary text-xs font-semibold">
             REAL-TIME STUDY ANALYTICS TELEMETRY
           </span>
         </div>
-        <span className="badge badge-primary badge-outline badge-xs sm:badge-sm font-mono font-black">
+        <span className="badge badge-primary badge-outline badge-xs sm:badge-sm font-mono font-semibold">
           🕒 LIVE SYNC: {liveClock}
         </span>
       </div>
@@ -204,15 +204,15 @@ function StudyAnalyticsCharts({ results = [], stats }) {
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="badge badge-primary badge-xs font-black text-white">
+                <span className="badge badge-primary badge-xs font-semibold text-white">
                   LIVE BAR CHART
                 </span>
               </div>
-              <h3 className="text-primary mt-1 text-sm font-black">
+              <h3 className="text-primary mt-1 text-sm font-semibold">
                 📊 পরীক্ষাভিত্তিক নম্বর ও তুলনা
               </h3>
             </div>
-            <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black">
+            <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold">
               {hoveredBar
                 ? `${hoveredBar.subText} (${hoveredBar.pct}%)`
                 : "Interactive Bars"}
@@ -227,7 +227,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
                 style={{ bottom: `${16 + (tick / 100) * 74}%` }}
                 className="pointer-events-none absolute right-2 left-2 flex items-center border-t border-dashed border-slate-300/80"
               >
-                <span className="-mt-3 text-[8px] font-black text-slate-400">
+                <span className="-mt-3 text-[8px] font-semibold text-slate-400">
                   {tick}%
                 </span>
               </div>
@@ -242,7 +242,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
                 className="group/bar relative z-10 flex h-full flex-1 cursor-pointer flex-col items-center justify-end"
               >
                 <span
-                  className={`mb-1 text-[10px] font-black transition-transform duration-300 group-hover/bar:scale-125 ${
+                  className={`mb-1 text-[10px] font-semibold transition-transform duration-300 group-hover/bar:scale-125 ${
                     item.isBenchmark ? "text-slate-500" : "text-primary"
                   }`}
                 >
@@ -274,7 +274,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
                   </div>
                 </div>
 
-                <span className="mt-1.5 w-full truncate text-center text-[9px] font-black text-slate-700">
+                <span className="mt-1.5 w-full truncate text-center text-[9px] font-semibold text-slate-700">
                   {item.shortLabel}
                 </span>
               </div>
@@ -286,14 +286,14 @@ function StudyAnalyticsCharts({ results = [], stats }) {
         <div className="card group border-primary/15 bg-base-100 overflow-hidden rounded-3xl border p-4 shadow-md transition-all duration-300 hover:border-amber-400 hover:shadow-xl lg:col-span-3">
           <div className="mb-2 flex items-center justify-between">
             <div>
-              <span className="badge badge-secondary badge-xs font-black text-white">
+              <span className="badge badge-secondary badge-xs font-semibold text-white">
                 LIVE PIE CHART
               </span>
-              <h3 className="text-primary mt-1 text-sm font-black">
+              <h3 className="text-primary mt-1 text-sm font-semibold">
                 🥧 পাশ বনাম ফেল
               </h3>
             </div>
-            <span className="text-secondary text-[10px] font-black">
+            <span className="text-secondary text-[10px] font-semibold">
               {activeSlice === "fail" ? `Fail ${failPct}%` : `Pass ${passPct}%`}
             </span>
           </div>
@@ -366,7 +366,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
                 </g>
               </svg>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-primary text-base font-black">
+                <span className="text-primary text-base font-semibold">
                   {passPct}%
                 </span>
                 <span className="text-[9px] font-bold opacity-65">
@@ -374,7 +374,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
                 </span>
               </div>
             </div>
-            <div className="mt-2 flex items-center gap-3 text-[11px] font-black">
+            <div className="mt-2 flex items-center gap-3 text-[11px] font-semibold">
               <span className="text-emerald-600">
                 ● Pass: {stats.passedCount}
               </span>
@@ -385,14 +385,14 @@ function StudyAnalyticsCharts({ results = [], stats }) {
         <div className="card group border-primary/15 bg-base-100 overflow-hidden rounded-3xl border p-4 shadow-md transition-all duration-300 hover:border-amber-400 hover:shadow-xl lg:col-span-4">
           <div className="mb-2 flex items-center justify-between">
             <div>
-              <span className="badge badge-warning badge-xs text-neutral font-black">
+              <span className="badge badge-warning badge-xs text-neutral font-semibold">
                 LIVE LINE CHART
               </span>
-              <h3 className="text-primary mt-1 text-sm font-black">
+              <h3 className="text-primary mt-1 text-sm font-semibold">
                 📈 পড়াশোনার উন্নতি রেখা
               </h3>
             </div>
-            <span className="badge badge-outline badge-primary badge-xs font-black">
+            <span className="badge badge-outline badge-primary badge-xs font-semibold">
               {hoveredPoint
                 ? `${hoveredPoint.label}: ${hoveredPoint.scoreText}`
                 : "0% → 85% Path"}
@@ -518,15 +518,15 @@ function StudyAnalyticsCharts({ results = [], stats }) {
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black">
+              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold">
                 🚀 SMART STUDY INSPIRATION
               </span>
-              <span className="text-xs font-black text-emerald-300">
+              <span className="text-xs font-semibold text-emerald-300">
                 লক্ষ্য: {targetGoal}%+ (A+ Mastery)
               </span>
             </div>
 
-            <h3 className="text-sm font-black text-white sm:text-lg">
+            <h3 className="text-sm font-semibold text-white sm:text-lg">
               ✨ আপনার পড়াশোনার পরবর্তী ধাপ ও অনুপ্রেরণা
             </h3>
 
@@ -536,7 +536,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
           </div>
 
           <div className="shrink-0 rounded-2xl border border-amber-300/40 bg-white/10 p-3.5 backdrop-blur-xs lg:w-72">
-            <div className="flex items-center justify-between text-xs font-black">
+            <div className="flex items-center justify-between text-xs font-semibold">
               <span className="text-amber-200">
                 বর্তমান অর্জন: {stats.avgPct}%
               </span>
@@ -556,7 +556,7 @@ function StudyAnalyticsCharts({ results = [], stats }) {
 
             <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-slate-200">
               <span>প্রস্তাবিত অনুশীলন:</span>
-              <span className="badge badge-warning badge-xs text-neutral font-black">
+              <span className="badge badge-warning badge-xs text-neutral font-semibold">
                 আরও {recommendedSets}টি কুইজ সেট
               </span>
             </div>
@@ -733,12 +733,12 @@ export default function StudentResultsPage() {
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black tracking-wider uppercase">
+                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold tracking-wider uppercase">
                     EXAM PERFORMANCE & CERTIFICATES
                   </span>
                   <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
                 </div>
-                <h1 className="mt-1 text-base font-black text-white sm:text-2xl">
+                <h1 className="mt-1 text-base font-semibold text-white sm:text-2xl">
                   আপনার পরীক্ষার ফলাফল ও সনদপত্র
                 </h1>
               </div>
@@ -771,7 +771,7 @@ export default function StudentResultsPage() {
               </div>
 
               <div className="text-right">
-                <div className="flex items-center justify-end gap-1 text-[10px] font-black tracking-wider text-amber-200 uppercase">
+                <div className="flex items-center justify-end gap-1 text-[10px] font-semibold tracking-wider text-amber-200 uppercase">
                   <span
                     style={{
                       animation: "mpTrophyFloat 2.4s infinite ease-in-out",
@@ -782,7 +782,7 @@ export default function StudentResultsPage() {
                   </span>
                   <span>মোট পরীক্ষা</span>
                 </div>
-                <div className="text-base font-black text-white transition-colors group-hover:text-amber-300 sm:text-xl">
+                <div className="text-base font-semibold text-white transition-colors group-hover:text-amber-300 sm:text-xl">
                   ⚡ {results.length}টি
                 </div>
               </div>
@@ -794,37 +794,37 @@ export default function StudentResultsPage() {
         {!loading && results.length > 0 && (
           <div className="grid grid-cols-2 gap-2.5 px-2.5 sm:grid-cols-4 sm:gap-3.5 sm:px-0">
             <div className="card border-primary/15 bg-base-100 rounded-2xl border p-3.5 shadow-sm transition-transform duration-200 hover:-translate-y-1 sm:rounded-3xl">
-              <span className="text-base-content/65 text-[11px] font-black">
+              <span className="text-base-content/65 text-[11px] font-semibold">
                 📝 মোট অংশগ্রহণ
               </span>
-              <div className="text-primary mt-1 text-xl font-black sm:text-2xl">
+              <div className="text-primary mt-1 text-xl font-semibold sm:text-2xl">
                 {stats.totalExams}টি
               </div>
             </div>
 
             <div className="card bg-base-100 rounded-2xl border border-emerald-500/20 p-3.5 shadow-sm transition-transform duration-200 hover:-translate-y-1 sm:rounded-3xl">
-              <span className="text-[11px] font-black text-emerald-700">
+              <span className="text-[11px] font-semibold text-emerald-700">
                 ✅ উত্তীর্ণ পরীক্ষা
               </span>
-              <div className="mt-1 text-xl font-black text-emerald-600 sm:text-2xl">
+              <div className="mt-1 text-xl font-semibold text-emerald-600 sm:text-2xl">
                 {stats.passedCount}টি
               </div>
             </div>
 
             <div className="card border-secondary/20 bg-base-100 rounded-2xl border p-3.5 shadow-sm transition-transform duration-200 hover:-translate-y-1 sm:rounded-3xl">
-              <span className="text-secondary text-[11px] font-black">
+              <span className="text-secondary text-[11px] font-semibold">
                 🎯 গড় সঠিকতা
               </span>
-              <div className="text-secondary mt-1 text-xl font-black sm:text-2xl">
+              <div className="text-secondary mt-1 text-xl font-semibold sm:text-2xl">
                 {stats.avgPct}%
               </div>
             </div>
 
             <div className="card bg-base-100 rounded-2xl border border-amber-400/40 p-3.5 shadow-sm transition-transform duration-200 hover:-translate-y-1 sm:rounded-3xl">
-              <span className="text-[11px] font-black text-amber-700">
+              <span className="text-[11px] font-semibold text-amber-700">
                 🏆 সর্বোচ্চ স্কোর
               </span>
-              <div className="mt-1 text-xl font-black text-amber-600 sm:text-2xl">
+              <div className="mt-1 text-xl font-semibold text-amber-600 sm:text-2xl">
                 {stats.bestPct}%
               </div>
             </div>
@@ -850,7 +850,7 @@ export default function StudentResultsPage() {
                   key={t.id}
                   type="button"
                   onClick={() => setFilterTab(t.id)}
-                  className={`btn btn-xs sm:btn-sm rounded-full font-black transition-all duration-200 ${
+                  className={`btn btn-xs sm:btn-sm rounded-full font-semibold transition-all duration-200 ${
                     filterTab === t.id
                       ? "btn-primary text-white shadow-xs"
                       : "btn-ghost text-primary"
@@ -893,7 +893,7 @@ export default function StudentResultsPage() {
             <div className="bg-primary/10 mx-auto flex h-14 w-14 items-center justify-center rounded-2xl text-2xl">
               📊
             </div>
-            <p className="text-primary text-sm font-black">
+            <p className="text-primary text-sm font-semibold">
               আপনি এখনো কোনো পরীক্ষায় অংশগ্রহণ করেননি।
             </p>
             <button
@@ -903,14 +903,14 @@ export default function StudentResultsPage() {
                 background:
                   "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
               }}
-              className="btn btn-sm mx-auto rounded-full border-amber-400/70 px-6 font-black text-white shadow-md"
+              className="btn btn-sm mx-auto rounded-full border-amber-400/70 px-6 font-semibold text-white shadow-md"
             >
               এখনই পরীক্ষা দিন →
             </button>
           </div>
         ) : filteredResults.length === 0 ? (
           <div className="card border-primary/15 bg-base-100 mx-2.5 rounded-3xl border p-6 text-center shadow-sm sm:mx-0">
-            <p className="text-primary text-sm font-black">
+            <p className="text-primary text-sm font-semibold">
               এই ফিল্টারে কোনো ফলাফল পাওয়া যায়নি।
             </p>
           </div>
@@ -943,7 +943,7 @@ export default function StudentResultsPage() {
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
                       <div
-                        className={`radial-progress shrink-0 text-xs font-black shadow-inner transition-transform duration-300 group-hover:scale-110 ${
+                        className={`radial-progress shrink-0 text-xs font-semibold shadow-inner transition-transform duration-300 group-hover:scale-110 ${
                           isPassed
                             ? "bg-emerald-50 text-emerald-600"
                             : "bg-rose-50 text-rose-600"
@@ -961,32 +961,32 @@ export default function StudentResultsPage() {
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {isBasic && (
-                            <span className="badge badge-info badge-xs sm:badge-sm font-black text-white shadow-2xs">
+                            <span className="badge badge-info badge-xs sm:badge-sm font-semibold text-white shadow-2xs">
                               Basic Student
                             </span>
                           )}
-                          <span className="badge badge-primary badge-xs sm:badge-sm font-black text-white">
+                          <span className="badge badge-primary badge-xs sm:badge-sm font-semibold text-white">
                             {r.subjectTitle || "সাধারণ বিষয়"}
                           </span>
                           {isPassed ? (
-                            <span className="badge badge-success badge-xs sm:badge-sm font-black text-white">
+                            <span className="badge badge-success badge-xs sm:badge-sm font-semibold text-white">
                               ✓ উত্তীর্ণ
                             </span>
                           ) : (
-                            <span className="badge badge-error badge-xs sm:badge-sm font-black text-white">
+                            <span className="badge badge-error badge-xs sm:badge-sm font-semibold text-white">
                               ✕ অনুত্তীর্ণ
                             </span>
                           )}
                         </div>
 
-                        <h3 className="text-primary group-hover:text-secondary line-clamp-2 text-sm leading-snug font-black transition-colors sm:text-lg">
+                        <h3 className="text-primary group-hover:text-secondary line-clamp-2 text-sm leading-snug font-semibold transition-colors sm:text-lg">
                           {r.quizTitle || "মডেল টেস্ট"}
                         </h3>
 
                         <div className="text-base-content/75 flex flex-wrap items-center gap-2 text-xs font-bold">
                           <span className="bg-base-200 text-primary rounded-lg px-2 py-0.5">
                             প্রাপ্ত নম্বর:{" "}
-                            <strong className="text-secondary font-black">
+                            <strong className="text-secondary font-semibold">
                               {score} / {total}
                             </strong>
                           </span>
@@ -1020,7 +1020,7 @@ export default function StudentResultsPage() {
                           background:
                             "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                         }}
-                        className="btn btn-xs sm:btn-sm rounded-full border-amber-400/70 px-4 font-black text-white shadow-sm transition-transform duration-200 hover:scale-105"
+                        className="btn btn-xs sm:btn-sm rounded-full border-amber-400/70 px-4 font-semibold text-white shadow-sm transition-transform duration-200 hover:scale-105"
                       >
                         📄 উত্তরপত্র দেখুন
                       </button>
@@ -1029,7 +1029,7 @@ export default function StudentResultsPage() {
                         <button
                           type="button"
                           onClick={() => setCertResult(r)}
-                          className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-4 font-black shadow-sm transition-transform duration-200 hover:scale-105"
+                          className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-4 font-semibold shadow-sm transition-transform duration-200 hover:scale-105"
                         >
                           🏅 সনদপত্র
                         </button>

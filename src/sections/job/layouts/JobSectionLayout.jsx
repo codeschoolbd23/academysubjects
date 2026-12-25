@@ -14,7 +14,7 @@ export default function JobSectionLayout() {
           <div className="bg-error/10 mx-auto flex h-14 w-14 items-center justify-center rounded-2xl text-3xl">
             🔒
           </div>
-          <h2 className="text-primary text-lg font-black">
+          <h2 className="text-primary text-lg font-semibold">
             এই সেকশনে অ্যাক্সেস অনুমোদিত নয়
           </h2>
           <p className="text-base-content/75 text-xs font-semibold">
@@ -24,14 +24,14 @@ export default function JobSectionLayout() {
             <button
               type="button"
               onClick={() => navigate("/portal")}
-              className="btn btn-sm btn-outline btn-primary rounded-full font-black"
+              className="btn btn-sm btn-outline btn-primary rounded-full font-semibold"
             >
               হোমে ফিরুন
             </button>
             <button
               type="button"
               onClick={() => navigate("/profile/payment?section=job")}
-              className="btn btn-sm btn-primary rounded-full font-black text-white shadow-sm"
+              className="btn btn-sm btn-primary rounded-full font-semibold text-white shadow-sm"
             >
               🛒 কোর্স Buy করুন
             </button>
@@ -52,21 +52,21 @@ export default function JobSectionLayout() {
     >
       <div className="space-y-4 text-left">
         <div className="card flex-row flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400/50 bg-amber-50/70 p-3.5 shadow-2xs">
-          <span className="text-primary text-xs font-black sm:text-sm">
+          <span className="text-primary text-xs font-semibold sm:text-sm">
             🎁 ফ্রি ফিচার: চলমান নিয়োগ বিজ্ঞপ্তি সবার জন্য উন্মুক্ত
           </span>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => navigate("/job/circulars")}
-              className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
+              className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-semibold"
             >
               📢 নিয়োগ বিজ্ঞপ্তি
             </button>
             <button
               type="button"
               onClick={() => navigate("/job")}
-              className="btn btn-xs sm:btn-sm btn-primary rounded-full font-black text-white"
+              className="btn btn-xs sm:btn-sm btn-primary rounded-full font-semibold text-white"
             >
               💼 জব পোর্টাল
             </button>
@@ -84,11 +84,11 @@ export default function JobSectionLayout() {
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="badge badge-primary badge-outline badge-sm font-black uppercase">
+                    <span className="badge badge-primary badge-outline badge-sm font-semibold uppercase">
                       {sec.id}
                     </span>
                     <span
-                      className={`badge badge-md font-black ${
+                      className={`badge badge-md font-semibold ${
                         unlocked
                           ? "badge-success text-white"
                           : "badge-warning text-neutral"
@@ -97,7 +97,7 @@ export default function JobSectionLayout() {
                       {unlocked ? "✅ Enrolled" : `৳${sec.price}`}
                     </span>
                   </div>
-                  <h3 className="text-primary text-base font-black sm:text-lg">
+                  <h3 className="text-primary text-base font-semibold sm:text-lg">
                     {sec.title}
                   </h3>
                   <p className="text-base-content/75 text-xs leading-relaxed font-semibold">
@@ -109,7 +109,7 @@ export default function JobSectionLayout() {
                   <button
                     type="button"
                     onClick={() => navigate("/job")}
-                    className="btn btn-sm btn-success w-full rounded-full font-black text-white shadow-xs"
+                    className="btn btn-sm btn-success w-full rounded-full font-semibold text-white shadow-xs"
                   >
                     ▶ জব প্রস্তুতি শুরু করুন
                   </button>
@@ -125,7 +125,7 @@ export default function JobSectionLayout() {
                       background:
                         "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                     }}
-                    className="btn btn-sm w-full rounded-full border-amber-400/70 font-black text-white shadow-sm"
+                    className="btn btn-sm w-full rounded-full border-amber-400/70 font-semibold text-white shadow-sm"
                   >
                     🛒 কোর্স Buy করুন (৳${sec.price})
                   </button>

@@ -476,9 +476,9 @@ export default function LoginPage() {
               background:
                 "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
             }}
-            className="flex items-center gap-2.5 rounded-2xl border-2 border-amber-400 px-5 py-3 text-sm font-black text-white shadow-2xl"
+            className="flex items-center gap-2.5 rounded-2xl border-2 border-amber-400 px-5 py-3 text-sm font-semibold text-white shadow-2xl"
           >
-            <span className="badge badge-warning badge-sm text-neutral font-black">
+            <span className="badge badge-warning badge-sm text-neutral font-semibold">
               FOUND
             </span>
             <span>{rollToast}</span>
@@ -511,7 +511,7 @@ export default function LoginPage() {
                 setError("");
                 setInfoMsg("");
               }}
-              className={`tab rounded-xl text-xs font-black ${!isRegister ? "tab-active !bg-primary !text-white" : ""}`}
+              className={`tab rounded-xl text-xs font-semibold ${!isRegister ? "tab-active !bg-primary !text-white" : ""}`}
             >
               {u("লগইন (Login)")}
             </button>
@@ -522,19 +522,19 @@ export default function LoginPage() {
                 setError("");
                 setInfoMsg("");
               }}
-              className={`tab rounded-xl text-xs font-black ${isRegister ? "tab-active !bg-primary !text-white" : ""}`}
+              className={`tab rounded-xl text-xs font-semibold ${isRegister ? "tab-active !bg-primary !text-white" : ""}`}
             >
               {u("অ্যাকাউন্ট তৈরি (Sign Up)")}
             </button>
           </div>
 
           {error && (
-            <div className="alert alert-error mb-4 rounded-2xl py-2.5 text-xs font-black text-white">
+            <div className="alert alert-error mb-4 rounded-2xl py-2.5 text-xs font-semibold text-white">
               {error}
             </div>
           )}
           {infoMsg && (
-            <div className="alert alert-success mb-4 rounded-2xl py-2.5 text-xs font-black text-white">
+            <div className="alert alert-success mb-4 rounded-2xl py-2.5 text-xs font-semibold text-white">
               {infoMsg}
             </div>
           )}
@@ -543,7 +543,7 @@ export default function LoginPage() {
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
                 <div className="mb-1 flex items-center justify-between gap-2">
-                  <label className="text-primary text-xs font-black">
+                  <label className="text-primary text-xs font-semibold">
                     রোল / রেজিস্ট্রেশন নম্বর
                   </label>
                   <button
@@ -552,7 +552,7 @@ export default function LoginPage() {
                       setShowFindRoll((v) => !v);
                       setError("");
                     }}
-                    className="badge badge-sm cursor-pointer border-amber-400/80 bg-gradient-to-r from-[#090d3a] via-[#3b0764] to-[#86198f] px-2.5 py-2.5 text-[11px] font-black text-amber-200 shadow-sm hover:scale-[1.03]"
+                    className="badge badge-sm cursor-pointer border-amber-400/80 bg-gradient-to-r from-[#090d3a] via-[#3b0764] to-[#86198f] px-2.5 py-2.5 text-[11px] font-semibold text-amber-200 shadow-sm hover:scale-[1.03]"
                   >
                     রোল/রেজিস্ট্রেশন ভুলে গেছেন?
                   </button>
@@ -575,8 +575,8 @@ export default function LoginPage() {
                     className="mt-2.5 space-y-2 rounded-2xl border-2 border-amber-400/70 p-3 shadow-md"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-primary flex items-center gap-1.5 text-xs font-black">
-                        <span className="badge badge-warning badge-xs font-black">
+                      <span className="text-primary flex items-center gap-1.5 text-xs font-semibold">
+                        <span className="badge badge-warning badge-xs font-semibold">
                           SMART
                         </span>
                         <span>মোবাইল বা Gmail দিন</span>
@@ -584,7 +584,7 @@ export default function LoginPage() {
                       <button
                         type="button"
                         onClick={() => setShowFindRoll(false)}
-                        className="btn btn-ghost btn-xs btn-circle text-xs font-black"
+                        className="btn btn-ghost btn-xs btn-circle text-xs font-semibold"
                       >
                         ✕
                       </button>
@@ -605,7 +605,7 @@ export default function LoginPage() {
                           background:
                             "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                         }}
-                        className="btn btn-xs sm:btn-sm rounded-xl border border-amber-400/80 px-3.5 font-black text-white shadow"
+                        className="btn btn-xs sm:btn-sm rounded-xl border border-amber-400/80 px-3.5 font-semibold text-white shadow"
                       >
                         খুঁজুন
                       </button>
@@ -613,7 +613,7 @@ export default function LoginPage() {
                     {smsHref && (
                       <a
                         href={smsHref}
-                        className="btn btn-xs btn-success w-full rounded-xl font-black text-white shadow-sm"
+                        className="btn btn-xs btn-success w-full rounded-xl font-semibold text-white shadow-sm"
                       >
                         📲 মোবাইলে SMS পাঠান
                       </a>
@@ -624,14 +624,14 @@ export default function LoginPage() {
 
               <div>
                 <div className="mb-1 flex items-center justify-between gap-2">
-                  <label className="text-primary text-xs font-black">
+                  <label className="text-primary text-xs font-semibold">
                     পাসওয়ার্ড
                   </label>
                   <button
                     type="button"
                     disabled={loading}
                     onClick={handleForgotPassword}
-                    className="text-primary text-xs font-black hover:underline"
+                    className="text-primary text-xs font-semibold hover:underline"
                   >
                     পাসওয়ার্ড ভুলে গেছেন?
                   </button>
@@ -648,7 +648,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPass((v) => !v)}
-                    className="btn btn-xs btn-ghost absolute top-1/2 right-2 -translate-y-1/2 font-black"
+                    className="btn btn-xs btn-ghost absolute top-1/2 right-2 -translate-y-1/2 font-semibold"
                   >
                     {showPass ? u("লুকান") : u("দেখুন")}
                   </button>
@@ -662,7 +662,7 @@ export default function LoginPage() {
                   background:
                     "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                 }}
-                className="btn w-full rounded-full border-2 border-amber-400/80 font-black text-white shadow-lg"
+                className="btn w-full rounded-full border-2 border-amber-400/80 font-semibold text-white shadow-lg"
               >
                 {loading ? u("যাচাই হচ্ছে...") : u("লগইন করুন")}
               </button>
@@ -673,19 +673,19 @@ export default function LoginPage() {
                 type="button"
                 onClick={handleGoogleStart}
                 disabled={loading}
-                className="btn btn-outline border-primary/30 hover:bg-primary h-11 w-full rounded-full text-xs font-black shadow-xs hover:text-white"
+                className="btn btn-outline border-primary/30 hover:bg-primary h-11 w-full rounded-full text-xs font-semibold shadow-xs hover:text-white"
               >
-                <span className="text-base font-black text-rose-500">G</span>
+                <span className="text-base font-semibold text-rose-500">G</span>
                 <span>Google দিয়ে সাইন-ইন / অ্যাকাউন্ট তৈরি করুন</span>
               </button>
             </form>
           ) : false && pendingGoogleUser ? (
             <form onSubmit={handleCompleteGoogleProfile} className="space-y-3">
-              <div className="badge badge-success badge-sm w-full py-3 font-black text-white">
+              <div className="badge badge-success badge-sm w-full py-3 font-semibold text-white">
                 {u("✓ Google যুক্ত হয়েছে:")} {pendingGoogleUser.email}
               </div>
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   {u("শিক্ষার্থীর পূর্ণ নাম *")}
                 </label>
                 <input
@@ -698,7 +698,7 @@ export default function LoginPage() {
                 />
               </div>
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   {u("শিক্ষাপ্রতিষ্ঠানের নাম *")}
                 </label>
                 <input
@@ -711,7 +711,7 @@ export default function LoginPage() {
                 />
               </div>
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   {u("মোবাইল নম্বর *")}
                 </label>
                 <input
@@ -724,7 +724,7 @@ export default function LoginPage() {
                 />
               </div>
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   {u("পাসওয়ার্ড সেট করুন (কমপক্ষে ৬ অক্ষর) *")}
                 </label>
                 <input
@@ -744,7 +744,7 @@ export default function LoginPage() {
                   background:
                     "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                 }}
-                className="btn btn-sm w-full rounded-full border-2 border-amber-400/80 font-black text-white shadow-lg"
+                className="btn btn-sm w-full rounded-full border-2 border-amber-400/80 font-semibold text-white shadow-lg"
               >
                 {loading ? u("সেভ হচ্ছে...") : u("রেজিস্ট্রেশন সম্পূর্ণ করুন")}
               </button>
@@ -760,9 +760,11 @@ export default function LoginPage() {
                 type="button"
                 disabled={loading}
                 onClick={handleGoogleStart}
-                className="btn btn-outline border-primary/30 hover:bg-primary w-full rounded-full font-black hover:text-white"
+                className="btn btn-outline border-primary/30 hover:bg-primary w-full rounded-full font-semibold hover:text-white"
               >
-                <span className="text-base font-black text-amber-500">G</span>
+                <span className="text-base font-semibold text-amber-500">
+                  G
+                </span>
                 <span>
                   {loading
                     ? u("যুক্ত হচ্ছে...")

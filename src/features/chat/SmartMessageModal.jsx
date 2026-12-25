@@ -33,11 +33,11 @@ export default function SmartMessageModal({
         >
           <div className="flex items-center gap-2">
             <span
-              className={`badge badge-sm font-black ${isError ? "badge-error text-white" : "badge-warning text-neutral"}`}
+              className={`badge badge-sm font-semibold ${isError ? "badge-error text-white" : "badge-warning text-neutral"}`}
             >
               {isError ? "!" : "✓"}
             </span>
-            <span className="text-xs font-black tracking-wide sm:text-sm">
+            <span className="text-xs font-semibold tracking-wide sm:text-sm">
               {title}
             </span>
           </div>
@@ -56,7 +56,7 @@ export default function SmartMessageModal({
           </p>
 
           {email && (
-            <div className="border-l-primary bg-base-200 text-primary rounded-xl border-l-4 p-3 text-xs font-black break-all">
+            <div className="border-l-primary bg-base-200 text-primary rounded-xl border-l-4 p-3 text-xs font-semibold break-all">
               ✉️ প্রাপক ইমেইল: <span>{email}</span>
             </div>
           )}
@@ -74,7 +74,7 @@ export default function SmartMessageModal({
             <button
               type="button"
               onClick={onClose}
-              className="btn btn-sm btn-primary rounded-full px-5 font-black text-white"
+              className="btn btn-sm btn-primary rounded-full px-5 font-semibold text-white"
             >
               ঠিক আছে ✓
             </button>

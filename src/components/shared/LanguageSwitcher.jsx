@@ -26,7 +26,7 @@ function BdFlagBadge({ code = "bn" }) {
           <rect width="20" height="14" fill="#006a4e" />
           <circle cx="9" cy="7" r="4.2" fill="#f42a41" />
         </svg>
-        <span className="text-[9.5px] leading-none font-black tracking-wider text-amber-300">
+        <span className="text-[9.5px] leading-none font-semibold tracking-wider text-amber-300">
           BD
         </span>
       </span>
@@ -34,7 +34,7 @@ function BdFlagBadge({ code = "bn" }) {
   }
   const found = LANGS.find((l) => l.code === code) || LANGS[0];
   return (
-    <span className="inline-flex items-center justify-center rounded-full border border-amber-300/80 bg-amber-400 px-1.5 py-0.5 text-[9.5px] leading-none font-black tracking-wider text-[#090d3a]">
+    <span className="inline-flex items-center justify-center rounded-full border border-amber-300/80 bg-amber-400 px-1.5 py-0.5 text-[9.5px] leading-none font-semibold tracking-wider text-[#090d3a]">
       {found.short}
     </span>
   );
@@ -132,10 +132,10 @@ export default function LanguageSwitcher() {
                 background:
                   "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
               }}
-              className="flex items-center justify-between border-b border-amber-400/75 px-3 py-1.5 text-[10px] font-black tracking-wider text-white uppercase"
+              className="flex items-center justify-between border-b border-amber-400/75 px-3 py-1.5 text-[10px] font-semibold tracking-wider text-white uppercase"
             >
               <span>🌐 LANGUAGE</span>
-              <span className="badge badge-warning badge-xs text-neutral font-black">
+              <span className="badge badge-warning badge-xs text-neutral font-semibold">
                 BD
               </span>
             </div>
@@ -148,7 +148,7 @@ export default function LanguageSwitcher() {
                     <button
                       type="button"
                       onClick={() => onChange(item.code)}
-                      className={`flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-black transition-all ${
+                      className={`flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-all ${
                         isActive
                           ? "text-neutral bg-amber-400 shadow-2xs"
                           : "text-primary hover:bg-primary hover:text-white"
@@ -177,7 +177,7 @@ export default function LanguageSwitcher() {
           className="mp-lang-pill-motion btn btn-xs h-8 min-h-8 rounded-full border border-amber-400/85 px-2.5 text-white transition-transform duration-150 hover:scale-105"
         >
           <BdFlagBadge code={lang} />
-          <span className="text-xs font-black tracking-wide text-white">
+          <span className="text-xs font-semibold tracking-wide text-white">
             {currentLang.label}
           </span>
           <svg

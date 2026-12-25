@@ -1,4 +1,4 @@
-import { subjectMatchesSection } from "../../constants/portalSections";
+﻿import { subjectMatchesSection } from "../../constants/portalSections";
 import { compareChaptersNaturally } from "../../utils/chapterSorter";
 const SMART_ICON_GRADIENTS = ["  ", "  ", "  ", "  ", "  ", "  "];
 import { useState, useEffect } from "react";
@@ -770,7 +770,8 @@ export default function QuizPage({ defaultTab = null }) {
   const currentQuestion = activeQuestions[currentIndex];
   const timeLimit = selectedQuizBank?.timeLimit || 30;
 
-  const handleStartQuizBank = async (quizBank) => {
+  const handleStartQuizBank = async (quizBank = selectedQuizBank) => {
+    if (!quizBank) return;
     let rawPool =
       quizBank.customQuestions && quizBank.customQuestions.length > 0
         ? quizBank.customQuestions
@@ -800,7 +801,8 @@ export default function QuizPage({ defaultTab = null }) {
     setSelectedOption(null);
     setScore(0);
     setUserAnswers([]);
-    setTimeLeft(quizBank.timeLimit || 30);
+    setTimeLeft(qList.length * 30);
+    setIsFullSetView(false);
     setIsFinished(false);
     setIsTimerOff(false);
     try {
@@ -897,7 +899,7 @@ export default function QuizPage({ defaultTab = null }) {
 
     if (timeLeft <= 0) {
       setIsAutoSubmitted(true);
-      if (isFullSetView && typeof handleSubmitFullSet === "function") {
+      if (typeof handleSubmitFullSet === "function") {
         let latestMap = {};
         try {
           const rawAns = localStorage.getItem(
@@ -1105,8 +1107,7 @@ export default function QuizPage({ defaultTab = null }) {
         setTimeLeft(saved.timeLeft);
       if (typeof saved.isTimerOff === "boolean")
         setIsTimerOff(saved.isTimerOff);
-      if (typeof saved.isFullSetView === "boolean")
-        setIsFullSetView(saved.isFullSetView);
+      setIsFullSetView(true);
       setIsFinished(false);
     } catch {}
   }, [subjectId]);
@@ -1180,10 +1181,10 @@ export default function QuizPage({ defaultTab = null }) {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-base font-black text-white sm:text-xl">
+                    <h2 className="text-base font-semibold text-white sm:text-xl">
                       স্মার্ট কুইজ ও বিষয় লোড হচ্ছে...
                     </h2>
-                    <span className="badge badge-warning badge-xs sm:badge-sm text-neutral animate-pulse font-black">
+                    <span className="badge badge-warning badge-xs sm:badge-sm text-neutral animate-pulse font-semibold">
                       LIVE SYNC
                     </span>
                   </div>
@@ -1192,7 +1193,7 @@ export default function QuizPage({ defaultTab = null }) {
                   </p>
                 </div>
               </div>
-              <span className="badge badge-outline hidden border-amber-300/70 font-black text-amber-200 sm:inline-flex">
+              <span className="badge badge-outline hidden border-amber-300/70 font-semibold text-amber-200 sm:inline-flex">
                 ✨ MEDHAPULSE PRO
               </span>
             </div>
@@ -1246,7 +1247,7 @@ export default function QuizPage({ defaultTab = null }) {
               background:
                 "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
             }}
-            className="flex items-center gap-2 rounded-2xl border-2 border-amber-400 px-5 py-3 text-xs font-black text-white shadow-2xl"
+            className="flex items-center gap-2 rounded-2xl border-2 border-amber-400 px-5 py-3 text-xs font-semibold text-white shadow-2xl"
           >
             <span>{noAccessToast}</span>
           </div>
@@ -1271,10 +1272,10 @@ export default function QuizPage({ defaultTab = null }) {
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h2 className="text-base font-black text-white sm:text-xl">
+                        <h2 className="text-base font-semibold text-white sm:text-xl">
                           স্মার্ট কুইজ ও বিষয় লোড হচ্ছে...
                         </h2>
-                        <span className="badge badge-warning badge-xs sm:badge-sm text-neutral animate-pulse font-black">
+                        <span className="badge badge-warning badge-xs sm:badge-sm text-neutral animate-pulse font-semibold">
                           LIVE SYNC
                         </span>
                       </div>
@@ -1283,7 +1284,7 @@ export default function QuizPage({ defaultTab = null }) {
                       </p>
                     </div>
                   </div>
-                  <span className="badge badge-outline hidden border-amber-300/70 font-black text-amber-200 sm:inline-flex">
+                  <span className="badge badge-outline hidden border-amber-300/70 font-semibold text-amber-200 sm:inline-flex">
                     ✨ MEDHAPULSE PRO
                   </span>
                 </div>
@@ -1343,7 +1344,7 @@ export default function QuizPage({ defaultTab = null }) {
               <button
                 type="button"
                 onClick={() => setShowPaymentModal(true)}
-                className="btn btn-sm sm:btn-md btn-primary rounded-full font-black text-white shadow-md"
+                className="btn btn-sm sm:btn-md btn-primary rounded-full font-semibold text-white shadow-md"
               >
                 💎 প্রিমিয়াম কোর্স কিনুন (৳২৯৯)
               </button>
@@ -1351,7 +1352,7 @@ export default function QuizPage({ defaultTab = null }) {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="btn btn-sm sm:btn-md btn-outline btn-error rounded-full font-black"
+                className="btn btn-sm sm:btn-md btn-outline btn-error rounded-full font-semibold"
               >
                 লগআউট করুন
               </button>
@@ -1421,10 +1422,10 @@ export default function QuizPage({ defaultTab = null }) {
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-base font-black text-white sm:text-xl">
+                      <h2 className="text-base font-semibold text-white sm:text-xl">
                         স্মার্ট কুইজ ও বিষয় লোড হচ্ছে...
                       </h2>
-                      <span className="badge badge-warning badge-xs sm:badge-sm text-neutral animate-pulse font-black">
+                      <span className="badge badge-warning badge-xs sm:badge-sm text-neutral animate-pulse font-semibold">
                         LIVE SYNC
                       </span>
                     </div>
@@ -1433,7 +1434,7 @@ export default function QuizPage({ defaultTab = null }) {
                     </p>
                   </div>
                 </div>
-                <span className="badge badge-outline hidden border-amber-300/70 font-black text-amber-200 sm:inline-flex">
+                <span className="badge badge-outline hidden border-amber-300/70 font-semibold text-amber-200 sm:inline-flex">
                   ✨ MEDHAPULSE PRO
                 </span>
               </div>
@@ -1551,10 +1552,10 @@ export default function QuizPage({ defaultTab = null }) {
               className="border-b-2 border-amber-400/80 px-5 py-3.5 text-white"
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-black sm:text-lg">
+                <h3 className="text-base font-semibold sm:text-lg">
                   🎓 আপনার নাম ও পরিচয় দিন
                 </h3>
-                <span className="badge badge-warning badge-xs text-neutral font-black">
+                <span className="badge badge-warning badge-xs text-neutral font-semibold">
                   STUDENT INFO
                 </span>
               </div>
@@ -1568,7 +1569,7 @@ export default function QuizPage({ defaultTab = null }) {
               className="space-y-3.5 p-5"
             >
               <div>
-                <label className="text-primary mb-1 block text-[11px] font-black">
+                <label className="text-primary mb-1 block text-[11px] font-semibold">
                   শিক্ষার্থীর পূর্ণ নাম *
                 </label>
                 <input
@@ -1583,14 +1584,14 @@ export default function QuizPage({ defaultTab = null }) {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="text-primary mb-1 block text-[11px] font-black">
+                  <label className="text-primary mb-1 block text-[11px] font-semibold">
                     শ্রেণি নির্বাচন করুন *
                   </label>
                   <select
                     value={reqClass}
                     onChange={(e) => setReqClass(e.target.value)}
                     required
-                    className="select select-bordered border-primary/30 bg-base-100 text-primary h-11 min-h-11 w-full rounded-2xl border-2 px-3 text-sm font-black focus:border-amber-400 focus:outline-none"
+                    className="select select-bordered border-primary/30 bg-base-100 text-primary h-11 min-h-11 w-full rounded-2xl border-2 px-3 text-sm font-semibold focus:border-amber-400 focus:outline-none"
                   >
                     <option value="">শ্রেণি নির্বাচন করুন</option>
                     {CLASS_OPTIONS.map((cls) => (
@@ -1602,7 +1603,7 @@ export default function QuizPage({ defaultTab = null }) {
                 </div>
 
                 <div>
-                  <label className="text-primary mb-1 block text-[11px] font-black">
+                  <label className="text-primary mb-1 block text-[11px] font-semibold">
                     রোল নম্বর *
                   </label>
                   <input
@@ -1618,7 +1619,7 @@ export default function QuizPage({ defaultTab = null }) {
               </div>
 
               <div>
-                <label className="text-primary mb-1 block text-[11px] font-black">
+                <label className="text-primary mb-1 block text-[11px] font-semibold">
                   মোবাইল নম্বর *
                 </label>
                 <input
@@ -1638,7 +1639,7 @@ export default function QuizPage({ defaultTab = null }) {
                   background:
                     "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                 }}
-                className="btn h-12 min-h-12 w-full rounded-2xl border-2 border-amber-400/80 text-sm font-black text-white shadow-lg transition-transform duration-150 active:scale-[0.98]"
+                className="btn h-12 min-h-12 w-full rounded-2xl border-2 border-amber-400/80 text-sm font-semibold text-white shadow-lg transition-transform duration-150 active:scale-[0.98]"
               >
                 ✓ তথ্য সংরক্ষণ করুন ও কুইজ দেখুন →
               </button>

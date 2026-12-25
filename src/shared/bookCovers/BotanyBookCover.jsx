@@ -204,20 +204,20 @@ export default function BotanyBookCover({
           <div className="h-5 origin-top-left scale-[0.42]">
             <MedhaPulseLogo size="sm" subtitle="BIOLOGY SERIES" />
           </div>
-          <span className="rounded bg-lime-300 px-1.5 py-0.5 font-mono text-[9px] font-black text-[#052e16]">
+          <span className="rounded bg-lime-300 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#052e16]">
             BOTANY
           </span>
         </div>
 
         {/* Class Badge + Subject Title + Srijonshil/Bohunirbachoni */}
         <div className="mt-0.5">
-          <div className="inline-block rounded border border-lime-300/70 bg-white/15 px-1.5 py-[1px] text-[8.5px] font-black tracking-wide text-lime-200">
+          <div className="inline-block rounded border border-lime-300/70 bg-white/15 px-1.5 py-[1px] text-[8.5px] font-semibold tracking-wide text-lime-200">
             {bnClassOnly}
           </div>
           <h2 className="mt-0.5 font-serif text-[11px] leading-snug">
             উদ্ভিদবিজ্ঞান
           </h2>
-          <div className="mt-0.5 inline-block rounded bg-amber-300 px-1.5 py-[1px] text-[8px] font-black text-[#052e16]">
+          <div className="mt-0.5 inline-block rounded bg-amber-300 px-1.5 py-[1px] text-[8px] font-semibold text-[#052e16]">
             {isMcq ? "বহুনির্বাচনি" : "সৃজনশীল"}
           </div>
           <p className="mt-0.5 line-clamp-1 text-[7.5px] font-medium text-lime-100/95">
@@ -235,7 +235,7 @@ export default function BotanyBookCover({
           style={{
             background: "linear-gradient(90deg, #052e16 0%, #15803d 100%)",
           }}
-          className="w-full rounded-md py-[3.5px] text-center text-[8px] font-black tracking-wide text-white shadow-xs transition-transform group-hover:scale-[1.02]"
+          className="w-full rounded-md py-[3.5px] text-center text-[8px] font-semibold tracking-wide text-white shadow-xs transition-transform group-hover:scale-[1.02]"
         >
           {readMode === "guide" ? "Open Book →" : "Start Exam →"}
         </div>

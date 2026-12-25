@@ -233,7 +233,7 @@ export default function LibraryRoomScene({
       <div className="relative mx-auto max-w-[1560px] px-2 pt-2 sm:px-5 sm:pt-3">
         {/* Classic Library Upper Wall Decor: Gold-Crested Frames & Pendulum Gallery Clock */}
         <div className="pointer-events-none relative z-20 mx-auto -mt-3 mb-2 hidden max-w-4xl items-center justify-between px-12 lg:flex">
-          <div className="rounded-sm border-2 border-amber-400 bg-gradient-to-r from-[#241208] via-[#3d200d] to-[#241208] px-4 py-1.5 text-[10.5px] font-black tracking-wider text-amber-200 shadow-lg ring-1 ring-amber-500/40">
+          <div className="rounded-sm border-2 border-amber-400 bg-gradient-to-r from-[#241208] via-[#3d200d] to-[#241208] px-4 py-1.5 text-[10.5px] font-semibold tracking-wider text-amber-200 shadow-lg ring-1 ring-amber-500/40">
             &#10022; জ্ঞানই শক্তি &#10022;
           </div>
           <div className="flex flex-col items-center">
@@ -271,7 +271,7 @@ export default function LibraryRoomScene({
             </div>
             <div className="h-2.5 w-3 rounded-b border-x border-b border-amber-500/70 bg-[#3d200d]" />
           </div>
-          <div className="rounded-sm border-2 border-amber-400 bg-gradient-to-r from-[#241208] via-[#3d200d] to-[#241208] px-4 py-1.5 font-mono text-[9.5px] font-black tracking-[0.2em] text-amber-200 shadow-lg ring-1 ring-amber-500/40">
+          <div className="rounded-sm border-2 border-amber-400 bg-gradient-to-r from-[#241208] via-[#3d200d] to-[#241208] px-4 py-1.5 font-mono text-[9.5px] font-semibold tracking-[0.2em] text-amber-200 shadow-lg ring-1 ring-amber-500/40">
             READ &bull; LEARN &bull; LEAD
           </div>
         </div>

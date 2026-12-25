@@ -143,7 +143,7 @@ export default function AdminProfilePage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="card border-primary/15 bg-base-100 rounded-2xl border p-3.5 text-center shadow-sm">
             <p className="text-base-content/70 text-xs font-bold">মোট বিষয়</p>
-            <p className="text-primary mt-1 text-xl font-black sm:text-2xl">
+            <p className="text-primary mt-1 text-xl font-semibold sm:text-2xl">
               {stats.subjects}টি
             </p>
           </div>
@@ -151,7 +151,7 @@ export default function AdminProfilePage() {
             <p className="text-base-content/70 text-xs font-bold">
               মোট কুইজ সেট
             </p>
-            <p className="text-secondary mt-1 text-xl font-black sm:text-2xl">
+            <p className="text-secondary mt-1 text-xl font-semibold sm:text-2xl">
               {stats.quizBanks}টি
             </p>
           </div>
@@ -159,7 +159,7 @@ export default function AdminProfilePage() {
             <p className="text-base-content/70 text-xs font-bold">
               মোট প্রশ্নব্যাংক
             </p>
-            <p className="text-primary mt-1 text-xl font-black sm:text-2xl">
+            <p className="text-primary mt-1 text-xl font-semibold sm:text-2xl">
               {stats.questions}টি
             </p>
           </div>
@@ -167,14 +167,14 @@ export default function AdminProfilePage() {
             <p className="text-base-content/70 text-xs font-bold">
               শিক্ষার্থী অংশগ্রহণ
             </p>
-            <p className="mt-1 text-xl font-black text-emerald-700 sm:text-2xl">
+            <p className="mt-1 text-xl font-semibold text-emerald-700 sm:text-2xl">
               {stats.attempts} বার
             </p>
           </div>
         </div>
 
         {loading ? (
-          <div className="card border-primary/15 bg-base-100 text-primary rounded-3xl border p-10 text-center text-sm font-black">
+          <div className="card border-primary/15 bg-base-100 text-primary rounded-3xl border p-10 text-center text-sm font-semibold">
             <span className="loading loading-spinner loading-sm mr-2" /> অ্যাডমিন
             প্রোফাইল লোড হচ্ছে...
           </div>
@@ -202,10 +202,10 @@ export default function AdminProfilePage() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h1 className="truncate text-lg font-black sm:text-xl">
+                    <h1 className="truncate text-lg font-semibold sm:text-xl">
                       {name}
                     </h1>
-                    <span className="badge badge-warning badge-xs text-neutral font-black">
+                    <span className="badge badge-warning badge-xs text-neutral font-semibold">
                       Admin
                     </span>
                   </div>
@@ -220,7 +220,7 @@ export default function AdminProfilePage() {
                   <p className="text-base-content/70 text-[11px] font-bold">
                     অ্যাডমিনের পূর্ণ নাম
                   </p>
-                  <p className="text-primary mt-0.5 text-sm font-black">
+                  <p className="text-primary mt-0.5 text-sm font-semibold">
                     {name || "দেওয়া হয়নি"}
                   </p>
                 </div>
@@ -228,7 +228,7 @@ export default function AdminProfilePage() {
                   <p className="text-base-content/70 text-[11px] font-bold">
                     ইমেইল ঠিকানা
                   </p>
-                  <p className="text-primary mt-0.5 text-sm font-black break-all">
+                  <p className="text-primary mt-0.5 text-sm font-semibold break-all">
                     {user?.email || "দেওয়া হয়নি"}
                   </p>
                 </div>
@@ -237,7 +237,7 @@ export default function AdminProfilePage() {
                     <p className="text-base-content/70 text-[11px] font-bold">
                       পদবি (Designation)
                     </p>
-                    <p className="text-primary mt-0.5 text-xs font-black sm:text-sm">
+                    <p className="text-primary mt-0.5 text-xs font-semibold sm:text-sm">
                       {designation || "দেওয়া হয়নি"}
                     </p>
                   </div>
@@ -245,7 +245,7 @@ export default function AdminProfilePage() {
                     <p className="text-base-content/70 text-[11px] font-bold">
                       মোবাইল নম্বর
                     </p>
-                    <p className="text-primary mt-0.5 text-xs font-black sm:text-sm">
+                    <p className="text-primary mt-0.5 text-xs font-semibold sm:text-sm">
                       {phone || "দেওয়া হয়নি"}
                     </p>
                   </div>
@@ -265,7 +265,7 @@ export default function AdminProfilePage() {
               <div className="card border-primary/15 bg-base-100 space-y-3 rounded-3xl border p-4 shadow-lg sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-primary text-base font-black">
+                    <h2 className="text-primary text-base font-semibold">
                       ⚙️ অ্যাডমিন অ্যাকাউন্ট সেটিংস
                     </h2>
                     <p className="text-base-content/75 text-xs font-medium">
@@ -283,7 +283,7 @@ export default function AdminProfilePage() {
                             : "editProfile",
                         )
                       }
-                      className={`btn btn-xs sm:btn-sm rounded-full font-black ${activePanel === "editProfile" ? "btn-primary text-white" : "btn-outline btn-primary"}`}
+                      className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${activePanel === "editProfile" ? "btn-primary text-white" : "btn-outline btn-primary"}`}
                     >
                       ✏️ প্রোফাইল এডিট
                     </button>
@@ -296,7 +296,7 @@ export default function AdminProfilePage() {
                             : "changePassword",
                         )
                       }
-                      className={`btn btn-xs sm:btn-sm rounded-full font-black ${activePanel === "changePassword" ? "btn-secondary text-white" : "btn-outline btn-secondary"}`}
+                      className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${activePanel === "changePassword" ? "btn-secondary text-white" : "btn-outline btn-secondary"}`}
                     >
                       🔐 পাসওয়ার্ড পরিবর্তন
                     </button>
@@ -309,7 +309,7 @@ export default function AdminProfilePage() {
                     className="border-base-200 space-y-3 border-t pt-3"
                   >
                     <div>
-                      <label className="text-primary mb-1 block text-xs font-black">
+                      <label className="text-primary mb-1 block text-xs font-semibold">
                         অ্যাডমিনের পূর্ণ নাম *
                       </label>
                       <input
@@ -322,7 +322,7 @@ export default function AdminProfilePage() {
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="text-primary mb-1 block text-xs font-black">
+                        <label className="text-primary mb-1 block text-xs font-semibold">
                           পদবি (Designation)
                         </label>
                         <input
@@ -334,7 +334,7 @@ export default function AdminProfilePage() {
                         />
                       </div>
                       <div>
-                        <label className="text-primary mb-1 block text-xs font-black">
+                        <label className="text-primary mb-1 block text-xs font-semibold">
                           মোবাইল নম্বর
                         </label>
                         <input
@@ -347,7 +347,7 @@ export default function AdminProfilePage() {
                       </div>
                     </div>
                     <div>
-                      <label className="text-primary mb-1 block text-xs font-black">
+                      <label className="text-primary mb-1 block text-xs font-semibold">
                         সংক্ষিপ্ত পরিচিতি (Bio)
                       </label>
                       <textarea
@@ -369,7 +369,7 @@ export default function AdminProfilePage() {
                       <button
                         type="submit"
                         disabled={saving}
-                        className="btn btn-sm btn-primary rounded-xl px-5 font-black text-white"
+                        className="btn btn-sm btn-primary rounded-xl px-5 font-semibold text-white"
                       >
                         {saving ? "সেভ হচ্ছে..." : "তথ্য সেভ করুন"}
                       </button>
@@ -384,7 +384,7 @@ export default function AdminProfilePage() {
                   >
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="text-primary mb-1 block text-xs font-black">
+                        <label className="text-primary mb-1 block text-xs font-semibold">
                           নতুন পাসওয়ার্ড *
                         </label>
                         <input
@@ -397,7 +397,7 @@ export default function AdminProfilePage() {
                         />
                       </div>
                       <div>
-                        <label className="text-primary mb-1 block text-xs font-black">
+                        <label className="text-primary mb-1 block text-xs font-semibold">
                           নতুন পাসওয়ার্ড নিশ্চিত করুন *
                         </label>
                         <input
@@ -421,7 +421,7 @@ export default function AdminProfilePage() {
                       <button
                         type="submit"
                         disabled={updatingPass}
-                        className="btn btn-sm btn-secondary rounded-xl px-5 font-black text-white"
+                        className="btn btn-sm btn-secondary rounded-xl px-5 font-semibold text-white"
                       >
                         {updatingPass ? "আপডেট হচ্ছে..." : "পাসওয়ার্ড আপডেট করুন"}
                       </button>
@@ -436,11 +436,11 @@ export default function AdminProfilePage() {
                   className="card border-primary/15 bg-base-100 cursor-pointer flex-col justify-between gap-3 rounded-2xl border p-4 shadow-sm sm:flex-row sm:items-center"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="bg-error flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-black text-white shadow-sm">
+                    <div className="bg-error flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-semibold text-white shadow-sm">
                       ▶
                     </div>
                     <div>
-                      <h3 className="text-primary text-sm font-black sm:text-base">
+                      <h3 className="text-primary text-sm font-semibold sm:text-base">
                         ক্লাস স্মার্ট ক্লাসরুম (Video Content)
                       </h3>
                       <p className="text-base-content/75 mt-0.5 text-xs font-medium">
@@ -448,7 +448,7 @@ export default function AdminProfilePage() {
                       </p>
                     </div>
                   </div>
-                  <span className="btn btn-xs sm:btn-sm btn-error rounded-full font-black text-white">
+                  <span className="btn btn-xs sm:btn-sm btn-error rounded-full font-semibold text-white">
                     ভিডিও দেখুন →
                   </span>
                 </div>
@@ -458,11 +458,11 @@ export default function AdminProfilePage() {
                   className="card border-primary/15 bg-base-100 cursor-pointer flex-col justify-between gap-3 rounded-2xl border p-4 shadow-sm sm:flex-row sm:items-center"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="bg-secondary flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-black text-white shadow-sm">
+                    <div className="bg-secondary flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-semibold text-white shadow-sm">
                       📄
                     </div>
                     <div>
-                      <h3 className="text-primary text-sm font-black sm:text-base">
+                      <h3 className="text-primary text-sm font-semibold sm:text-base">
                         লেকচার শিট ও নোটস (PDF Content)
                       </h3>
                       <p className="text-base-content/75 mt-0.5 text-xs font-medium">
@@ -471,7 +471,7 @@ export default function AdminProfilePage() {
                       </p>
                     </div>
                   </div>
-                  <span className="btn btn-xs sm:btn-sm btn-secondary rounded-full font-black text-white">
+                  <span className="btn btn-xs sm:btn-sm btn-secondary rounded-full font-semibold text-white">
                     পরিচালনা →
                   </span>
                 </div>
@@ -481,11 +481,11 @@ export default function AdminProfilePage() {
                   className="card border-primary/15 bg-base-100 cursor-pointer flex-col justify-between gap-3 rounded-2xl border p-4 shadow-sm sm:flex-row sm:items-center"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="bg-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-black text-white shadow-sm">
+                    <div className="bg-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-semibold text-white shadow-sm">
                       📝
                     </div>
                     <div>
-                      <h3 className="text-primary text-sm font-black sm:text-base">
+                      <h3 className="text-primary text-sm font-semibold sm:text-base">
                         কুইজ সেট ও প্রশ্নব্যাংক (Quiz Content)
                       </h3>
                       <p className="text-base-content/75 mt-0.5 text-xs font-medium">
@@ -493,7 +493,7 @@ export default function AdminProfilePage() {
                       </p>
                     </div>
                   </div>
-                  <span className="btn btn-xs sm:btn-sm btn-primary rounded-full font-black text-white">
+                  <span className="btn btn-xs sm:btn-sm btn-primary rounded-full font-semibold text-white">
                     ড্যাশবোর্ড →
                   </span>
                 </div>

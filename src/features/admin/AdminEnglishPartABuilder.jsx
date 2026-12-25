@@ -257,10 +257,10 @@ export default function AdminEnglishPartABuilder({
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="badge badge-warning text-neutral mb-1.5 font-black">
+            <span className="badge badge-warning text-neutral mb-1.5 font-semibold">
               SMART BULK JSON STUDIO
             </span>
-            <h2 className="text-lg font-black text-amber-300 sm:text-xl">
+            <h2 className="text-lg font-semibold text-amber-300 sm:text-xl">
               HSC English 1st Paper (Part A) Question Bank
             </h2>
             <p className="text-xs font-bold text-white/80">
@@ -275,7 +275,7 @@ export default function AdminEnglishPartABuilder({
                 navigator.clipboard?.writeText(jsonText);
                 setMsg("JSON copied!");
               }}
-              className="btn btn-xs sm:btn-sm rounded-full border-0 bg-white/15 font-black text-white"
+              className="btn btn-xs sm:btn-sm rounded-full border-0 bg-white/15 font-semibold text-white"
             >
               Copy JSON
             </button>
@@ -283,7 +283,7 @@ export default function AdminEnglishPartABuilder({
               type="button"
               disabled={saving}
               onClick={assignAllToHSC}
-              className="btn btn-xs sm:btn-sm rounded-full border-0 bg-emerald-400 font-black text-slate-950 shadow-sm"
+              className="btn btn-xs sm:btn-sm rounded-full border-0 bg-emerald-400 font-semibold text-slate-950 shadow-sm"
             >
               Auto-Assign All to HSC (11-12)
             </button>
@@ -297,7 +297,7 @@ export default function AdminEnglishPartABuilder({
                 a.download = "item-" + itemType + ".json";
                 a.click();
               }}
-              className="btn btn-xs sm:btn-sm rounded-full border-0 bg-white/15 font-black text-white"
+              className="btn btn-xs sm:btn-sm rounded-full border-0 bg-white/15 font-semibold text-white"
             >
               Export .json
             </button>
@@ -305,7 +305,7 @@ export default function AdminEnglishPartABuilder({
               type="button"
               disabled={saving}
               onClick={save}
-              className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-5 font-black shadow-md"
+              className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-5 font-semibold shadow-md"
             >
               {saving
                 ? "Publishing..."
@@ -318,7 +318,7 @@ export default function AdminEnglishPartABuilder({
       </div>
 
       {msg && (
-        <div className="alert alert-success rounded-2xl py-2.5 text-xs font-black shadow-sm">
+        <div className="alert alert-success rounded-2xl py-2.5 text-xs font-semibold shadow-sm">
           <span>{msg}</span>
         </div>
       )}
@@ -326,7 +326,7 @@ export default function AdminEnglishPartABuilder({
       <div className="card bg-base-100 border-primary/15 rounded-3xl border p-4 shadow-sm">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label className="form-control w-full">
-            <span className="label-text mb-1 text-xs font-black">
+            <span className="label-text mb-1 text-xs font-semibold">
               Select Question Item
             </span>
             <select
@@ -336,7 +336,7 @@ export default function AdminEnglishPartABuilder({
                 setEditId(null);
                 setJsonText(JSON.stringify(SAMPLES[e.target.value], null, 2));
               }}
-              className="select select-bordered select-sm font-black"
+              className="select select-bordered select-sm font-semibold"
             >
               {TYPES.map(([k, l]) => (
                 <option key={k} value={k}>
@@ -346,13 +346,13 @@ export default function AdminEnglishPartABuilder({
             </select>
           </label>
           <label className="form-control w-full">
-            <span className="label-text mb-1 text-xs font-black">
+            <span className="label-text mb-1 text-xs font-semibold">
               Target Unit
             </span>
             <select
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
-              className="select select-bordered select-sm font-black"
+              className="select select-bordered select-sm font-semibold"
             >
               {UNITS.map((x) => (
                 <option key={x} value={x}>
@@ -362,7 +362,7 @@ export default function AdminEnglishPartABuilder({
             </select>
           </label>
           <label className="form-control w-full">
-            <span className="label-text mb-1 text-xs font-black">
+            <span className="label-text mb-1 text-xs font-semibold">
               Lesson / Batch Label
             </span>
             <input
@@ -400,10 +400,10 @@ export default function AdminEnglishPartABuilder({
             e.target.value = "";
           }}
         />
-        <span className="badge badge-primary mb-2 font-black text-white">
+        <span className="badge badge-primary mb-2 font-semibold text-white">
           MULTI-FILE .JSON UPLOADER
         </span>
-        <p className="text-sm font-black">
+        <p className="text-sm font-semibold">
           Drag & drop multiple .json files here, or click to select files
         </p>
         <p className="text-base-content/60 mt-0.5 text-xs font-bold">
@@ -415,7 +415,7 @@ export default function AdminEnglishPartABuilder({
             {uploadedFiles.map((fn, i) => (
               <span
                 key={i}
-                className="badge badge-success badge-sm font-black text-white"
+                className="badge badge-success badge-sm font-semibold text-white"
               >
                 {fn}
               </span>
@@ -426,7 +426,7 @@ export default function AdminEnglishPartABuilder({
 
       <div className="card bg-base-100 space-y-2 rounded-3xl border border-amber-400/50 p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-black text-amber-800">
+          <span className="text-xs font-semibold text-amber-800">
             Bulk JSON Example for Item {itemType} (20-30 objects inside [ ... ])
           </span>
           <div className="flex gap-1.5">
@@ -442,7 +442,7 @@ export default function AdminEnglishPartABuilder({
                 );
                 setMsg("Bulk Example copied!");
               }}
-              className="btn btn-xs btn-outline rounded-full font-black"
+              className="btn btn-xs btn-outline rounded-full font-semibold"
             >
               Copy Example
             </button>
@@ -458,7 +458,7 @@ export default function AdminEnglishPartABuilder({
                 );
                 setMsg("Bulk Example loaded!");
               }}
-              className="btn btn-xs btn-warning text-neutral rounded-full font-black"
+              className="btn btn-xs btn-warning text-neutral rounded-full font-semibold"
             >
               Load Example
             </button>
@@ -471,7 +471,7 @@ export default function AdminEnglishPartABuilder({
 
       <div className="card bg-base-100 border-primary/15 space-y-2 rounded-3xl border p-4 shadow-sm">
         <div className="flex items-center justify-between">
-          <span className="text-primary text-xs font-black">
+          <span className="text-primary text-xs font-semibold">
             Live JSON Payload Editor
           </span>
           <span className="badge badge-ghost badge-sm font-mono font-bold">
@@ -497,7 +497,7 @@ export default function AdminEnglishPartABuilder({
 
       <div className="card bg-base-100 border-primary/15 space-y-2 rounded-3xl border p-4 shadow-sm">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-black">
+          <span className="text-xs font-semibold">
             Published Question Bank ({exams.length} Sets)
           </span>
         </div>
@@ -508,10 +508,10 @@ export default function AdminEnglishPartABuilder({
               className="bg-base-200/60 flex items-center justify-between rounded-2xl px-3.5 py-2 text-xs font-bold"
             >
               <span>
-                <span className="badge badge-primary badge-xs mr-1.5 font-black text-white">
+                <span className="badge badge-primary badge-xs mr-1.5 font-semibold text-white">
                   Item {ex.itemType || "FULL"}
                 </span>
-                <span className="badge badge-secondary badge-xs mr-2 font-black text-white">
+                <span className="badge badge-secondary badge-xs mr-2 font-semibold text-white">
                   {ex.unit || "Unit 1"}
                 </span>
                 {ex.lessonTitle}

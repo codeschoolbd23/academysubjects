@@ -895,10 +895,10 @@ export default function AdminStudentsTab({
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-primary text-base font-black sm:text-xl">
+                  <h2 className="text-primary text-base font-semibold sm:text-xl">
                     শিক্ষার্থী, পেমেন্ট ও কোর্স অ্যাক্সেস হাব
                   </h2>
-                  <span className="badge badge-warning badge-sm text-neutral font-black">
+                  <span className="badge badge-warning badge-sm text-neutral font-semibold">
                     {
                       students.filter(
                         (s) =>
@@ -924,7 +924,7 @@ export default function AdminStudentsTab({
                 type="button"
                 disabled={mergingProfiles}
                 onClick={handleMergeDuplicateProfiles}
-                className="btn btn-xs sm:btn-sm btn-outline btn-primary rounded-full font-black"
+                className="btn btn-xs sm:btn-sm btn-outline btn-primary rounded-full font-semibold"
               >
                 {mergingProfiles ? "মার্জ হচ্ছে..." : "🔗 ডুপ্লিকেট মার্জ"}
               </button>
@@ -978,7 +978,7 @@ export default function AdminStudentsTab({
                       }
                     : undefined
                 }
-                className={`btn btn-xs rounded-full px-3 text-[11px] font-black transition-all ${
+                className={`btn btn-xs rounded-full px-3 text-[11px] font-semibold transition-all ${
                   hubFilter === pill.id
                     ? "border-amber-400 text-white shadow-xs"
                     : "btn-ghost border-primary/15 bg-base-200/70 text-primary border hover:border-amber-400"
@@ -995,11 +995,11 @@ export default function AdminStudentsTab({
       {pendingPaymentsList.length > 0 && (
         <div className="card bg-base-100 rounded-3xl border-2 border-amber-400/80 p-3.5 shadow-md">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-primary text-xs font-black sm:text-sm">
+            <span className="text-primary text-xs font-semibold sm:text-sm">
               ⚡ নতুন পেমেন্ট রিকয়েস্ট ({pendingPaymentsList.length}টি) — এক ক্লিকে
               Approve করুন
             </span>
-            <span className="badge badge-error badge-xs animate-pulse font-black text-white">
+            <span className="badge badge-error badge-xs animate-pulse font-semibold text-white">
               ACTION NEEDED
             </span>
           </div>
@@ -1019,7 +1019,7 @@ export default function AdminStudentsTab({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-primary truncate text-xs font-black">
+                      <div className="text-primary truncate text-xs font-semibold">
                         {req.studentName}
                       </div>
                       <div className="text-secondary truncate text-[10.5px] font-bold">
@@ -1029,7 +1029,7 @@ export default function AdminStudentsTab({
                         {req.method} • Trx: {req.trxId}
                       </div>
                     </div>
-                    <span className="badge badge-warning badge-sm text-neutral shrink-0 font-black">
+                    <span className="badge badge-warning badge-sm text-neutral shrink-0 font-semibold">
                       ৳{req.amount}
                     </span>
                   </div>
@@ -1040,7 +1040,7 @@ export default function AdminStudentsTab({
                       onClick={() =>
                         handleApprovePaymentRequest(req, matchedSt)
                       }
-                      className="btn btn-xs btn-success rounded-full font-black text-white"
+                      className="btn btn-xs btn-success rounded-full font-semibold text-white"
                     >
                       {processingPayId === req.id
                         ? "..."
@@ -1049,7 +1049,7 @@ export default function AdminStudentsTab({
                     <button
                       type="button"
                       onClick={() => handleRejectPaymentRequest(req.id)}
-                      className="btn btn-xs btn-outline btn-error rounded-full font-black"
+                      className="btn btn-xs btn-outline btn-error rounded-full font-semibold"
                     >
                       Reject
                     </button>
@@ -1063,7 +1063,7 @@ export default function AdminStudentsTab({
 
       {/* সেকশন ও কম্পোনেন্ট অংশ */}
       {filteredStudents.length === 0 ? (
-        <div className="card border-primary/20 bg-base-100 text-base-content/60 rounded-3xl border-2 border-dashed p-8 text-center text-xs font-black">
+        <div className="card border-primary/20 bg-base-100 text-base-content/60 rounded-3xl border-2 border-dashed p-8 text-center text-xs font-semibold">
           এই ফিল্টারে কোনো শিক্ষার্থী পাওয়া যায়নি।
         </div>
       ) : (
@@ -1153,7 +1153,7 @@ export default function AdminStudentsTab({
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <h3 className="text-primary truncate text-sm font-black">
+                        <h3 className="text-primary truncate text-sm font-semibold">
                           {displayName}
                         </h3>
                         <span className="text-base-content/55 text-[10px] font-extrabold">
@@ -1161,11 +1161,11 @@ export default function AdminStudentsTab({
                         </span>
                       </div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1">
-                        <span className="badge badge-primary badge-outline badge-xs font-black">
+                        <span className="badge badge-primary badge-outline badge-xs font-semibold">
                           {st.studentClass || "শ্রেণি নেই"}
                         </span>
                         {(st.rollNumber || st.roll) && (
-                          <span className="badge badge-ghost badge-xs font-black">
+                          <span className="badge badge-ghost badge-xs font-semibold">
                             রোল: {st.rollNumber || st.roll}
                           </span>
                         )}
@@ -1181,7 +1181,7 @@ export default function AdminStudentsTab({
                         updatedAt: serverTimestamp(),
                       })
                     }
-                    className={`btn btn-xs shrink-0 rounded-full px-2.5 text-[10px] font-black text-white ${
+                    className={`btn btn-xs shrink-0 rounded-full px-2.5 text-[10px] font-semibold text-white ${
                       isApproved ? "btn-success" : "btn-error animate-pulse"
                     }`}
                   >
@@ -1204,12 +1204,12 @@ export default function AdminStudentsTab({
                     </span>
                     <div className="flex items-center gap-1">
                       {pendingPayCount > 0 && (
-                        <span className="badge badge-warning badge-xs text-neutral font-black">
+                        <span className="badge badge-warning badge-xs text-neutral font-semibold">
                           💳 {pendingPayCount} Pending
                         </span>
                       )}
                       {approvedPayCount > 0 && (
-                        <span className="badge badge-success badge-xs font-black text-white">
+                        <span className="badge badge-success badge-xs font-semibold text-white">
                           💳 Paid ({approvedPayCount})
                         </span>
                       )}
@@ -1225,7 +1225,7 @@ export default function AdminStudentsTab({
                       background:
                         "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                     }}
-                    className="btn btn-xs col-span-2 h-8 min-h-8 rounded-xl border border-amber-400/80 px-2 text-[10.5px] font-black text-white shadow-2xs"
+                    className="btn btn-xs col-span-2 h-8 min-h-8 rounded-xl border border-amber-400/80 px-2 text-[10.5px] font-semibold text-white shadow-2xs"
                   >
                     <span>🔐 কোর্স & অ্যাক্সেস ({allowedCount})</span>
                   </button>
@@ -1239,7 +1239,7 @@ export default function AdminStudentsTab({
                         )}`,
                       )
                     }
-                    className="btn btn-xs btn-outline btn-primary h-8 min-h-8 rounded-xl px-1.5 text-[10.5px] font-black"
+                    className="btn btn-xs btn-outline btn-primary h-8 min-h-8 rounded-xl px-1.5 text-[10.5px] font-semibold"
                   >
                     📝 {attemptCount}টি
                   </button>
@@ -1249,7 +1249,7 @@ export default function AdminStudentsTab({
                       type="button"
                       onClick={() => handleOpenEditStudent(st)}
                       title="প্রোফাইল এডিট"
-                      className="btn btn-xs btn-outline btn-secondary h-8 min-h-8 flex-1 rounded-xl px-0 font-black"
+                      className="btn btn-xs btn-outline btn-secondary h-8 min-h-8 flex-1 rounded-xl px-0 font-semibold"
                     >
                       ✎
                     </button>
@@ -1257,7 +1257,7 @@ export default function AdminStudentsTab({
                       type="button"
                       onClick={() => handleDeleteStudent(st.id, displayName)}
                       title="ডিলিট"
-                      className="btn btn-xs btn-error h-8 min-h-8 flex-1 rounded-xl px-0 font-black text-white"
+                      className="btn btn-xs btn-error h-8 min-h-8 flex-1 rounded-xl px-0 font-semibold text-white"
                     >
                       ✕
                     </button>
@@ -1281,7 +1281,7 @@ export default function AdminStudentsTab({
               className="flex shrink-0 items-center justify-between border-b-2 border-amber-400/80 px-4 py-3 text-white"
             >
               <div>
-                <h3 className="text-sm font-black sm:text-base">
+                <h3 className="text-sm font-semibold sm:text-base">
                   🔐 কোর্স, পেমেন্ট ও বিষয় অ্যাক্সেস —{" "}
                   {accessStudent.name || "শিক্ষার্থী"}
                 </h3>
@@ -1293,7 +1293,7 @@ export default function AdminStudentsTab({
               <button
                 type="button"
                 onClick={() => setAccessStudent(null)}
-                className="btn btn-xs btn-circle hover:bg-error border-white/25 bg-white/15 font-black text-white"
+                className="btn btn-xs btn-circle hover:bg-error border-white/25 bg-white/15 font-semibold text-white"
               >
                 ✕
               </button>
@@ -1302,7 +1302,7 @@ export default function AdminStudentsTab({
             <div className="space-y-3 overflow-y-auto p-3.5 sm:p-4">
               {getStudentEnrolledCourses(accessStudent).length > 0 && (
                 <div className="border-primary/20 bg-base-200/60 rounded-2xl border p-3">
-                  <div className="text-primary mb-1.5 text-xs font-black">
+                  <div className="text-primary mb-1.5 text-xs font-semibold">
                     🎓 চালু থাকা কোর্সসমূহ (ইন্ডিভিজুয়াল অ্যাক্সেস নিয়ন্ত্রণ):
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -1314,7 +1314,7 @@ export default function AdminStudentsTab({
                             background:
                               "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                           }}
-                          className="flex items-center gap-2 rounded-full border border-amber-400/80 py-1 pr-1.5 pl-3 text-xs font-black text-white shadow-xs"
+                          className="flex items-center gap-2 rounded-full border border-amber-400/80 py-1 pr-1.5 pl-3 text-xs font-semibold text-white shadow-xs"
                         >
                           <span>{cTitle}</span>
                           <button
@@ -1322,7 +1322,7 @@ export default function AdminStudentsTab({
                             onClick={() =>
                               handleRevokeSingleCourse(accessStudent, cTitle)
                             }
-                            className="btn btn-xs btn-error h-5 min-h-5 rounded-full px-2 text-[9.5px] font-black text-white"
+                            className="btn btn-xs btn-error h-5 min-h-5 rounded-full px-2 text-[9.5px] font-semibold text-white"
                           >
                             OFF ✕
                           </button>
@@ -1334,7 +1334,7 @@ export default function AdminStudentsTab({
               )}
               {getStudentPayments(accessStudent).length > 0 && (
                 <div className="bg-base-200/70 rounded-2xl border border-amber-400/70 p-3">
-                  <div className="text-primary mb-2 text-xs font-black">
+                  <div className="text-primary mb-2 text-xs font-semibold">
                     💳 এই শিক্ষার্থীর পেমেন্ট রিকয়েস্টসমূহ:
                   </div>
                   <div className="space-y-2">
@@ -1344,10 +1344,10 @@ export default function AdminStudentsTab({
                         className="border-primary/15 bg-base-100 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-2.5 text-xs"
                       >
                         <div>
-                          <span className="text-primary font-black">
+                          <span className="text-primary font-semibold">
                             {req.courseTitle}
                           </span>{" "}
-                          <span className="badge badge-warning badge-xs text-neutral font-black">
+                          <span className="badge badge-warning badge-xs text-neutral font-semibold">
                             ৳{req.amount}
                           </span>
                           <div className="text-base-content/70 font-mono text-[10px]">
@@ -1363,12 +1363,12 @@ export default function AdminStudentsTab({
                               onClick={() =>
                                 handleApprovePaymentRequest(req, accessStudent)
                               }
-                              className="btn btn-xs btn-success rounded-full font-black text-white"
+                              className="btn btn-xs btn-success rounded-full font-semibold text-white"
                             >
                               ✅ Approve & Auto-Grant
                             </button>
                           ) : (
-                            <span className="badge badge-success badge-sm font-black text-white">
+                            <span className="badge badge-success badge-sm font-semibold text-white">
                               ✓ APPROVED
                             </span>
                           )}
@@ -1390,7 +1390,7 @@ export default function AdminStudentsTab({
                 >
                   <div>
                     <div
-                      className={`text-xs font-black ${modalIsPremium ? "text-amber-300" : "text-primary"}`}
+                      className={`text-xs font-semibold ${modalIsPremium ? "text-amber-300" : "text-primary"}`}
                     >
                       👑 Premium Membership
                     </div>
@@ -1409,7 +1409,7 @@ export default function AdminStudentsTab({
                       e.stopPropagation();
                       setModalIsPremium((prev) => !prev);
                     }}
-                    className={`btn btn-xs sm:btn-sm rounded-full px-3.5 font-black shadow-xs ${
+                    className={`btn btn-xs sm:btn-sm rounded-full px-3.5 font-semibold shadow-xs ${
                       modalIsPremium
                         ? "btn-warning text-neutral border-amber-200"
                         : "btn-outline border-primary/30 text-primary"
@@ -1420,7 +1420,7 @@ export default function AdminStudentsTab({
                 </div>
 
                 <div>
-                  <label className="text-primary mb-1 block text-[11px] font-black">
+                  <label className="text-primary mb-1 block text-[11px] font-semibold">
                     📘 রেজিস্টার্ড কোর্সের নাম (ঐচ্ছিক)
                   </label>
                   <input
@@ -1441,11 +1441,11 @@ export default function AdminStudentsTab({
                         background:
                           "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                       }}
-                      className="rounded-full border border-amber-400/80 px-2.5 py-0.5 text-[10.5px] font-black tracking-wide text-amber-300 uppercase"
+                      className="rounded-full border border-amber-400/80 px-2.5 py-0.5 text-[10.5px] font-semibold tracking-wide text-amber-300 uppercase"
                     >
                       ✨ MULTI-ACCESS STUDIO
                     </span>
-                    <span className="text-primary text-xs font-black sm:text-sm">
+                    <span className="text-primary text-xs font-semibold sm:text-sm">
                       একসাথে একাধিক Class, Admission ও Job পারমিশন
                     </span>
                   </div>
@@ -1460,7 +1460,7 @@ export default function AdminStudentsTab({
                         setModalAdmissions([]);
                         setModalJobs([]);
                       }}
-                      className="btn btn-xs btn-outline btn-error rounded-full font-black"
+                      className="btn btn-xs btn-outline btn-error rounded-full font-semibold"
                     >
                       ✕ সব সেকশন রিসেট (
                       {modalClasses.length +
@@ -1473,7 +1473,7 @@ export default function AdminStudentsTab({
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <div className="border-primary/15 bg-base-200/40 rounded-2xl border p-2.5">
-                    <div className="text-primary mb-1.5 text-xs font-black">
+                    <div className="text-primary mb-1.5 text-xs font-semibold">
                       🏫 একাডেমিক ক্লাস (Class 6-12)
                     </div>
                     <div className="space-y-1">
@@ -1504,7 +1504,7 @@ export default function AdminStudentsTab({
                   </div>
 
                   <div className="border-primary/15 bg-base-200/40 rounded-2xl border p-2.5">
-                    <div className="text-primary mb-1.5 text-xs font-black">
+                    <div className="text-primary mb-1.5 text-xs font-semibold">
                       🎯 ভর্তি পরীক্ষা (Admission)
                     </div>
                     <div className="space-y-1">
@@ -1535,7 +1535,7 @@ export default function AdminStudentsTab({
                   </div>
 
                   <div className="border-primary/15 bg-base-200/40 rounded-2xl border p-2.5">
-                    <div className="text-primary mb-1.5 text-xs font-black">
+                    <div className="text-primary mb-1.5 text-xs font-semibold">
                       💼 চাকরি প্রস্তুতি (Job)
                     </div>
                     <div className="space-y-1">
@@ -1572,7 +1572,7 @@ export default function AdminStudentsTab({
               <button
                 type="button"
                 onClick={() => setAccessStudent(null)}
-                className="btn btn-xs sm:btn-sm btn-ghost rounded-full font-black"
+                className="btn btn-xs sm:btn-sm btn-ghost rounded-full font-semibold"
               >
                 বাতিল
               </button>
@@ -1584,7 +1584,7 @@ export default function AdminStudentsTab({
                   background:
                     "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                 }}
-                className="btn btn-xs sm:btn-sm rounded-full border-2 border-amber-400/85 px-5 font-black text-white"
+                className="btn btn-xs sm:btn-sm rounded-full border-2 border-amber-400/85 px-5 font-semibold text-white"
               >
                 {savingAccess ? "সেভ হচ্ছে..." : "💾 অ্যাক্সেস সেভ করুন"}
               </button>
@@ -1606,13 +1606,13 @@ export default function AdminStudentsTab({
               }}
               className="flex items-center justify-between border-b-2 border-amber-400/80 px-4 py-3 text-white"
             >
-              <h3 className="text-sm font-black sm:text-base">
+              <h3 className="text-sm font-semibold sm:text-base">
                 ✎ শিক্ষার্থীর প্রোফাইল এডিট
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingStudent(null)}
-                className="btn btn-xs btn-circle border-white/25 bg-white/15 font-black text-white"
+                className="btn btn-xs btn-circle border-white/25 bg-white/15 font-semibold text-white"
               >
                 ✕
               </button>
@@ -1620,7 +1620,7 @@ export default function AdminStudentsTab({
 
             <div className="space-y-2.5 p-4">
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   পূর্ণ নাম *
                 </label>
                 <input
@@ -1634,13 +1634,13 @@ export default function AdminStudentsTab({
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-primary mb-1 block text-xs font-black">
+                  <label className="text-primary mb-1 block text-xs font-semibold">
                     শ্রেণি / বিভাগ
                   </label>
                   <select
                     value={editStClass}
                     onChange={(e) => setEditStClass(e.target.value)}
-                    className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-black"
+                    className="select select-bordered select-sm border-primary/25 text-primary w-full rounded-xl font-semibold"
                   >
                     <option value="">নির্বাচন করুন</option>
                     {CLASS_OPTIONS.map((cls) => (
@@ -1655,7 +1655,7 @@ export default function AdminStudentsTab({
                 </div>
 
                 <div>
-                  <label className="text-primary mb-1 block text-xs font-black">
+                  <label className="text-primary mb-1 block text-xs font-semibold">
                     রোল নম্বর
                   </label>
                   <input
@@ -1668,7 +1668,7 @@ export default function AdminStudentsTab({
               </div>
 
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   শিক্ষা প্রতিষ্ঠান
                 </label>
                 <input
@@ -1680,7 +1680,7 @@ export default function AdminStudentsTab({
               </div>
 
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   মোবাইল নম্বর
                 </label>
                 <input
@@ -1696,7 +1696,7 @@ export default function AdminStudentsTab({
               <button
                 type="button"
                 onClick={() => setEditingStudent(null)}
-                className="btn btn-xs sm:btn-sm btn-ghost rounded-full font-black"
+                className="btn btn-xs sm:btn-sm btn-ghost rounded-full font-semibold"
               >
                 বাতিল
               </button>
@@ -1707,7 +1707,7 @@ export default function AdminStudentsTab({
                   background:
                     "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                 }}
-                className="btn btn-xs sm:btn-sm rounded-full border-2 border-amber-400/85 px-5 font-black text-white"
+                className="btn btn-xs sm:btn-sm rounded-full border-2 border-amber-400/85 px-5 font-semibold text-white"
               >
                 {isSaving ? "সেভ হচ্ছে..." : "💾 আপডেট সেভ করুন"}
               </button>

@@ -193,7 +193,7 @@ export default function AdminChatInbox() {
               className="flex items-center justify-between px-4 py-2.5 text-left text-white shadow-xs"
             >
               <div>
-                <h3 className="text-sm font-black">
+                <h3 className="text-sm font-semibold">
                   {activeStudent?.studentName}{" "}
                   {activeStudent?.studentRoll
                     ? `(রোল: ${activeStudent.studentRoll})`
@@ -216,7 +216,7 @@ export default function AdminChatInbox() {
                     borderColor: "#991b1b",
                     color: "#ffffff",
                   }}
-                  className="btn btn-xs btn-error rounded-lg font-black text-white shadow-xs"
+                  className="btn btn-xs btn-error rounded-lg font-semibold text-white shadow-xs"
                 >
                   সম্পূর্ণ চ্যাট ডিলিট
                 </button>
@@ -226,7 +226,7 @@ export default function AdminChatInbox() {
             <div className="bg-base-200/40 max-h-[360px] flex-1 space-y-2 overflow-y-auto p-3">
               {activeThread.length === 0 ? (
                 <div className="space-y-1 py-16 text-center">
-                  <p className="text-primary text-sm font-black">
+                  <p className="text-primary text-sm font-semibold">
                     {activeStudent?.studentName}-এর সাথে এখনো কোনো কথা হয়নি।
                   </p>
                   <p className="text-base-content/60 text-xs font-medium">
@@ -266,7 +266,7 @@ export default function AdminChatInbox() {
               <button
                 type="submit"
                 disabled={sending}
-                className="btn btn-sm sm:btn-md btn-primary rounded-xl px-5 font-black text-white"
+                className="btn btn-sm sm:btn-md btn-primary rounded-xl px-5 font-semibold text-white"
               >
                 {sending ? "..." : "পাঠান"}
               </button>

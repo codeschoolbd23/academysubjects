@@ -89,20 +89,20 @@ export default function AccountingBookCover({
           </div>
           <span
             style={{ backgroundColor: "#fbbf24", color: "#1e3a8a" }}
-            className="rounded px-1.5 py-0.5 font-mono text-[9px] font-black"
+            className="rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold"
           >
             ACCOUNTING
           </span>
         </div>
 
         <div className="mt-0.5">
-          <div className="inline-block rounded border border-white/45 bg-white/15 px-1.5 py-[1px] text-[8.5px] font-black tracking-wide text-amber-200">
+          <div className="inline-block rounded border border-white/45 bg-white/15 px-1.5 py-[1px] text-[8.5px] font-semibold tracking-wide text-amber-200">
             {bnClassOnly}
           </div>
           <h2 className="mt-0.5 font-serif text-[11px] leading-snug">
             হিসাববিজ্ঞান
           </h2>
-          <div className="mt-0.5 inline-block rounded bg-white px-1.5 py-[1px] text-[8px] font-black text-[#0f172a]">
+          <div className="mt-0.5 inline-block rounded bg-white px-1.5 py-[1px] text-[8px] font-semibold text-[#0f172a]">
             {isMcq ? "বহুনির্বাচনি" : "সৃজনশীল"}
           </div>
           <p className="mt-0.5 line-clamp-1 text-[7.5px] font-medium text-white/90">
@@ -122,7 +122,7 @@ export default function AccountingBookCover({
           style={{
             background: "linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%)",
           }}
-          className="w-full rounded-md py-[3.5px] text-center text-[8px] font-black tracking-wide text-white shadow-xs transition-transform group-hover:scale-[1.02]"
+          className="w-full rounded-md py-[3.5px] text-center text-[8px] font-semibold tracking-wide text-white shadow-xs transition-transform group-hover:scale-[1.02]"
         >
           {readMode === "guide" ? "Open Book →" : "Start Exam →"}
         </div>

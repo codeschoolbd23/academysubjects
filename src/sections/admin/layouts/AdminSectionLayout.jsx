@@ -134,13 +134,13 @@ export default function AdminSectionLayout() {
         <div className="space-y-3 lg:col-span-5">
           <div className="card border-primary/15 bg-base-100 space-y-2.5 rounded-2xl border p-3.5 shadow-sm">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-primary text-xs font-black">
+              <span className="text-primary text-xs font-semibold">
                 👥 ইউজার তালিকা ({filteredUsers.length})
               </span>
               <button
                 type="button"
                 onClick={() => navigate("/admin")}
-                className="btn btn-xs btn-outline btn-primary rounded-full font-black"
+                className="btn btn-xs btn-outline btn-primary rounded-full font-semibold"
               >
                 ← অ্যাডমিন প্যানেল
               </button>
@@ -168,7 +168,7 @@ export default function AdminSectionLayout() {
                       : "border-base-300 bg-base-100 text-primary hover:border-primary/40 hover:bg-base-200/60"
                   }`}
                 >
-                  <div className="truncate text-sm font-black">
+                  <div className="truncate text-sm font-semibold">
                     {uObj.name || "Unnamed User"}
                   </div>
                   <div
@@ -178,17 +178,17 @@ export default function AdminSectionLayout() {
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <span
-                      className={`badge badge-xs font-black ${active ? "badge-warning text-neutral" : "badge-primary badge-outline"}`}
+                      className={`badge badge-xs font-semibold ${active ? "badge-warning text-neutral" : "badge-primary badge-outline"}`}
                     >
                       Class: {(sp.allowedClasses || []).length}
                     </span>
                     <span
-                      className={`badge badge-xs font-black ${active ? "badge-warning text-neutral" : "badge-secondary badge-outline"}`}
+                      className={`badge badge-xs font-semibold ${active ? "badge-warning text-neutral" : "badge-secondary badge-outline"}`}
                     >
                       Admission: {(sp.allowedAdmissionTracks || []).length}
                     </span>
                     <span
-                      className={`badge badge-xs font-black ${active ? "badge-warning text-neutral" : "badge-accent badge-outline"}`}
+                      className={`badge badge-xs font-semibold ${active ? "badge-warning text-neutral" : "badge-accent badge-outline"}`}
                     >
                       Job: {(sp.allowedJobSectors || []).length}
                     </span>
@@ -210,7 +210,7 @@ export default function AdminSectionLayout() {
             <div className="card border-primary/15 bg-base-100 space-y-4 rounded-3xl border p-4 shadow-lg sm:p-5">
               <div className="border-base-200 flex flex-wrap items-center justify-between gap-2 border-b pb-3">
                 <div>
-                  <h2 className="text-primary text-base font-black sm:text-lg">
+                  <h2 className="text-primary text-base font-semibold sm:text-lg">
                     {selectedUser.name || "User"}
                   </h2>
                   <p className="text-base-content/70 text-xs font-semibold">
@@ -224,7 +224,7 @@ export default function AdminSectionLayout() {
                     setDraftAdmission(ADMISSION_TRACKS.map((t) => t.id));
                     setDraftJob(JOB_SECTORS.map((j) => j.id));
                   }}
-                  className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
+                  className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-semibold"
                 >
                   ✨ সবগুলো সিলেক্ট করুন (All)
                 </button>
@@ -234,7 +234,7 @@ export default function AdminSectionLayout() {
               <div className="border-base-200 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
                 <div>
                   {savedMsg && (
-                    <span className="badge badge-success badge-md font-black text-white">
+                    <span className="badge badge-success badge-md font-semibold text-white">
                       {savedMsg}
                     </span>
                   )}
@@ -259,7 +259,7 @@ export default function AdminSectionLayout() {
                       background:
                         "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                     }}
-                    className="btn btn-xs sm:btn-sm rounded-full border-amber-400/70 px-5 font-black text-white shadow-md"
+                    className="btn btn-xs sm:btn-sm rounded-full border-amber-400/70 px-5 font-semibold text-white shadow-md"
                   >
                     {saving ? "সেভ হচ্ছে..." : "💾 সকল পারমিশন সেভ করুন"}
                   </button>

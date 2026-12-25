@@ -122,7 +122,7 @@ export default function SceneryBannerSlider({
           }}
         />
         <div className="absolute right-2.5 bottom-2.5 left-4 flex items-center justify-end sm:right-5 sm:bottom-3.5">
-          <span className="truncate rounded-full border border-amber-400/60 bg-[#06092b]/90 px-2.5 py-1 text-[10px] font-black text-amber-300 shadow-md backdrop-blur-xs sm:px-3.5 sm:text-xs">
+          <span className="truncate rounded-full border border-amber-400/60 bg-[#06092b]/90 px-2.5 py-1 text-[10px] font-semibold text-amber-300 shadow-md backdrop-blur-xs sm:px-3.5 sm:text-xs">
             {cur.caption}
           </span>
         </div>
@@ -140,15 +140,15 @@ export default function SceneryBannerSlider({
       <div className="relative z-10 flex h-full w-[57%] flex-col justify-between p-3.5 text-left sm:w-[52%] sm:px-6 sm:py-5">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="badge badge-warning badge-xs sm:badge-sm text-neutral max-w-full truncate rounded-md px-2 font-black tracking-wider uppercase">
+            <span className="badge badge-warning badge-xs sm:badge-sm text-neutral max-w-full truncate rounded-md px-2 font-semibold tracking-wider uppercase">
               {cur.tag}
             </span>
-            <span className="hidden text-[10px] font-black tracking-wider text-white/95 uppercase sm:inline sm:text-xs">
+            <span className="hidden text-[10px] font-semibold tracking-wider text-white/95 uppercase sm:inline sm:text-xs">
               {cur.subTag}
             </span>
           </div>
 
-          <h2 className="sm:.5 line-clamp-3 text-sm leading-snug font-black sm:line-clamp-2 sm:text-xl md:text-2xl">
+          <h2 className="sm:.5 line-clamp-3 text-sm leading-snug font-semibold sm:line-clamp-2 sm:text-xl md:text-2xl">
             <span className="rounded-xs bg-amber-400 box-decoration-clone px-1.5 py-0.5 text-[#090d3a]">
               {cur.title.slice(0, typedCount)}
             </span>
@@ -184,7 +184,7 @@ export default function SceneryBannerSlider({
               type="button"
               onClick={() => navigate(actionPath)}
               style={{ backgroundColor: "#0a0f44" }}
-              className="btn btn-xs sm:btn-sm rounded-full border border-amber-400/60 px-3 font-black text-white shadow-md transition-transform duration-200 hover:scale-105 sm:px-4"
+              className="btn btn-xs sm:btn-sm rounded-full border border-amber-400/60 px-3 font-semibold text-white shadow-md transition-transform duration-200 hover:scale-105 sm:px-4"
             >
               <span className="text-amber-400">⚡</span>
               <span className="truncate">

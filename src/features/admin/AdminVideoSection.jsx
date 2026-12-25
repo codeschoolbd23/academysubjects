@@ -363,26 +363,26 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
         <div className="border-base-200 flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="badge badge-warning badge-sm text-neutral font-black">
+              <span className="badge badge-warning badge-sm text-neutral font-semibold">
                 🎬 MEDHAPULSE OFFICIAL CHANNEL
               </span>
-              <span className="badge badge-primary badge-sm font-black text-white">
+              <span className="badge badge-primary badge-sm font-semibold text-white">
                 {activeSubject.title}
               </span>
             </div>
-            <h3 className="text-primary mt-1.5 text-base font-black sm:text-xl">
+            <h3 className="text-primary mt-1.5 text-base font-semibold sm:text-xl">
               MedhaPulse প্লেলিস্ট ও টপিক-ভিত্তিক ভিডিও সেটআপ
             </h3>
           </div>
 
-          <span className="badge badge-success badge-md font-black text-white">
+          <span className="badge badge-success badge-md font-semibold text-white">
             মোট টপিক ভিডিও: {subjectVideos.length}টি
           </span>
         </div>
 
         <div className="bg-base-200/80 flex flex-col gap-2 rounded-2xl border border-amber-400/60 p-3 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
-            <label className="text-primary mb-1 block text-[11px] font-black">
+            <label className="text-primary mb-1 block text-[11px] font-semibold">
               🔗 নির্ধারিত MedhaPulse YouTube চ্যানেল URL:
             </label>
             <input
@@ -397,7 +397,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
               type="button"
               disabled={savingChannel}
               onClick={handleSaveChannelUrl}
-              className="btn btn-xs sm:btn-sm btn-primary rounded-full font-black text-white"
+              className="btn btn-xs sm:btn-sm btn-primary rounded-full font-semibold text-white"
             >
               {savingChannel ? "..." : "✓ চ্যানেল URL সেট"}
             </button>
@@ -408,7 +408,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
                 e.stopPropagation();
                 window.open(channelUrl, "_blank", "noopener,noreferrer");
               }}
-              className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-black"
+              className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full font-semibold"
             >
               ↗ চ্যানেল
             </button>
@@ -416,7 +416,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
         </div>
 
         {statusMsg && (
-          <div className="alert alert-info rounded-2xl py-2.5 text-xs font-black text-white">
+          <div className="alert alert-info rounded-2xl py-2.5 text-xs font-semibold text-white">
             <span>{statusMsg}</span>
           </div>
         )}
@@ -427,7 +427,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
         >
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
             <div className="md:col-span-5">
-              <label className="text-primary mb-1 block text-[11px] font-black">
+              <label className="text-primary mb-1 block text-[11px] font-semibold">
                 টপিক শিরোনাম (প্লেলিস্টের ক্ষেত্রে ভিডিও থেকেই অটো আসবে)
               </label>
               <input
@@ -440,7 +440,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
             </div>
 
             <div className="md:col-span-7">
-              <label className="text-primary mb-1 block text-[11px] font-black">
+              <label className="text-primary mb-1 block text-[11px] font-semibold">
                 MedhaPulse প্লেলিস্ট (list=PL...) বা ভিডিও লিংক *
               </label>
               <input
@@ -460,13 +460,13 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
 
           {fetchedTopics.length > 0 && (
             <div className="bg-base-100 space-y-2 rounded-2xl border border-amber-400 p-3">
-              <div className="text-primary text-xs font-black">
+              <div className="text-primary text-xs font-semibold">
                 ✓ ভিডিও থেকে অটো-প্রাপ্ত টপিকসমূহ ({fetchedTopics.length}টি):
               </div>
               <div className="max-h-52 space-y-1.5 overflow-y-auto pr-1">
                 {fetchedTopics.map((ft, i) => (
                   <div key={ft.videoId + i} className="flex items-center gap-2">
-                    <span className="badge badge-primary badge-xs font-black text-white">
+                    <span className="badge badge-primary badge-xs font-semibold text-white">
                       #{i + 1}
                     </span>
                     <input
@@ -492,7 +492,7 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
               background:
                 "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
             }}
-            className="btn btn-sm btn-primary w-full rounded-full border-amber-400 font-black text-white shadow-md"
+            className="btn btn-sm btn-primary w-full rounded-full border-amber-400 font-semibold text-white shadow-md"
           >
             {fetchingPlaylist
               ? "⏳ ভিডিও থেকে টপিক লোড হচ্ছে..."
@@ -509,17 +509,17 @@ export default function AdminVideoSection({ activeSubject, videos = [] }) {
               className="card border-primary/15 bg-base-100 flex-row items-center justify-between gap-2.5 rounded-2xl border p-3 shadow-xs"
             >
               <div className="min-w-0 flex-1">
-                <span className="badge badge-warning badge-xs text-neutral font-black">
+                <span className="badge badge-warning badge-xs text-neutral font-semibold">
                   TOPIC #{idx + 1} • {vid.channelVerified || "MedhaPulse"}
                 </span>
-                <h4 className="text-primary mt-1 truncate text-sm font-black">
+                <h4 className="text-primary mt-1 truncate text-sm font-semibold">
                   {vid.topicName || vid.title}
                 </h4>
               </div>
               <button
                 type="button"
                 onClick={() => handleDeleteVideo(vid.id, vid.title)}
-                className="btn btn-xs btn-error rounded-full font-black text-white"
+                className="btn btn-xs btn-error rounded-full font-semibold text-white"
               >
                 ডিলিট
               </button>

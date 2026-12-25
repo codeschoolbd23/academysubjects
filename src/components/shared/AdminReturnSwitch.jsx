@@ -22,8 +22,10 @@ export default function AdminReturnSwitch() {
         onClick={() => navigate("/admin")}
         className="btn btn-primary btn-sm rounded-full border-2 border-amber-400 shadow-xl"
       >
-        <span className="badge badge-warning badge-xs font-black">ADMIN</span>
-        <span className="text-xs font-black">অ্যাডমিন প্যানেলে ফিরুন</span>
+        <span className="badge badge-warning badge-xs font-semibold">
+          ADMIN
+        </span>
+        <span className="text-xs font-semibold">অ্যাডমিন প্যানেলে ফিরুন</span>
       </button>
     </div>
   );

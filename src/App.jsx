@@ -240,6 +240,22 @@ export default function App() {
             }
           />
           <Route
+            path="/quiz/subject/:subjectId"
+            element={
+              <AuthGuard>
+                <QuizPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/quiz/:subjectId"
+            element={
+              <AuthGuard>
+                <QuizPage />
+              </AuthGuard>
+            }
+          />
+          <Route
             path="/admission"
             element={
               <AuthGuard>

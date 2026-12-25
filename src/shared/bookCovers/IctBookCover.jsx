@@ -71,19 +71,19 @@ export default function IctBookCover({ book, classLabel, readMode, onClick }) {
           <div className="h-4 origin-top-left scale-[0.40]">
             <MedhaPulseLogo size="sm" subtitle="AI & ICT SERIES" />
           </div>
-          <span className="rounded bg-cyan-400 px-1 py-[1px] font-mono text-[7.5px] font-black text-[#020617]">
+          <span className="rounded bg-cyan-400 px-1 py-[1px] font-mono text-[7.5px] font-semibold text-[#020617]">
             ICT
           </span>
         </div>
 
         <div className="mt-1">
-          <div className="inline-block rounded border border-cyan-300/70 bg-white/10 px-1.5 py-[1px] text-[8.5px] font-black tracking-wide text-cyan-200">
+          <div className="inline-block rounded border border-cyan-300/70 bg-white/10 px-1.5 py-[1px] text-[8.5px] font-semibold tracking-wide text-cyan-200">
             {bnClassOnly}
           </div>
-          <h2 className="mt-0.5 font-serif text-[10px] leading-snug font-black text-white">
+          <h2 className="mt-0.5 font-serif text-[10px] leading-snug font-semibold text-white">
             তথ্য ও যোগাযোগ প্রযুক্তি
           </h2>
-          <div className="mt-0.5 inline-block rounded bg-amber-300 px-1.5 py-[1px] text-[8px] font-black text-[#020617]">
+          <div className="mt-0.5 inline-block rounded bg-amber-300 px-1.5 py-[1px] text-[8px] font-semibold text-[#020617]">
             {isMcq ? "বহুনির্বাচনি" : "সৃজনশীল"}
           </div>
         </div>
@@ -97,7 +97,7 @@ export default function IctBookCover({ book, classLabel, readMode, onClick }) {
           style={{
             background: "linear-gradient(90deg, #020617 0%, #0284c7 100%)",
           }}
-          className="w-full rounded-md py-[3px] text-center text-[8px] font-black tracking-wide text-white shadow-xs"
+          className="w-full rounded-md py-[3px] text-center text-[8px] font-semibold tracking-wide text-white shadow-xs"
         >
           {readMode === "guide" ? "Open Book →" : "Start Exam →"}
         </div>

@@ -161,20 +161,20 @@ export default function HigherMathBookCover({
           <div className="h-5 origin-top-left scale-[0.42]">
             <MedhaPulseLogo size="sm" subtitle="MATH SERIES" />
           </div>
-          <span className="rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[9px] font-black text-[#450a0a]">
+          <span className="rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#450a0a]">
             H. MATH
           </span>
         </div>
 
         {/* Class Badge + Subject Title + Srijonshil/Bohunirbachoni */}
         <div className="mt-0.5">
-          <div className="inline-block rounded border border-amber-300/70 bg-white/15 px-1.5 py-[1px] text-[8.5px] font-black tracking-wide text-amber-300">
+          <div className="inline-block rounded border border-amber-300/70 bg-white/15 px-1.5 py-[1px] text-[8.5px] font-semibold tracking-wide text-amber-300">
             {bnClassOnly}
           </div>
           <h2 className="mt-0.5 font-serif text-[11px] leading-snug">
             উচ্চতর গণিত
           </h2>
-          <div className="mt-0.5 inline-block rounded bg-amber-300 px-1.5 py-[1px] text-[8px] font-black text-[#450a0a]">
+          <div className="mt-0.5 inline-block rounded bg-amber-300 px-1.5 py-[1px] text-[8px] font-semibold text-[#450a0a]">
             {isMcq ? "বহুনির্বাচনি" : "সৃজনশীল"}
           </div>
           <p className="mt-0.5 line-clamp-1 text-[7.5px] font-medium text-rose-100/95">
@@ -192,7 +192,7 @@ export default function HigherMathBookCover({
           style={{
             background: "linear-gradient(90deg, #450a0a 0%, #dc2626 100%)",
           }}
-          className="w-full rounded-md py-[3.5px] text-center text-[8px] font-black tracking-wide text-white shadow-xs transition-transform group-hover:scale-[1.02]"
+          className="w-full rounded-md py-[3.5px] text-center text-[8px] font-semibold tracking-wide text-white shadow-xs transition-transform group-hover:scale-[1.02]"
         >
           {readMode === "guide" ? "Open Book →" : "Start Exam →"}
         </div>

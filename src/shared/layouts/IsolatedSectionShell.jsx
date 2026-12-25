@@ -57,7 +57,7 @@ export default function IsolatedSectionShell({
           >
             <MedhaPulseLogo size="sm" />
             {badge && (
-              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black tracking-wider uppercase">
+              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold tracking-wider uppercase">
                 {badge}
               </span>
             )}
@@ -72,7 +72,7 @@ export default function IsolatedSectionShell({
                     key={item.key}
                     type="button"
                     onClick={() => navigate(item.path)}
-                    className={`btn btn-xs sm:btn-sm rounded-full font-black whitespace-nowrap transition ${
+                    className={`btn btn-xs sm:btn-sm rounded-full font-semibold whitespace-nowrap transition ${
                       active
                         ? "btn-warning text-neutral shadow-xs"
                         : "border-white/25 bg-white/15 text-white hover:border-amber-400 hover:bg-white/25"
@@ -85,7 +85,7 @@ export default function IsolatedSectionShell({
               <button
                 type="button"
                 onClick={() => navigate("/profile")}
-                className="btn btn-xs sm:btn-sm btn-outline hover:text-neutral rounded-full border-amber-300/80 font-black whitespace-nowrap text-amber-200 hover:border-amber-300 hover:bg-amber-300"
+                className="btn btn-xs sm:btn-sm btn-outline hover:text-neutral rounded-full border-amber-300/80 font-semibold whitespace-nowrap text-amber-200 hover:border-amber-300 hover:bg-amber-300"
               >
                 👤 প্রোফাইল ও পারমিশন স্ট্যাটাস
               </button>
@@ -101,7 +101,7 @@ export default function IsolatedSectionShell({
       <div className="mx-auto w-full max-w-7xl px-2 pt-3 text-left sm:px-4">
         <div className="card border-primary/15 bg-base-100 flex flex-col gap-1.5 rounded-2xl border p-3.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div>
-            <h1 className="text-primary text-base font-black sm:text-xl">
+            <h1 className="text-primary text-base font-semibold sm:text-xl">
               {title}
             </h1>
             {subtitle && (

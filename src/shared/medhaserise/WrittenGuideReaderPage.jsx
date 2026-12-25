@@ -1,3 +1,5 @@
+﻿import BookReaderFrontCover from "../bookCovers/BookReaderFrontCover";
+import { BCS_COVER_THEMES } from "../bookCovers/BcsBookCover";
 import { subjectMatchesSection } from "../../constants/portalSections";
 import MedhaPulseLogo from "../../components/shared/MedhaPulseLogo";
 import { useState, useEffect } from "react";
@@ -9,24 +11,24 @@ import eng2Data from "../grammar/hsc_eng2_grammar.json";
 import Footer from "../../components/shared/Footer";
 
 const SUB_KEYWORDS = {
-  bangla: ["bangla", "বাংলা"],
-  gen_math: ["general math", "math", "সাধারণ গণিত", "গণিত"],
-  science: ["science", "বিজ্ঞান"],
+  bangla: ["bangla", "বাà¦‚লা"],
+  gen_math: ["general math", "math", "সাধারণ à¦—ণিত", "à¦—ণিত"],
+  science: ["science", "বিà¦œ্à¦žান"],
   physics: ["physics", "পদার্থ"],
-  chemistry: ["chemistry", "রসায়ন"],
-  math: ["higher math", "math", "উচ্চতর গণিত", "গণিত"],
-  biology: ["biology", "জীববিজ্ঞান"],
-  botany: ["botany", "biology", "উদ্ভিদ", "জীব"],
+  chemistry: ["chemistry", "রসাà§Ÿন"],
+  math: ["higher math", "math", "উচ্à¦šতর à¦—ণিত", "à¦—ণিত"],
+  biology: ["biology", "জীববিà¦œ্à¦žান"],
+  botany: ["botany", "biology", "à¦‰দ্ভিদ", "জীব"],
   zoology: ["zoology", "biology", "প্রাণি", "জীব"],
   ict: ["ict", "তথ্য"],
 };
 const CLASS_TITLES = {
-  6: "ষষ্ঠ শ্রেণি (CLASS 6)",
-  7: "সপ্তম শ্রেণি (CLASS 7)",
-  8: "অষ্টম শ্রেণি (CLASS 8)",
+  6: "ষষ্ঠ শ্রà§‡ণি (CLASS 6)",
+  7: "সপ্তম শ্রà§‡ণি (CLASS 7)",
+  8: "à¦…ষ্à¦Ÿম শ্রà§‡ণি (CLASS 8)",
   ALL: "ALL CLASSES",
-  "9-10": "নবম-দশম শ্রেণি (SSC)",
-  "11-12": "একাদশ-দ্বাদশ শ্রেণি (HSC)",
+  "9-10": "নবম-দশম শ্রà§‡ণি (SSC)",
+  "11-12": "এà¦•াদশ-দ্বাদশ শ্রà§‡ণি (HSC)",
 };
 
 export default function WrittenGuideReaderPage() {
@@ -128,7 +130,44 @@ export default function WrittenGuideReaderPage() {
       return out;
     };
 
-    const preCleaned = replaceNestedSqrt(String(rawText || ""))
+    let normRaw = rawText;
+    if (normRaw && typeof normRaw === "object") {
+      normRaw =
+        normRaw.text ??
+        normRaw.question ??
+        normRaw.q ??
+        normRaw.answer ??
+        normRaw.ans ??
+        JSON.stringify(normRaw);
+    }
+    let normStr = String(normRaw ?? "");
+    const trimStr = normStr.trim();
+    if (
+      (trimStr.startsWith("{") && trimStr.endsWith("}")) ||
+      (trimStr.startsWith('"') && trimStr.endsWith('"'))
+    ) {
+      try {
+        const parsed = JSON.parse(trimStr);
+        normStr =
+          typeof parsed === "string"
+            ? parsed
+            : String(
+                parsed?.text ??
+                  parsed?.question ??
+                  parsed?.q ??
+                  parsed?.answer ??
+                  normStr,
+              );
+      } catch {}
+    }
+    normStr = normStr
+      .replace(/&amp;/gi, "&")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;|&apos;/gi, "'")
+      .replace(/\\\\(?=[a-zA-Z()\[\]{}$])/g, "\\");
+    const preCleaned = replaceNestedSqrt(normStr)
       .replace(/\{\{([a-z])(?:\|([^}]*))?\}\}/g, (_, k, h) =>
         h ? `(${k}) ________ (${h})` : `(${k}) ________`,
       )
@@ -432,13 +471,13 @@ export default function WrittenGuideReaderPage() {
           .map((o, oi) => `(${["i", "ii", "iii", "iv"][oi]}) ${o}`)
           .join("   "),
         ans: q.correctAnswer || q.options?.[q.correctIndex] || "",
-        exp: "পাঠ্যবইয়ের মূল ধারণা ও বোর্ড মানদণ্ড অনুযায়ী সমাধান ও ব্যাখ্যা।",
+        exp: "পাঠ্যবইয়à§‡র মà§‚ল ধারণা ও বà§‹র্ড মানদণ্ড à¦…নুযায়ী সমাধান ও ব্যাà¦–্যা।",
       }));
       const qas = (pOne.item1_comprehension?.questions || []).map((q, i) => ({
         qTitle: `Q. 1(B) [${i + 1}]: ${q.question}`,
         qBody: pOne.text?.slice(0, 240) + "...",
         ans: q.sampleAnswer || "",
-        exp: "পাঠ্যবইয়ের মূল ধারণা ও বোর্ড মানদণ্ড অনুযায়ী সমাধান ও ব্যাখ্যা।",
+        exp: "পাঠ্যবইয়à§‡র মà§‚ল ধারণা ও বà§‹র্ড মানদণ্ড à¦…নুযায়ী সমাধান ও ব্যাà¦–্যা।",
       }));
       return [...mcqs, ...qas];
     }
@@ -462,7 +501,7 @@ export default function WrittenGuideReaderPage() {
                     `(${it.id}) ${it.sampleAnswer || (it.answers || [])[0]}`,
                 )
                 .join(" | ")),
-        exp: "পাঠ্যবইয়ের মূল ধারণা ও বোর্ড মানদণ্ড অনুযায়ী সমাধান ও ব্যাখ্যা।",
+        exp: "পাঠ্যবইয়à§‡র মà§‚ল ধারণা ও বà§‹র্ড মানদণ্ড à¦…নুযায়ী সমাধান ও ব্যাà¦–্যা।",
       }));
     }
 
@@ -494,7 +533,7 @@ export default function WrittenGuideReaderPage() {
           ? subAns.join(" | ")
           : q.answer ||
             q.sampleAnswer ||
-            "পাঠ্যবইয়ের মূল ধারণা ও বোর্ড মানদণ্ড অনুযায়ী সমাধান ও ব্যাখ্যা।";
+            "পাঠ্যবইয়à§‡র মà§‚ল ধারণা ও বà§‹র্ড মানদণ্ড à¦…নুযায়ী সমাধান ও ব্যাà¦–্যা।";
 
         out.push({
           chapterBanner: isFirst ? chapName : null,
@@ -504,7 +543,7 @@ export default function WrittenGuideReaderPage() {
           ans: fullAns,
           exp:
             q.explanation ||
-            "পাঠ্যবইয়ের মূল ধারণা ও বোর্ড মানদণ্ড অনুযায়ী সমাধান ও ব্যাখ্যা।",
+            "পাঠ্যবইয়à§‡র মà§‚ল ধারণা ও বà§‹র্ড মানদণ্ড à¦…নুযায়ী সমাধান ও ব্যাà¦–্যা।",
         });
       };
 
@@ -684,9 +723,10 @@ export default function WrittenGuideReaderPage() {
               getChapSerial({ title: tB }, 999)
             );
           });
+        const seenTopicBanners = new Set();
         let extraCounter = 0;
         unlinkedQuizzes.forEach((qz) => {
-          const groupTitle =
+          const rawGroupTitle =
             qz.chapterTitle ||
             qz.chapterName ||
             qz.chapter ||
@@ -694,6 +734,11 @@ export default function WrittenGuideReaderPage() {
             qz.part ||
             qz.character ||
             "";
+          const normGrp = String(rawGroupTitle || "").trim();
+          const isFirstOfTopic =
+            Boolean(normGrp) && !seenTopicBanners.has(normGrp);
+          if (isFirstOfTopic) seenTopicBanners.add(normGrp);
+          const groupTitle = rawGroupTitle;
           if (
             Array.isArray(qz.questions || qz.items || qz.mcqs) &&
             (qz.questions || qz.items || qz.mcqs).length > 0
@@ -710,7 +755,7 @@ export default function WrittenGuideReaderPage() {
             });
           } else if (qz.question || qz.q || qz.text) {
             out.push(
-              formatMcqEntry(qz, extraCounter, groupTitle, extraCounter === 0),
+              formatMcqEntry(qz, extraCounter, groupTitle, isFirstOfTopic),
             );
             extraCounter++;
           }
@@ -719,18 +764,7 @@ export default function WrittenGuideReaderPage() {
     }
 
     const classLabel = CLASS_TITLES[classKey] || "ACADEMIC";
-    return out.length
-      ? out.map((it, bIdx) => ({ ...it, bookNo: bIdx + 1 }))
-      : [
-          {
-            qTitle:
-              "এই শ্রেণির সৃজনশীল (CQ) ও মডেল উত্তর অ্যাডমিন প্যানেল থেকে যুক্ত করার সাথে সাথেই এখানে অধ্যায় সিরিয়াল অনুযায়ী প্রদর্শিত হবে।",
-            qBody:
-              "এই শ্রেণির সৃজনশীল (CQ) ও মডেল উত্তর অ্যাডমিন প্যানেল থেকে যুক্ত করার সাথে সাথেই এখানে অধ্যায় সিরিয়াল অনুযায়ী প্রদর্শিত হবে।",
-            ans: "Ready for Class-wise Guide Content",
-            exp: "By Medha Sir - Medhapulse Press",
-          },
-        ];
+    return out.map((it, bIdx) => ({ ...it, bookNo: bIdx + 1 }));
   };
 
   const entries = buildGuideEntries().map((it, bIdx) => ({
@@ -879,6 +913,36 @@ export default function WrittenGuideReaderPage() {
     setTimeout(() => setPageTurnAnim(false), 380);
   };
 
+  const activeBcsTheme = (() => {
+    const t = String(displayBookTitle || "").toLowerCase();
+    if (t.includes("বাংলা ভাষা") || t.includes("bangla"))
+      return BCS_COVER_THEMES.bcs_bangla;
+    if (t.includes("english")) return BCS_COVER_THEMES.bcs_english;
+    if (t.includes("বাংলাদেশ") || t.includes("bd"))
+      return BCS_COVER_THEMES.bcs_bd;
+    if (t.includes("আন্তর্জাতিক") || t.includes("intl"))
+      return BCS_COVER_THEMES.bcs_intl;
+    if (t.includes("গাণিতিক") || t.includes("math"))
+      return BCS_COVER_THEMES.bcs_math;
+    if (t.includes("মানসিক") || t.includes("mental"))
+      return BCS_COVER_THEMES.bcs_mental;
+    if (t.includes("বিজ্ঞান") || t.includes("science"))
+      return BCS_COVER_THEMES.bcs_science;
+    if (t.includes("ict") || t.includes("কম্পিউটার"))
+      return BCS_COVER_THEMES.bcs_ict;
+    if (t.includes("ভূগোল") || t.includes("geo"))
+      return BCS_COVER_THEMES.bcs_geo;
+    if (t.includes("নৈতিকতা") || t.includes("ethics"))
+      return BCS_COVER_THEMES.bcs_ethics;
+    if (
+      String(activeClassHeading || "")
+        .toLowerCase()
+        .includes("bcs")
+    )
+      return BCS_COVER_THEMES.bcs_english;
+    return null;
+  })();
+
   return (
     <div
       style={{
@@ -902,11 +966,11 @@ export default function WrittenGuideReaderPage() {
           <button
             type="button"
             onClick={() => navigate("/medhaseris")}
-            className="btn btn-xs btn-ghost font-black"
+            className="btn btn-xs btn-ghost font-semibold"
           >
             &larr; Bookshelf
           </button>
-          <span className="font-mono text-[11px] font-black tracking-wider text-slate-700 uppercase">
+          <span className="font-mono text-[11px] font-semibold tracking-wider text-slate-700 uppercase">
             {activeClassHeading} &bull; {displayBookTitle}
           </span>
         </div>
@@ -914,7 +978,7 @@ export default function WrittenGuideReaderPage() {
           <select
             value={selectedChap}
             onChange={(e) => setSelectedChap(e.target.value)}
-            className="select select-bordered select-xs font-black"
+            className="select select-bordered select-xs font-semibold"
           >
             <option value="ALL">All Chapters ({subChaps.length})</option>
             {subChaps.map((ch) => (
@@ -933,104 +997,70 @@ export default function WrittenGuideReaderPage() {
           className="w-full shrink-0 rounded-xl border border-amber-200/80 bg-[#fffef9] p-3 font-sans lg:fixed lg:top-[76px] lg:z-30 lg:w-64"
         >
           <div className="border-b border-amber-200/80 pb-2">
-            <div className="text-[13px] font-black tracking-tight text-slate-900">
+            <div className="text-[13px] font-semibold tracking-tight text-slate-900">
               সূচিপত্র
             </div>
-            <div className="text-[10.5px] font-bold text-amber-900/80">
+            <p className="mt-0.5 text-[10px] font-semibold text-amber-900/80">
               অধ্যায় / টপিক / পর্ব / চরিত্র
-            </div>
+            </p>
           </div>
-
-          <nav className="mt-2 max-h-[340px] space-y-1 overflow-y-auto pr-1 lg:max-h-[calc(100vh-175px)]">
+          <div className="mt-2 max-h-[68vh] space-y-1 overflow-y-auto pr-1">
             <button
               type="button"
-              onClick={() => {
-                setPageTurnAnim(true);
-                setSelectedChap("ALL");
-                document
-                  .getElementById("mpGuideScrollBox")
-                  ?.scrollTo({ top: 0, behavior: "smooth" });
-                setTimeout(() => setPageTurnAnim(false), 380);
-              }}
-              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[12px] font-extrabold transition ${
-                selectedChap === "ALL"
-                  ? "bg-slate-900 text-amber-300 shadow-xs"
-                  : "text-slate-700 hover:bg-amber-50 hover:text-slate-950"
-              }`}
+              onClick={() => setSelectedChap("ALL")}
+              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-extrabold transition-all ${selectedChap === "ALL" ? "bg-slate-900 text-amber-300 shadow-xs" : "text-slate-800 hover:bg-amber-50"}`}
             >
-              <span className="truncate">সকল অধ্যায় (All)</span>
+              <span>সকল অধ্যায় (All)</span>
+              <span className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] text-amber-950">
+                {visibleEntries.length}
+              </span>
             </button>
-
-            {isLoadingData && sideNavItems.length === 0 && (
-              <div className="space-y-2 pt-1">
-                {[1, 2, 3, 4, 5].map((sk) => (
-                  <div
-                    key={sk}
-                    className="flex animate-pulse items-center justify-between rounded-lg border border-amber-200/60 bg-amber-50/70 px-2.5 py-2.5"
-                  >
-                    <div className="h-3 w-3/4 rounded bg-amber-200/80" />
-                    <div className="h-3.5 w-7 rounded bg-amber-300/70" />
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {sideNavItems.map((navItem, nIdx) => {
-              const isActive = selectedChap === navItem.id;
-              return (
-                <button
-                  key={navItem.id}
-                  type="button"
-                  onClick={() => {
-                    setPageTurnAnim(true);
-                    setSelectedChap(navItem.id);
-                    document
-                      .getElementById("mpGuideScrollBox")
-                      ?.scrollTo({ top: 0, behavior: "smooth" });
-                    setTimeout(() => setPageTurnAnim(false), 380);
-                  }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-bold transition ${
-                    isActive
-                      ? "bg-slate-900 text-amber-300 shadow-xs"
-                      : "text-slate-800 hover:bg-amber-50 hover:text-slate-950"
-                  }`}
-                >
-                  <span className="line-clamp-2 leading-snug">
-                    {nIdx + 1}. {navItem.label}
+            {sideNavItems.map((navIt, idx) => (
+              <button
+                key={navIt.id}
+                type="button"
+                onClick={() => setSelectedChap(navIt.id)}
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold transition-all ${selectedChap === navIt.id ? "bg-slate-900 text-amber-300 shadow-xs" : "text-slate-800 hover:bg-amber-50"}`}
+              >
+                <span className="line-clamp-2">
+                  {idx + 1}. {navIt.label}
+                </span>
+                {navIt.count > 0 && (
+                  <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] text-amber-950">
+                    {navIt.count}
                   </span>
-                  {navItem.count > 0 && (
-                    <span
-                      className={`shrink-0 rounded px-1.5 py-[1px] font-mono text-[10px] font-black ${
-                        isActive
-                          ? "bg-amber-300 text-slate-950"
-                          : "bg-amber-100/80 text-amber-950"
-                      }`}
-                    >
-                      {navItem.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
+                )}
+              </button>
+            ))}
+          </div>
         </aside>
-
-        {/* MAIN BOOK PAGE */}
-        <div className="w-full min-w-0 flex-1 lg:pl-[272px]">
-          {/* PAGE-TO-PAGE VERTICAL BOOK SCROLL */}
+        <div className="min-w-0 flex-1 lg:pl-72">
           {(() => {
             const PER_PAGE = 6;
             const pages = [];
-            for (let i = 0; i < visibleEntries.length; i += PER_PAGE) {
-              pages.push(visibleEntries.slice(i, i + PER_PAGE));
+            let curPage = [];
+            for (let i = 0; i < visibleEntries.length; i++) {
+              const entry = visibleEntries[i];
+              if (entry.chapterBanner && curPage.length > 0) {
+                pages.push(curPage);
+                curPage = [];
+              }
+              curPage.push(entry);
+              if (curPage.length >= PER_PAGE) {
+                pages.push(curPage);
+                curPage = [];
+              }
             }
-            if (pages.length === 0) pages.push([]);
-            const activeNav =
-              selectedChap !== "ALL"
-                ? sideNavItems.find((n) => n.id === selectedChap)
-                : null;
+            if (curPage.length > 0) pages.push(curPage);
+            const activeNav = sideNavItems.find((n) => n.id === selectedChap);
             return (
               <div className="space-y-6">
+                <BookReaderFrontCover
+                  displayBookTitle={displayBookTitle}
+                  activeClassHeading={activeClassHeading}
+                  sideNavItems={sideNavItems}
+                  totalQuestions={visibleEntries.length}
+                />
                 {pages.map((pageItems, pIdx) => (
                   <article
                     key={pIdx}
@@ -1038,7 +1068,7 @@ export default function WrittenGuideReaderPage() {
                       boxShadow:
                         "0 12px 32px rgba(120, 80, 40, 0.12), -4px 0 0 #f7f1e5, 4px 0 0 #f7f1e5, -8px 2px 0 #efe6d5, 8px 2px 0 #efe6d5",
                     }}
-                    className="relative mx-auto flex w-full max-w-4xl flex-col justify-between border border-amber-200/70 bg-[#fffef9] px-4 py-5 font-serif text-slate-900 sm:px-8 sm:py-6"
+                    className="relative mx-auto flex w-full max-w-[7.25in] flex-col justify-between border border-amber-200/70 bg-[#fffef9] px-4 py-5 font-serif text-slate-900 sm:px-8 sm:py-6"
                   >
                     <div>
                       <header className="mb-3 border-b-2 border-slate-900 pb-2">
@@ -1061,17 +1091,36 @@ export default function WrittenGuideReaderPage() {
                             <div className="shrink-0">
                               <MedhaPulseLogo size="md" subtitle="" />
                             </div>
-                            <span className="text-[15.5px] leading-snug font-black tracking-wide text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] sm:text-[17px]">
+                            <span className="text-[15.5px] leading-snug font-semibold tracking-wide text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] sm:text-[17px]">
                               {activeNav.label}
                             </span>
                           </div>
                           {activeNav.count > 0 && (
-                            <span className="rounded bg-amber-300/25 px-2.5 py-0.5 font-mono text-[11px] font-black text-white">
+                            <span className="rounded bg-amber-300/25 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white">
                               {activeNav.count}
                             </span>
                           )}
                         </div>
                       )}
+                      {selectedChap === "ALL" &&
+                        pageItems[0]?.chapterBanner && (
+                          <div
+                            style={{
+                              background:
+                                "linear-gradient(110deg, #dc2626 0%, #1d4ed8 52%, #facc15 100%)",
+                            }}
+                            className="-mx-4 -mt-3 mb-4 flex items-center justify-between border-y-2 border-amber-300 px-4 py-3 font-sans shadow-md sm:-mx-8 sm:px-8"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="shrink-0">
+                                <MedhaPulseLogo size="md" subtitle="" />
+                              </div>
+                              <span className="text-[15px] leading-snug font-semibold tracking-wide text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] sm:text-[17px]">
+                                {pageItems[0].chapterBanner}
+                              </span>
+                            </div>
+                          </div>
+                        )}
                       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
                         {[pageItems.slice(0, 3), pageItems.slice(3, 6)].map(
                           (colItems, colIdx) => (
@@ -1107,13 +1156,14 @@ export default function WrittenGuideReaderPage() {
                                     className="py-3.5 first:pt-1 last:pb-1"
                                   >
                                     {selectedChap === "ALL" &&
-                                      item.chapterBanner && (
+                                      item.chapterBanner &&
+                                      item !== pageItems[0] && (
                                         <div
                                           style={{
                                             background:
                                               "linear-gradient(110deg, #dc2626 0%, #1d4ed8 52%, #facc15 100%)",
                                           }}
-                                          className="mb-2.5 flex w-full items-center justify-between gap-2.5 rounded-xl border-2 border-amber-300 px-3.5 py-2.5 font-sans text-[14px] font-black tracking-wide text-white shadow-md"
+                                          className="mb-2.5 flex w-full items-center justify-between gap-2.5 rounded-xl border-2 border-amber-300 px-3.5 py-2.5 font-sans text-[14px] font-semibold tracking-wide text-white shadow-md"
                                         >
                                           <div className="shrink-0">
                                             <MedhaPulseLogo
@@ -1124,7 +1174,7 @@ export default function WrittenGuideReaderPage() {
                                           <span>{item.chapterBanner}</span>
                                         </div>
                                       )}
-                                    <div className="text-[13.5px] leading-snug font-black text-slate-950">
+                                    <div className="text-[13.5px] leading-snug font-semibold text-slate-950">
                                       {item.bookNo || globalNo}.{" "}
                                       {renderMathText(qLine || item.qTitle)}
                                     </div>
@@ -1142,7 +1192,7 @@ export default function WrittenGuideReaderPage() {
                                       </p>
                                     ) : null}
                                     <div className="mt-2.5 rounded-md border-l-[3px] border-emerald-600 bg-emerald-50/85 px-3 py-1.5 font-sans">
-                                      <div className="text-[12px] font-black text-emerald-950">
+                                      <div className="text-[12px] font-semibold text-emerald-950">
                                         <span className="text-emerald-800">
                                           সঠিক উত্তর:{" "}
                                         </span>
@@ -1166,7 +1216,7 @@ export default function WrittenGuideReaderPage() {
                       </div>
                     </div>
                     <footer className="mt-4 flex items-center justify-between border-t border-amber-200/80 pt-2.5 font-sans text-[11px] font-bold text-slate-700">
-                      <span className="rounded bg-amber-100 px-2.5 py-0.5 font-mono text-[11px] font-black text-amber-950">
+                      <span className="rounded bg-amber-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-amber-950">
                         Page {pIdx + 1} of {pages.length} &bull; Total
                         Questions: {visibleEntries.length}
                       </span>
@@ -1175,7 +1225,7 @@ export default function WrittenGuideReaderPage() {
                         onClick={() =>
                           window.scrollTo({ top: 0, behavior: "smooth" })
                         }
-                        className="btn btn-xs border border-amber-300 bg-white font-black text-slate-800 hover:bg-amber-50"
+                        className="btn btn-xs border border-amber-300 bg-white font-semibold text-slate-800 hover:bg-amber-50"
                       >
                         &uarr; Back to Top
                       </button>

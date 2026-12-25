@@ -51,10 +51,10 @@ export default function JobCircularsPage() {
         <div className="card border-primary/15 bg-base-100 space-y-4 rounded-3xl border p-4 shadow-lg sm:p-6">
           <div className="border-base-200 flex flex-col justify-between gap-3 border-b pb-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2">
-              <h1 className="text-primary text-base font-black sm:text-xl">
+              <h1 className="text-primary text-base font-semibold sm:text-xl">
                 📢 সাম্প্রতিক চাকরির সার্কুলার
               </h1>
-              <span className="badge badge-primary badge-md font-black text-white">
+              <span className="badge badge-primary badge-md font-semibold text-white">
                 {filteredCirculars.length}টি
               </span>
             </div>
@@ -69,7 +69,7 @@ export default function JobCircularsPage() {
           </div>
 
           {loading ? (
-            <div className="text-primary py-10 text-center text-xs font-black">
+            <div className="text-primary py-10 text-center text-xs font-semibold">
               <span className="loading loading-spinner loading-sm mr-2" />{" "}
               সার্কুলার লোড হচ্ছে...
             </div>
@@ -88,11 +88,11 @@ export default function JobCircularsPage() {
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-primary text-sm font-black sm:text-base">
+                        <h3 className="text-primary text-sm font-semibold sm:text-base">
                           {circ.title}
                         </h3>
                         {circ.deadline && (
-                          <span className="badge badge-error badge-sm shrink-0 font-black text-white">
+                          <span className="badge badge-error badge-sm shrink-0 font-semibold text-white">
                             শেষ: {circ.deadline}
                           </span>
                         )}
@@ -113,7 +113,7 @@ export default function JobCircularsPage() {
                       <button
                         type="button"
                         onClick={() => navigate(`/job/circular/${circ.id}`)}
-                        className="btn btn-xs sm:btn-sm btn-outline btn-primary rounded-full font-black"
+                        className="btn btn-xs sm:btn-sm btn-outline btn-primary rounded-full font-semibold"
                       >
                         • বিস্তারিত পড়ুন
                       </button>
@@ -121,7 +121,7 @@ export default function JobCircularsPage() {
                         <button
                           type="button"
                           onClick={() => openApplyLink(circ)}
-                          className="btn btn-xs sm:btn-sm btn-success rounded-full font-black text-white"
+                          className="btn btn-xs sm:btn-sm btn-success rounded-full font-semibold text-white"
                         >
                           🌐 আবেদন / লিংক →
                         </button>

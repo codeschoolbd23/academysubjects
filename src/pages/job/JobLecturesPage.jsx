@@ -81,10 +81,10 @@ export default function JobLecturesPage() {
         <div className="card border-primary/15 bg-base-100 space-y-4 rounded-3xl border p-4 shadow-lg sm:p-6">
           <div className="border-base-200 flex flex-col justify-between gap-3 border-b pb-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2">
-              <h1 className="text-primary text-base font-black sm:text-xl">
+              <h1 className="text-primary text-base font-semibold sm:text-xl">
                 📄 চাকরির প্রস্তুতির লেকচার শিট
               </h1>
-              <span className="badge badge-primary badge-md font-black text-white">
+              <span className="badge badge-primary badge-md font-semibold text-white">
                 {filteredPdfs.length}
               </span>
             </div>
@@ -92,7 +92,7 @@ export default function JobLecturesPage() {
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
-              className="select select-bordered select-sm sm:select-md border-primary/25 text-primary w-full rounded-xl font-black sm:w-72"
+              className="select select-bordered select-sm sm:select-md border-primary/25 text-primary w-full rounded-xl font-semibold sm:w-72"
             >
               <option value="all">📘 সব বিষয় ({allJobPdfs.length})</option>
               {dropdownSubjects.map((sub) => (
@@ -105,7 +105,7 @@ export default function JobLecturesPage() {
           </div>
 
           {loading ? (
-            <div className="text-primary py-10 text-center text-xs font-black">
+            <div className="text-primary py-10 text-center text-xs font-semibold">
               <span className="loading loading-spinner loading-sm mr-2" />{" "}
               লেকচার লোড হচ্ছে...
             </div>
@@ -126,11 +126,11 @@ export default function JobLecturesPage() {
                   >
                     <div>
                       {parentSub && (
-                        <span className="badge badge-secondary badge-outline badge-xs mb-1.5 font-black">
+                        <span className="badge badge-secondary badge-outline badge-xs mb-1.5 font-semibold">
                           📘 {parentSub.title}
                         </span>
                       )}
-                      <h4 className="text-primary text-xs font-black sm:text-sm">
+                      <h4 className="text-primary text-xs font-semibold sm:text-sm">
                         {pdf.title}
                       </h4>
                       {pdf.chapter && (
@@ -152,7 +152,7 @@ export default function JobLecturesPage() {
                             { state: { url: pdf.url, title: pdf.title } },
                           )
                         }
-                        className="btn btn-xs sm:btn-sm btn-primary w-full rounded-xl font-black text-white"
+                        className="btn btn-xs sm:btn-sm btn-primary w-full rounded-xl font-semibold text-white"
                       >
                         📖 লেকচার পড়ুন →
                       </button>

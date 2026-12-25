@@ -181,10 +181,10 @@ export default function PremiumPaymentModal({
           className="flex items-center justify-between px-4 py-3 text-white"
         >
           <div>
-            <span className="badge badge-warning badge-xs text-neutral font-black uppercase">
+            <span className="badge badge-warning badge-xs text-neutral font-semibold uppercase">
               SMART COURSE ENROLLMENT
             </span>
-            <h3 className="mt-1 text-base font-black sm:text-lg">
+            <h3 className="mt-1 text-base font-semibold sm:text-lg">
               প্রিমিয়াম কোর্স পেমেন্ট
             </h3>
           </div>
@@ -201,10 +201,10 @@ export default function PremiumPaymentModal({
           {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="border-primary/15 bg-base-200/80 space-y-2.5 rounded-2xl border p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-primary text-xs font-black">
+              <span className="text-primary text-xs font-semibold">
                 ১. সেক্টর ও কোর্স নির্বাচন করুন *
               </span>
-              <span className="badge badge-secondary badge-md font-black text-white">
+              <span className="badge badge-secondary badge-md font-semibold text-white">
                 কোর্স ফি: ৳{displayAmount}
               </span>
             </div>
@@ -217,7 +217,7 @@ export default function PremiumPaymentModal({
                 <select
                   value={selectedSector}
                   onChange={(e) => handleSectorChange(e.target.value)}
-                  className="select select-bordered select-sm border-primary/30 bg-base-100 text-primary focus:border-primary w-full rounded-xl text-xs font-black"
+                  className="select select-bordered select-sm border-primary/30 bg-base-100 text-primary focus:border-primary w-full rounded-xl text-xs font-semibold"
                 >
                   <option value="academic">🎓 একাডেমিক (ষষ্ঠ - দ্বাদশ)</option>
                   <option value="admission">🏛️ ভর্তি প্রস্তুতি (Admission)</option>
@@ -236,7 +236,7 @@ export default function PremiumPaymentModal({
                 <select
                   value={selectedCourseId}
                   onChange={(e) => setSelectedCourseId(e.target.value)}
-                  className="select select-bordered select-sm border-primary/30 bg-base-100 text-primary focus:border-primary w-full rounded-xl text-xs font-black"
+                  className="select select-bordered select-sm border-primary/30 bg-base-100 text-primary focus:border-primary w-full rounded-xl text-xs font-semibold"
                 >
                   {currentList.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -255,7 +255,7 @@ export default function PremiumPaymentModal({
 
           {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div>
-            <label className="text-primary mb-1.5 block text-xs font-black">
+            <label className="text-primary mb-1.5 block text-xs font-semibold">
               ২. পেমেন্ট মাধ্যম নির্বাচন করুন:
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -266,7 +266,7 @@ export default function PremiumPaymentModal({
                     key={m.id}
                     type="button"
                     onClick={() => setSelectedMethod(m.id)}
-                    className={`btn btn-sm rounded-xl border-2 text-xs font-black ${isSelected ? m.activeClass : "btn-outline border-base-300 bg-base-100 text-primary"}`}
+                    className={`btn btn-sm rounded-xl border-2 text-xs font-semibold ${isSelected ? m.activeClass : "btn-outline border-base-300 bg-base-100 text-primary"}`}
                   >
                     {m.name}
                   </button>
@@ -284,12 +284,12 @@ export default function PremiumPaymentModal({
               <button
                 type="button"
                 onClick={handleCopyNumber}
-                className="btn btn-xs btn-warning text-neutral rounded-full font-black"
+                className="btn btn-xs btn-warning text-neutral rounded-full font-semibold"
               >
                 📋 নম্বর কপি করুন
               </button>
             </div>
-            <div className="text-secondary text-base font-black tracking-wider sm:text-lg">
+            <div className="text-secondary text-base font-semibold tracking-wider sm:text-lg">
               {activeMethodObj.number}
             </div>
             <p className="text-base-content/80 text-[11px] font-semibold">
@@ -301,7 +301,7 @@ export default function PremiumPaymentModal({
           <form onSubmit={handleSubmitPayment} className="space-y-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   ৩. যে নম্বর থেকে টাকা পাঠিয়েছেন *
                 </label>
                 <input
@@ -315,7 +315,7 @@ export default function PremiumPaymentModal({
               </div>
 
               <div>
-                <label className="text-primary mb-1 block text-xs font-black">
+                <label className="text-primary mb-1 block text-xs font-semibold">
                   ৪. Transaction ID (TrxID) *
                 </label>
                 <input
@@ -324,7 +324,7 @@ export default function PremiumPaymentModal({
                   onChange={(e) => setTrxId(e.target.value)}
                   placeholder="9H7K4L2M8P"
                   required
-                  className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-black uppercase"
+                  className="input input-bordered input-sm sm:input-md border-primary/25 w-full rounded-xl font-semibold uppercase"
                 />
               </div>
             </div>
@@ -344,7 +344,7 @@ export default function PremiumPaymentModal({
                   background:
                     "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                 }}
-                className="btn btn-sm sm:btn-md flex-1 rounded-xl border-amber-400/70 font-black text-white shadow-md"
+                className="btn btn-sm sm:btn-md flex-1 rounded-xl border-amber-400/70 font-semibold text-white shadow-md"
               >
                 {submitting ? "জমা হচ্ছে..." : "✅ পেমেন্ট নিশ্চিত করুন"}
               </button>

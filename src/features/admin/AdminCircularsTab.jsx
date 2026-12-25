@@ -79,7 +79,7 @@ export default function AdminCircularsTab() {
       <div className="bg-base-100 border-primary/15 rounded-2xl border-2 p-2 shadow-md shadow-sm">
         <h2
           style={{ fontSize: "18px", lineHeight: "1.3", margin: 0 }}
-          className="mb-1.5 font-black"
+          className="mb-1.5 font-semibold"
         >
           📢 নতুন চাকরির নিয়োগ বিজ্ঞপ্তি প্রকাশ করুন
         </h2>
@@ -87,7 +87,7 @@ export default function AdminCircularsTab() {
         <form onSubmit={handleAddCircular} className="space-y-1.5">
           <div className="grid grid-cols-1 grid-cols-3 gap-1.5 bg-transparent">
             <div className="col-span-2 bg-transparent">
-              <label className="mb-1 block text-xs font-black">
+              <label className="mb-1 block text-xs font-semibold">
                 বিজ্ঞপ্তির শিরোনাম / পদের নাম *
               </label>
               <input
@@ -101,7 +101,7 @@ export default function AdminCircularsTab() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-black">
+              <label className="mb-1 block text-xs font-semibold">
                 আবেদনের শেষ তারিখ
               </label>
               <input
@@ -115,7 +115,7 @@ export default function AdminCircularsTab() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-black">
+            <label className="mb-1 block text-xs font-semibold">
               অফিশিয়াল আবেদন লিংক (Website URL)
             </label>
             <input
@@ -128,7 +128,7 @@ export default function AdminCircularsTab() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-black">
+            <label className="mb-1 block text-xs font-semibold">
               বিস্তারিত বিবরণ ও যোগ্যতা
             </label>
             <textarea
@@ -143,7 +143,7 @@ export default function AdminCircularsTab() {
           <button
             type="submit"
             disabled={saving}
-            className="btn btn-sm btn-primary cursor-pointer rounded-xl border px-2.5 py-2.5 text-xs font-black text-white shadow-sm shadow-xs transition-all duration-200"
+            className="btn btn-sm btn-primary cursor-pointer rounded-xl border px-2.5 py-2.5 text-xs font-semibold text-white shadow-sm shadow-xs transition-all duration-200"
           >
             {saving ? "প্রকাশ হচ্ছে..." : "📢 বিজ্ঞপ্তি প্রকাশ করুন"}
           </button>
@@ -152,7 +152,7 @@ export default function AdminCircularsTab() {
 
       {/* প্রকাশিত নিয়োগ বিজ্ঞপ্তি তালিকা */}
       <div className="bg-base-100 border-primary/15 space-y-1.5 rounded-2xl border-2 p-2 shadow-sm">
-        <h3 className="text-base font-black">
+        <h3 className="text-base font-semibold">
           📋 প্রকাশিত নিয়োগ বিজ্ঞপ্তিসমূহ ({circulars.length}টি)
         </h3>
 
@@ -168,11 +168,11 @@ export default function AdminCircularsTab() {
                 className="bg-base-100 border-primary/15 flex flex-col justify-between gap-2 rounded-2xl border-2 border-l-4 border-l-red-600 p-3.5 shadow-sm"
               >
                 <div>
-                  <h4 className="line-clamp-1 text-sm text-xs font-black">
+                  <h4 className="line-clamp-1 text-sm text-xs font-semibold">
                     {circ.title}
                   </h4>
                   {circ.deadline && (
-                    <span className="mt-1 inline-block px-2 py-0.5 text-[10px] font-black">
+                    <span className="mt-1 inline-block px-2 py-0.5 text-[10px] font-semibold">
                       শেষ তারিখ: {circ.deadline}
                     </span>
                   )}
@@ -185,7 +185,7 @@ export default function AdminCircularsTab() {
                   <button
                     type="button"
                     onClick={() => handleDeleteCircular(circ.id, circ.title)}
-                    className="btn btn-xs btn-error delete-btn-red cursor-pointer rounded-lg px-3 py-1 text-[11px] font-black text-white"
+                    className="btn btn-xs btn-error delete-btn-red cursor-pointer rounded-lg px-3 py-1 text-[11px] font-semibold text-white"
                   >
                     ✕ ডিলিট
                   </button>

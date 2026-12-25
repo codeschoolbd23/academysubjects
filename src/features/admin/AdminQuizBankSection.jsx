@@ -144,10 +144,10 @@ export default function AdminQuizBankSection({
             {u("📑")}
           </span>
           <div>
-            <span className="text-secondary text-[10px] font-black tracking-widest uppercase">
+            <span className="text-secondary text-[10px] font-semibold tracking-widest uppercase">
               CHAPTER & QUIZ BANK ({chapters.length})
             </span>
-            <h2 className="text-primary text-sm font-black sm:text-base">
+            <h2 className="text-primary text-sm font-semibold sm:text-base">
               {u("অধ্যায় নির্বাচন করুন")}
             </h2>
           </div>
@@ -156,7 +156,7 @@ export default function AdminQuizBankSection({
           <button
             type="button"
             onClick={() => setShowBulk((v) => !v)}
-            className="btn btn-xs btn-outline btn-primary rounded-full font-black"
+            className="btn btn-xs btn-outline btn-primary rounded-full font-semibold"
           >
             {u("সব অধ্যায় (JSON)")}
           </button>
@@ -167,7 +167,7 @@ export default function AdminQuizBankSection({
               background:
                 "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
             }}
-            className="btn btn-xs sm:btn-sm rounded-full border-amber-400/75 px-3 font-black text-white"
+            className="btn btn-xs sm:btn-sm rounded-full border-amber-400/75 px-3 font-semibold text-white"
           >
             {u("+ নতুন অধ্যায়")}
           </button>
@@ -185,7 +185,7 @@ export default function AdminQuizBankSection({
             type="button"
             disabled={saving}
             onClick={saveBulk}
-            className="btn btn-xs btn-success w-full rounded-xl font-black text-white"
+            className="btn btn-xs btn-success w-full rounded-xl font-semibold text-white"
           >
             {saving ? "Saving..." : u("সেভ করুন")}
           </button>
@@ -194,7 +194,7 @@ export default function AdminQuizBankSection({
       {chapters.length > 0 ? (
         <div className="space-y-3">
           <div>
-            <label className="text-primary/80 mb-1 block text-[11px] font-black">
+            <label className="text-primary/80 mb-1 block text-[11px] font-semibold">
               {u("অধ্যায় ড্রপডাউন থেকে বাছাই করুন")}
             </label>
             <button
@@ -232,7 +232,7 @@ export default function AdminQuizBankSection({
                       <button
                         type="button"
                         onClick={() => setOpenMenu(false)}
-                        className="btn btn-sm btn-circle btn-ghost font-black"
+                        className="btn btn-sm btn-circle btn-ghost font-semibold"
                       >
                         {u("✕")}
                       </button>
@@ -256,11 +256,11 @@ export default function AdminQuizBankSection({
                             }}
                             className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 transition-colors ${picked ? "border-primary bg-primary/10" : "border-base-300 bg-base-100 hover:bg-base-200"}`}
                           >
-                            <span className="text-base-content min-w-0 flex-1 truncate text-xs font-black">
+                            <span className="text-base-content min-w-0 flex-1 truncate text-xs font-semibold">
                               {picked ? "✓ " : ""}
                               {realIdx}. {grp.chapterName}
                             </span>
-                            <span className="badge badge-warning badge-xs text-neutral shrink-0 font-black">
+                            <span className="badge badge-warning badge-xs text-neutral shrink-0 font-semibold">
                               {grp.totalQuestions} MCQ
                             </span>
                             {bank && bank.isVirtual && (
@@ -312,10 +312,10 @@ export default function AdminQuizBankSection({
           {selGrp && primaryBank && !primaryBank.isVirtual && (
             <div className="border-base-300 bg-base-100 flex items-center justify-between gap-2 rounded-xl border p-2.5">
               <div className="min-w-0">
-                <div className="text-primary truncate text-xs font-black sm:text-sm">
+                <div className="text-primary truncate text-xs font-semibold sm:text-sm">
                   {selGrp.chapterName}
                 </div>
-                <span className="badge badge-warning badge-xs text-neutral font-black">
+                <span className="badge badge-warning badge-xs text-neutral font-semibold">
                   {selGrp.totalQuestions} MCQ • {selGrp.timeLimit}s
                 </span>
               </div>
@@ -342,7 +342,7 @@ export default function AdminQuizBankSection({
         <button
           type="button"
           onClick={() => setShowQuizModal(true)}
-          className="btn btn-xs btn-warning text-neutral w-full rounded-xl font-black"
+          className="btn btn-xs btn-warning text-neutral w-full rounded-xl font-semibold"
         >
           {u("+ প্রথম অধ্যায় যোগ করুন")}
         </button>

@@ -188,22 +188,22 @@ export default function StudentLocalLockerPage() {
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black tracking-wider uppercase">
+                  <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold tracking-wider uppercase">
                     {isJobTrack ? "JOB STUDY VAULT" : "PERSONAL STUDY VAULT"}
                   </span>
                   <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
                 </div>
-                <h1 className="mt-1 text-base font-black text-white sm:text-2xl">
+                <h1 className="mt-1 text-base font-semibold text-white sm:text-2xl">
                   আপনার ব্যক্তিগত স্টাডি লকার
                 </h1>
               </div>
             </div>
 
             <div className="rounded-2xl border border-amber-300/50 bg-white/10 px-3.5 py-2 text-right backdrop-blur-xs">
-              <div className="text-[10px] font-black tracking-wider text-amber-200 uppercase">
+              <div className="text-[10px] font-semibold tracking-wider text-amber-200 uppercase">
                 সংরক্ষিত ফাইল
               </div>
-              <div className="text-base font-black text-white sm:text-xl">
+              <div className="text-base font-semibold text-white sm:text-xl">
                 {items.length} টি
               </div>
             </div>
@@ -223,10 +223,10 @@ export default function StudentLocalLockerPage() {
 
           <div className="space-y-3.5 p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-primary text-sm font-black sm:text-base">
+              <h2 className="text-primary text-sm font-semibold sm:text-base">
                 ✨ নতুন Word ফাইল, ভিডিও, PDF, ছবি বা নোট সেভ করুন
               </h2>
-              <span className="badge badge-primary badge-outline badge-xs sm:badge-sm font-black">
+              <span className="badge badge-primary badge-outline badge-xs sm:badge-sm font-semibold">
                 MAX 2 MB LOCAL VAULT
               </span>
             </div>
@@ -247,7 +247,7 @@ export default function StudentLocalLockerPage() {
                     setFileData("");
                     setFileName("");
                   }}
-                  className={`btn btn-xs sm:btn-sm rounded-full font-black transition-all duration-200 ${
+                  className={`btn btn-xs sm:btn-sm rounded-full font-semibold transition-all duration-200 ${
                     itemType === t.id
                       ? "btn-primary text-white shadow-sm"
                       : "btn-outline btn-primary"
@@ -312,7 +312,7 @@ export default function StudentLocalLockerPage() {
                   background:
                     "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                 }}
-                className="btn btn-sm rounded-full border-amber-400/80 px-6 font-black text-white shadow-md transition-transform duration-200 hover:scale-105"
+                className="btn btn-sm rounded-full border-amber-400/80 px-6 font-semibold text-white shadow-md transition-transform duration-200 hover:scale-105"
               >
                 💾 লকারে সেভ করুন
               </button>
@@ -335,7 +335,7 @@ export default function StudentLocalLockerPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`btn btn-xs rounded-full font-black ${
+                className={`btn btn-xs rounded-full font-semibold ${
                   activeTab === tab.id
                     ? "btn-primary text-white"
                     : "btn-ghost text-primary"
@@ -358,7 +358,7 @@ export default function StudentLocalLockerPage() {
         {/* সেকশন ও কম্পোনেন্ট অংশ */}
         {filteredItems.length === 0 ? (
           <div className="card border-primary/15 bg-base-100 mx-2 rounded-3xl border p-8 text-center shadow-md sm:mx-0">
-            <p className="text-primary text-sm font-black">
+            <p className="text-primary text-sm font-semibold">
               এখনো কোনো ফাইল বা নোট লকারে সেভ করা হয়নি।
             </p>
           </div>
@@ -409,7 +409,9 @@ export default function StudentLocalLockerPage() {
 
                   <div className="space-y-2 pt-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`badge badge-xs font-black ${meta.cls}`}>
+                      <span
+                        className={`badge badge-xs font-semibold ${meta.cls}`}
+                      >
                         {meta.icon} {meta.label}
                       </span>
                       <span className="text-base-content/60 text-[10px] font-bold">
@@ -417,7 +419,7 @@ export default function StudentLocalLockerPage() {
                       </span>
                     </div>
 
-                    <h3 className="text-primary group-hover:text-secondary line-clamp-2 text-sm font-black">
+                    <h3 className="text-primary group-hover:text-secondary line-clamp-2 text-sm font-semibold">
                       {item.title}
                     </h3>
 
@@ -440,21 +442,21 @@ export default function StudentLocalLockerPage() {
                     <button
                       type="button"
                       onClick={() => setPreviewItem(item)}
-                      className="btn btn-xs btn-primary flex-1 rounded-full font-black text-white"
+                      className="btn btn-xs btn-primary flex-1 rounded-full font-semibold text-white"
                     >
                       👁 দেখুন
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDownloadItem(item)}
-                      className="btn btn-xs btn-outline btn-secondary rounded-full font-black"
+                      className="btn btn-xs btn-outline btn-secondary rounded-full font-semibold"
                     >
                       ⬇
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(item.id)}
-                      className="btn btn-xs btn-outline btn-error rounded-full font-black"
+                      className="btn btn-xs btn-outline btn-error rounded-full font-semibold"
                     >
                       ✕
                     </button>
@@ -476,13 +478,13 @@ export default function StudentLocalLockerPage() {
                 }}
                 className="flex items-center justify-between border-b border-amber-400 px-4 py-3 text-white"
               >
-                <h3 className="truncate text-sm font-black sm:text-base">
+                <h3 className="truncate text-sm font-semibold sm:text-base">
                   {previewItem.title}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setPreviewItem(null)}
-                  className="btn btn-xs btn-circle btn-error font-black text-white"
+                  className="btn btn-xs btn-circle btn-error font-semibold text-white"
                 >
                   ✕
                 </button>
@@ -506,7 +508,7 @@ export default function StudentLocalLockerPage() {
                     <button
                       type="button"
                       onClick={() => handleDownloadItem(previewItem)}
-                      className="btn btn-sm btn-primary rounded-full font-black text-white"
+                      className="btn btn-sm btn-primary rounded-full font-semibold text-white"
                     >
                       ⬇ ওপেন / ডাউনলোড করুন
                     </button>

@@ -186,10 +186,10 @@ export default function JobModelTestPage() {
         <div className="gap-0.5.5 hover: mx-auto flex w-full max-w-full flex-col justify-between rounded-none border-0 bg-transparent px-3.5 py-2 shadow-none transition-all duration-200 sm:flex-row sm:items-center sm:px-2.5 sm:py-2">
           <div className="min-w-0 rounded-none border-0 bg-transparent text-left shadow-none">
             <div className="mb-1 flex items-center gap-0.5 rounded-none border-0 bg-transparent shadow-none">
-              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black uppercase">
+              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold uppercase">
                 লাইভ মডেল হল
               </span>
-              <span className="badge badge-outline badge-xs sm:badge-sm border-white/40 font-black text-white">
+              <span className="badge badge-outline badge-xs sm:badge-sm border-white/40 font-semibold text-white">
                 {defaultMarks} নম্বরের পরীক্ষা
               </span>
             </div>

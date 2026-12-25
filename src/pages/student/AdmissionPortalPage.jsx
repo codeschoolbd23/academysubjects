@@ -400,7 +400,7 @@ export default function AdmissionPortalPage() {
     return (
       <div className="bg-base-200 flex min-h-screen flex-col items-center justify-center gap-3 p-6">
         <span className="loading loading-spinner loading-lg text-primary" />
-        <p className="text-primary text-xs font-black">
+        <p className="text-primary text-xs font-semibold">
           আপনার ভর্তি কোর্স লোড হচ্ছে...
         </p>
       </div>
@@ -426,10 +426,10 @@ export default function AdmissionPortalPage() {
             className="flex flex-col justify-between gap-4 p-4 text-left text-white sm:p-6 md:flex-row md:items-center"
           >
             <div className="min-w-0 flex-1">
-              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral mb-1.5 font-black uppercase shadow-xs">
+              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral mb-1.5 font-semibold uppercase shadow-xs">
                 🎯 MY DREAM • {currentTrack.badge}
               </span>
-              <h1 className="text-lg leading-tight font-black tracking-tight text-white sm:text-2xl">
+              <h1 className="text-lg leading-tight font-semibold tracking-tight text-white sm:text-2xl">
                 {currentTrack.icon} {currentTrack.label} ভর্তি পরীক্ষা
               </h1>
               <p className="mt-1 text-xs font-semibold text-amber-100/90 sm:text-sm">
@@ -439,13 +439,13 @@ export default function AdmissionPortalPage() {
 
             <div className="flex shrink-0 flex-wrap items-center gap-2.5 self-start rounded-2xl border border-amber-400/40 bg-white/10 p-2.5 backdrop-blur-xs md:self-center">
               <div className="flex items-center gap-2">
-                <label className="text-xs font-black whitespace-nowrap text-amber-200">
+                <label className="text-xs font-semibold whitespace-nowrap text-amber-200">
                   পূর্ণমান:
                 </label>
                 <select
                   value={questionCount}
                   onChange={(e) => setQuestionCount(Number(e.target.value))}
-                  className="select select-bordered select-xs sm:select-sm bg-base-100 text-primary rounded-full border-amber-400 font-black focus:outline-none"
+                  className="select select-bordered select-xs sm:select-sm bg-base-100 text-primary rounded-full border-amber-400 font-semibold focus:outline-none"
                 >
                   {Array.from(
                     new Set([currentTrack.totalMarks, 20, 30, 50, 60, 100]),
@@ -468,7 +468,7 @@ export default function AdmissionPortalPage() {
                     "কম্বাইন্ড ভর্তি পরীক্ষা",
                   )
                 }
-                className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-4 font-black shadow-md transition-transform hover:scale-105"
+                className="btn btn-xs sm:btn-sm btn-warning text-neutral rounded-full px-4 font-semibold shadow-md transition-transform hover:scale-105"
               >
                 ⚡ পরীক্ষা শুরু করুন ({questionCount} নম্বর)
               </button>
@@ -510,7 +510,7 @@ export default function AdmissionPortalPage() {
                           }
                         : undefined
                     }
-                    className={`btn btn-xs sm:btn-sm rounded-full px-3.5 font-black transition-all ${
+                    className={`btn btn-xs sm:btn-sm rounded-full px-3.5 font-semibold transition-all ${
                       active
                         ? "border-amber-400 text-white shadow-sm"
                         : "btn-outline border-primary/25 text-primary hover:border-amber-400"
@@ -527,17 +527,17 @@ export default function AdmissionPortalPage() {
         {/* সেকশন ও কম্পোনেন্ট অংশ */}
         <div className="card border-primary/15 bg-base-100 space-y-3.5 rounded-3xl border p-4 text-left shadow-md sm:p-5">
           <div className="border-primary/10 flex flex-wrap items-center justify-between gap-2.5 border-b pb-3">
-            <h2 className="text-primary text-sm font-black sm:text-base">
+            <h2 className="text-primary text-sm font-semibold sm:text-base">
               📋 {currentTrack.label} — প্রশ্নপত্রের মানবণ্টন ও নিয়মাবলি
             </h2>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="badge badge-primary badge-outline badge-sm font-black">
+              <span className="badge badge-primary badge-outline badge-sm font-semibold">
                 ⏱ সময়: {currentTrack.durationMin} মিনিট
               </span>
-              <span className="badge badge-error badge-outline badge-sm font-black">
+              <span className="badge badge-error badge-outline badge-sm font-semibold">
                 ⚠️ নেগেটিভ: -০.২৫
               </span>
-              <span className="badge badge-success badge-sm font-black text-white shadow-2xs">
+              <span className="badge badge-success badge-sm font-semibold text-white shadow-2xs">
                 📚 প্রশ্ন ভাণ্ডার: {totalAvailableQs} MCQ
               </span>
             </div>
@@ -552,14 +552,14 @@ export default function AdmissionPortalPage() {
                   className="border-primary/15 bg-base-200/65 flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 shadow-2xs transition-colors hover:border-amber-400"
                 >
                   <div>
-                    <div className="text-primary text-xs font-black">
+                    <div className="text-primary text-xs font-semibold">
                       {item.subject}
                     </div>
                     <div className="text-secondary text-[10.5px] font-bold">
                       ভাণ্ডার: {qCount} প্রশ্ন
                     </div>
                   </div>
-                  <span className="badge badge-warning badge-sm text-neutral font-black">
+                  <span className="badge badge-warning badge-sm text-neutral font-semibold">
                     {item.marks} নম্বর
                   </span>
                 </div>
@@ -590,7 +590,7 @@ export default function AdmissionPortalPage() {
               <div>
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <span
-                    className={`badge badge-xs font-black ${
+                    className={`badge badge-xs font-semibold ${
                       set.highlight
                         ? "badge-warning text-neutral"
                         : "badge-primary badge-outline"
@@ -599,7 +599,7 @@ export default function AdmissionPortalPage() {
                     {set.badge}
                   </span>
                   <span
-                    className={`badge badge-xs font-black ${
+                    className={`badge badge-xs font-semibold ${
                       set.highlight
                         ? "border-amber-300/60 bg-white/15 text-amber-200"
                         : "badge-ghost text-secondary"
@@ -610,7 +610,7 @@ export default function AdmissionPortalPage() {
                 </div>
 
                 <h3
-                  className={`text-base leading-snug font-black sm:text-lg ${
+                  className={`text-base leading-snug font-semibold sm:text-lg ${
                     set.highlight ? "text-white" : "text-primary"
                   }`}
                 >
@@ -628,7 +628,7 @@ export default function AdmissionPortalPage() {
               <button
                 type="button"
                 onClick={() => startCombinedAdmissionExam(set.marks, set.title)}
-                className={`btn btn-sm w-full rounded-full font-black shadow-md transition-transform hover:scale-[1.02] ${
+                className={`btn btn-sm w-full rounded-full font-semibold shadow-md transition-transform hover:scale-[1.02] ${
                   set.highlight
                     ? "btn-warning text-neutral"
                     : "btn-primary text-white"

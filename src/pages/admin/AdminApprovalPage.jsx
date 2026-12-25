@@ -110,7 +110,7 @@ export default function AdminApprovalPage() {
 
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-black text-[#000080] sm:text-xl">
+                    <h2 className="text-base font-semibold text-[#000080] sm:text-xl">
                       শিক্ষার্থী অনুমোদন ও এক্সেস নিয়ন্ত্রণ
                     </h2>
                     <button
@@ -122,14 +122,14 @@ export default function AdminApprovalPage() {
                         color: "#ffffff",
                         WebkitTextFillColor: "#ffffff",
                       }}
-                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full px-3 text-[11px] font-black shadow-xs transition hover:brightness-110"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full px-3 text-[11px] font-semibold shadow-xs transition hover:brightness-110"
                     >
                       <span>👥 শিক্ষার্থী</span>
                     </button>
                     {pendingCount > 0 && (
                       <span
                         style={{ backgroundColor: "#fee2e2", color: "#b91c1c" }}
-                        className="animate-pulse rounded-full px-2.5 py-0.5 text-xs font-black"
+                        className="animate-pulse rounded-full px-2.5 py-0.5 text-xs font-semibold"
                       >
                         {pendingCount} জন অপেক্ষমান
                       </span>
@@ -168,7 +168,7 @@ export default function AdminApprovalPage() {
                       }
                     : { backgroundColor: "#f1f5f9", color: "#1e293b" }
                 }
-                className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-black shadow-2xs transition"
+                className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold shadow-2xs transition"
               >
                 সব শিক্ষার্থী ({students.length})
               </button>
@@ -185,7 +185,7 @@ export default function AdminApprovalPage() {
                       }
                     : { backgroundColor: "#ecfdf5", color: "#065f46" }
                 }
-                className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-black shadow-2xs transition"
+                className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold shadow-2xs transition"
               >
                 ✓ অনুমোদিত ({approvedCount})
               </button>
@@ -202,7 +202,7 @@ export default function AdminApprovalPage() {
                       }
                     : { backgroundColor: "#fef2f2", color: "#991b1b" }
                 }
-                className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-black shadow-2xs transition"
+                className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold shadow-2xs transition"
               >
                 ⏳ অপেক্ষমান ({pendingCount})
               </button>
@@ -252,14 +252,14 @@ export default function AdminApprovalPage() {
                             "linear-gradient(135deg, #000080, #6d28d9)",
                           color: "#ffffff",
                         }}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-black shadow-2xs"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold shadow-2xs"
                       >
                         {idx + 1}
                       </span>
 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="truncate text-sm font-black text-[#000080] sm:text-base">
+                          <h3 className="truncate text-sm font-semibold text-[#000080] sm:text-base">
                             {st.name || st.fullName || "নামহীন শিক্ষার্থী"}
                           </h3>
                           <span
@@ -274,7 +274,7 @@ export default function AdminApprovalPage() {
                                     color: "#b91c1c",
                                   }
                             }
-                            className="rounded-full px-2 py-0.5 text-[10px] font-black"
+                            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
                           >
                             {isApproved ? "✓ অনুমোদিত" : "⏳ অপেক্ষমান"}
                           </span>
@@ -310,7 +310,7 @@ export default function AdminApprovalPage() {
                               WebkitTextFillColor: "#ffffff",
                             }
                       }
-                      className="shrink-0 cursor-pointer rounded-xl px-3.5 py-2 text-xs font-black shadow-xs transition-all hover:scale-105 disabled:opacity-50"
+                      className="shrink-0 cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold shadow-xs transition-all hover:scale-105 disabled:opacity-50"
                     >
                       {updatingId === st.id
                         ? "..."

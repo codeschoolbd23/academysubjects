@@ -294,26 +294,26 @@ export default function AdminSubjectsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="badge badge-warning badge-sm text-neutral font-black">
+                <span className="badge badge-warning badge-sm text-neutral font-semibold">
                   ✨ UNIFIED SUBJECTS CONTROLLER
                 </span>
                 <span className="badge badge-outline badge-sm border-amber-300/60 font-bold text-amber-200">
                   SCIENCE ? ARTS ? COMMERCE SYNCED
                 </span>
               </div>
-              <h1 className="mt-2 text-lg font-black sm:text-2xl">
+              <h1 className="mt-2 text-lg font-semibold sm:text-2xl">
                 🗂️ শ্রেণি ও কমন বিষয় ব্যবস্থাপনা
               </h1>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="badge badge-lg badge-warning text-neutral font-black">
+              <span className="badge badge-lg badge-warning text-neutral font-semibold">
                 {filteredAndSortedSubjects.length} / {subjects.length}টি বিষয়
               </span>
               <button
                 type="button"
                 onClick={() => setShowQuickAdd((s) => !s)}
-                className="btn btn-sm sm:btn-md btn-warning text-neutral rounded-full font-black shadow-lg"
+                className="btn btn-sm sm:btn-md btn-warning text-neutral rounded-full font-semibold shadow-lg"
               >
                 {showQuickAdd ? "✕ ফর্ম বন্ধ করুন" : "+ কমন / নতুন বিষয় যোগ"}
               </button>
@@ -327,21 +327,21 @@ export default function AdminSubjectsPage() {
               className="bg-base-100 text-primary mt-4 space-y-3 rounded-2xl border border-amber-400/70 p-4 shadow-xl"
             >
               <div className="border-base-200 flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-                <span className="text-primary text-sm font-black">
+                <span className="text-primary text-sm font-semibold">
                   ✨ কমন বা বিভাগীয় বিষয় যোগ করুন
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() => setNewClasses(["নবম-দশম (সকল বিভাগ)"])}
-                    className="btn btn-xs btn-outline btn-primary rounded-full font-black"
+                    className="btn btn-xs btn-outline btn-primary rounded-full font-semibold"
                   >
                     নবম-দশম কমন (সকল বিভাগ)
                   </button>
                   <button
                     type="button"
                     onClick={() => setNewClasses(["একাদশ-দ্বাদশ (সকল বিভাগ)"])}
-                    className="btn btn-xs btn-outline btn-secondary rounded-full font-black"
+                    className="btn btn-xs btn-outline btn-secondary rounded-full font-semibold"
                   >
                     একাদশ-দ্বাদশ কমন (সকল বিভাগ)
                   </button>
@@ -350,7 +350,7 @@ export default function AdminSubjectsPage() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
                 <div className="sm:col-span-6">
-                  <label className="mb-1 block text-[11px] font-black">
+                  <label className="mb-1 block text-[11px] font-semibold">
                     বিষয়ের নাম *
                   </label>
                   <input
@@ -359,11 +359,11 @@ export default function AdminSubjectsPage() {
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder="যেমন: বাংলা ১ম পত্র / English / ICT"
-                    className="input input-bordered input-sm border-primary/30 w-full rounded-xl font-black"
+                    className="input input-bordered input-sm border-primary/30 w-full rounded-xl font-semibold"
                   />
                 </div>
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-[11px] font-black">
+                  <label className="mb-1 block text-[11px] font-semibold">
                     শর্ট ব্যাজ
                   </label>
                   <input
@@ -375,7 +375,7 @@ export default function AdminSubjectsPage() {
                   />
                 </div>
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-[11px] font-black">
+                  <label className="mb-1 block text-[11px] font-semibold">
                     সিরিয়াল (Order)
                   </label>
                   <input
@@ -389,7 +389,7 @@ export default function AdminSubjectsPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[11px] font-black">
+                <label className="mb-1.5 block text-[11px] font-semibold">
                   কোন শ্রেণি / বিভাগে যুক্ত হবে (একাধিক টিক দিতে পারেন):
                 </label>
                 <div className="border-primary/15 bg-base-200/50 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto rounded-xl border p-2">
@@ -406,7 +406,7 @@ export default function AdminSubjectsPage() {
                               : [...prev, cls],
                           )
                         }
-                        className={`btn btn-xs rounded-full font-black ${
+                        className={`btn btn-xs rounded-full font-semibold ${
                           active
                             ? "btn-primary text-white"
                             : "bg-base-100 text-primary border-primary/20"
@@ -427,7 +427,7 @@ export default function AdminSubjectsPage() {
                   background:
                     "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                 }}
-                className="btn btn-sm btn-primary w-full rounded-full border-amber-400 font-black text-white"
+                className="btn btn-sm btn-primary w-full rounded-full border-amber-400 font-semibold text-white"
               >
                 {creating ? "..." : "✓ সব জায়গায় বিষয়টি যোগ করুন →"}
               </button>
@@ -450,7 +450,7 @@ export default function AdminSubjectsPage() {
                     setSectorTab(tab.id);
                     setSelectedClass("all");
                   }}
-                  className={`btn btn-xs sm:btn-sm rounded-full font-black ${
+                  className={`btn btn-xs sm:btn-sm rounded-full font-semibold ${
                     sectorTab === tab.id
                       ? "btn-warning text-neutral"
                       : "border-white/25 bg-white/10 text-white"
@@ -474,7 +474,7 @@ export default function AdminSubjectsPage() {
             <button
               type="button"
               onClick={() => setSelectedClass("all")}
-              className={`btn btn-xs rounded-full font-black ${
+              className={`btn btn-xs rounded-full font-semibold ${
                 selectedClass === "all"
                   ? "btn-warning text-neutral"
                   : "border-white/20 bg-white/10 text-white"
@@ -487,7 +487,7 @@ export default function AdminSubjectsPage() {
                 key={cls}
                 type="button"
                 onClick={() => setSelectedClass(cls)}
-                className={`btn btn-xs rounded-full font-black ${
+                className={`btn btn-xs rounded-full font-semibold ${
                   selectedClass === cls
                     ? "btn-warning text-neutral"
                     : "border-white/20 bg-white/10 text-white"
@@ -527,14 +527,14 @@ export default function AdminSubjectsPage() {
                   <div className="flex flex-1 flex-col justify-between p-4">
                     {isEditing ? (
                       <div className="space-y-2.5">
-                        <div className="text-secondary text-xs font-black">
+                        <div className="text-secondary text-xs font-semibold">
                           ✏️ বিষয় ও বিভাগ আপডেট
                         </div>
                         <input
                           type="text"
                           value={editTitle}
                           onChange={(e) => setEditTitle(e.target.value)}
-                          className="input input-bordered input-sm border-primary/30 text-primary w-full rounded-xl font-black"
+                          className="input input-bordered input-sm border-primary/30 text-primary w-full rounded-xl font-semibold"
                         />
                         <div className="border-primary/20 bg-base-200/50 max-h-28 space-y-1 overflow-y-auto rounded-xl border p-2">
                           {categorizedGroups.all.map((cls) => {
@@ -550,7 +550,7 @@ export default function AdminSubjectsPage() {
                                       : [...prev, cls],
                                   )
                                 }
-                                className={`btn btn-xs mr-1 mb-1 rounded-full font-black ${
+                                className={`btn btn-xs mr-1 mb-1 rounded-full font-semibold ${
                                   checked
                                     ? "btn-primary text-white"
                                     : "bg-base-100 text-primary"
@@ -582,7 +582,7 @@ export default function AdminSubjectsPage() {
                           <button
                             type="button"
                             onClick={() => setEditingId(null)}
-                            className="btn btn-xs btn-ghost rounded-full font-black"
+                            className="btn btn-xs btn-ghost rounded-full font-semibold"
                           >
                             বাতিল
                           </button>
@@ -590,7 +590,7 @@ export default function AdminSubjectsPage() {
                             type="button"
                             disabled={savingId === sub.id}
                             onClick={() => handleSaveUpdate(sub.id)}
-                            className="btn btn-xs btn-success rounded-full font-black text-white"
+                            className="btn btn-xs btn-success rounded-full font-semibold text-white"
                           >
                             {savingId === sub.id ? "..." : "✓ আপডেট"}
                           </button>
@@ -604,12 +604,12 @@ export default function AdminSubjectsPage() {
                               background:
                                 "linear-gradient(135deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
                             }}
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-amber-400/80 text-sm font-black text-amber-300"
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-amber-400/80 text-sm font-semibold text-amber-300"
                           >
                             {idx + 1}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <h3 className="text-primary line-clamp-2 text-base font-black">
+                            <h3 className="text-primary line-clamp-2 text-base font-semibold">
                               {sub.title || sub.name}
                             </h3>
                             <div className="mt-1.5 flex flex-wrap gap-1">
@@ -619,7 +619,7 @@ export default function AdminSubjectsPage() {
                               ).map((tk) => (
                                 <span
                                   key={tk}
-                                  className="badge badge-warning badge-xs text-neutral font-black"
+                                  className="badge badge-warning badge-xs text-neutral font-semibold"
                                 >
                                   {tk}
                                 </span>
@@ -632,14 +632,14 @@ export default function AdminSubjectsPage() {
                           <button
                             type="button"
                             onClick={() => startEditing(sub)}
-                            className="btn btn-xs btn-outline btn-primary rounded-full font-black"
+                            className="btn btn-xs btn-outline btn-primary rounded-full font-semibold"
                           >
                             ✏️ এডিট
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(sub)}
-                            className="btn btn-xs btn-error rounded-full font-black text-white"
+                            className="btn btn-xs btn-error rounded-full font-semibold text-white"
                           >
                             🗑️ ডিলিট
                           </button>

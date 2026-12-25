@@ -86,7 +86,7 @@ export default function Footer() {
               <Link to="/home" onClick={handleNavClick}>
                 <MedhaPulseLogo />
               </Link>
-              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-black shadow-xs">
+              <span className="badge badge-warning badge-xs sm:badge-sm text-neutral font-semibold shadow-xs">
                 ⚡ SMART EDTECH
               </span>
             </div>
@@ -106,7 +106,7 @@ export default function Footer() {
                     : "border-amber-400/35 bg-white/5 hover:border-amber-400 hover:bg-white/10"
                 }`}
               >
-                <div className="flex items-center justify-between text-xs font-black text-amber-300">
+                <div className="flex items-center justify-between text-xs font-semibold text-amber-300">
                   <span>🎓 একাডেমিক ও ভর্তি</span>
                   {isAcademicActive ? (
                     <span className="h-2 w-2 animate-ping rounded-full bg-amber-300" />
@@ -130,7 +130,7 @@ export default function Footer() {
                     : "border-emerald-400/35 bg-white/5 hover:border-emerald-400 hover:bg-white/10"
                 }`}
               >
-                <div className="flex items-center justify-between text-xs font-black text-emerald-300">
+                <div className="flex items-center justify-between text-xs font-semibold text-emerald-300">
                   <span>💼 জব পোর্টাল</span>
                   {isJobActive ? (
                     <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
@@ -149,7 +149,7 @@ export default function Footer() {
 
           {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="hidden space-y-2.5 lg:col-span-2 lg:block">
-            <h3 className="flex items-center gap-1.5 text-xs font-black tracking-wider text-amber-400 uppercase sm:text-sm">
+            <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-amber-400 uppercase sm:text-sm">
               <span className="h-2 w-2 rounded-full bg-amber-400" />
               <span>পরীক্ষা ও মেধা</span>
             </h3>
@@ -163,7 +163,7 @@ export default function Footer() {
                       onClick={handleNavClick}
                       className={`group flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-1.5 transition-all duration-200 ${
                         active
-                          ? "border border-amber-400/70 bg-amber-400/20 font-black text-amber-300 shadow-xs"
+                          ? "border border-amber-400/70 bg-amber-400/20 font-semibold text-amber-300 shadow-xs"
                           : "text-slate-200/90 hover:translate-x-1 hover:bg-white/10 hover:text-amber-300"
                       }`}
                     >
@@ -180,7 +180,7 @@ export default function Footer() {
                         <span className="truncate">{item.label}</span>
                       </span>
                       {active && (
-                        <span className="badge badge-warning badge-xs text-neutral shrink-0 text-[9px] font-black">
+                        <span className="badge badge-warning badge-xs text-neutral shrink-0 text-[9px] font-semibold">
                           LIVE
                         </span>
                       )}
@@ -193,7 +193,7 @@ export default function Footer() {
 
           {/* সেকশন ও কম্পোনেন্ট অংশ */}
           <div className="hidden space-y-2.5 lg:col-span-2 lg:block">
-            <h3 className="flex items-center gap-1.5 text-xs font-black tracking-wider text-sky-300 uppercase sm:text-sm">
+            <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-sky-300 uppercase sm:text-sm">
               <span className="h-2 w-2 rounded-full bg-sky-400" />
               <span>স্টাডি রিসোর্স</span>
             </h3>
@@ -207,7 +207,7 @@ export default function Footer() {
                       onClick={handleNavClick}
                       className={`group flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-1.5 transition-all duration-200 ${
                         active
-                          ? "border border-sky-400/70 bg-sky-400/20 font-black text-sky-300 shadow-xs"
+                          ? "border border-sky-400/70 bg-sky-400/20 font-semibold text-sky-300 shadow-xs"
                           : "text-slate-200/90 hover:translate-x-1 hover:bg-white/10 hover:text-sky-300"
                       }`}
                     >
@@ -224,7 +224,7 @@ export default function Footer() {
                         <span className="truncate">{item.label}</span>
                       </span>
                       {active && (
-                        <span className="badge badge-info badge-xs shrink-0 text-[9px] font-black text-white">
+                        <span className="badge badge-info badge-xs shrink-0 text-[9px] font-semibold text-white">
                           LIVE
                         </span>
                       )}
@@ -246,10 +246,10 @@ export default function Footer() {
             <div className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-amber-400/20 blur-2xl" />
 
             <div className="relative z-10 flex items-center justify-between gap-2">
-              <h3 className="text-sm font-black text-amber-300 sm:text-base">
+              <h3 className="text-sm font-semibold text-amber-300 sm:text-base">
                 🎧 যোগাযোগ ও সহায়তা
               </h3>
-              <span className="badge badge-success badge-xs gap-1 font-black text-white">
+              <span className="badge badge-success badge-xs gap-1 font-semibold text-white">
                 <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
                 LIVE SUPPORT
               </span>
@@ -267,7 +267,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 className="group btn btn-sm h-10 w-full justify-between rounded-2xl border-[#25D366] bg-white px-3.5 text-emerald-950 shadow-md transition-all duration-200 hover:scale-[1.02] hover:bg-emerald-50"
               >
-                <span className="flex items-center gap-2 text-xs font-black">
+                <span className="flex items-center gap-2 text-xs font-semibold">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 48 48"
@@ -284,7 +284,7 @@ export default function Footer() {
                   </svg>
                   <span>WhatsApp-এ কথা বলুন</span>
                 </span>
-                <span className="badge badge-success badge-xs font-black text-white transition-transform group-hover:translate-x-0.5">
+                <span className="badge badge-success badge-xs font-semibold text-white transition-transform group-hover:translate-x-0.5">
                   →
                 </span>
               </a>
@@ -303,7 +303,7 @@ export default function Footer() {
                 </a>
                 <a
                   href={mailtoUrl}
-                  className="btn btn-sm btn-warning text-neutral rounded-2xl text-xs font-black shadow-xs transition-transform duration-200 hover:scale-[1.02]"
+                  className="btn btn-sm btn-warning text-neutral rounded-2xl text-xs font-semibold shadow-xs transition-transform duration-200 hover:scale-[1.02]"
                 >
                   📨 Mail অ্যাপ
                 </a>
@@ -323,7 +323,7 @@ export default function Footer() {
             <button
               type="button"
               onClick={handleNavClick}
-              className="btn btn-xs btn-warning text-neutral rounded-full px-3 font-black shadow-xs transition-transform duration-200 hover:-translate-y-0.5"
+              className="btn btn-xs btn-warning text-neutral rounded-full px-3 font-semibold shadow-xs transition-transform duration-200 hover:-translate-y-0.5"
             >
               ↑ উপরে যান
             </button>
@@ -347,7 +347,7 @@ export default function Footer() {
               }}
               className="flex items-center justify-between px-5 py-3 text-white"
             >
-              <span className="text-xs font-black">
+              <span className="text-xs font-semibold">
                 📧 medhapulse24@gmail.com
               </span>
               <button
@@ -360,7 +360,7 @@ export default function Footer() {
             </div>
             <div className="p-5">
               {mSent ? (
-                <div className="alert alert-success rounded-2xl text-xs font-black text-white">
+                <div className="alert alert-success rounded-2xl text-xs font-semibold text-white">
                   ✓ আপনার বার্তাটি সফলভাবে পাঠানো হয়েছে!
                 </div>
               ) : (
@@ -412,7 +412,7 @@ export default function Footer() {
                   <button
                     type="submit"
                     disabled={mSending}
-                    className="btn btn-sm btn-primary w-full rounded-full font-black text-white"
+                    className="btn btn-sm btn-primary w-full rounded-full font-semibold text-white"
                   >
                     {mSending ? "Sending..." : "📨 বার্তা পাঠান"}
                   </button>

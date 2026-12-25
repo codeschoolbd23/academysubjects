@@ -78,7 +78,7 @@ export default function EditSubjectModal({ subject, onClose }) {
           }}
           className="flex items-center justify-between px-4 py-3 text-white"
         >
-          <h3 className="text-sm font-black sm:text-base">
+          <h3 className="text-sm font-semibold sm:text-base">
             ✏️ বিষয় এডিট করুন (একাধিক শ্রেণি/জব সাপোর্টসহ)
           </h3>
           <button
@@ -92,7 +92,7 @@ export default function EditSubjectModal({ subject, onClose }) {
 
         <form onSubmit={handleUpdate} className="space-y-3.5 p-4 sm:p-5">
           <div>
-            <label className="text-primary mb-1 block text-xs font-black">
+            <label className="text-primary mb-1 block text-xs font-semibold">
               বিষয়ের নাম (বাংলায়) *
             </label>
             <input
@@ -106,7 +106,7 @@ export default function EditSubjectModal({ subject, onClose }) {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="text-primary mb-1 block text-xs font-black">
+              <label className="text-primary mb-1 block text-xs font-semibold">
                 ইংরেজি নাম (Subtitle)
               </label>
               <input
@@ -117,7 +117,7 @@ export default function EditSubjectModal({ subject, onClose }) {
               />
             </div>
             <div>
-              <label className="text-primary mb-1 block text-xs font-black">
+              <label className="text-primary mb-1 block text-xs font-semibold">
                 শর্ট ব্যাজ (১-২ অক্ষর)
               </label>
               <input
@@ -131,7 +131,7 @@ export default function EditSubjectModal({ subject, onClose }) {
           </div>
 
           <div className="space-y-2">
-            <label className="text-primary block text-xs font-black">
+            <label className="text-primary block text-xs font-semibold">
               🎯 এই বিষয়টি কোন কোন শ্রেণি বা জব সেক্টরে দেখাবে? (একাধিক সিলেক্ট
               করুন)
             </label>
@@ -173,7 +173,7 @@ export default function EditSubjectModal({ subject, onClose }) {
             <button
               type="submit"
               disabled={saving}
-              className="btn btn-sm btn-primary rounded-xl px-5 font-black text-white"
+              className="btn btn-sm btn-primary rounded-xl px-5 font-semibold text-white"
             >
               {saving ? "আপডেট হচ্ছে..." : "💾 আপডেট সেভ করুন"}
             </button>

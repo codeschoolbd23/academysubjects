@@ -361,14 +361,14 @@ export default function AdminAnimatedVideosPage() {
             </div>
             <div>
               <div className="flex items-center gap-2 bg-transparent">
-                <span className="px-2 py-0.5 text-[10px] font-black tracking-wider uppercase">
+                <span className="px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase">
                   VIDEO STUDIO
                 </span>
-                <span className="px-2 py-0.5 text-[10px] font-black uppercase">
+                <span className="px-2 py-0.5 text-[10px] font-semibold uppercase">
                   DRIVE SYNC
                 </span>
               </div>
-              <div className="mt-1 bg-transparent text-base font-black tracking-tight sm:text-lg">
+              <div className="mt-1 bg-transparent text-base font-semibold tracking-tight sm:text-lg">
                 {"অ্যানিমেটেড ভিডিও ম্যানেজমেন্ট"}
               </div>
               <div className="bg-transparent text-xs font-bold">
@@ -381,10 +381,10 @@ export default function AdminAnimatedVideosPage() {
 
           <div className="flex items-center gap-1.5 border-l-2 bg-transparent pl-4">
             <div className="bg-transparent text-right">
-              <span className="block text-[10px] font-black tracking-wider uppercase">
+              <span className="block text-[10px] font-semibold tracking-wider uppercase">
                 {"মোট ভিডিও"}
               </span>
-              <span className="text-2xl font-black">{videos.length}</span>
+              <span className="text-2xl font-semibold">{videos.length}</span>
             </div>
           </div>
         </div>
@@ -392,7 +392,7 @@ export default function AdminAnimatedVideosPage() {
         <div className="-orange-500 rounded-none border-2 bg-transparent p-2 shadow-xs sm:p-2">
           <div className="grid grid-cols-1 gap-1.5 bg-transparent sm:grid-cols-3">
             <div>
-              <label className="mb-1.5 block text-left text-xs font-black tracking-wide">
+              <label className="mb-1.5 block text-left text-xs font-semibold tracking-wide">
                 {"শ্রেণি / জব / অ্যাডমিশন *"}
               </label>
               <select
@@ -403,7 +403,7 @@ export default function AdminAnimatedVideosPage() {
                   setSubject("");
                   setChapter("");
                 }}
-                className="w-full rounded-none border-2 px-3 py-2 text-xs font-black"
+                className="w-full rounded-none border-2 px-3 py-2 text-xs font-semibold"
               >
                 {CLASS_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -413,7 +413,7 @@ export default function AdminAnimatedVideosPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-left text-xs font-black tracking-wide">
+              <label className="mb-1.5 block text-left text-xs font-semibold tracking-wide">
                 {"বিষয় নির্বাচন (Subject) *"}
               </label>
               <select
@@ -422,7 +422,7 @@ export default function AdminAnimatedVideosPage() {
                   setSubject(e.target.value);
                   setChapter("");
                 }}
-                className="w-full rounded-none border-2 px-3 py-2 text-xs font-black"
+                className="w-full rounded-none border-2 px-3 py-2 text-xs font-semibold"
               >
                 <option value="">{"-- বিষয় সিলেক্ট করুন --"}</option>
                 {matchedSubjects.map((s, idx) => {
@@ -447,14 +447,14 @@ export default function AdminAnimatedVideosPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-left text-xs font-black tracking-wide">
+              <label className="mb-1.5 block text-left text-xs font-semibold tracking-wide">
                 {"অধ্যায় নির্বাচন (Chapter) *"}
               </label>
               <select
                 value={chapter}
                 disabled={!subject}
                 onChange={(e) => setChapter(e.target.value)}
-                className="disabled: disabled: w-full rounded-none border-2 px-3 py-2 text-xs font-black"
+                className="disabled: disabled: w-full rounded-none border-2 px-3 py-2 text-xs font-semibold"
               >
                 <option value="">
                   {subject
@@ -486,7 +486,7 @@ export default function AdminAnimatedVideosPage() {
             onSubmit={handleFolderImport}
             className="-[#000080] space-y-1.5 rounded-none border-2 p-2 shadow-xs"
           >
-            <h2 className="text-left text-sm font-black tracking-wide uppercase">
+            <h2 className="text-left text-sm font-semibold tracking-wide uppercase">
               {"📂 Google Drive ফোল্ডার থেকে সব ভিডিও ইম্পোর্ট"}
             </h2>
             <div>
@@ -505,7 +505,7 @@ export default function AdminAnimatedVideosPage() {
             <button
               type="submit"
               disabled={importingFolder}
-              className="! w-full cursor-pointer rounded-xl border-0 !bg-transparent py-2.5 text-xs font-black shadow-xs transition-all duration-200"
+              className="! w-full cursor-pointer rounded-xl border-0 !bg-transparent py-2.5 text-xs font-semibold shadow-xs transition-all duration-200"
             >
               {importingFolder ? "Importing..." : "+ ফোল্ডারের সব ভিডিও যুক্ত করুন"}
             </button>
@@ -515,7 +515,7 @@ export default function AdminAnimatedVideosPage() {
             onSubmit={handleSingleAdd}
             className="-red-600 space-y-1.5 rounded-none border-2 p-2 shadow-xs"
           >
-            <h2 className="text-sm font-black">
+            <h2 className="text-sm font-semibold">
               {"🎬 একক (Single) ভিডিও যুক্ত করুন"}
             </h2>
             <div className="grid grid-cols-1 gap-2.5 bg-transparent sm:grid-cols-2">
@@ -549,7 +549,7 @@ export default function AdminAnimatedVideosPage() {
             <button
               type="submit"
               disabled={savingSingle}
-              className="! w-full cursor-pointer rounded-xl border-0 !bg-transparent py-2.5 text-xs font-black shadow-xs transition-all duration-200"
+              className="! w-full cursor-pointer rounded-xl border-0 !bg-transparent py-2.5 text-xs font-semibold shadow-xs transition-all duration-200"
             >
               {savingSingle ? "Saving..." : "✓ ভিডিও সেভ করুন"}
             </button>
@@ -558,7 +558,7 @@ export default function AdminAnimatedVideosPage() {
 
         <div className="-orange-500 rounded-none border-2 bg-transparent p-2 shadow-xs">
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 bg-transparent">
-            <h3 className="text-left text-sm font-black tracking-wide uppercase">
+            <h3 className="text-left text-sm font-semibold tracking-wide uppercase">
               {"আপলোড করা ভিডিও তালিকা ("}
               {shownVideos.length}
               {")"}
@@ -589,7 +589,7 @@ export default function AdminAnimatedVideosPage() {
                   className="rounded-none border-2 bg-transparent p-3"
                 >
                   <div className="flex items-center justify-between gap-1 bg-transparent">
-                    <span className="rounded px-2 py-0.5 text-[10px] font-black">
+                    <span className="rounded px-2 py-0.5 text-[10px] font-semibold">
                       {v.targetClass || "all"}
                     </span>
                     <button
@@ -602,7 +602,7 @@ export default function AdminAnimatedVideosPage() {
                   <p className="mt-1.5 text-[11px] font-bold">
                     {v.subject} {"•"} {v.chapter}
                   </p>
-                  <p className="mt-1 text-xs font-black">{v.title}</p>
+                  <p className="mt-1 text-xs font-semibold">{v.title}</p>
                 </div>
               ))}
             </div>
