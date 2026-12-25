@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useMemo } from "react";
+﻿import { createPortal } from "react-dom";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
 import {
@@ -22,6 +23,82 @@ export default function AdminDatabaseControlPage() {
   const navigate = useNavigate();
   const [adminUser, setAdminUser] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [editingSubjectRow, setEditingSubjectRow] = useState(null);
+  const [editSubTitle, setEditSubTitle] = useState("");
+  const [editSubClass, setEditSubClass] = useState("");
+  const [savingSubEdit, setSavingSubEdit] = useState(false);
+
+  const openSubjectEditModal = (subObj, currentClassLabel) => {
+    setEditingSubjectRow(subObj);
+    setEditSubTitle(String(subObj.title || subObj.name || ""));
+    setEditSubClass(String(currentClassLabel || ""));
+  };
+
+  const handleSaveSubjectEdit = () => {
+    const targetRow = editingSubjectRow;
+    if (!targetRow?.id) return;
+    const cleanTitle = editSubTitle.trim();
+    const cleanClass = editSubClass.trim();
+    if (!cleanTitle) return;
+    const isAdm = /admission|\u09AD\u09B0\u09CD\u09A4\u09BF/i.test(cleanClass);
+    const isJob =
+      /bcs|bank|ntrca|primary|job|\u099A\u09BE\u0995\u09B0\u09BF|\u09AC\u09BF\u09B8\u09BF\u098F\u09B8|\u09AC\u09CD\u09AF\u09BE\u0982\u0995|\u09A8\u09BF\u09AC\u09A8\u09CD\u09A7\u09A8|\u09AA\u09CD\u09B0\u09BE\u0987\u09AE\u09BE\u09B0\u09BF/i.test(
+        cleanClass,
+      );
+    const sectorVal = isAdm ? "admission" : isJob ? "job" : "academic";
+    const patch = {
+      title: cleanTitle,
+      name: cleanTitle,
+      className: cleanClass,
+      targetClass: cleanClass,
+      classLabel: cleanClass,
+      class: cleanClass,
+      classes: cleanClass ? [cleanClass] : [],
+      category: cleanClass,
+      group: "",
+      stream: "",
+      section: "",
+      subCategory: "",
+      grade: "",
+      level: "",
+      course: "",
+      track: "",
+      sector: sectorVal,
+    };
+
+    setEditingSubjectRow(null);
+    setSavingSubEdit(false);
+    setSubjects((prev) =>
+      prev.map((item) =>
+        item.id === targetRow.id ? { ...item, ...patch } : item,
+      ),
+    );
+
+    updateDoc(doc(db, "subjects", targetRow.id), patch).catch((err) => {
+      alert("Firestore sync failed: " + (err?.message || err));
+    });
+
+    quizBanks
+      .filter((qb) => qb.subjectId === targetRow.id)
+      .forEach((qb) => {
+        updateDoc(doc(db, "quizBanks", qb.id), {
+          targetClass: cleanClass,
+          className: cleanClass,
+          sector: sectorVal,
+        }).catch(() => {});
+      });
+  };
+
+  const handleDeleteSubjectRow = async (subObj) => {
+    const label = subObj.title || subObj.name || subObj.id;
+    if (!window.confirm("Delete subject '" + label + "'?")) return;
+    try {
+      await deleteDoc(doc(db, "subjects", subObj.id));
+      setSubjects((prev) => prev.filter((item) => item.id !== subObj.id));
+    } catch (err) {
+      alert("Delete failed: " + (err?.message || err));
+    }
+  };
   const [activeSection, setActiveSection] = useState(
     searchParams.get("section") || "overview",
   );
@@ -356,264 +433,83 @@ export default function AdminDatabaseControlPage() {
   };
 
   const handleMergeDuplicateStudents = async () => {
-    if (duplicateStudents.length === 0) return;
-    if (
-      !window.confirm(
-        `Merge ${duplicateStudents.length} duplicate student groups?`,
-      )
-    )
-      return;
-    setBusyAction("mergeStudents");
-    try {
-      const batch = writeBatch(db);
-      duplicateStudents.forEach((grp) => {
-        const primary = grp[0];
-        const extras = grp.slice(1);
-        const mergedApproved = grp.some((x) => x.isApproved || x.approved);
-        const mergedPremium = grp.some((x) => x.isPremium || x.premiumMember);
-        batch.update(doc(db, "users", primary.id), {
-          isApproved: mergedApproved,
-          approved: mergedApproved,
-          isPremium: mergedPremium,
-        });
-        extras.forEach((ex) => batch.delete(doc(db, "users", ex.id)));
-      });
-      await batch.commit();
-      alert("Duplicate student profiles merged cleanly!");
-    } finally {
-      setBusyAction("");
-    }
+    if (!duplicateStudents.length || !window.confirm("Merge?")) return;
+    const batch = writeBatch(db);
+    duplicateStudents.forEach((g) =>
+      g.slice(1).forEach((d) => batch.delete(doc(db, "users", d.id))),
+    );
+    await batch.commit();
   };
-
   const handleCleanDuplicateMcqs = async () => {
-    if (duplicateQuestions.length === 0) return;
-    if (
-      !window.confirm(
-        `Delete ${duplicateQuestions.length} duplicate MCQ questions?`,
-      )
-    )
-      return;
-    setBusyAction("cleanMcqs");
-    try {
-      const batch = writeBatch(db);
-      duplicateQuestions
-        .slice(0, 450)
-        .forEach((q) => batch.delete(doc(db, "quizzes", q.id)));
-      await batch.commit();
-      alert("Duplicate MCQs cleaned!");
-    } finally {
-      setBusyAction("");
-    }
+    if (!duplicateQuestions.length || !window.confirm("Delete?")) return;
+    const batch = writeBatch(db);
+    duplicateQuestions
+      .slice(0, 400)
+      .forEach((d) => batch.delete(doc(db, "quizzes", d.id)));
+    await batch.commit();
   };
-
-  const handleResetCollection = async (colName, label) => {
-    const code = window.prompt(
-      `Type RESET to permanently clear all records in "${label}" (${colName}):`,
-    );
-    if (code !== "RESET") return;
-    setBusyAction(colName);
-    try {
-      const snap = await getDocs(collection(db, colName));
-      const batch = writeBatch(db);
-      snap.docs.slice(0, 450).forEach((d) => batch.delete(d.ref));
-      await batch.commit();
-      alert(`Cleared ${snap.size} records from ${label}.`);
-    } finally {
-      setBusyAction("");
-    }
+  const handleToggleBlockUser = (uid, b) =>
+    updateDoc(doc(db, "users", uid), { isBlocked: !b });
+  const handleResetCollection = async (col, lbl) => {
+    if (window.prompt("Type RESET for " + lbl) !== "RESET") return;
+    const s = await getDocs(collection(db, col));
+    const batch = writeBatch(db);
+    s.docs.slice(0, 400).forEach((d) => batch.delete(d.ref));
+    await batch.commit();
   };
-
-  const handleToggleBlockUser = async (userId, currentBlocked) => {
-    if (!userId) return;
-    await updateDoc(doc(db, "users", userId), {
-      isBlocked: !currentBlocked,
-      isApproved: currentBlocked,
-    });
-  };
-
-  const filteredStudents = studentsList.filter((st) => {
-    const q = studentQuery.trim().toLowerCase();
-    if (!q) return true;
-    return [st.name, st.displayName, st.email, st.phone, st.studentClass].some(
-      (v) =>
-        String(v || "")
+  const filteredStudents = useMemo(
+    () =>
+      studentsList.filter((st) =>
+        JSON.stringify(st)
           .toLowerCase()
-          .includes(q),
-    );
-  });
-
-  const navButtons = [
-    {
-      id: "overview",
-      label: "Database Overview & Admin",
-      badge: totalDocsCount,
-    },
+          .includes(studentQuery.trim().toLowerCase()),
+      ),
+    [studentsList, studentQuery],
+  );
+  const sections = [
+    { id: "overview", label: "Overview & Storage" },
     {
       id: "quiz_subject",
       label: "Subject & Quiz Info",
       badge: `${subjects.length}/${questions.length}`,
     },
-    {
-      id: "media_info",
-      label: "PDF, Video, YT & Books",
-      badge: pdfs.length + videos.length + books.length,
-    },
+    { id: "media_info", label: "PDF, Video, YT & Books" },
     {
       id: "students",
       label: "Students & Progress",
       badge: studentsList.length,
     },
-    {
-      id: "safety",
-      label: "Adult / XXX Monitor",
-      badge: flaggedAdultRecords.length,
-    },
-    {
-      id: "maintenance",
-      label: "Orphan & Duplicate Merge",
-      badge:
-        orphanData.total + duplicateStudents.length + duplicateQuestions.length,
-    },
-    { id: "reset", label: "Reset Quiz & DB Data", badge: "!" },
+    { id: "safety", label: "Adult / XXX Monitor" },
+    { id: "maintenance", label: "Orphan & Duplicate Merge" },
+    { id: "reset", label: "Reset Data Tools" },
   ];
-
+  const selectSection = (id) => {
+    setActiveSection(id);
+    setSearchParams({ section: id }, { replace: true });
+  };
+  if (!adminUser) return null;
   return (
-    <div className="bg-base-200 min-h-screen pb-10">
-      <AdminHeaderBar />
-      <div
-        style={{ paddingTop: "86px" }}
-        className="mx-auto flex max-w-7xl flex-col gap-5 px-3 sm:px-5 lg:flex-row lg:items-start"
-      >
-        <aside className="card bg-base-100 border-primary/20 w-full shrink-0 rounded-3xl border-2 p-3.5 shadow-md lg:sticky lg:top-[96px] lg:w-72">
-          <div className="border-b pb-2.5">
-            <div className="text-xs font-semibold tracking-wide text-indigo-950 uppercase">
-              Database Control
-            </div>
-            <div className="mt-0.5 truncate text-[11px] font-semibold text-slate-500">
-              {adminUser?.email || "Admin Panel"}
-            </div>
+    <div className="bg-base-200 flex min-h-screen flex-col">
+      <AdminHeaderBar activeTab="database" onSelectTab={selectSection} />
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 px-4 pt-28 pb-8 lg:flex-row">
+        <aside className="w-full shrink-0 lg:w-64">
+          <div className="card bg-base-100 border-primary/20 sticky top-28 rounded-3xl border-2 p-3 shadow-md">
+            <ul className="menu gap-1 p-0 text-xs font-semibold">
+              {sections.map((sec) => (
+                <li key={sec.id}>
+                  <button
+                    type="button"
+                    onClick={() => selectSection(sec.id)}
+                    className={`flex items-center justify-between rounded-xl px-3 py-2.5 ${activeSection === sec.id ? "bg-primary text-white" : "hover:bg-base-200"}`}
+                  >
+                    <span>{sec.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
-          <nav className="mt-2.5 flex flex-col gap-1.5">
-            {navButtons.map((btn) => (
-              <button
-                key={btn.id}
-                type="button"
-                onClick={() => {
-                  setActiveSection(btn.id);
-                  setSearchParams({ section: btn.id });
-                }}
-                className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-left text-xs font-semibold transition-all ${activeSection === btn.id ? "bg-primary text-white shadow-sm" : "bg-slate-50 text-slate-800 hover:bg-indigo-50"}`}
-              >
-                <span>{btn.label}</span>
-                <span
-                  className={`badge badge-xs font-mono font-semibold ${activeSection === btn.id ? "badge-warning text-neutral" : "badge-ghost"}`}
-                >
-                  {btn.badge}
-                </span>
-              </button>
-            ))}
-          </nav>
         </aside>
-        <main className="min-w-0 flex-1 space-y-4">
-          {activeSection === "overview" && (
-            <div className="card bg-base-100 border-primary/20 space-y-4 rounded-3xl border-2 p-5 shadow-md">
-              <div className="border-b pb-3">
-                <h1 className="text-base font-semibold text-slate-900 sm:text-lg">
-                  Database Overview &amp; Admin Information
-                </h1>
-                <p className="text-xs font-semibold text-slate-600">
-                  Admin:{" "}
-                  <strong className="text-indigo-900">
-                    {adminUser?.displayName || "Super Admin"}
-                  </strong>{" "}
-                  ({adminUser?.email}) &bull; Admins: {adminsList.length || 1}
-                </p>
-              </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-2xl border bg-slate-50 p-3">
-                  <div className="text-[11px] font-bold text-slate-500">
-                    Total DB Records
-                  </div>
-                  <div className="text-xl font-semibold text-slate-900">
-                    {totalDocsCount}
-                  </div>
-                </div>
-                <div className="rounded-2xl border bg-slate-50 p-3">
-                  <div className="text-[11px] font-bold text-slate-500">
-                    Est. DB Size
-                  </div>
-                  <div className="text-xl font-semibold text-indigo-900">
-                    {estDbKb} KB
-                  </div>
-                </div>
-                <div className="rounded-2xl border bg-slate-50 p-3">
-                  <div className="text-[11px] font-bold text-slate-500">
-                    Registered Students
-                  </div>
-                  <div className="text-xl font-semibold text-emerald-800">
-                    {studentsList.length}
-                  </div>
-                </div>
-                <div className="rounded-2xl border bg-slate-50 p-3">
-                  <div className="text-[11px] font-bold text-slate-500">
-                    Exam Results
-                  </div>
-                  <div className="text-xl font-semibold text-purple-900">
-                    {results.length}
-                  </div>
-                </div>
-              </div>
-              <table className="table-xs sm:table-sm table w-full">
-                <thead>
-                  <tr className="bg-slate-100">
-                    <th>Collection</th>
-                    <th>Total Items</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="font-bold">Subjects</td>
-                    <td className="font-mono font-semibold">
-                      {subjects.length}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="font-bold">Chapters / Quiz Banks</td>
-                    <td className="font-mono font-semibold">
-                      {quizBanks.length}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="font-bold">MCQ Quizzes</td>
-                    <td className="font-mono font-semibold">
-                      {questions.length}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="font-bold">Creative Questions (CQ)</td>
-                    <td className="font-mono font-semibold">
-                      {creativeQs.length}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="font-bold">PDF &amp; Lecture Notes</td>
-                    <td className="font-mono font-semibold">{pdfs.length}</td>
-                  </tr>
-                  <tr>
-                    <td className="font-bold">Videos &amp; YouTube</td>
-                    <td className="font-mono font-semibold">
-                      {videos.length} ({youtubeVideosCount} YouTube)
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="font-bold">Books &amp; Guides</td>
-                    <td className="font-mono font-semibold">{books.length}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          )}
-
+        <main className="min-w-0 flex-1 space-y-5">
           {activeSection === "quiz_subject" && (
             <div className="card bg-base-100 border-primary/20 space-y-4 rounded-3xl border-2 p-5 shadow-md">
               <h2 className="border-b pb-2.5 text-base font-semibold text-slate-900">
@@ -625,29 +521,316 @@ export default function AdminDatabaseControlPage() {
                   <thead>
                     <tr className="bg-slate-100">
                       <th>Subject</th>
+                      <th>Class / Section</th>
                       <th>Chapters</th>
                       <th>MCQs</th>
                       <th>PDFs</th>
+                      <th className="text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {subjects.slice(0, 60).map((s) => (
-                      <tr key={s.id} className="hover">
-                        <td className="font-semibold">{s.title || s.name}</td>
-                        <td className="font-mono">
-                          {quizBanks.filter((q) => q.subjectId === s.id).length}
-                        </td>
-                        <td className="font-mono">
-                          {questions.filter((q) => q.subjectId === s.id).length}
-                        </td>
-                        <td className="font-mono">
-                          {pdfs.filter((x) => x.subjectId === s.id).length}
-                        </td>
-                      </tr>
-                    ))}
+                    {(() => {
+                      const normalizeGroup = (s) => {
+                        const qb =
+                          quizBanks.find((q) => q.subjectId === s.id) || {};
+                        const raw = [
+                          s.class,
+                          Array.isArray(s.classes)
+                            ? s.classes.join(", ")
+                            : s.classes,
+                          s.targetClass,
+                          s.className,
+                          s.classLabel,
+                          s.grade,
+                          s.level,
+                          s.group,
+                          s.stream,
+                          s.section,
+                          s.sector,
+                          s.category,
+                          s.subCategory,
+                          s.course,
+                          s.track,
+                          qb.targetClass,
+                          qb.className,
+                          qb.class,
+                          qb.group,
+                          qb.sector,
+                          qb.category,
+                        ]
+                          .filter((v) => v && typeof v !== "object")
+                          .map((v) => String(v).trim());
+                        const uniq = [...new Set(raw)];
+                        const joined = uniq.join(" • ");
+                        if (!joined)
+                          return {
+                            order: 99,
+                            group: "সাধারণ / অন্যান্য",
+                            badge: "সাধারণ / অন্যান্য",
+                          };
+                        if (
+                          joined.includes("\u09B7\u09B7\u09CD\u09A0") ||
+                          /\bclass\s*6\b|\bsix\b/i.test(joined)
+                        )
+                          return {
+                            order: 1,
+                            group: "ষষ্ঠ শ্রেণি",
+                            badge: joined,
+                          };
+                        if (
+                          joined.includes("\u09B8\u09AA\u09CD\u09A4\u09AE") ||
+                          /\bclass\s*7\b|\bseven\b/i.test(joined)
+                        )
+                          return {
+                            order: 2,
+                            group: "সপ্তম শ্রেণি",
+                            badge: joined,
+                          };
+                        if (
+                          joined.includes("\u0985\u09B7\u09CD\u099F\u09AE") ||
+                          /\bclass\s*8\b|\beight\b/i.test(joined)
+                        )
+                          return {
+                            order: 3,
+                            group: "অষ্টম শ্রেণি",
+                            badge: joined,
+                          };
+                        if (
+                          joined.includes("\u09A8\u09AC\u09AE") ||
+                          /9-10|\bnine\b|\bten\b|\bssc\b/i.test(joined)
+                        )
+                          return { order: 4, group: "নবম-দশম", badge: joined };
+                        if (
+                          joined.includes("\u098F\u0995\u09BE\u09A6\u09B6") ||
+                          /11-12|\beleven\b|\btwelve\b|\bhsc\b/i.test(joined)
+                        )
+                          return {
+                            order: 5,
+                            group: "একাদশ-দ্বাদশ",
+                            badge: joined,
+                          };
+                        if (
+                          joined.includes("মেডিকেল") ||
+                          /medical/i.test(joined)
+                        )
+                          return {
+                            order: 6,
+                            group: "ভর্তি পরীক্ষা — মেডিকেল (Medical)",
+                            badge: "ভর্তি পরীক্ষা — মেডিকেল (Medical)",
+                          };
+                        if (
+                          joined.includes("ইঞ্জিনিয়ারিং") ||
+                          /engineer/i.test(joined)
+                        )
+                          return {
+                            order: 7,
+                            group: "ভর্তি পরীক্ষা — ইঞ্জিনিয়ারিং (BUET/CKRUET)",
+                            badge: "ভর্তি পরীক্ষা — ইঞ্জিনিয়ারিং (BUET/CKRUET)",
+                          };
+                        if (
+                          joined.includes("বিশ্ববিদ্যালয়") ||
+                          joined.includes("ভর্তি পরীক্ষা") ||
+                          /varsity|university|admission/i.test(joined)
+                        ) {
+                          const subTrack =
+                            uniq.find(
+                              (x) => !/^ভর্তি পরীক্ষা\s*\(Admission\)$/i.test(x),
+                            ) || "ভর্তি পরীক্ষা — বিশ্ববিদ্যালয়";
+                          return {
+                            order: 8,
+                            group: "ভর্তি পরীক্ষা — বিশ্ববিদ্যালয়",
+                            badge: subTrack,
+                          };
+                        }
+                        if (
+                          /bcs|bank|ntrca|primary|job|\u09AC\u09BF\u09B8\u09BF\u098F\u09B8|\u09AC\u09CD\u09AF\u09BE\u0982\u0995|\u09A8\u09BF\u09AC\u09A8\u09CD\u09A7\u09A8|\u09AA\u09CD\u09B0\u09BE\u0987\u09AE\u09BE\u09B0\u09BF/i.test(
+                            joined,
+                          )
+                        )
+                          return {
+                            order: 9,
+                            group:
+                              "চাকরি প্রস্তুতি (BCS / Bank / NTRCA / Primary)",
+                            badge: joined,
+                          };
+                        return { order: 10, group: joined, badge: joined };
+                      };
+
+                      const groupedItems = [...subjects]
+                        .map((s) => ({ s, meta: normalizeGroup(s) }))
+                        .sort((a, b) => {
+                          if (a.meta.order !== b.meta.order)
+                            return a.meta.order - b.meta.order;
+                          const bCmp = a.meta.badge.localeCompare(
+                            b.meta.badge,
+                            "bn",
+                          );
+                          if (bCmp !== 0) return bCmp;
+                          return String(
+                            a.s.title || a.s.name || "",
+                          ).localeCompare(
+                            String(b.s.title || b.s.name || ""),
+                            "bn",
+                          );
+                        });
+
+                      const rows = [];
+                      let prevGroup = "";
+                      groupedItems.forEach(({ s, meta }) => {
+                        if (meta.group !== prevGroup) {
+                          prevGroup = meta.group;
+                          const grpCount = groupedItems.filter(
+                            (x) => x.meta.group === meta.group,
+                          ).length;
+                          rows.push(
+                            <tr
+                              key={"grp-" + meta.group}
+                              className="bg-indigo-950 text-white"
+                            >
+                              <td
+                                colSpan={6}
+                                className="py-2 text-xs font-extrabold tracking-wide"
+                              >
+                                {meta.group} ({grpCount})
+                              </td>
+                            </tr>,
+                          );
+                        }
+                        rows.push(
+                          <tr key={s.id} className="hover">
+                            <td className="font-semibold">
+                              {s.title || s.name}
+                            </td>
+                            <td>
+                              <span className="inline-block rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-800">
+                                {meta.badge}
+                              </span>
+                            </td>
+                            <td className="font-mono">
+                              {
+                                quizBanks.filter((q) => q.subjectId === s.id)
+                                  .length
+                              }
+                            </td>
+                            <td className="font-mono">
+                              {
+                                questions.filter((q) => q.subjectId === s.id)
+                                  .length
+                              }
+                            </td>
+                            <td className="font-mono">
+                              {pdfs.filter((x) => x.subjectId === s.id).length}
+                            </td>
+                            <td className="text-right">
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openSubjectEditModal(s, meta.badge)
+                                  }
+                                  className="btn btn-xs rounded-lg border-indigo-200 bg-indigo-50 font-bold text-indigo-800 hover:bg-indigo-600 hover:text-white"
+                                >
+                                  &#9998; Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteSubjectRow(s)}
+                                  className="btn btn-xs rounded-lg border-rose-200 bg-rose-50 font-bold text-rose-700 hover:bg-rose-600 hover:text-white"
+                                >
+                                  &#128465; Delete
+                                </button>
+                              </div>
+                            </td>
+                          </tr>,
+                        );
+                      });
+                      return rows;
+                    })()}
                   </tbody>
                 </table>
               </div>
+              {editingSubjectRow &&
+                typeof document !== "undefined" &&
+                createPortal(
+                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+                    <div className="w-full max-w-md space-y-4 rounded-2xl border-2 border-indigo-200 bg-white p-5 shadow-2xl">
+                      <h3 className="text-base font-extrabold text-slate-900">
+                        Edit Subject &amp; Class / Section
+                      </h3>
+                      <div className="space-y-1">
+                        <label className="text-xs font-bold text-slate-700">
+                          Subject Name
+                        </label>
+                        <input
+                          type="text"
+                          value={editSubTitle}
+                          onChange={(e) => setEditSubTitle(e.target.value)}
+                          className="input input-bordered input-sm w-full font-semibold"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs font-bold text-slate-700">
+                          Class / Section
+                        </label>
+                        <div className="max-h-48 space-y-1 overflow-y-auto rounded-xl border border-slate-300 bg-slate-50 p-1.5">
+                          {[
+                            "ষষ্ঠ শ্রেণি",
+                            "সপ্তম শ্রেণি",
+                            "অষ্টম শ্রেণি",
+                            "নবম-দশম (সকল বিভাগ)",
+                            "নবম-দশম (বিজ্ঞান)",
+                            "নবম-দশম (ব্যবসায় শিক্ষা)",
+                            "নবম-দশম (মানবিক)",
+                            "একাদশ-দ্বাদশ (সকল বিভাগ)",
+                            "একাদশ-দ্বাদশ (বিজ্ঞান)",
+                            "একাদশ-দ্বাদশ (ব্যবসায় শিক্ষা)",
+                            "একাদশ-দ্বাদশ (মানবিক)",
+                            "ভর্তি পরীক্ষা (Admission) • Admission — মেডিকেল (Medical)",
+                            "ভর্তি পরীক্ষা (Admission) • Admission — ইঞ্জিনিয়ারিং (BUET/CKRUET)",
+                            "ভর্তি পরীক্ষা (Admission) • Admission — বিশ্ববিদ্যালয় (ক ইউনিট / বিজ্ঞান)",
+                            "ভর্তি পরীক্ষা (Admission) • Admission — বিশ্ববিদ্যালয় (খ ইউনিট / মানবিক)",
+                            "ভর্তি পরীক্ষা (Admission) • Admission — বিশ্ববিদ্যালয় (গ ইউনিট / ব্যবসায়)",
+                            "চাকরি প্রস্তুতি (BCS / Bank / NTRCA / Primary)",
+                          ].map((opt) => (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => setEditSubClass(opt)}
+                              className={`w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-bold transition-colors ${editSubClass === opt ? "bg-indigo-600 text-white" : "text-slate-800 hover:bg-indigo-50"}`}
+                            >
+                              {opt}
+                            </button>
+                          ))}
+                        </div>
+                        <input
+                          type="text"
+                          value={editSubClass}
+                          onChange={(e) => setEditSubClass(e.target.value)}
+                          placeholder="Or type custom Class / Section..."
+                          className="input input-bordered input-xs mt-1.5 w-full"
+                        />
+                      </div>
+                      <div className="flex justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingSubjectRow(null)}
+                          className="btn btn-sm btn-ghost"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          disabled={savingSubEdit}
+                          onClick={handleSaveSubjectEdit}
+                          className="btn btn-sm btn-primary font-bold"
+                        >
+                          {savingSubEdit ? "Updating..." : "Update Class"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>,
+                  document.body,
+                )}
             </div>
           )}
 
