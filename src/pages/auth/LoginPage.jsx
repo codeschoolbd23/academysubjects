@@ -1,20 +1,28 @@
+﻿import LoginForm from "./LoginForm";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   signInWithEmailAndPassword,
+  signOut,
+  deleteUser,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   GoogleAuthProvider,
+  getAdditionalUserInfo,
   EmailAuthProvider,
   linkWithCredential,
   updateProfile,
   sendPasswordResetEmail,
+  updatePassword,
 } from "firebase/auth";
 import {
   doc,
   setDoc,
   getDoc,
+  deleteDoc,
   getDocs,
   query,
   where,
@@ -50,7 +58,8 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [identifier, setIdentifier] = useState(() => {
     try {
-      return localStorage.getItem("mp_saved_roll_id") || "";
+      const v = localStorage.getItem("mp_saved_roll_id") || "";
+      return v.trim().toLowerCase() === "admin" ? "" : v;
     } catch {
       return "";
     }
@@ -63,11 +72,14 @@ export default function LoginPage() {
   const [smsHref, setSmsHref] = useState("");
   const [rollToast, setRollToast] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetTargetUser, setResetTargetUser] = useState(null);
+  const [resetRollLabel, setResetRollLabel] = useState("");
 
   const [pendingGoogleUser, setPendingGoogleUser] = useState(null);
   const [generatedAutoRoll, setGeneratedAutoRoll] = useState("");
   const [regName, setRegName] = useState("");
   const [regInstitution, setRegInstitution] = useState("");
+  const [regClassSection, setRegClassSection] = useState("");
   const [regPhone, setRegPhone] = useState("");
   const [regPassword, setRegPassword] = useState("");
 
@@ -122,6 +134,16 @@ export default function LoginPage() {
     const finalPhone = String(
       extra.phone || merged.phone || merged.mobile || "",
     ).trim();
+    const finalClass = String(
+      extra.studentClass ||
+        extra.class ||
+        merged.studentClass ||
+        merged.class ||
+        merged.className ||
+        merged.targetClass ||
+        merged.activeCourseScope ||
+        "",
+    ).trim();
 
     const payload = {
       ...merged,
@@ -129,6 +151,12 @@ export default function LoginPage() {
       name: finalName,
       fullName: finalName,
       institution: finalInst,
+      class: finalClass,
+      className: finalClass,
+      studentClass: finalClass,
+      targetClass: finalClass,
+      activeCourseScope: finalClass,
+      section: finalClass,
       phone: finalPhone,
       mobile: finalPhone,
       email: realEmail || merged.email || "",
@@ -176,29 +204,70 @@ export default function LoginPage() {
     if (assignedRoll && realEmail) {
       await setDoc(
         doc(db, "roll_lookup", assignedRoll),
-        { roll: assignedRoll, authLoginEmail: realEmail, uid },
+        {
+          roll: assignedRoll,
+          authLoginEmail: realEmail,
+          email: realEmail,
+          phone: finalPhone,
+          mobile: finalPhone,
+          name: finalName,
+          uid,
+        },
         { merge: true },
       ).catch(() => {});
       try {
         localStorage.setItem(`mp_roll_email_${assignedRoll}`, realEmail);
-        if (!isAdminUser)
-          localStorage.setItem("mp_saved_roll_id", assignedRoll);
+        if (isAdminUser)
+          localStorage.setItem("mp_saved_admin_roll", assignedRoll);
+        else localStorage.setItem("mp_saved_roll_id", assignedRoll);
       } catch {}
     }
     return assignedRoll;
   };
   useEffect(() => {
+    getRedirectResult(auth).catch(() => null);
     return onAuthStateChanged(auth, async (uState) => {
       if (!uState || !uState.email || uState.email.endsWith(".local")) return;
-      if (uState.email.toLowerCase() === FIXED_ADMIN_EMAIL.toLowerCase())
+      if (
+        resetTargetUser ||
+        uState.email.toLowerCase() === FIXED_ADMIN_EMAIL.toLowerCase()
+      )
         return;
+      const qDel = await getDoc(doc(db, "deletedAuthQueue", uState.uid)).catch(
+        () => null,
+      );
+      if (qDel && qDel.exists()) {
+        await deleteDoc(doc(db, "deletedAuthQueue", uState.uid)).catch(
+          () => {},
+        );
+        await deleteUser(uState).catch(async () => {
+          await signOut(auth).catch(() => {});
+        });
+        setError(
+          "আপনার আগের অ্যাকাউন্টটি অ্যাডমিন কর্তৃক ডিলিট করা হয়েছে। নতুন করে অ্যাকাউন্ট তৈরি করুন।",
+        );
+        return;
+      }
+      const preSnap = await getDoc(doc(db, "users", uState.uid)).catch(
+        () => null,
+      );
+      if (!preSnap || !preSnap.exists()) return;
       const roll = await ensureUnifiedUserDoc(uState);
       const snap = await getDoc(doc(db, "users", uState.uid)).catch(() => null);
       const d = snap && snap.exists() ? snap.data() : {};
-      if (d.passwordSetupCompleted !== true || !d.institution || !d.phone) {
+      const hasPass = (uState.providerData || []).some(
+        (p) => p.providerId === "password",
+      );
+      const isAlreadyRegistered =
+        snap &&
+        snap.exists() &&
+        (d.passwordSetupCompleted === true ||
+          hasPass ||
+          Boolean(d.institution && d.phone));
+      if (!isAlreadyRegistered) {
+        setPendingGoogleUser(uState);
         setGeneratedAutoRoll(roll || d.rollNumber || "");
-        navigate("/home");
-        return;
+        setIsRegister(true);
         setRegName((prev) => prev || d.name || uState.displayName || "");
         setRegInstitution((prev) => prev || d.institution || "");
         setRegPhone((prev) => prev || d.phone || "");
@@ -211,14 +280,45 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
       const res = await signInWithPopup(auth, provider);
+      const qDelPop = await getDoc(
+        doc(db, "deletedAuthQueue", res.user.uid),
+      ).catch(() => null);
+      if (qDelPop && qDelPop.exists()) {
+        await deleteDoc(doc(db, "deletedAuthQueue", res.user.uid)).catch(
+          () => {},
+        );
+        await deleteUser(res.user).catch(async () => {
+          await signOut(auth).catch(() => {});
+        });
+        setError(
+          "আপনার আগের অ্যাকাউন্টটি অ্যাডমিন কর্তৃক ডিলিট করা হয়েছে। এখন নতুন করে অ্যাকাউন্ট তৈরি করতে পারবেন।",
+        );
+        return;
+      }
       // নির্ধারিত কোর্স ও বিষয় ফিল্টার লজিক
       await ensureUnifiedUserDoc(res.user);
       const em = String(res?.user?.email || "").toLowerCase();
       if (em === FIXED_ADMIN_EMAIL) {
-        await ensureUnifiedUserDoc(res.user);
-
-        navigate("/admin/quizzes");
+        const adminRoll = await ensureUnifiedUserDoc(res.user);
+        const aSnap = await getDoc(doc(db, "users", res.user.uid)).catch(
+          () => null,
+        );
+        const aData = aSnap && aSnap.exists() ? aSnap.data() : {};
+        const hasPassProvider = (res.user.providerData || []).some(
+          (p) => p.providerId === "password",
+        );
+        if (aData.adminPasswordSet === true && hasPassProvider) {
+          navigate("/admin/quizzes");
+          return;
+        }
+        setActiveTab("user");
+        setResetTargetUser(res.user);
+        setResetRollLabel(adminRoll || em);
+        setInfoMsg(
+          `✓ Admin Gmail যুক্ত হয়েছে! আপনার অ্যাডমিন রোল: ${adminRoll} — এখন পাসওয়ার্ড সেট করুন।`,
+        );
         return;
       }
       const autoRoll = await ensureUnifiedUserDoc(res.user);
@@ -226,28 +326,31 @@ export default function LoginPage() {
         () => null,
       );
       const data = snap && snap.exists() ? snap.data() : {};
+      const hasPassProv = (res.user.providerData || []).some(
+        (p) => p.providerId === "password",
+      );
       if (
-        data.passwordSetupCompleted === true &&
-        data.institution &&
-        data.phone
+        snap &&
+        snap.exists() &&
+        (data.passwordSetupCompleted === true ||
+          hasPassProv ||
+          Boolean(data.institution && data.phone))
       ) {
-        (() => {
-          let dest = "/home";
-          try {
-            const r = localStorage.getItem("mp_post_login_redirect");
-            if (r) {
-              dest = r;
-              localStorage.removeItem("mp_post_login_redirect");
-            }
-          } catch {}
-          navigate(dest);
-        })();
+        const existingRoll = autoRoll || data.rollNumber || "";
+        await signOut(auth).catch(() => {});
+        setPendingGoogleUser(null);
+        setActiveTab("user");
+        if (existingRoll) setIdentifier(existingRoll);
+        setError(
+          existingRoll
+            ? `You have already registered. Please log in with your Roll (${existingRoll}) and Password.`
+            : "You have already registered. Please go to the Login page and log in.",
+        );
         return;
       }
+      setPendingGoogleUser(res.user);
       setGeneratedAutoRoll(autoRoll || data.rollNumber || "");
       setIsRegister(true);
-      navigate("/home");
-      return;
       setRegName(data.name || res.user.displayName || "");
       setRegInstitution(data.institution || "");
       setRegPhone(data.phone || "");
@@ -261,19 +364,62 @@ export default function LoginPage() {
 
   const handleCompleteGoogleProfile = async (e) => {
     e.preventDefault();
-    setError("");
+    clearMessages();
     if (
       !regName.trim() ||
       !regInstitution.trim() ||
+      !regClassSection.trim() ||
       !regPhone.trim() ||
       regPassword.length < 6
     ) {
-      setError(u("নাম, প্রতিষ্ঠান, মোবাইল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।"));
+      setError(
+        "নাম, প্রতিষ্ঠান, শ্রেণি/সেকশন, মোবাইল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।",
+      );
       return;
     }
     setLoading(true);
     try {
-      const uObj = pendingGoogleUser || auth.currentUser;
+      let uObj = pendingGoogleUser || auth.currentUser;
+      if (!uObj || !uObj.email) {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        const res = await signInWithPopup(auth, provider);
+        uObj = res.user;
+      }
+      const em = String(uObj?.email || "")
+        .trim()
+        .toLowerCase();
+      if (em === FIXED_ADMIN_EMAIL) {
+        await ensureUnifiedUserDoc(uObj);
+        navigate("/admin/quizzes");
+        return;
+      }
+      const snap = await getDoc(doc(db, "users", uObj.uid)).catch(() => null);
+      const existingData = snap && snap.exists() ? snap.data() : {};
+      const hasPassProv = (uObj.providerData || []).some(
+        (p) => p.providerId === "password",
+      );
+      if (
+        snap &&
+        snap.exists() &&
+        (existingData.passwordSetupCompleted === true ||
+          hasPassProv ||
+          Boolean(existingData.institution && existingData.phone))
+      ) {
+        const existingRoll =
+          existingData.rollNumber || existingData.registrationNumber || "";
+        await signOut(auth).catch(() => {});
+        setPendingGoogleUser(null);
+        setActiveTab("user");
+        if (existingRoll) setIdentifier(existingRoll);
+        setError(
+          existingRoll
+            ? `You have already registered. Please log in with your Roll (${existingRoll}) and Password.`
+            : "You have already registered. Please go to the Login page and log in.",
+        );
+        return;
+      }
+
       if (uObj?.email) {
         try {
           const cred = EmailAuthProvider.credential(uObj.email, regPassword);
@@ -286,34 +432,37 @@ export default function LoginPage() {
       const roll = await ensureUnifiedUserDoc(uObj, {
         name: regName.trim(),
         institution: regInstitution.trim(),
+        class: regClassSection.trim(),
+        studentClass: regClassSection.trim(),
+        targetClass: regClassSection.trim(),
+        activeCourseScope: regClassSection.trim(),
+        section: regClassSection.trim(),
         phone: regPhone.trim(),
         passwordSetupCompleted: true,
       });
-      setInfoMsg(
-        `${u("সফলভাবে অ্যাকাউন্ট তৈরি হয়েছে! আপনার রোল নম্বর:")} ${roll}`,
-      );
-      setTimeout(
-        () =>
-          (() => {
-            let dest = "/home";
-            try {
-              const r = localStorage.getItem("mp_post_login_redirect");
-              if (r) {
-                dest = r;
-                localStorage.removeItem("mp_post_login_redirect");
-              }
-            } catch {}
-            navigate(dest);
-          })(),
-        900,
-      );
+      try {
+        localStorage.setItem("mp_active_course_scope", regClassSection.trim());
+        if (roll) localStorage.setItem("mp_saved_roll_id", roll);
+      } catch {}
+      setGeneratedAutoRoll(roll);
+      setInfoMsg(`✓ সফলভাবে অ্যাকাউন্ট তৈরি হয়েছে! আপনার রোল নম্বর: ${roll}`);
+      setTimeout(() => {
+        let dest = "/";
+        try {
+          const r = localStorage.getItem("mp_post_login_redirect");
+          if (r) {
+            dest = r;
+            localStorage.removeItem("mp_post_login_redirect");
+          }
+        } catch {}
+        navigate(dest);
+      }, 1100);
     } catch (err) {
-      setError(err?.message || "Failed to save registration.");
+      setError(err?.message || "Gmail যুক্ত বা রেজিস্ট্রেশন সেভ করতে সমস্যা হয়েছে।");
     } finally {
       setLoading(false);
     }
   };
-
   const lookupRealEmailForRoll = async (rawId) => {
     const normRoll = normalizeRollNumber(rawId);
     let loginEmail = "";
@@ -344,26 +493,40 @@ export default function LoginPage() {
     return { normRoll, loginEmail: loginEmail.trim().toLowerCase() };
   };
 
-  const handleFindRoll = async () => {
+  const [foundRollInfo, setFoundRollInfo] = useState(null);
+
+  const handleFindRoll = async (rawQuery) => {
     setError("");
+    setInfoMsg("");
     setRollToast("");
     setSmsHref("");
-    const raw = String(findRollQuery || "").trim();
-    if (!raw) return;
+    setFoundRollInfo(null);
+    const raw = String(rawQuery || "").trim();
+    if (!raw) {
+      setError("অনুগ্রহ করে আপনার মোবাইল নম্বর বা Gmail লিখুন।");
+      return;
+    }
     setLoading(true);
     try {
       let foundRoll = "";
       let foundPhone = "";
+      let foundName = "";
+      const rlSnap = await getDocs(collection(db, "roll_lookup")).catch(() => ({
+        forEach: () => {},
+      }));
       if (raw.includes("@")) {
         const em = raw.toLowerCase();
-        const sU = await getDocs(
-          query(collection(db, "users"), where("email", "==", em)),
-        ).catch(() => ({ forEach: () => {} }));
-        sU.forEach((docItem) => {
-          const ud = docItem.data();
-          if (!foundRoll) {
-            foundRoll = ud.rollNumber || ud.registrationNumber || ud.roll || "";
-            foundPhone = ud.phone || ud.mobile || "";
+        rlSnap.forEach((docItem) => {
+          if (foundRoll) return;
+          const rd = docItem.data() || {};
+          if (rd.deleted || !rd.roll) return;
+          const rEm = String(rd.email || rd.authLoginEmail || "")
+            .trim()
+            .toLowerCase();
+          if (rEm && rEm === em) {
+            foundRoll = rd.roll || docItem.id || "";
+            foundPhone = rd.phone || rd.mobile || "";
+            foundName = rd.name || rd.fullName || "";
           }
         });
       } else {
@@ -372,87 +535,165 @@ export default function LoginPage() {
           digits.length === 10 && digits.startsWith("1")
             ? "0" + digits
             : digits;
-        const sU = await getDocs(
-          query(collection(db, "users"), where("phone", "==", normBd)),
-        ).catch(() => ({ forEach: () => {} }));
-        sU.forEach((docItem) => {
-          const ud = docItem.data();
-          if (!foundRoll) {
-            foundRoll = ud.rollNumber || ud.registrationNumber || ud.roll || "";
+        rlSnap.forEach((docItem) => {
+          if (foundRoll) return;
+          const rd = docItem.data() || {};
+          if (rd.deleted || !rd.roll) return;
+          const pDigits = String(rd.phone || rd.mobile || "")
+            .replace(/\D/g, "")
+            .slice(-11);
+          const pNorm =
+            pDigits.length === 10 && pDigits.startsWith("1")
+              ? "0" + pDigits
+              : pDigits;
+          if (normBd && pNorm && pNorm === normBd) {
+            foundRoll = rd.roll || docItem.id || "";
             foundPhone = normBd;
+            foundName = rd.name || rd.fullName || "";
           }
         });
       }
       if (!foundRoll) {
-        throw new Error("এই Gmail বা মোবাইল নম্বরে কোনো রোল পাওয়া যায়নি।");
+        throw new Error(
+          "You don't have any account! Please create an account (নতুন অ্যাকাউন্ট তৈরি করুন)।",
+        );
       }
       const norm = normalizeRollNumber(foundRoll);
       setIdentifier(norm);
+      setFoundRollInfo({ roll: norm, name: foundName, phone: foundPhone });
       if (foundPhone) {
         setSmsHref(
           `sms:${foundPhone}?body=${encodeURIComponent("MedhaPulse Roll/Reg: " + norm)}`,
         );
       }
+      setInfoMsg(`🎓 পাওয়া গেছে! আপনার রোল/রেজিস্ট্রেশন নম্বর: ${norm}`);
       setRollToast(`🎓 আপনার রোল/রেজিস্ট্রেশন নম্বর: ${norm}`);
-      setTimeout(() => setRollToast(""), 9000);
+      setTimeout(() => setRollToast(""), 10000);
     } catch (err) {
-      setError(err?.message || "রোল নম্বর খুঁজে পাওয়া যায়নি।");
+      setError(
+        err?.message ||
+          "You don't have any account! Please create an account (নতুন অ্যাকাউন্ট তৈরি করুন)।",
+      );
     } finally {
       setLoading(false);
     }
   };
-
-  const handleForgotPassword = async () => {
+  const handleForgotPassword = async (rawIdentifier) => {
     setError("");
     setInfoMsg("");
-    const rawId = identifier.trim();
+    setResetTargetUser(null);
+    const rawId = String(rawIdentifier || identifier || "").trim();
     if (!rawId || rawId.toLowerCase() === "admin") {
       setError("প্রথমে আপনার রোল / রেজিস্ট্রেশন নম্বর লিখুন।");
       return;
     }
     setLoading(true);
     try {
-      const { loginEmail } = await lookupRealEmailForRoll(rawId);
-      if (!loginEmail) throw new Error("No Gmail");
+      const { normRoll, loginEmail } = await lookupRealEmailForRoll(rawId);
+      if (!loginEmail) {
+        setError(
+          "You don't have any account! Please create an account (নতুন অ্যাকাউন্ট তৈরি করুন)।",
+        );
+        return;
+      }
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      provider.setCustomParameters({ login_hint: loginEmail });
+      const res = await signInWithPopup(auth, provider);
+      const qDelPop = await getDoc(
+        doc(db, "deletedAuthQueue", res.user.uid),
+      ).catch(() => null);
+      if (qDelPop && qDelPop.exists()) {
+        await deleteDoc(doc(db, "deletedAuthQueue", res.user.uid)).catch(
+          () => {},
+        );
+        await deleteUser(res.user).catch(async () => {
+          await signOut(auth).catch(() => {});
+        });
+        setError(
+          "আপনার আগের অ্যাকাউন্টটি অ্যাডমিন কর্তৃক ডিলিট করা হয়েছে। এখন নতুন করে অ্যাকাউন্ট তৈরি করতে পারবেন।",
+        );
+        return;
+      }
+      const signedEmail = String(res?.user?.email || "")
+        .trim()
+        .toLowerCase();
+      const addInfo = getAdditionalUserInfo(res);
+      const uDocCheck = await getDoc(doc(db, "users", res.user.uid)).catch(
+        () => null,
+      );
+      if (addInfo?.isNewUser || !uDocCheck || !uDocCheck.exists()) {
+        await deleteDoc(doc(db, "roll_lookup", normRoll)).catch(() => {});
+        await deleteUser(res.user).catch(async () => {
+          await signOut(auth).catch(() => {});
+        });
+        setError(
+          "এই অ্যাকাউন্টটি ডিলিট করা হয়েছে বা নিবন্ধিত নয়। নতুন করে Create Account করুন।",
+        );
+        return;
+      }
+      if (signedEmail === loginEmail.toLowerCase()) {
+        setResetTargetUser(res.user);
+        setResetRollLabel(normRoll);
+        setInfoMsg(
+          `✓ Gmail যাচাই সফল (${signedEmail})! নিচে সরাসরি নতুন পাসওয়ার্ড সেট করুন।`,
+        );
+        return;
+      }
       await sendPasswordResetEmail(auth, loginEmail);
       setInfoMsg(`পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে: ${loginEmail}`);
     } catch {
-      setError("এই রোল নম্বরের সাথে কোনো Gmail যুক্ত নেই।");
+      try {
+        const { loginEmail } = await lookupRealEmailForRoll(rawId);
+        if (loginEmail) {
+          await sendPasswordResetEmail(auth, loginEmail);
+          setInfoMsg(`পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে: ${loginEmail}`);
+        } else {
+          setError(
+            "You don't have any account! Please create an account (নতুন অ্যাকাউন্ট তৈরি করুন)।",
+          );
+        }
+      } catch {
+        setError("পাসওয়ার্ড রিসেট করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  const handleLoginSubmit = async (e) => {
-    e.preventDefault();
+  const handleLoginSubmit = async (e, overrideId, overridePass) => {
+    if (e && e.preventDefault) e.preventDefault();
     setError("");
     setInfoMsg("");
-    const rawId = identifier.trim();
-    if (!rawId || !password) return;
+    const rawId = String(overrideId ?? identifier ?? "").trim();
+    const rawPass = String(overridePass ?? password ?? "");
+    if (!rawId || !rawPass) {
+      setError("রোল নম্বর এবং পাসওয়ার্ড দিন।");
+      return;
+    }
     setLoading(true);
     try {
-      if (rawId.toLowerCase() === "admin") {
-        const cred = await signInWithEmailAndPassword(
-          auth,
-          FIXED_ADMIN_EMAIL,
-          password,
-        );
-        await ensureUnifiedUserDoc(cred.user);
-        navigate("/admin/quizzes");
-        return;
-      }
-      const { normRoll, loginEmail } = await lookupRealEmailForRoll(rawId);
+      const { normRoll, loginEmail } = rawId.includes("@")
+        ? { normRoll: "", loginEmail: rawId.toLowerCase() }
+        : await lookupRealEmailForRoll(rawId);
       if (!loginEmail) throw new Error("Roll not found");
       const userCred = await signInWithEmailAndPassword(
         auth,
         loginEmail,
-        password,
+        rawPass,
       );
-      await ensureUnifiedUserDoc(userCred.user);
+      const finalRoll = await ensureUnifiedUserDoc(userCred.user);
+      const isAdm =
+        loginEmail.toLowerCase() === FIXED_ADMIN_EMAIL ||
+        loginEmail.toLowerCase() === "codeschool.bd23@gmail.com";
       try {
-        localStorage.setItem("mp_saved_roll_id", normRoll);
+        localStorage.setItem("mp_saved_roll_id", finalRoll || normRoll);
       } catch {}
-      let dest = "/home";
+      if (isAdm) {
+        navigate("/admin/quizzes");
+        return;
+      }
+      let dest = "/";
       try {
         const r = localStorage.getItem("mp_post_login_redirect");
         if (r) {
@@ -467,6 +708,155 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+  const [activeTab, setActiveTab] = useState("user");
+  const handleDirectPasswordSave = async (
+    newPass,
+    confirmPass,
+    customRollInput,
+  ) => {
+    clearMessages();
+    if (!newPass || newPass.length < 6) {
+      setError("কমপক্ষে ৬ অক্ষরের নতুন পাসওয়ার্ড দিন।");
+      return;
+    }
+    if (newPass !== confirmPass) {
+      setError("দুটি পাসওয়ার্ড এক হয়নি। আবার দেখুন।");
+      return;
+    }
+    setLoading(true);
+    try {
+      const uObj = resetTargetUser || auth.currentUser;
+      try {
+        await updatePassword(uObj, newPass);
+      } catch {
+        const cred = EmailAuthProvider.credential(uObj.email, newPass);
+        await linkWithCredential(uObj, cred);
+      }
+      const isAdm =
+        String(uObj?.email || "")
+          .trim()
+          .toLowerCase() === FIXED_ADMIN_EMAIL;
+      const cleanCustomRoll = customRollInput
+        ? normalizeRollNumber(customRollInput)
+        : "";
+      const finalRoll = await ensureUnifiedUserDoc(uObj, {
+        ...(cleanCustomRoll
+          ? {
+              rollNumber: cleanCustomRoll,
+              registrationNumber: cleanCustomRoll,
+              roll: cleanCustomRoll,
+            }
+          : {}),
+        passwordSetupCompleted: true,
+        ...(isAdm ? { adminPasswordSet: true } : {}),
+      });
+      if (isAdm && finalRoll) {
+        try {
+          localStorage.setItem("mp_saved_admin_roll", finalRoll);
+        } catch {}
+      }
+      setResetTargetUser(null);
+      setInfoMsg(
+        isAdm
+          ? `✓ সফল! আপনার অ্যাডমিন রোল: ${finalRoll} এবং নতুন পাসওয়ার্ড সেট হয়েছে। এখন লগইন করুন।`
+          : `✓ নতুন পাসওয়ার্ড সফলভাবে সেট হয়েছে! এখন লগইন করুন।`,
+      );
+    } catch (err) {
+      setError(err?.message || "পাসওয়ার্ড আপডেট ব্যর্থ হয়েছে।");
+    } finally {
+      setLoading(false);
+    }
+  };
+  const handleAdminForgotPassword = async (rawAdminId) => {
+    setError("");
+    setInfoMsg("");
+    setResetTargetUser(null);
+    const idTrim = String(rawAdminId || "").trim();
+    if (!idTrim) {
+      setError("প্রথমে আপনার অ্যাডমিন রোল নম্বর লিখুন।");
+      return;
+    }
+    const looked = idTrim.includes("@")
+      ? { normRoll: "", loginEmail: idTrim.toLowerCase() }
+      : await lookupRealEmailForRoll(idTrim);
+    const targetEmail = looked.loginEmail;
+    if (!targetEmail || targetEmail.toLowerCase() !== FIXED_ADMIN_EMAIL) {
+      setError("সঠিক অ্যাডমিন রোল নম্বর দিন।");
+      return;
+    }
+    setLoading(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ login_hint: targetEmail });
+      const res = await signInWithPopup(auth, provider);
+      const qDelPop = await getDoc(
+        doc(db, "deletedAuthQueue", res.user.uid),
+      ).catch(() => null);
+      if (qDelPop && qDelPop.exists()) {
+        await deleteDoc(doc(db, "deletedAuthQueue", res.user.uid)).catch(
+          () => {},
+        );
+        await deleteUser(res.user).catch(async () => {
+          await signOut(auth).catch(() => {});
+        });
+        setError(
+          "আপনার আগের অ্যাকাউন্টটি অ্যাডমিন কর্তৃক ডিলিট করা হয়েছে। এখন নতুন করে অ্যাকাউন্ট তৈরি করতে পারবেন।",
+        );
+        return;
+      }
+      const signedEmail = String(res?.user?.email || "")
+        .trim()
+        .toLowerCase();
+      const addInfo = getAdditionalUserInfo(res);
+      const uDocCheck = await getDoc(doc(db, "users", res.user.uid)).catch(
+        () => null,
+      );
+      if (addInfo?.isNewUser || !uDocCheck || !uDocCheck.exists()) {
+        await deleteDoc(doc(db, "roll_lookup", normRoll)).catch(() => {});
+        await deleteUser(res.user).catch(async () => {
+          await signOut(auth).catch(() => {});
+        });
+        setError(
+          "এই অ্যাকাউন্টটি ডিলিট করা হয়েছে বা নিবন্ধিত নয়। নতুন করে Create Account করুন।",
+        );
+        return;
+      }
+      if (signedEmail === targetEmail.toLowerCase()) {
+        const aRoll = await ensureUnifiedUserDoc(res.user);
+        setResetTargetUser(res.user);
+        setResetRollLabel(aRoll || looked.normRoll || targetEmail);
+        setInfoMsg(
+          `✓ Admin Gmail যাচাই সফল! নিচে নতুন অ্যাডমিন রোল ও পাসওয়ার্ড সেট করুন।`,
+        );
+        return;
+      }
+      await sendPasswordResetEmail(auth, targetEmail);
+      setInfoMsg(`অ্যাডমিন পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে: ${targetEmail}`);
+    } catch {
+      try {
+        await sendPasswordResetEmail(auth, targetEmail);
+        setInfoMsg(`অ্যাডমিন পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে: ${targetEmail}`);
+      } catch {
+        setError("অ্যাডমিন পাসওয়ার্ড রিসেট করতে সমস্যা হয়েছে।");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+  const handleUserSubmit = (rawId, userPass) => {
+    setIdentifier(rawId);
+    setPassword(userPass);
+    handleLoginSubmit(null, rawId, userPass);
+  };
+  const handleAdminSubmit = (aId, aPass) => {
+    setIdentifier(aId);
+    setPassword(aPass);
+    handleLoginSubmit(null, aId, aPass);
+  };
+  const clearMessages = () => {
+    setError("");
+    setInfoMsg("");
+  };
   return (
     <div className="bg-base-200 flex min-h-screen items-center justify-center px-3 py-8">
       {rollToast && (
@@ -476,9 +866,9 @@ export default function LoginPage() {
               background:
                 "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
             }}
-            className="flex items-center gap-2.5 rounded-2xl border-2 border-amber-400 px-5 py-3 text-sm font-semibold text-white shadow-2xl"
+            className="flex items-center gap-2 rounded-2xl border-2 border-amber-400 px-5 py-3 text-sm font-bold text-white shadow-2xl"
           >
-            <span className="badge badge-warning badge-sm text-neutral font-semibold">
+            <span className="badge badge-warning badge-sm font-bold">
               FOUND
             </span>
             <span>{rollToast}</span>
@@ -495,285 +885,53 @@ export default function LoginPage() {
         >
           <MedhaPulseLogo />
           <p className="mt-1.5 text-xs font-bold text-amber-200">
-            {isRegister
-              ? u("নতুন শিক্ষার্থী অ্যাকাউন্ট তৈরি করুন")
-              : u("রোল / রেজিস্ট্রেশন নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন")}
+            {activeTab === "admin"
+              ? "অ্যাডমিন প্যানেল লগইন"
+              : activeTab === "register"
+                ? "নতুন শিক্ষার্থী অ্যাকাউন্ট তৈরি করুন"
+                : "রোল / রেজিস্ট্রেশন নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন"}
           </p>
         </div>
-
-        <div className="p-6">
-          <div className="tabs tabs-boxed bg-base-200 mb-5 grid grid-cols-2 rounded-2xl p-1">
-            <button
-              type="button"
-              onClick={() => {
-                setIsRegister(false);
-                setPendingGoogleUser(null);
-                setError("");
-                setInfoMsg("");
-              }}
-              className={`tab rounded-xl text-xs font-semibold ${!isRegister ? "tab-active !bg-primary !text-white" : ""}`}
-            >
-              {u("লগইন (Login)")}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIsRegister(true);
-                setError("");
-                setInfoMsg("");
-              }}
-              className={`tab rounded-xl text-xs font-semibold ${isRegister ? "tab-active !bg-primary !text-white" : ""}`}
-            >
-              {u("অ্যাকাউন্ট তৈরি (Sign Up)")}
-            </button>
-          </div>
-
-          {error && (
-            <div className="alert alert-error mb-4 rounded-2xl py-2.5 text-xs font-semibold text-white">
-              {error}
-            </div>
-          )}
-          {infoMsg && (
-            <div className="alert alert-success mb-4 rounded-2xl py-2.5 text-xs font-semibold text-white">
-              {infoMsg}
-            </div>
-          )}
-
-          {!isRegister ? (
-            <form onSubmit={handleLoginSubmit} className="space-y-4">
-              <div>
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <label className="text-primary text-xs font-semibold">
-                    রোল / রেজিস্ট্রেশন নম্বর
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowFindRoll((v) => !v);
-                      setError("");
-                    }}
-                    className="badge badge-sm cursor-pointer border-amber-400/80 bg-gradient-to-r from-[#090d3a] via-[#3b0764] to-[#86198f] px-2.5 py-2.5 text-[11px] font-semibold text-amber-200 shadow-sm hover:scale-[1.03]"
-                  >
-                    রোল/রেজিস্ট্রেশন ভুলে গেছেন?
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  required
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="MP-262153"
-                  className="input input-bordered border-primary/25 w-full rounded-2xl font-bold focus:border-amber-400"
-                />
-
-                {showFindRoll && (
-                  <div
-                    style={{
-                      background:
-                        "linear-gradient(135deg, rgba(9,13,58,0.06) 0%, rgba(134,25,143,0.09) 100%)",
-                    }}
-                    className="mt-2.5 space-y-2 rounded-2xl border-2 border-amber-400/70 p-3 shadow-md"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-primary flex items-center gap-1.5 text-xs font-semibold">
-                        <span className="badge badge-warning badge-xs font-semibold">
-                          SMART
-                        </span>
-                        <span>মোবাইল বা Gmail দিন</span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setShowFindRoll(false)}
-                        className="btn btn-ghost btn-xs btn-circle text-xs font-semibold"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={findRollQuery}
-                        onChange={(e) => setFindRollQuery(e.target.value)}
-                        placeholder="01XXXXXXXXX / example@gmail.com"
-                        className="input input-xs sm:input-sm input-bordered border-primary/30 bg-base-100 flex-1 rounded-xl font-bold"
-                      />
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={handleFindRoll}
-                        style={{
-                          background:
-                            "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-                        }}
-                        className="btn btn-xs sm:btn-sm rounded-xl border border-amber-400/80 px-3.5 font-semibold text-white shadow"
-                      >
-                        খুঁজুন
-                      </button>
-                    </div>
-                    {smsHref && (
-                      <a
-                        href={smsHref}
-                        className="btn btn-xs btn-success w-full rounded-xl font-semibold text-white shadow-sm"
-                      >
-                        📲 মোবাইলে SMS পাঠান
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <label className="text-primary text-xs font-semibold">
-                    পাসওয়ার্ড
-                  </label>
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={handleForgotPassword}
-                    className="text-primary text-xs font-semibold hover:underline"
-                  >
-                    পাসওয়ার্ড ভুলে গেছেন?
-                  </button>
-                </div>
-                <div className="relative">
-                  <input
-                    type={showPass ? "text" : "password"}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="লোড হচ্ছে..."
-                    className="input input-bordered border-primary/25 w-full rounded-2xl pr-14 font-bold focus:border-amber-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPass((v) => !v)}
-                    className="btn btn-xs btn-ghost absolute top-1/2 right-2 -translate-y-1/2 font-semibold"
-                  >
-                    {showPass ? u("লুকান") : u("দেখুন")}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                style={{
-                  background:
-                    "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-                }}
-                className="btn w-full rounded-full border-2 border-amber-400/80 font-semibold text-white shadow-lg"
-              >
-                {loading ? u("যাচাই হচ্ছে...") : u("লগইন করুন")}
-              </button>
-              <div className="divider my-1 text-[11px] font-bold opacity-60">
-                অথবা
-              </div>
-              <button
-                type="button"
-                onClick={handleGoogleStart}
-                disabled={loading}
-                className="btn btn-outline border-primary/30 hover:bg-primary h-11 w-full rounded-full text-xs font-semibold shadow-xs hover:text-white"
-              >
-                <span className="text-base font-semibold text-rose-500">G</span>
-                <span>Google দিয়ে সাইন-ইন / অ্যাকাউন্ট তৈরি করুন</span>
-              </button>
-            </form>
-          ) : false && pendingGoogleUser ? (
-            <form onSubmit={handleCompleteGoogleProfile} className="space-y-3">
-              <div className="badge badge-success badge-sm w-full py-3 font-semibold text-white">
-                {u("✓ Google যুক্ত হয়েছে:")} {pendingGoogleUser.email}
-              </div>
-              <div>
-                <label className="text-primary mb-1 block text-xs font-semibold">
-                  {u("শিক্ষার্থীর পূর্ণ নাম *")}
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={regName}
-                  onChange={(e) => setRegName(e.target.value)}
-                  placeholder={u("আপনার পূর্ণ নাম")}
-                  className="input input-sm input-bordered border-primary/25 w-full rounded-xl font-bold"
-                />
-              </div>
-              <div>
-                <label className="text-primary mb-1 block text-xs font-semibold">
-                  {u("শিক্ষাপ্রতিষ্ঠানের নাম *")}
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={regInstitution}
-                  onChange={(e) => setRegInstitution(e.target.value)}
-                  placeholder={u("স্কুল / কলেজ / বিশ্ববিদ্যালয়ের নাম")}
-                  className="input input-sm input-bordered border-primary/25 w-full rounded-xl font-bold"
-                />
-              </div>
-              <div>
-                <label className="text-primary mb-1 block text-xs font-semibold">
-                  {u("মোবাইল নম্বর *")}
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={regPhone}
-                  onChange={(e) => setRegPhone(e.target.value)}
-                  placeholder="01XXXXXXXXX"
-                  className="input input-sm input-bordered border-primary/25 w-full rounded-xl font-bold"
-                />
-              </div>
-              <div>
-                <label className="text-primary mb-1 block text-xs font-semibold">
-                  {u("পাসওয়ার্ড সেট করুন (কমপক্ষে ৬ অক্ষর) *")}
-                </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={regPassword}
-                  onChange={(e) => setRegPassword(e.target.value)}
-                  placeholder="••••••"
-                  className="input input-sm input-bordered border-primary/25 w-full rounded-xl font-bold"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                style={{
-                  background:
-                    "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
-                }}
-                className="btn btn-sm w-full rounded-full border-2 border-amber-400/80 font-semibold text-white shadow-lg"
-              >
-                {loading ? u("সেভ হচ্ছে...") : u("রেজিস্ট্রেশন সম্পূর্ণ করুন")}
-              </button>
-            </form>
-          ) : (
-            <div className="space-y-4 text-center">
-              <div className="bg-base-200/70 border-primary/15 rounded-2xl border p-4 text-xs leading-relaxed font-bold">
-                {u(
-                  "প্রথমে Google দিয়ে যুক্ত হন। এরপর আপনার নাম, শিক্ষাপ্রতিষ্ঠান, মোবাইল ও পাসওয়ার্ড দিয়ে রেজিস্ট্রেশন সম্পূর্ণ করুন।",
-                )}
-              </div>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={handleGoogleStart}
-                className="btn btn-outline border-primary/30 hover:bg-primary w-full rounded-full font-semibold hover:text-white"
-              >
-                <span className="text-base font-semibold text-amber-500">
-                  G
-                </span>
-                <span>
-                  {loading
-                    ? u("যুক্ত হচ্ছে...")
-                    : u("Google দিয়ে অ্যাকাউন্ট তৈরি করুন")}
-                </span>
-              </button>
-            </div>
-          )}
-        </div>
+        <LoginForm
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          clearMessages={clearMessages}
+          error={error}
+          infoMsg={infoMsg}
+          identifier={identifier}
+          setIdentifier={setIdentifier}
+          loading={loading}
+          smsHref={smsHref}
+          onUserSubmit={handleUserSubmit}
+          onAdminSubmit={handleAdminSubmit}
+          onAdminForgotPassword={handleAdminForgotPassword}
+          onFindAdminRoll={handleFindRoll}
+          foundRollInfo={foundRollInfo}
+          onFindRoll={handleFindRoll}
+          foundRollInfo={foundRollInfo}
+          onForgotPassword={handleForgotPassword}
+          resetTargetUser={resetTargetUser}
+          resetRollLabel={resetRollLabel}
+          onDirectPasswordSave={handleDirectPasswordSave}
+          resetRollLabel={resetRollLabel}
+          onCancelReset={() => setResetTargetUser(null)}
+          onGoogleStart={handleGoogleStart}
+          onGoogleAdmin={handleGoogleStart}
+          pendingGoogleUser={pendingGoogleUser}
+          setPendingGoogleUser={setPendingGoogleUser}
+          generatedAutoRoll={generatedAutoRoll}
+          regName={regName}
+          setRegName={setRegName}
+          regInstitution={regInstitution}
+          setRegInstitution={setRegInstitution}
+          regClassSection={regClassSection}
+          setRegClassSection={setRegClassSection}
+          regPhone={regPhone}
+          setRegPhone={setRegPhone}
+          regPassword={regPassword}
+          setRegPassword={setRegPassword}
+          onCompleteRegistration={handleCompleteGoogleProfile}
+        />
       </div>
     </div>
   );

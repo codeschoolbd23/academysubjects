@@ -1,4 +1,4 @@
-import MedhaPulseLogo from "../../components/shared/MedhaPulseLogo";
+﻿import MedhaPulseLogo from "../../components/shared/MedhaPulseLogo";
 
 export default function Bangla1stBookCover({
   book,
@@ -68,8 +68,8 @@ export default function Bangla1stBookCover({
           <div className="inline-block rounded border border-amber-300/70 bg-white/15 px-1.5 py-[1px] text-[8.5px] font-semibold tracking-wide text-amber-200">
             {bnClassOnly}
           </div>
-          <h2 className="mt-0.5 font-serif text-[12px] leading-tight font-semibold text-white">
-            বাংলা ১ম পত্র
+          <h2 className="mt-0.5 line-clamp-2 font-serif text-[10.5px] leading-tight font-semibold text-white">
+            {book.title || "বাংলা ১ম পত্র"}
           </h2>
           <div className="mt-0.5 inline-block rounded bg-white px-1.5 py-[1px] text-[8px] font-semibold text-[#172554]">
             {isMcq ? "বহুনির্বাচনি" : "সৃজনশীল"}

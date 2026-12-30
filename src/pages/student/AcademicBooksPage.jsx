@@ -1,4 +1,4 @@
-import PermissionGuard from "../../components/shared/PermissionGuard";
+﻿import PermissionGuard from "../../components/shared/PermissionGuard";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
@@ -467,7 +467,12 @@ function AcademicBooksPageInner() {
         if (selectedNctbClass !== "all") {
           if (String(b.targetClass || "").trim() !== selectedNctbClass)
             return false;
-        } else if (!isAdmin && userClass && userClass !== "all") {
+        } else if (
+          !activeCourseScope &&
+          !isAdmin &&
+          userClass &&
+          userClass !== "all"
+        ) {
           const target = String(b.targetClass || "all").toLowerCase();
           if (target !== "all" && target !== lowerUserClass) return false;
         }

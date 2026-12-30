@@ -1,10 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /deletedAuthQueue/{uid} { allow read, delete: if request.auth != null && (request.auth.uid == uid || isAdmin()); allow create, update: if isAdmin(); }
     match /roll_lookup/{rollId} {
       allow read, get, list: if true;
       allow write: if request.auth != null;
-      allow delete: if request.auth != null && request.auth.token.email == "medhapulse24@gmail.com";
+      allow delete: if isAdmin();
     }
     function isAdmin() {
       return request.auth != null && (
@@ -12,8 +13,6 @@ service cloud.firestore {
         request.auth.token.email == 'drivesync@medhapuls.internal'
       );
     }
-
-    
 
     match /englishSecondPaperExams/{docId} {
       allow read: if true;

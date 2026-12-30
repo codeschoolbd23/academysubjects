@@ -51,6 +51,7 @@ export default function StudentGlobalHeader() {
   };
 
   const [headerEnrolledCourses, setHeaderEnrolledCourses] = useState([]);
+  const [studentClassLabel, setStudentClassLabel] = useState("");
   const [courseSwitches, setCourseSwitches] = useState({
     classPermissionRequired: true,
     admissionPermissionRequired: true,
@@ -713,7 +714,28 @@ export default function StudentGlobalHeader() {
                   }
                 } catch {}
               }
-              setHeaderEnrolledCourses(buildStudentDisplayCourses(uData));
+              const builtList = buildStudentDisplayCourses(uData);
+              const uClsBanner = String(
+                uData?.studentClass ||
+                  uData?.class ||
+                  uData?.className ||
+                  uData?.activeCourseTitle ||
+                  "",
+              ).trim();
+              setStudentClassLabel(uClsBanner);
+              if (
+                uClsBanner &&
+                !builtList.some(
+                  (x) => String(x?.title || x || "").trim() === uClsBanner,
+                )
+              ) {
+                setHeaderEnrolledCourses([
+                  { title: uClsBanner, active: true },
+                  ...builtList,
+                ]);
+              } else {
+                setHeaderEnrolledCourses(builtList);
+              }
               const savedPh = String(
                 uData?.phone || uData?.mobile || uObj?.phoneNumber || "",
               ).trim();
@@ -1399,7 +1421,7 @@ export default function StudentGlobalHeader() {
                     ];
 
                     return (
-                      <div className="bg-transparent-100/80 text-primary fixed top-[52px] left-0 z-[10045] max-h-[82dvh] w-full overflow-hidden overflow-y-auto rounded-none border-x-2 border-t-0 border-b-2 border-amber-400/85 text-left shadow-2xl backdrop-blur-md transition-all duration-150 lg:left-[12.5vw] lg:w-[75vw]">
+                      <div className="bg-transparent-100/80 text-primary fixed top-[52px] right-0 left-0 z-[10045] w-full overflow-visible rounded-none border-x-2 border-t-0 border-b-2 border-amber-400/85 text-left shadow-2xl backdrop-blur-md transition-all duration-150">
                         <div className="flex h-1 w-full">
                           <div className="bg-primary flex-1" />
                           <div className="bg-secondary flex-1" />
@@ -1454,7 +1476,7 @@ export default function StudentGlobalHeader() {
                             </span>
                           </div>
                         </div>
-                        <div className="bg-base-200/35 grid grid-cols-1 gap-2.5 p-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="bg-base-200/35 grid grid-cols-1 gap-1.5 p-2.5 sm:grid-cols-2 lg:grid-cols-3">
                           {filteredSubs.length === 0 ? (
                             <div className="text-primary/70 col-span-full py-6 text-center text-xs font-semibold">
                               কোনো বিষয় খুঁজে পাওয়া যায়নি।
@@ -1470,11 +1492,11 @@ export default function StudentGlobalHeader() {
                                     setQuizMenuSearch("");
                                     go(`/quiz/subject/${s.id}`);
                                   }}
-                                  className="group relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 overflow-hidden p-3 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-amber-400 hover:bg-linear-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
+                                  className="group relative flex h-full w-full cursor-pointer items-center justify-between gap-2 overflow-hidden rounded-xl p-2 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-amber-400 hover:bg-linear-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
                                 >
                                   <div className="relative z-10 flex min-w-0 items-center gap-2.5">
                                     <span
-                                      className={`group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 group-hover:scale-110 group-hover:border-amber-300 group-hover:bg-amber-400 ${theme.bg}`}
+                                      className={`group-hover:text-neutral flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-all duration-200 group-hover:scale-110 group-hover:border-amber-300 group-hover:bg-amber-400 ${theme.bg}`}
                                     >
                                       <svg
                                         xmlns="http://www.w3.org/2000/svg"
@@ -1517,10 +1539,10 @@ export default function StudentGlobalHeader() {
                                   setQuizMenuSearch("");
                                   go("/english-first-paper");
                                 }}
-                                className="group bg-transparent-100/80 relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 p-3 text-left transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
+                                className="group bg-transparent-100/80 relative flex h-full w-full cursor-pointer items-center justify-between gap-2 rounded-xl p-2 text-left transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
                               >
                                 <div className="flex min-w-0 items-center gap-2.5">
-                                  <span className="group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-xs font-semibold text-amber-700 group-hover:bg-amber-400">
+                                  <span className="group-hover:text-neutral flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-xs font-semibold text-amber-700 group-hover:bg-amber-400">
                                     60M
                                   </span>
                                   <div className="min-w-0">
@@ -1543,10 +1565,10 @@ export default function StudentGlobalHeader() {
                                   setQuizMenuSearch("");
                                   go("/english-second-paper");
                                 }}
-                                className="group bg-transparent-100/80 relative flex h-full w-full cursor-pointer items-center justify-between gap-2.5 p-3 text-left transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
+                                className="group bg-transparent-100/80 relative flex h-full w-full cursor-pointer items-center justify-between gap-2 rounded-xl p-2 text-left transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-gradient-to-r hover:from-[#090d3a] hover:to-[#3b0764] hover:text-white hover:shadow-lg"
                               >
                                 <div className="flex min-w-0 items-center gap-2.5">
-                                  <span className="group-hover:text-neutral flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400/20 text-xs font-semibold text-sky-700 group-hover:bg-amber-400">
+                                  <span className="group-hover:text-neutral flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-400/20 text-xs font-semibold text-sky-700 group-hover:bg-amber-400">
                                     2ND
                                   </span>
                                   <div className="min-w-0">
@@ -1689,7 +1711,7 @@ export default function StudentGlobalHeader() {
                   <div
                     onMouseEnter={() => handleHoverOpen("lecture")}
                     onMouseLeave={handleHoverClose}
-                    className="card text-primary border-amber-400/80-t fixed top-13 left-[2vw] z-[999] max-h-[82dvh] min-h-52 w-[96vw] overflow-hidden overflow-y-auto rounded-none border-2 border-amber-300 bg-transparent/80 text-left shadow-2xl backdrop-blur-md transition-all duration-200 lg:left-[12.5vw] lg:w-[75vw]"
+                    className="card text-primary border-amber-400/80-t fixed top-13 right-0 left-0 z-[999] min-h-52 w-full overflow-visible rounded-none border-x-0 border-t-0 border-b-2 border-amber-300 bg-transparent/80 text-left shadow-2xl backdrop-blur-md transition-all duration-200"
                   >
                     <div className="flex h-1 w-full">
                       <div className="bg-primary flex-1" />
@@ -2012,7 +2034,7 @@ export default function StudentGlobalHeader() {
               <div
                 onMouseEnter={() => handleHoverOpen("profile")}
                 onMouseLeave={handleHoverClose}
-                className="text-primary fixed top-[52px] left-0 z-[10045] max-h-[84dvh] w-full overflow-hidden overflow-y-auto rounded-none border-x-2 border-t-0 border-b-2 border-amber-400/85 bg-white pb-8 text-left shadow-2xl transition-all duration-200 sm:pb-4 lg:left-[12.5vw] lg:w-[75vw]"
+                className="text-primary fixed top-[52px] right-0 left-0 z-[10045] w-full overflow-visible rounded-none border-x-2 border-t-0 border-b-2 border-amber-400/85 bg-white pb-8 text-left shadow-2xl transition-all duration-200 sm:pb-4"
               >
                 <div className="flex h-1 w-full">
                   <div className="bg-primary flex-1" />
@@ -2050,6 +2072,9 @@ export default function StudentGlobalHeader() {
                             {hasAccess
                               ? "✨ Active Member"
                               : "🎓 Student Account"}
+                            {studentClassLabel
+                              ? ` • 🎓 ${studentClassLabel}`
+                              : ""}
                           </span>
                         </span>
                       </div>

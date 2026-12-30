@@ -1,4 +1,4 @@
-import {
+﻿import {
   PORTAL_SECTIONS,
   subjectMatchesSection,
 } from "../../constants/portalSections";
@@ -282,7 +282,16 @@ export default function StudentProfilePage() {
         data.name || data.fullName || currentUser?.displayName || "";
       const cls = data.studentClass || "";
       if (savedName) setName(savedName);
-      setStudentClass(cls);
+      setStudentClass(
+        data.studentClass ||
+          data.class ||
+          data.className ||
+          data.targetClass ||
+          data.activeCourseScope ||
+          data.section ||
+          localStorage.getItem("mp_active_course_scope") ||
+          "",
+      );
       setRollNumber(data.rollNumber || data.roll || "");
       setInstitution(data.institution || data.college || "");
       setStudyVersion(data.version || data.medium || "bn");
@@ -648,13 +657,20 @@ export default function StudentProfilePage() {
                   ].map((t) => ({ title: t }));
                   const mergedActiveCourses =
                     activeCourses.length > 0 ? activeCourses : autoOpenCourses;
+                  const preferredClass = String(
+                    studentClass ||
+                      profile?.studentClass ||
+                      profile?.class ||
+                      profile?.activeCourseScope ||
+                      "",
+                  ).trim();
                   const effectiveCourse =
                     selectedCourseFilter &&
                     mergedActiveCourses.some(
                       (ac) => ac.title === selectedCourseFilter,
                     )
                       ? selectedCourseFilter
-                      : mergedActiveCourses[0]?.title || "";
+                      : preferredClass || mergedActiveCourses[0]?.title || "";
 
                   const rawAllowedIds = Array.isArray(profile?.allowedSubjects)
                     ? profile.allowedSubjects

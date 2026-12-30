@@ -1,7 +1,15 @@
 ﻿import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { signOut } from "firebase/auth";
-import { doc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore";
+import {
+  doc,
+  onSnapshot,
+  setDoc,
+  serverTimestamp,
+  collection,
+  getDocs,
+  deleteDoc,
+} from "firebase/firestore";
 import { auth, db } from "../../firebase";
 import AdminNavbar from "./AdminNavbar";
 
@@ -105,6 +113,49 @@ export default function AdminHeaderBar({
   counts = {},
   onTabSelect,
 }) {
+  useEffect(() => {
+    Promise.all([
+      getDocs(collection(db, "users")),
+      getDocs(collection(db, "roll_lookup")),
+    ])
+      .then(([uSnap, rSnap]) => {
+        if (!uSnap.size) return;
+        const validUids = new Set(uSnap.docs.map((d) => d.id));
+        const validEmails = new Set(
+          uSnap.docs
+            .map((d) =>
+              String(d.data()?.email || d.data()?.authLoginEmail || "")
+                .trim()
+                .toLowerCase(),
+            )
+            .filter(Boolean),
+        );
+        rSnap.docs.forEach((d) => {
+          const rd = d.data() || {};
+          const rEm = String(rd.email || rd.authLoginEmail || "")
+            .trim()
+            .toLowerCase();
+          if (
+            (!rd.uid || !validUids.has(rd.uid)) &&
+            (!rEm || !validEmails.has(rEm))
+          ) {
+            setDoc(d.ref, {
+              deleted: true,
+              roll: "",
+              email: "",
+              authLoginEmail: "",
+              phone: "",
+              mobile: "",
+              name: "",
+            })
+              .then(() => deleteDoc(d.ref))
+              .catch(() => {});
+          }
+        });
+      })
+      .catch(() => {});
+  }, []);
+
   const navigate = useNavigate();
   const location = useLocation();
   const [medhaVoiceOn, setMedhaVoiceOn] = useState(false);

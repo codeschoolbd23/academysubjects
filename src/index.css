@@ -381,3 +381,238 @@ html.dark select option:hover {
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+/* Distinct Header & Surface Contrast for Sun (Day) vs Night (Dark) Mode */
+html:not(.dark) header.navbar {
+  background: linear-gradient(
+    120deg,
+    #1e1b4b 0%,
+    #4c1d95 52%,
+    #a21caf 100%
+  ) !important;
+  border: none !important;
+}
+html.dark header.navbar {
+  background: linear-gradient(
+    120deg,
+    #020410 0%,
+    #090d29 55%,
+    #160c36 100%
+  ) !important;
+  border: none !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.75) !important;
+}
+html.dark .bg-white {
+  background-color: #0d1333 !important;
+  color: #f1f5f9 !important;
+}
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .bg-base-100 {
+  background-color: #11183f !important;
+  color: #f1f5f9 !important;
+}
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+header,
+header.navbar {
+  border: none !important;
+  border-bottom: 0 !important;
+}
+
+/* Full Website Glassmorphism Mode (Night & Sun Adaptive) */
+html.dark body {
+  background:
+    radial-gradient(
+      circle at 12% 10%,
+      rgba(99, 102, 241, 0.24),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 88% 18%,
+      rgba(217, 70, 239, 0.2),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 50% 85%,
+      rgba(14, 165, 233, 0.16),
+      transparent 45%
+    ),
+    #030616 !important;
+  background-attachment: fixed !important;
+  color: #f1f5f9 !important;
+}
+
+html:not(.dark) body {
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(129, 140, 248, 0.22),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 90% 15%,
+      rgba(244, 114, 182, 0.18),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 50% 90%,
+      rgba(56, 189, 248, 0.18),
+      transparent 45%
+    ),
+    #eef2ff !important;
+  background-attachment: fixed !important;
+}
+
+html.dark header.navbar {
+  background: rgba(6, 10, 34, 0.68) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55) !important;
+}
+
+html:not(.dark) header.navbar {
+  background: linear-gradient(
+    120deg,
+    rgba(30, 27, 75, 0.84) 0%,
+    rgba(76, 29, 149, 0.82) 52%,
+    rgba(162, 28, 175, 0.82) 100%
+  ) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+}
+
+html.dark .card,
+html.dark .bg-white,
+html.dark .bg-base-100,
+html.dark .bg-slate-50,
+html.dark .bg-slate-100 {
+  background: rgba(13, 20, 52, 0.58) !important;
+  backdrop-filter: blur(18px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  box-shadow:
+    0 10px 30px rgba(2, 6, 23, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .bg-base-200,
+html.dark .bg-base-200\/40,
+html.dark .bg-base-200\/50,
+html.dark .bg-base-200\/60 {
+  background: rgba(9, 14, 40, 0.45) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+}
+
+html:not(.dark) .card,
+html:not(.dark) .bg-white,
+html:not(.dark) .bg-base-100 {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(18px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+  border-color: rgba(255, 255, 255, 0.65) !important;
+  box-shadow:
+    0 10px 30px rgba(30, 27, 75, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background: rgba(7, 11, 32, 0.65) !important;
+  backdrop-filter: blur(12px) !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.3) !important;
+}
+/* High-density Frosted Glass for Header Dropdowns & Mega-Menus so text never bleeds through */
+html.dark header .fixed,
+html.dark [class*="z-[100"],
+html.dark [class*="z-[999]"] {
+  background: rgba(7, 11, 34, 0.8) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+}
+html:not(.dark) header .fixed,
+html:not(.dark) [class*="z-[100"],
+html:not(.dark) [class*="z-[999]"] {
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+}
+
+/* High-Contrast Readable Light Text in Night Mode (prevent black/dark text on dark glass) */
+html.dark .text-primary,
+html.dark .text-black,
+html.dark .text-slate-950,
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-base-content {
+  color: #f8fafc !important;
+}
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-base-content\/75,
+html.dark .text-base-content\/70,
+html.dark .text-base-content\/60,
+html.dark .text-base-content\/55 {
+  color: #cbd5e1 !important;
+}
+html.dark .text-indigo-950,
+html.dark .text-indigo-900,
+html.dark .text-indigo-800,
+html.dark .text-amber-950 {
+  color: #e0e7ff !important;
+}
+html.dark .badge-warning,
+html.dark .bg-amber-400,
+html.dark .bg-amber-300,
+html.dark .bg-amber-50,
+html.dark .bg-emerald-50 {
+  color: #0f172a !important;
+}
+html.dark .badge-warning *,
+html.dark .bg-amber-400 *,
+html.dark .bg-amber-300 *,
+html.dark .bg-amber-50 *,
+html.dark .bg-emerald-50 * {
+  color: #0f172a !important;
+}
+/* Always render Quiz & Question Sheets on a crisp White Page in BOTH Night & Sun Modes */
+.mp-question-paper,
+html.dark .mp-question-paper {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+html.dark .mp-question-paper .card,
+html.dark .mp-question-paper .bg-white,
+html.dark .mp-question-paper .bg-base-100,
+html.dark .mp-question-paper .bg-slate-50,
+html.dark .mp-question-paper .bg-slate-100,
+html.dark .mp-question-paper .bg-base-200 {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+html.dark .mp-question-paper .text-primary,
+html.dark .mp-question-paper .text-black,
+html.dark .mp-question-paper .text-slate-950,
+html.dark .mp-question-paper .text-slate-900,
+html.dark .mp-question-paper .text-slate-800,
+html.dark .mp-question-paper .text-slate-700,
+html.dark .mp-question-paper .text-slate-600,
+html.dark .mp-question-paper .text-base-content,
+html.dark .mp-question-paper .text-indigo-950,
+html.dark .mp-question-paper .text-indigo-900,
+html.dark .mp-question-paper .text-indigo-800 {
+  color: #0f172a !important;
+}
+html.dark .mp-question-paper .text-white,
+html.dark .mp-question-paper [style*="linear-gradient"] * {
+  color: #ffffff !important;
+}

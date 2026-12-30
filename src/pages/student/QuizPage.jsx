@@ -1359,52 +1359,55 @@ export default function QuizPage({ defaultTab = null }) {
             </div>
           </div>
         ) : selectedQuizBank ? (
-          <ActiveQuizRunner
-            selectedSubject={
-              selectedSubject ||
-              subjects.find((s) => String(s.id) === String(subjectId)) ||
-              null
-            }
-            selectedQuizBank={selectedQuizBank}
-            activeQuestions={activeQuestions}
-            currentIndex={currentIndex}
-            selectedOption={selectedOption}
-            setSelectedOption={setSelectedOption}
-            timeLeft={timeLeft}
-            timeLimit={timeLimit}
-            score={score}
-            isFinished={isFinished}
-            isAdmin={isAdmin}
-            onNextQuestion={handleNextQuestion}
-            onNextPair={handleNextPair}
-            onExitQuiz={() => {
-              try {
-                localStorage.removeItem(QUIZ_SESSION_STORAGE_KEY);
-                if (selectedQuizBank?.id) {
-                  localStorage.removeItem(
-                    "mp_quiz_answers_" + selectedQuizBank.id,
+          <div className="mp-question-paper w-full bg-white text-slate-900">
+            <ActiveQuizRunner
+              selectedSubject={
+                selectedSubject ||
+                subjects.find((s) => String(s.id) === String(subjectId)) ||
+                null
+              }
+              selectedQuizBank={selectedQuizBank}
+              activeQuestions={activeQuestions}
+              currentIndex={currentIndex}
+              selectedOption={selectedOption}
+              setSelectedOption={setSelectedOption}
+              timeLeft={timeLeft}
+              timeLimit={timeLimit}
+              score={score}
+              isFinished={isFinished}
+              isAdmin={isAdmin}
+              onNextQuestion={handleNextQuestion}
+              onNextPair={handleNextPair}
+              onExitQuiz={() => {
+                try {
+                  localStorage.removeItem(QUIZ_SESSION_STORAGE_KEY);
+                  if (selectedQuizBank?.id) {
+                    localStorage.removeItem(
+                      "mp_quiz_answers_" + selectedQuizBank.id,
+                    );
+                  }
+                } catch {}
+                setSelectedQuizBank(null);
+              }}
+              onRestartQuiz={handleStartQuizBank}
+              isTimerOff={isTimerOff}
+              isFullSetView={isFullSetView}
+              isAutoSubmitted={isAutoSubmitted}
+              onCloseAutoSubmitModal={() => setIsAutoSubmitted(false)}
+              onOpenFullSet={() => {
+                if (!isFullSetView) {
+                  setIsFullSetView(true);
+                  setTimeLeft(
+                    activeQuestions.length *
+                      (selectedQuizBank?.timeLimit || 30),
                   );
                 }
-              } catch {}
-              setSelectedQuizBank(null);
-            }}
-            onRestartQuiz={handleStartQuizBank}
-            isTimerOff={isTimerOff}
-            isFullSetView={isFullSetView}
-            isAutoSubmitted={isAutoSubmitted}
-            onCloseAutoSubmitModal={() => setIsAutoSubmitted(false)}
-            onOpenFullSet={() => {
-              if (!isFullSetView) {
-                setIsFullSetView(true);
-                setTimeLeft(
-                  activeQuestions.length * (selectedQuizBank?.timeLimit || 30),
-                );
-              }
-            }}
-            onTurnOffTimer={() => setIsTimerOff(true)}
-            onSubmitFullSet={handleSubmitFullSet}
-            studentProfile={studentProfileInfo}
-          />
+              }}
+              onTurnOffTimer={() => setIsTimerOff(true)}
+              onSubmitFullSet={handleSubmitFullSet}
+              studentProfile={studentProfileInfo}
+            />
+          </div>
         ) : subjectId && loading ? (
           <div className="mx-auto w-full max-w-7xl space-y-5 px-0 pt-2 pb-10 sm:px-6 lg:px-10">
             {/* সেকশন ও কম্পোনেন্ট অংশ */}

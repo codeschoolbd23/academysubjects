@@ -390,1344 +390,209 @@ export default function StudentWrittenHubPage() {
 
   const shelves = useMemo(() => {
     const gCode = selectedCode;
-    if (gCode === "engineering") {
-      const UNIQUE_ENG_BOOKS = [
-        {
-          key: "bcs_math",
-          code: "ENGINEERING",
-          badge: "HIGHER MATH 1ST",
-          title: "উচ্চতর গণিত ১ম পত্র",
-        },
-        {
-          key: "bcs_mental",
-          code: "ENGINEERING",
-          badge: "HIGHER MATH 2ND",
-          title: "উচ্চতর গণিত ২য় পত্র",
-        },
-        {
-          key: "bcs_ict",
-          code: "ENGINEERING",
-          badge: "PHYSICS 1ST",
-          title: "পদার্থবিজ্ঞান ১ম পত্র",
-        },
-        {
-          key: "bcs_ethics",
-          code: "ENGINEERING",
-          badge: "PHYSICS 2ND",
-          title: "পদার্থবিজ্ঞান ২য় পত্র",
-        },
-        {
-          key: "bcs_science",
-          code: "ENGINEERING",
-          badge: "CHEMISTRY 1ST",
-          title: "রসায়ন ১ম পত্র",
-        },
-        {
-          key: "bcs_geo",
-          code: "ENGINEERING",
-          badge: "CHEMISTRY 2ND",
-          title: "রসায়ন ২য় পত্র",
-        },
-        {
-          key: "bcs_english",
-          code: "ENGINEERING",
-          badge: "ENGLISH",
-          title: "Engineering English",
-        },
-        {
-          key: "bcs_bd",
-          code: "ENGINEERING",
-          badge: "ICT & CODING",
-          title: "ICT ও প্রোগ্রামিং",
-        },
-        {
-          key: "bcs_bangla",
-          code: "ENGINEERING",
-          badge: "BUET Q-BANK",
-          title: "BUET প্রশ্নব্যাংক",
-        },
-        {
-          key: "bcs_intl",
-          code: "ENGINEERING",
-          badge: "CKRUET / IUT",
-          title: "CKRUET ও IUT মডেল টেস্ট",
-        },
-      ];
-      const engSubjects = subjects.filter((s) =>
-        /engineer|admission/i.test(
-          [s.sector, s.category, s.targetClass, s.className, s.title, s.name]
-            .filter(Boolean)
-            .join(" "),
-        ),
-      );
-      const books = UNIQUE_ENG_BOOKS.map((item) => {
-        const needle = item.title
-          .split("(")[0]
-          .split(" ")[0]
-          .trim()
-          .toLowerCase();
-        const dbMatch =
-          engSubjects.find((s) =>
-            String(s.name || s.title || "")
-              .toLowerCase()
-              .includes(needle),
-          ) ||
-          subjects.find((s) =>
-            String(s.name || s.title || "")
-              .toLowerCase()
-              .includes(needle),
-          );
-        const subId = dbMatch?.id || "";
-        return {
-          key: item.key,
-          subjectId: subId,
-          qtype: "mcq",
-          code: item.code,
-          badge: item.badge,
-          title: item.title,
-          sub: "ইঞ্জিনিয়ারিং ভর্তি গাইড ও ব্যাখ্যা",
-          className: "ইঞ্জিনিয়ারিং ভর্তি প্রস্তুতি",
-          examRoute: subId
-            ? "/quiz/subject/" + subId
-            : "/admission/engineering",
-        };
-      });
-      const toRows = (arr, cols) => {
-        const r = [];
-        for (let i = 0; i < arr.length; i += cols)
-          r.push(arr.slice(i, i + cols));
-        while (r.length < 2) r.push([]);
-        return r.reverse();
-      };
-      return [
-        {
-          rows: toRows(books.slice(0, 2), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-left",
-          label: "Left Wall Shelf",
-        },
-        {
-          rows: toRows(books.slice(2, 8), 3),
-          cols: 3,
-          span: "lg:col-span-6",
-          sideClass: "mp-wall-back",
-          label: "Main Center Bookshelf",
-        },
-        {
-          rows: toRows(books.slice(8, 10), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-right",
-          label: "Right Wall Shelf",
-        },
-      ];
-    }
-    if (gCode === "university") {
-      const UNIQUE_UNI_BOOKS = [
-        {
-          key: "bcs_geo",
-          code: "UNIVERSITY",
-          badge: "HUMANITIES / B",
-          title: "মানবিক ও সমাজবিজ্ঞান (খ ইউনিট)",
-        },
-        {
-          key: "bcs_ethics",
-          code: "UNIVERSITY",
-          badge: "COMMERCE / C",
-          title: "হিসাববিজ্ঞান ও ব্যবসায় (গ ইউনিট)",
-        },
-        {
-          key: "bcs_bangla",
-          code: "UNIVERSITY",
-          badge: "COMMON • BANGLA",
-          title: "বাংলা (ভর্তি প্রস্তুতি)",
-        },
-        {
-          key: "bcs_english",
-          code: "UNIVERSITY",
-          badge: "COMMON • ENGLISH",
-          title: "English (Varsity)",
-        },
-        {
-          key: "bcs_bd",
-          code: "UNIVERSITY",
-          badge: "COMMON • GK",
-          title: "সাধারণ জ্ঞান (GK)",
-        },
-        {
-          key: "bcs_ict",
-          code: "UNIVERSITY",
-          badge: "KA UNIT • PHYSICS",
-          title: "পদার্থবিজ্ঞান (ক ইউনিট)",
-        },
-        {
-          key: "bcs_science",
-          code: "UNIVERSITY",
-          badge: "KA UNIT • CHEMISTRY",
-          title: "রসায়ন (ক ইউনিট)",
-        },
-        {
-          key: "bcs_math",
-          code: "UNIVERSITY",
-          badge: "KA UNIT • MATH & BIO",
-          title: "উচ্চতর গণিত ও জীববিজ্ঞান (ক)",
-        },
-        {
-          key: "bcs_mental",
-          code: "UNIVERSITY",
-          badge: "DU / RU / JU",
-          title: "ঢাবি, রাবি ও জাবি প্রশ্নব্যাংক",
-        },
-        {
-          key: "bcs_intl",
-          code: "UNIVERSITY",
-          badge: "GST CLUSTER",
-          title: "GST গুচ্ছ মডেল টেস্ট",
-        },
-      ];
-      const books = UNIQUE_UNI_BOOKS.map((item) => {
-        const needle = item.title
-          .split("(")[0]
-          .split(" ")[0]
-          .trim()
-          .toLowerCase();
-        const dbMatch = subjects.find((s) =>
-          String(s.name || s.title || "")
-            .toLowerCase()
-            .includes(needle),
-        );
-        const subId = dbMatch?.id || "";
-        return {
-          key: item.key,
-          subjectId: subId,
-          qtype: "mcq",
-          code: item.code,
-          badge: item.badge,
-          title: item.title,
-          sub: "ঢাবি, রাবি, চবি, জাবি ও GST গাইড",
-          className: "বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি",
-          examRoute: subId ? "/quiz/subject/" + subId : "/admission/varsity",
-        };
-      });
-      const toRows = (arr, cols) => {
-        const r = [];
-        for (let i = 0; i < arr.length; i += cols)
-          r.push(arr.slice(i, i + cols));
-        while (r.length < 2) r.push([]);
-        return r.reverse();
-      };
-      return [
-        {
-          rows: toRows(books.slice(0, 2), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-left",
-          label: "Left Wall Shelf",
-        },
-        {
-          rows: toRows(books.slice(2, 8), 3),
-          cols: 3,
-          span: "lg:col-span-6",
-          sideClass: "mp-wall-back",
-          label: "Main Center Bookshelf",
-        },
-        {
-          rows: toRows(books.slice(8, 10), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-right",
-          label: "Right Wall Shelf",
-        },
-      ];
-    }
-    if (gCode === "medical") {
-      const UNIQUE_MEDICAL_BOOKS = [
-        {
-          key: "bcs_science",
-          code: "MEDICAL",
-          badge: "BIOLOGY 1ST",
-          title: "জীববিজ্ঞান ১ম পত্র (উদ্ভিদ)",
-        },
-        {
-          key: "bcs_geo",
-          code: "MEDICAL",
-          badge: "BIOLOGY 2ND",
-          title: "জীববিজ্ঞান ২য় পত্র (প্রাণি)",
-        },
-        {
-          key: "bcs_math",
-          code: "MEDICAL",
-          badge: "CHEMISTRY 1ST",
-          title: "রসায়ন ১ম পত্র",
-        },
-        {
-          key: "bcs_mental",
-          code: "MEDICAL",
-          badge: "CHEMISTRY 2ND",
-          title: "রসায়ন ২য় পত্র",
-        },
-        {
-          key: "bcs_ict",
-          code: "MEDICAL",
-          badge: "PHYSICS 1ST",
-          title: "পদার্থবিজ্ঞান ১ম পত্র",
-        },
-        {
-          key: "bcs_ethics",
-          code: "MEDICAL",
-          badge: "PHYSICS 2ND",
-          title: "পদার্থবিজ্ঞান ২য় পত্র",
-        },
-        {
-          key: "bcs_english",
-          code: "MEDICAL",
-          badge: "ENGLISH",
-          title: "Medical English",
-        },
-        {
-          key: "bcs_bd",
-          code: "MEDICAL",
-          badge: "GENERAL KNOWLEDGE",
-          title: "সাধারণ জ্ঞান (GK)",
-        },
-        {
-          key: "bcs_bangla",
-          code: "MEDICAL",
-          badge: "QUESTION BANK",
-          title: "মেডিকেল প্রশ্নব্যাংক",
-        },
-        {
-          key: "bcs_intl",
-          code: "MEDICAL",
-          badge: "MODEL TEST",
-          title: "মেডিকেল মডেল টেস্ট",
-        },
-      ];
-      const medSubjects = subjects.filter((s) =>
-        /medical|admission/i.test(
-          [s.sector, s.category, s.targetClass, s.className, s.title, s.name]
-            .filter(Boolean)
-            .join(" "),
-        ),
-      );
-      const books = UNIQUE_MEDICAL_BOOKS.map((item) => {
-        const needle = item.title
-          .split("(")[0]
-          .split(" ")[0]
-          .trim()
-          .toLowerCase();
-        const dbMatch =
-          medSubjects.find((s) =>
-            String(s.name || s.title || "")
-              .toLowerCase()
-              .includes(needle),
-          ) ||
-          subjects.find((s) =>
-            String(s.name || s.title || "")
-              .toLowerCase()
-              .includes(needle),
-          );
-        const subId = dbMatch?.id || "";
-        return {
-          key: item.key,
-          subjectId: subId,
-          qtype: "mcq",
-          code: item.code,
-          badge: item.badge,
-          title: item.title,
-          sub: "মেডিকেল ভর্তি গাইড ও ব্যাখ্যা",
-          className: "মেডিকেল ভর্তি প্রস্তুতি",
-          examRoute: subId ? "/quiz/subject/" + subId : "/admission-model-test",
-        };
-      });
-      const toRows = (arr, cols) => {
-        const r = [];
-        for (let i = 0; i < arr.length; i += cols)
-          r.push(arr.slice(i, i + cols));
-        while (r.length < 2) r.push([]);
-        return r.reverse();
-      };
-      return [
-        {
-          rows: toRows(books.slice(0, 2), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-left",
-          label: "Left Wall Shelf",
-        },
-        {
-          rows: toRows(books.slice(2, 8), 3),
-          cols: 3,
-          span: "lg:col-span-6",
-          sideClass: "mp-wall-back",
-          label: "Main Center Bookshelf",
-        },
-        {
-          rows: toRows(books.slice(8, 10), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-right",
-          label: "Right Wall Shelf",
-        },
-      ];
-    }
-    if (gCode === "primary") {
-      const UNIQUE_PRIMARY_BOOKS = [
-        {
-          key: "bcs_bangla",
-          code: "PRIMARY",
-          badge: "BANGLA",
-          title: "বাংলা সাহিত্য ও ব্যাকরণ",
-        },
-        {
-          key: "bcs_english",
-          code: "PRIMARY",
-          badge: "ENGLISH",
-          title: "Primary English & Grammar",
-        },
-        {
-          key: "bcs_math",
-          code: "PRIMARY",
-          badge: "MATHEMATICS",
-          title: "প্রাথমিক গণিত ও পাটিগণিত",
-        },
-        {
-          key: "bcs_bd",
-          code: "PRIMARY",
-          badge: "BANGLADESH",
-          title: "বাংলাদেশ বিষয়াবলি",
-        },
-        {
-          key: "bcs_intl",
-          code: "PRIMARY",
-          badge: "INTERNATIONAL",
-          title: "আন্তর্জাতিক বিষয়াবলি",
-        },
-        {
-          key: "bcs_science",
-          code: "PRIMARY",
-          badge: "SCIENCE & ICT",
-          title: "দৈনন্দিন বিজ্ঞান ও ICT",
-        },
-        {
-          key: "bcs_ethics",
-          code: "PRIMARY",
-          badge: "PEDAGOGY",
-          title: "শিশু মনোবিজ্ঞান ও শিক্ষণনীতি",
-        },
-        {
-          key: "bcs_mental",
-          code: "PRIMARY",
-          badge: "RECENT GK",
-          title: "সাধারণ জ্ঞান ও সাম্প্রতিক",
-        },
-        {
-          key: "bcs_geo",
-          code: "PRIMARY",
-          badge: "PRIMARY Q-BANK",
-          title: "প্রাইমারি শিক্ষক প্রশ্নব্যাংক",
-        },
-        {
-          key: "bcs_ict",
-          code: "PRIMARY",
-          badge: "FINAL MODEL",
-          title: "প্রাইমারি চূড়ান্ত মডেল টেস্ট",
-        },
-      ];
-      const books = UNIQUE_PRIMARY_BOOKS.map((item) => {
-        const needle = item.title
-          .split("(")[0]
-          .split(" ")[0]
-          .trim()
-          .toLowerCase();
-        const dbMatch = subjects.find((s) =>
-          String(s.name || s.title || "")
-            .toLowerCase()
-            .includes(needle),
-        );
-        const subId = dbMatch?.id || "";
-        return {
-          key: item.key,
-          subjectId: subId,
-          qtype: "mcq",
-          code: item.code,
-          badge: item.badge,
-          title: item.title,
-          sub: "সহকারী শিক্ষক নিয়োগ গাইড",
-          className: "প্রাথমিক শিক্ষক নিয়োগ",
-          examRoute: subId ? "/quiz/subject/" + subId : "/job/model-test",
-        };
-      });
-      const toRows = (arr, cols) => {
-        const r = [];
-        for (let i = 0; i < arr.length; i += cols)
-          r.push(arr.slice(i, i + cols));
-        while (r.length < 2) r.push([]);
-        return r.reverse();
-      };
-      return [
-        {
-          rows: toRows(books.slice(0, 2), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-left",
-          label: "Left Wall Shelf",
-        },
-        {
-          rows: toRows(books.slice(2, 8), 3),
-          cols: 3,
-          span: "lg:col-span-6",
-          sideClass: "mp-wall-back",
-          label: "Main Center Bookshelf",
-        },
-        {
-          rows: toRows(books.slice(8, 10), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-right",
-          label: "Right Wall Shelf",
-        },
-      ];
-    }
-    if (gCode === "ntrca") {
-      const UNIQUE_NTRCA_BOOKS = [
-        {
-          key: "bcs_bangla",
-          code: "NTRCA",
-          badge: "BANGLA",
-          title: "বাংলা সাহিত্য ও ব্যাকরণ",
-        },
-        {
-          key: "bcs_english",
-          code: "NTRCA",
-          badge: "ENGLISH",
-          title: "English Grammar & Comp.",
-        },
-        {
-          key: "bcs_math",
-          code: "NTRCA",
-          badge: "MATHEMATICS",
-          title: "সাধারণ গণিত ও পাটিগণিত",
-        },
-        {
-          key: "bcs_bd",
-          code: "NTRCA",
-          badge: "BANGLADESH",
-          title: "বাংলাদেশ বিষয়াবলি",
-        },
-        {
-          key: "bcs_intl",
-          code: "NTRCA",
-          badge: "INTERNATIONAL",
-          title: "আন্তর্জাতিক বিষয়াবলি",
-        },
-        {
-          key: "bcs_science",
-          code: "NTRCA",
-          badge: "SCIENCE & ICT",
-          title: "দৈনন্দিন বিজ্ঞান ও ICT",
-        },
-        {
-          key: "bcs_ethics",
-          code: "NTRCA",
-          badge: "PEDAGOGY",
-          title: "শিক্ষা ও শিক্ষকতা নীতি",
-        },
-        {
-          key: "bcs_mental",
-          code: "NTRCA",
-          badge: "MENTAL ABILITY",
-          title: "মানসিক দক্ষতা ও বুদ্ধিমত্তা",
-        },
-        {
-          key: "bcs_geo",
-          code: "NTRCA",
-          badge: "SCHOOL Q-BANK",
-          title: "স্কুল পর্যায় প্রশ্নব্যাংক",
-        },
-        {
-          key: "bcs_ict",
-          code: "NTRCA",
-          badge: "COLLEGE MODEL",
-          title: "কলেজ পর্যায় মডেল টেস্ট",
-        },
-      ];
-      const books = UNIQUE_NTRCA_BOOKS.map((item) => {
-        const needle = item.title
-          .split("(")[0]
-          .split(" ")[0]
-          .trim()
-          .toLowerCase();
-        const dbMatch = subjects.find((s) =>
-          String(s.name || s.title || "")
-            .toLowerCase()
-            .includes(needle),
-        );
-        const subId = dbMatch?.id || "";
-        return {
-          key: item.key,
-          subjectId: subId,
-          qtype: "mcq",
-          code: item.code,
-          badge: item.badge,
-          title: item.title,
-          sub: "স্কুল ও কলেজ পর্যায় গাইড",
-          className: "শিক্ষক নিবন্ধন (NTRCA)",
-          examRoute: subId ? "/quiz/subject/" + subId : "/job/model-test",
-        };
-      });
-      const toRows = (arr, cols) => {
-        const r = [];
-        for (let i = 0; i < arr.length; i += cols)
-          r.push(arr.slice(i, i + cols));
-        while (r.length < 2) r.push([]);
-        return r.reverse();
-      };
-      return [
-        {
-          rows: toRows(books.slice(0, 2), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-left",
-          label: "Left Wall Shelf",
-        },
-        {
-          rows: toRows(books.slice(2, 8), 3),
-          cols: 3,
-          span: "lg:col-span-6",
-          sideClass: "mp-wall-back",
-          label: "Main Center Bookshelf",
-        },
-        {
-          rows: toRows(books.slice(8, 10), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-right",
-          label: "Right Wall Shelf",
-        },
-      ];
-    }
-    if (gCode === "bank") {
-      const UNIQUE_BANK_BOOKS = [
-        {
-          key: "bcs_bangla",
-          code: "BANK JOB",
-          badge: "BANGLA",
-          title: "বাংলা সাহিত্য ও ব্যাকরণ",
-        },
-        {
-          key: "bcs_english",
-          code: "BANK JOB",
-          badge: "ENGLISH",
-          title: "Banking English & Focus",
-        },
-        {
-          key: "bcs_mental",
-          code: "BANK JOB",
-          badge: "ANALYTICAL",
-          title: "Analytical Ability & Puzzle",
-        },
-        {
-          key: "bcs_math",
-          code: "BANK JOB",
-          badge: "MATHEMATICS",
-          title: "Bank Mathematics",
-        },
-        {
-          key: "bcs_ict",
-          code: "BANK JOB",
-          badge: "COMPUTER & IT",
-          title: "Computer & IT (Bank)",
-        },
-        {
-          key: "bcs_bd",
-          code: "BANK JOB",
-          badge: "ECONOMY & GK",
-          title: "সাধারণ জ্ঞান ও অর্থনীতি",
-        },
-        {
-          key: "bcs_science",
-          code: "BANK JOB",
-          badge: "BANKING & FIN",
-          title: "ব্যাংকিং ও ফিন্যান্স জ্ঞান",
-        },
-        {
-          key: "bcs_intl",
-          code: "BANK JOB",
-          badge: "INTL TRADE",
-          title: "আন্তর্জাতিক বাণিজ্য ও GK",
-        },
-        {
-          key: "bcs_geo",
-          code: "BANK JOB",
-          badge: "BB Q-BANK",
-          title: "বাংলাদেশ ব্যাংক প্রশ্নব্যাংক",
-        },
-        {
-          key: "bcs_ethics",
-          code: "BANK JOB",
-          badge: "MODEL TEST",
-          title: "সমন্বিত ব্যাংক মডেল টেস্ট",
-        },
-      ];
-      const books = UNIQUE_BANK_BOOKS.map((item) => {
-        const needle = item.title
-          .split("(")[0]
-          .split(" ")[0]
-          .trim()
-          .toLowerCase();
-        const dbMatch = subjects.find((s) =>
-          String(s.name || s.title || "")
-            .toLowerCase()
-            .includes(needle),
-        );
-        const subId = dbMatch?.id || "";
-        return {
-          key: item.key,
-          subjectId: subId,
-          qtype: "mcq",
-          code: item.code,
-          badge: item.badge,
-          title: item.title,
-          sub: "বাংলাদেশ ব্যাংক ও সমন্বিত ব্যাংক গাইড",
-          className: "ব্যাংক জব প্রস্তুতি",
-          examRoute: subId ? "/quiz/subject/" + subId : "/job/model-test",
-        };
-      });
-      const toRows = (arr, cols) => {
-        const r = [];
-        for (let i = 0; i < arr.length; i += cols)
-          r.push(arr.slice(i, i + cols));
-        while (r.length < 2) r.push([]);
-        return r.reverse();
-      };
-      return [
-        {
-          rows: toRows(books.slice(0, 2), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-left",
-          label: "Left Wall Shelf",
-        },
-        {
-          rows: toRows(books.slice(2, 8), 3),
-          cols: 3,
-          span: "lg:col-span-6",
-          sideClass: "mp-wall-back",
-          label: "Main Center Bookshelf",
-        },
-        {
-          rows: toRows(books.slice(8, 10), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-right",
-          label: "Right Wall Shelf",
-        },
-      ];
-    }
-    if (gCode === "primary") {
-      const UNIQUE_PRIMARY_BOOKS = [
-        {
-          key: "bcs_bangla",
-          code: "PRIMARY",
-          badge: "BANGLA",
-          title: "বাংলা সাহিত্য ও ব্যাকরণ",
-        },
-        {
-          key: "bcs_english",
-          code: "PRIMARY",
-          badge: "ENGLISH",
-          title: "Primary English & Grammar",
-        },
-        {
-          key: "bcs_math",
-          code: "PRIMARY",
-          badge: "MATHEMATICS",
-          title: "প্রাথমিক গণিত ও পাটিগণিত",
-        },
-        {
-          key: "bcs_bd",
-          code: "PRIMARY",
-          badge: "BANGLADESH",
-          title: "বাংলাদেশ বিষয়াবলি",
-        },
-        {
-          key: "bcs_intl",
-          code: "PRIMARY",
-          badge: "INTERNATIONAL",
-          title: "আন্তর্জাতিক বিষয়াবলি",
-        },
-        {
-          key: "bcs_science",
-          code: "PRIMARY",
-          badge: "SCIENCE & ICT",
-          title: "দৈনন্দিন বিজ্ঞান ও ICT",
-        },
-        {
-          key: "bcs_ethics",
-          code: "PRIMARY",
-          badge: "PEDAGOGY",
-          title: "শিশু মনোবিজ্ঞান ও শিক্ষণনীতি",
-        },
-        {
-          key: "bcs_mental",
-          code: "PRIMARY",
-          badge: "RECENT GK",
-          title: "সাধারণ জ্ঞান ও সাম্প্রতিক",
-        },
-        {
-          key: "bcs_geo",
-          code: "PRIMARY",
-          badge: "PRIMARY Q-BANK",
-          title: "প্রাইমারি শিক্ষক প্রশ্নব্যাংক",
-        },
-        {
-          key: "bcs_ict",
-          code: "PRIMARY",
-          badge: "FINAL MODEL",
-          title: "প্রাইমারি চূড়ান্ত মডেল টেস্ট",
-        },
-      ];
-      const books = UNIQUE_PRIMARY_BOOKS.map((item) => {
-        const needle = item.title
-          .split("(")[0]
-          .split(" ")[0]
-          .trim()
-          .toLowerCase();
-        const dbMatch = subjects.find((s) =>
-          String(s.name || s.title || "")
-            .toLowerCase()
-            .includes(needle),
-        );
-        const subId = dbMatch?.id || "";
-        return {
-          key: item.key,
-          subjectId: subId,
-          qtype: "mcq",
-          code: item.code,
-          badge: item.badge,
-          title: item.title,
-          sub: "সহকারী শিক্ষক নিয়োগ গাইড",
-          className: "প্রাথমিক শিক্ষক নিয়োগ",
-          examRoute: subId ? "/quiz/subject/" + subId : "/job/model-test",
-        };
-      });
-      const toRows = (arr, cols) => {
-        const r = [];
-        for (let i = 0; i < arr.length; i += cols)
-          r.push(arr.slice(i, i + cols));
-        while (r.length < 2) r.push([]);
-        return r.reverse();
-      };
-      return [
-        {
-          rows: toRows(books.slice(0, 2), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-left",
-          label: "Left Wall Shelf",
-        },
-        {
-          rows: toRows(books.slice(2, 8), 3),
-          cols: 3,
-          span: "lg:col-span-6",
-          sideClass: "mp-wall-back",
-          label: "Main Center Bookshelf",
-        },
-        {
-          rows: toRows(books.slice(8, 10), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-right",
-          label: "Right Wall Shelf",
-        },
-      ];
-    }
-    if (gCode === "ntrca") {
-      const UNIQUE_NTRCA_BOOKS = [
-        {
-          key: "bcs_bangla",
-          code: "NTRCA",
-          badge: "BANGLA",
-          title: "বাংলা সাহিত্য ও ব্যাকরণ",
-        },
-        {
-          key: "bcs_english",
-          code: "NTRCA",
-          badge: "ENGLISH",
-          title: "English Grammar & Comp.",
-        },
-        {
-          key: "bcs_math",
-          code: "NTRCA",
-          badge: "MATHEMATICS",
-          title: "সাধারণ গণিত ও পাটিগণিত",
-        },
-        {
-          key: "bcs_bd",
-          code: "NTRCA",
-          badge: "BANGLADESH",
-          title: "বাংলাদেশ বিষয়াবলি",
-        },
-        {
-          key: "bcs_intl",
-          code: "NTRCA",
-          badge: "INTERNATIONAL",
-          title: "আন্তর্জাতিক বিষয়াবলি",
-        },
-        {
-          key: "bcs_science",
-          code: "NTRCA",
-          badge: "SCIENCE & ICT",
-          title: "দৈনন্দিন বিজ্ঞান ও ICT",
-        },
-        {
-          key: "bcs_ethics",
-          code: "NTRCA",
-          badge: "PEDAGOGY",
-          title: "শিক্ষা ও শিক্ষকতা নীতি",
-        },
-        {
-          key: "bcs_mental",
-          code: "NTRCA",
-          badge: "MENTAL ABILITY",
-          title: "মানসিক দক্ষতা ও বুদ্ধিমত্তা",
-        },
-        {
-          key: "bcs_geo",
-          code: "NTRCA",
-          badge: "SCHOOL Q-BANK",
-          title: "স্কুল পর্যায় প্রশ্নব্যাংক",
-        },
-        {
-          key: "bcs_ict",
-          code: "NTRCA",
-          badge: "COLLEGE MODEL",
-          title: "কলেজ পর্যায় মডেল টেস্ট",
-        },
-      ];
-      const books = UNIQUE_NTRCA_BOOKS.map((item) => {
-        const needle = item.title
-          .split("(")[0]
-          .split(" ")[0]
-          .trim()
-          .toLowerCase();
-        const dbMatch = subjects.find((s) =>
-          String(s.name || s.title || "")
-            .toLowerCase()
-            .includes(needle),
-        );
-        const subId = dbMatch?.id || "";
-        return {
-          key: item.key,
-          subjectId: subId,
-          qtype: "mcq",
-          code: item.code,
-          badge: item.badge,
-          title: item.title,
-          sub: "স্কুল ও কলেজ পর্যায় গাইড",
-          className: "শিক্ষক নিবন্ধন (NTRCA)",
-          examRoute: subId ? "/quiz/subject/" + subId : "/job/model-test",
-        };
-      });
-      const toRows = (arr, cols) => {
-        const r = [];
-        for (let i = 0; i < arr.length; i += cols)
-          r.push(arr.slice(i, i + cols));
-        while (r.length < 2) r.push([]);
-        return r.reverse();
-      };
-      return [
-        {
-          rows: toRows(books.slice(0, 2), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-left",
-          label: "Left Wall Shelf",
-        },
-        {
-          rows: toRows(books.slice(2, 8), 3),
-          cols: 3,
-          span: "lg:col-span-6",
-          sideClass: "mp-wall-back",
-          label: "Main Center Bookshelf",
-        },
-        {
-          rows: toRows(books.slice(8, 10), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-right",
-          label: "Right Wall Shelf",
-        },
-      ];
-    }
-    if (gCode === "bank") {
-      const UNIQUE_BANK_BOOKS = [
-        {
-          key: "bcs_bangla",
-          code: "BANK JOB",
-          badge: "BANGLA",
-          title: "বাংলা সাহিত্য ও ব্যাকরণ",
-        },
-        {
-          key: "bcs_english",
-          code: "BANK JOB",
-          badge: "ENGLISH",
-          title: "Banking English & Focus",
-        },
-        {
-          key: "bcs_mental",
-          code: "BANK JOB",
-          badge: "ANALYTICAL",
-          title: "Analytical Ability & Puzzle",
-        },
-        {
-          key: "bcs_math",
-          code: "BANK JOB",
-          badge: "MATHEMATICS",
-          title: "Bank Mathematics",
-        },
-        {
-          key: "bcs_ict",
-          code: "BANK JOB",
-          badge: "COMPUTER & IT",
-          title: "Computer & IT (Bank)",
-        },
-        {
-          key: "bcs_bd",
-          code: "BANK JOB",
-          badge: "ECONOMY & GK",
-          title: "সাধারণ জ্ঞান ও অর্থনীতি",
-        },
-        {
-          key: "bcs_science",
-          code: "BANK JOB",
-          badge: "BANKING & FIN",
-          title: "ব্যাংকিং ও ফিন্যান্স জ্ঞান",
-        },
-        {
-          key: "bcs_intl",
-          code: "BANK JOB",
-          badge: "INTL TRADE",
-          title: "আন্তর্জাতিক বাণিজ্য ও GK",
-        },
-        {
-          key: "bcs_geo",
-          code: "BANK JOB",
-          badge: "BB Q-BANK",
-          title: "বাংলাদেশ ব্যাংক প্রশ্নব্যাংক",
-        },
-        {
-          key: "bcs_ethics",
-          code: "BANK JOB",
-          badge: "MODEL TEST",
-          title: "সমন্বিত ব্যাংক মডেল টেস্ট",
-        },
-      ];
-      const books = UNIQUE_BANK_BOOKS.map((item) => {
-        const needle = item.title
-          .split("(")[0]
-          .split(" ")[0]
-          .trim()
-          .toLowerCase();
-        const dbMatch = subjects.find((s) =>
-          String(s.name || s.title || "")
-            .toLowerCase()
-            .includes(needle),
-        );
-        const subId = dbMatch?.id || "";
-        return {
-          key: item.key,
-          subjectId: subId,
-          qtype: "mcq",
-          code: item.code,
-          badge: item.badge,
-          title: item.title,
-          sub: "বাংলাদেশ ব্যাংক ও সমন্বিত ব্যাংক গাইড",
-          className: "ব্যাংক জব প্রস্তুতি",
-          examRoute: subId ? "/quiz/subject/" + subId : "/job/model-test",
-        };
-      });
-      const toRows = (arr, cols) => {
-        const r = [];
-        for (let i = 0; i < arr.length; i += cols)
-          r.push(arr.slice(i, i + cols));
-        while (r.length < 2) r.push([]);
-        return r.reverse();
-      };
-      return [
-        {
-          rows: toRows(books.slice(0, 2), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-left",
-          label: "Left Wall Shelf",
-        },
-        {
-          rows: toRows(books.slice(2, 8), 3),
-          cols: 3,
-          span: "lg:col-span-6",
-          sideClass: "mp-wall-back",
-          label: "Main Center Bookshelf",
-        },
-        {
-          rows: toRows(books.slice(8, 10), 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-right",
-          label: "Right Wall Shelf",
-        },
-      ];
-    }
-    if (gCode === "bcs") {
-      const UNIQUE_BCS_BOOKS = [
-        {
-          key: "bcs_bangla",
-          code: "BCS",
-          badge: "BANGLA",
-          title: "বাংলা ভাষা ও সাহিত্য",
-        },
-        {
-          key: "bcs_english",
-          code: "BCS",
-          badge: "ENGLISH",
-          title: "English Language",
-        },
-        {
-          key: "bcs_bd",
-          code: "BCS",
-          badge: "BD AFFAIRS",
-          title: "বাংলাদেশ বিষয়াবলি",
-        },
-        {
-          key: "bcs_intl",
-          code: "BCS",
-          badge: "INTL AFFAIRS",
-          title: "আন্তর্জাতিক বিষয়াবলি",
-        },
-        { key: "bcs_math", code: "BCS", badge: "MATH", title: "গাণিতিক যুক্তি" },
-        {
-          key: "bcs_mental",
-          code: "BCS",
-          badge: "MENTAL",
-          title: "মানসিক দক্ষতা",
-        },
-        {
-          key: "bcs_science",
-          code: "BCS",
-          badge: "SCIENCE",
-          title: "সাধারণ বিজ্ঞান",
-        },
-        { key: "bcs_ict", code: "BCS", badge: "ICT", title: "কম্পিউটার ও ICT" },
-        {
-          key: "bcs_geo",
-          code: "BCS",
-          badge: "GEOGRAPHY",
-          title: "ভূগোল ও পরিবেশ",
-        },
-        {
-          key: "bcs_ethics",
-          code: "BCS",
-          badge: "ETHICS",
-          title: "নৈতিকতা ও সুশাসন",
-        },
-      ];
-      const bcsSubjects = subjects.filter((s) =>
-        /bcs|বিসিএস|job|জব/i.test(
-          [s.sector, s.category, s.targetClass, s.className, s.title, s.name]
-            .filter(Boolean)
-            .join(" "),
-        ),
-      );
-      const books = UNIQUE_BCS_BOOKS.map((item) => {
-        const needle = item.title
-          .split("(")[0]
-          .split(" ")[0]
-          .trim()
-          .toLowerCase();
-        const dbMatch =
-          bcsSubjects.find((s) =>
-            String(s.name || s.title || "")
-              .toLowerCase()
-              .includes(needle),
-          ) ||
-          subjects.find((s) =>
-            String(s.name || s.title || "")
-              .toLowerCase()
-              .includes(needle),
-          );
-        const subId = dbMatch?.id || "";
-        return {
-          key: item.key,
-          subjectId: subId,
-          qtype: "mcq",
-          code: item.code,
-          badge: item.badge,
-          title: item.title,
-          sub: "প্রিলি, লিখিত গাইড ও ব্যাখ্যা",
-          className: "বিসিএস (BCS) ও জব প্রস্তুতি",
-          examRoute: subId ? "/quiz/subject/" + subId : "/job-model-test",
-        };
-      });
-      const leftBooks = books.slice(0, 2);
-      const centerBooks = books.slice(2, 8);
-      const rightBooks = books.slice(8, 10);
-      const toRows = (arr, cols) => {
-        const r = [];
-        for (let i = 0; i < arr.length; i += cols)
-          r.push(arr.slice(i, i + cols));
-        while (r.length < 2) r.push([]);
-        return r.reverse();
-      };
-      return [
-        {
-          rows: toRows(leftBooks, 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-left",
-          label: "Left Wall Shelf",
-        },
-        {
-          rows: toRows(centerBooks, 3),
-          cols: 3,
-          span: "lg:col-span-6",
-          sideClass: "mp-wall-back",
-          label: "Main Center Bookshelf",
-        },
-        {
-          rows: toRows(rightBooks, 2),
-          cols: 2,
-          span: "lg:col-span-3",
-          sideClass: "mp-wall-right",
-          label: "Right Wall Shelf",
-        },
-      ];
-    }
-    const baseCode = gCode.startsWith("9-10")
-      ? "9-10"
-      : gCode.startsWith("11-12")
-        ? "11-12"
-        : gCode;
-    const matchedItems = BOOK_CATALOG.filter(
-      (b) =>
-        b.groups.includes("all") ||
-        b.groups.includes(baseCode) ||
-        b.groups.includes(gCode),
-    );
-
-    const books = [];
-    matchedItems.forEach((item) => {
-      const titleNeedle = item.title.split("(")[0].trim().toLowerCase();
-      const titleCandidates = subjects.filter((s) =>
-        String(s.name || s.title || "")
-          .toLowerCase()
-          .includes(titleNeedle),
-      );
-      const isSameClass = (s) => {
-        const cls = String(
-          s.className || s.class || s.classId || s.grade || "",
-        ).toLowerCase();
-        if (!cls) return false;
-        if (baseCode === "6") return cls.includes("6") || cls.includes("ষষ্ঠ");
-        if (baseCode === "7") return cls.includes("7") || cls.includes("সপ্তম");
-        if (baseCode === "8") return cls.includes("8") || cls.includes("অষ্টম");
-        if (baseCode === "9-10")
-          return (
-            cls.includes("9") ||
-            cls.includes("10") ||
-            cls.includes("ssc") ||
-            cls.includes("নবম") ||
-            cls.includes("দশম")
-          );
-        if (baseCode === "11-12")
-          return (
-            cls.includes("11") ||
-            cls.includes("12") ||
-            cls.includes("hsc") ||
-            cls.includes("একাদশ") ||
-            cls.includes("দ্বাদশ")
-          );
-        return false;
-      };
-      const dbMatch =
-        titleCandidates.find((s) => subjectMatchesSection(s, selectedClass)) ||
-        titleCandidates.find(isSameClass) ||
-        titleCandidates[0];
-      const subId = dbMatch?.id || "";
-      if (item.single) {
-        books.push({
-          key: item.key,
-          subjectId: subId,
-          qtype: "written",
-          code: item.key === "eng1" ? "ENG 1ST" : "ENG 2ND",
-          badge: item.key === "eng1" ? "PART A+B" : "GRAMMAR",
-          title: item.title,
-          sub:
-            item.key === "eng1"
-              ? "Reading & Guided Writing"
-              : "Grammar & Composition",
-          className: selectedClass,
-          examRoute:
-            item.key === "eng1"
-              ? "/english-first-paper"
-              : "/english-second-paper",
-        });
-      } else {
-        books.push(
-          {
-            key: item.key,
-            subjectId: subId,
-            qtype: "cq",
-            code: "CQ",
-            badge: "CQ",
-            title: item.title + " - CQ",
-            sub: "সৃজনশীল (CQ) গাইড ও ব্যাখ্যা",
-            className: selectedClass,
-            examRoute: subId ? "/quiz/subject/" + subId : "/quiz",
-          },
-          {
-            key: item.key,
-            subjectId: subId,
-            qtype: "mcq",
-            code: "MCQ",
-            badge: "MCQ",
-            title: item.title + " - MCQ",
-            sub: "বহুনির্বাচনি (MCQ) উত্তর ও ব্যাখ্যা",
-            className: selectedClass,
-            examRoute: subId ? "/quiz/subject/" + subId : "/quiz",
-          },
-        );
+    const inferCoverKey = (titleStr, codeStr) => {
+      const low = String(titleStr || "").toLowerCase();
+      if (
+        [
+          "engineering",
+          "university",
+          "medical",
+          "primary",
+          "ntrca",
+          "bank",
+          "bcs",
+        ].includes(codeStr)
+      ) {
+        if (/বাংলা|bangla/.test(low)) return "bcs_bangla";
+        if (/english|ইংরেজি/.test(low)) return "bcs_english";
+        if (/গণিত|math/.test(low)) return "bcs_math";
+        if (/মানসিক|mental|analytical/.test(low)) return "bcs_mental";
+        if (
+          /বিজ্ঞান|science|পদার্থ|physics|রসায়ন|chemistry|জীব|biology|উদ্ভিদ|প্রাণি/.test(
+            low,
+          )
+        )
+          return "bcs_science";
+        if (/ict|কম্পিউটার|প্রোগ্রামিং/.test(low)) return "bcs_ict";
+        if (/ভূগোল|geo/.test(low)) return "bcs_geo";
+        if (/নৈতিক|ethics|শিক্ষা|pedagogy/.test(low)) return "bcs_ethics";
+        if (/আন্তর্জাতিক|intl|gst|ckruet/.test(low)) return "bcs_intl";
+        return "bcs_bd";
       }
+      if (/english|ইংরেজি/.test(low))
+        return /2|২|second|grammar/.test(low) ? "eng2" : "eng1";
+      if (/বাংলা|bangla/.test(low))
+        return /2|২|second|ব্যাকরণ/.test(low) ? "bangla2" : "bangla1";
+      if (/পদার্থ|physics/.test(low)) return "physics";
+      if (/রসায়ন|chemistry/.test(low)) return "chemistry";
+      if (/উচ্চতর|higher math/.test(low)) return "math";
+      if (/গণিত|math/.test(low)) return "gen_math";
+      if (/উদ্ভিদ|botany/.test(low)) return "botany";
+      if (/প্রাণি|zoology/.test(low)) return "zoology";
+      if (/জীব|biology/.test(low)) return "biology";
+      if (/বিজ্ঞান|science/.test(low)) return "science";
+      if (/হিসাব|accounting/.test(low)) return "accounting";
+      if (/ফিন্যান্স|finance/.test(low)) return "finance";
+      if (/ব্যবসায়|business/.test(low)) return "business";
+      if (/অর্থনীতি|economics/.test(low)) return "economics";
+      if (/সমাজ|sociology/.test(low)) return "sociology";
+      if (/কৃষি|agriculture/.test(low)) return "agriculture";
+      if (/ict|তথ্য/.test(low)) return "ict";
+      if (/ইসলাম|islam/.test(low)) return "islam";
+      if (/হিন্দু|hindu/.test(low)) return "hinduism";
+      return "default_book";
+    };
+
+    const matchesActiveSection = (s) => {
+      if (!selectedClass) return true;
+      const tLow = String(s.title || s.name || "").toLowerCase();
+      const clsLow = (gCode + " " + selectedClass).toLowerCase();
+      if (
+        /sci|বিজ্ঞান/.test(clsLow) &&
+        (/হিসাব|ব্যবসায়|ফিন্যান্স|উৎপাদন|মার্কেটিং|accounting|business|finance|production|marketing/.test(
+          tLow,
+        ) ||
+          /পৌরনীতি|ইতিহাস|যুক্তিবিদ্যা|সমাজবিজ্ঞান|সমাজকর্ম|ভূগোল|মনোবিজ্ঞান|civics|history|logic|sociology|geography|psychology/.test(
+            tLow,
+          ))
+      )
+        return false;
+      if (
+        /com|ব্যবসায়/.test(clsLow) &&
+        (/পদার্থ|রসায়ন|উচ্চতর|জীববিজ্ঞান|উদ্ভিদ|প্রাণি|physics|chemistry|higher math|biology|botany|zoology/.test(
+          tLow,
+        ) ||
+          /পৌরনীতি|ইতিহাস|যুক্তিবিদ্যা|সমাজবিজ্ঞান|সমাজকর্ম|ভূগোল|মনোবিজ্ঞান|civics|history|logic|sociology|geography|psychology/.test(
+            tLow,
+          ))
+      )
+        return false;
+      if (
+        /arts|মানবিক/.test(clsLow) &&
+        (/পদার্থ|রসায়ন|উচ্চতর|জীববিজ্ঞান|উদ্ভিদ|প্রাণি|physics|chemistry|higher math|biology|botany|zoology/.test(
+          tLow,
+        ) ||
+          /হিসাব|ব্যবসায়|ফিন্যান্স|উৎপাদন|মার্কেটিং|accounting|business|finance|production|marketing/.test(
+            tLow,
+          ))
+      )
+        return false;
+      if (subjectMatchesSection(s, selectedClass)) return true;
+      return false;
+    };
+
+    const codeLabelMap = {
+      engineering: "ENGINEERING",
+      university: "UNIVERSITY",
+      medical: "MEDICAL",
+      primary: "PRIMARY",
+      ntrca: "NTRCA",
+      bank: "BANK JOB",
+      bcs: "BCS",
+    };
+
+    const seenTitles = new Set();
+    const matchedSubjects = subjects
+      .filter(matchesActiveSection)
+      .sort((a, b) => {
+        const rank = (x) => {
+          const t = String(x.title || x.name || "").toLowerCase();
+          if (/\u09AC\u09BE\u0982\u09B2\u09BE|bangla/.test(t)) return 1;
+          if (/\u0987\u0982\u09B0\u09C7\u099C\u09BF|english/.test(t)) return 2;
+          if (/ict/.test(t)) return 3;
+          return 10;
+        };
+        return (
+          rank(a) - rank(b) || Number(a.order ?? 999) - Number(b.order ?? 999)
+        );
+      })
+      .filter((s) => {
+        const k = String(s.title || s.name || "")
+          .replace(/\u09AA\u09CD\u09B0\u09A5\u09AE/g, "\u09E7\u09AE")
+          .replace(
+            /\u09A6\u09CD\u09AC\u09BF\u09A4\u09C0\u09DF/g,
+            "\u09E8\u09DF",
+          )
+          .trim()
+          .toLowerCase();
+        if (!k || seenTitles.has(k)) return false;
+        seenTitles.add(k);
+        return true;
+      });
+
+    const isJobOrAdm = Boolean(codeLabelMap[gCode]);
+    const finalList = [...matchedSubjects];
+    if (
+      !isJobOrAdm &&
+      (gCode.startsWith("9-10") || gCode.startsWith("11-12"))
+    ) {
+      if (
+        !finalList.some((x) =>
+          /english\s*first/i.test(String(x.title || x.name || "")),
+        )
+      ) {
+        finalList.push({
+          id: "",
+          title: "English First Paper (Part A)",
+          subtitle: selectedClass,
+        });
+      }
+      if (
+        !finalList.some((x) =>
+          /english\s*2nd|english\s*second/i.test(
+            String(x.title || x.name || ""),
+          ),
+        )
+      ) {
+        finalList.push({
+          id: "",
+          title: "English 2nd Paper (Grammar)",
+          subtitle: selectedClass,
+        });
+      }
+    }
+    const books = finalList.map((s) => {
+      const exactTitle = String(s.title || s.name || "").trim();
+      const coverKey = inferCoverKey(exactTitle, gCode);
+      return {
+        key: coverKey,
+        subjectId: s.id,
+        qtype: "mcq",
+        code: codeLabelMap[gCode] || s.code || "GUIDE",
+        badge: s.badge || (isJobOrAdm ? codeLabelMap[gCode] : "GUIDE"),
+        title: exactTitle,
+        sub: s.subtitle || s.sub || selectedClass,
+        className: selectedClass,
+        examRoute: "/quiz/subject/" + s.id,
+      };
     });
 
-    const sideCount = Math.max(2, Math.floor(books.length / 4));
-    const leftBooks = books.slice(0, sideCount);
-    const rightBooks = books.slice(books.length - sideCount);
-    const centerBooks = books.slice(sideCount, books.length - sideCount);
-    const toRows = (arr, cols) => {
-      const r = [];
-      for (let i = 0; i < arr.length; i += cols) r.push(arr.slice(i, i + cols));
-      while (r.length < 2) r.push([]);
-      return r.reverse();
-    };
+    const centerCols = isJobOrAdm ? 3 : 4;
+    const centerBottom = books.slice(0, centerCols);
+    const leftBottom = books.slice(centerCols, centerCols + 2);
+    const rightBottom = books.slice(centerCols + 2, centerCols + 4);
+    const rem = books.slice(centerCols + 4);
+    const centerTop = rem.slice(0, centerCols);
+    const leftTop = rem.slice(centerCols, centerCols + 2);
+    const rightTop = rem.slice(centerCols + 2, centerCols + 4);
+
     return [
       {
-        rows: toRows(leftBooks, 2),
+        rows: [leftTop, leftBottom],
         cols: 2,
         span: "lg:col-span-3",
         sideClass: "mp-wall-left",
         label: "Left Wall Shelf",
       },
       {
-        rows: toRows(centerBooks, 5),
-        cols: 5,
+        rows: [centerTop, centerBottom],
+        cols: centerCols,
         span: "lg:col-span-6",
         sideClass: "mp-wall-back",
         label: "Main Center Bookshelf",
       },
       {
-        rows: toRows(rightBooks, 2),
+        rows: [rightTop, rightBottom],
         cols: 2,
         span: "lg:col-span-3",
         sideClass: "mp-wall-right",
@@ -1756,7 +621,7 @@ export default function StudentWrittenHubPage() {
                 background:
                   "radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.16) 0%, rgba(28, 16, 8, 0.45) 58%, rgba(8, 4, 2, 0.88) 100%)",
               }}
-              className={`relative grid min-h-[195px] items-end justify-items-center gap-1.5 px-1.5 pt-1.5 pb-1 sm:min-h-[162px] sm:gap-1.5 sm:px-2 ${cols === 5 ? "grid-cols-2 sm:grid-cols-5" : cols === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2"}`}
+              className={`relative grid min-h-[195px] items-end justify-items-center gap-1.5 px-1.5 pt-1.5 pb-1 sm:min-h-[162px] sm:gap-1.5 sm:px-2 ${cols === 5 ? "grid-cols-2 sm:grid-cols-5" : cols === 4 ? "grid-cols-2 sm:grid-cols-4" : cols === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2"}`}
             >
               <div
                 style={{
@@ -1767,7 +632,13 @@ export default function StudentWrittenHubPage() {
               />
               {rowBooks.map((b) => (
                 <BookCoverRenderer
-                  key={selectedCode + "_" + b.key + "_" + b.qtype}
+                  key={
+                    selectedCode +
+                    "_" +
+                    (b.subjectId || b.title) +
+                    "_" +
+                    b.qtype
+                  }
                   book={b}
                   classLabel={selectedClass}
                   readMode={readMode}

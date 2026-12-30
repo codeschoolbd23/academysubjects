@@ -5,12 +5,21 @@ export default function BookReaderFrontCover({
   activeClassHeading,
 }) {
   const t = String(displayBookTitle || "").toLowerCase();
+
+  const cls = String(activeClassHeading || "").toLowerCase();
+  const combined = t + " " + cls;
+  const isClass6to8 = /ষষ্ঠ|সপ্তম|অষ্টম|class\s*[678]\b|six|seven|eight/i.test(
+    combined,
+  );
+  const isSsc = /নবম|দশম|9-10|\bssc\b|nine|ten/i.test(combined);
+  const isHsc = /একাদশ|দ্বাদশ|11-12|\bhsc\b|eleven|twelve/i.test(combined);
+  const isAcademic = isClass6to8 || isSsc || isHsc;
   let theme = null;
   let badge = "BCS GUIDE";
-  if (t.includes("বাংলা ভাষা") || t.includes("bangla")) {
+  if (!isAcademic && (t.includes("বাংলা ভাষা") || t.includes("bangla"))) {
     theme = BCS_COVER_THEMES.bcs_bangla;
     badge = "BANGLA";
-  } else if (t.includes("english")) {
+  } else if (!isAcademic && t.includes("english")) {
     theme = BCS_COVER_THEMES.bcs_english;
     badge = "ENGLISH";
   } else if (t.includes("বাংলাদেশ") || t.includes("bd")) {
@@ -25,10 +34,10 @@ export default function BookReaderFrontCover({
   } else if (t.includes("মানসিক") || t.includes("mental")) {
     theme = BCS_COVER_THEMES.bcs_mental;
     badge = "MENTAL";
-  } else if (t.includes("বিজ্ঞান") || t.includes("science")) {
+  } else if (!isAcademic && (t.includes("বিজ্ঞান") || t.includes("science"))) {
     theme = BCS_COVER_THEMES.bcs_science;
     badge = "SCIENCE";
-  } else if (t.includes("ict") || t.includes("কম্পিউটার")) {
+  } else if (!isAcademic && (t.includes("ict") || t.includes("কম্পিউটার"))) {
     theme = BCS_COVER_THEMES.bcs_ict;
     badge = "ICT";
   } else if (t.includes("ভূগোল") || t.includes("geo")) {
@@ -46,6 +55,8 @@ export default function BookReaderFrontCover({
     badge = "BCS";
   }
 
+  if (isAcademic)
+    badge = isHsc ? "HSC GUIDE" : isSsc ? "SSC GUIDE" : "SCHOOL GUIDE";
   const isKaUnit = /ka unit|ক ইউনিট|\(\u0995\)/i.test(
     String(displayBookTitle || "") + " " + String(activeClassHeading || ""),
   );
@@ -108,7 +119,7 @@ export default function BookReaderFrontCover({
     } else if (t.includes("পদার্থবিজ্ঞান ২য়")) {
       theme = BCS_COVER_THEMES.bcs_ethics;
       badge = "PHYSICS 2ND";
-    } else if (t.includes("english")) {
+    } else if (!isAcademic && t.includes("english")) {
       theme = BCS_COVER_THEMES.bcs_english;
       badge = "ENGLISH";
     } else if (t.includes("সাধারণ জ্ঞান")) {
@@ -126,10 +137,22 @@ export default function BookReaderFrontCover({
     }
   }
   const activeTheme = theme || {
-    accent: "#dc2626",
+    accent: isHsc
+      ? "#1d4ed8"
+      : isSsc
+        ? "#0f766e"
+        : isClass6to8
+          ? "#4338ca"
+          : "#dc2626",
     ribbon: "#f59e0b",
-    bottom1: "#1d4ed8",
-    bottom2: "#1e1b4b",
+    bottom1: isHsc
+      ? "#1e3a8a"
+      : isSsc
+        ? "#115e59"
+        : isClass6to8
+          ? "#312e81"
+          : "#1d4ed8",
+    bottom2: isAcademic ? "#0f172a" : "#1e1b4b",
     tint: "#fefce8",
     shape: "M0,20 L100,14 L100,100 L0,100 Z",
   };
@@ -154,7 +177,7 @@ export default function BookReaderFrontCover({
             activeTheme.bottom2 +
             ", 20px 26px 40px rgba(15, 23, 42, 0.30)",
         }}
-        className="mp-shelf-book group relative flex aspect-[7.25/9.5] min-h-[9.5in] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-l-md rounded-r-none border-[3px] pl-4 font-sans text-slate-900"
+        className="mp-shelf-book group relative flex min-h-[540px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-l-md rounded-r-none border-[3px] pl-4 font-sans text-slate-900 sm:aspect-[7.25/9.5] sm:min-h-[9.5in]"
       >
         {/* Left Bound Spine & Hinge Crease (Clearly shows Left = Spine) */}
         <div
@@ -176,132 +199,22 @@ export default function BookReaderFrontCover({
         />
 
         {isKaUnit && (
-          <svg
-            viewBox="0 0 300 420"
-            preserveAspectRatio="none"
-            className="ka-unit-organic-bg pointer-events-none absolute inset-0 z-0 h-full w-full"
-            fill="none"
-          >
-            <rect width="300" height="420" fill="#FAF6EE" />
-            <path
-              d="M0 0 H95 C80 70, 35 125, 0 165 Z"
-              fill="#F3B749"
-              opacity="0.9"
-            />
-            <path
-              d="M0 220 C85 180, 195 190, 300 130 V420 H0 Z"
-              fill="#E5D8C5"
-            />
-            <path
-              d="M0 365 C95 315, 195 325, 300 280 V420 H0 Z"
-              fill="#DCD7CE"
-            />
-            <path
-              d="M215 420 C220 330, 250 265, 300 215 V420 Z"
-              fill="#35424A"
-            />
-            <path
-              d="M78 0 C68 95, 25 175, 42 265 C55 335, 92 380, 125 420"
-              stroke="#A8AEB2"
-              strokeWidth="11"
-              strokeLinecap="round"
-              opacity="0.75"
-            />
-            <path
-              d="M0 378 C65 340, 115 342, 165 375 C215 408, 255 395, 300 365"
-              stroke="#D4A44C"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-            <g fill="#4A5D68">
-              <circle cx="235" cy="18" r="2.2" />
-              <circle cx="252" cy="14" r="2.5" />
-              <circle cx="270" cy="22" r="2" />
-              <circle cx="285" cy="16" r="2.4" />
-              <circle cx="228" cy="34" r="2.3" />
-              <circle cx="246" cy="30" r="2" />
-              <circle cx="264" cy="36" r="2.5" />
-              <circle cx="282" cy="32" r="2.1" />
-              <circle cx="240" cy="48" r="2.2" />
-              <circle cx="258" cy="46" r="2" />
-              <circle cx="276" cy="52" r="2.4" />
-              <circle cx="290" cy="48" r="2" />
-              <circle cx="254" cy="64" r="2.1" />
-              <circle cx="272" cy="68" r="2.3" />
-              <circle cx="288" cy="74" r="2" />
-              <circle cx="284" cy="92" r="2.2" />
-            </g>
-            <g fill="#FAF6EE">
-              <circle cx="262" cy="348" r="2.2" />
-              <circle cx="278" cy="342" r="2" />
-              <circle cx="290" cy="352" r="2.3" />
-              <circle cx="256" cy="366" r="2" />
-              <circle cx="272" cy="362" r="2.4" />
-              <circle cx="286" cy="372" r="2.1" />
-              <circle cx="248" cy="384" r="2.2" />
-              <circle cx="266" cy="382" r="2" />
-              <circle cx="282" cy="390" r="2.3" />
-              <circle cx="258" cy="402" r="2" />
-              <circle cx="274" cy="404" r="2.2" />
-              <circle cx="290" cy="408" r="2" />
-            </g>
-          </svg>
+          <div
+            style={{
+              background:
+                "radial-gradient(circle at 85% 15%, rgba(29,78,216,0.12), transparent 55%), radial-gradient(circle at 12% 82%, rgba(245,158,11,0.16), transparent 55%), #FFFDF7",
+            }}
+            className="pointer-events-none absolute inset-0 z-0"
+          ></div>
         )}
         {isUniversity && !isKaUnit && (
-          <svg
-            viewBox="0 0 300 420"
-            preserveAspectRatio="none"
-            className="uni-smart-bg pointer-events-none absolute inset-0 z-0 h-full w-full"
-            fill="none"
-          >
-            <defs>
-              <linearGradient id="uniGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#F8FAFC" />
-                <stop offset="60%" stopColor="#EFF6FF" />
-                <stop offset="100%" stopColor="#E0E7FF" />
-              </linearGradient>
-              <pattern
-                id="uniDots"
-                width="18"
-                height="18"
-                patternUnits="userSpaceOnUse"
-              >
-                <circle cx="2" cy="2" r="1" fill="#6366F1" opacity="0.16" />
-              </pattern>
-            </defs>
-            <rect width="300" height="420" fill="url(#uniGrad)" />
-            <rect width="300" height="420" fill="url(#uniDots)" />
-            <path d="M0 0 H300 V46 Q150 62 0 46 Z" fill="#0F172A" />
-            <path d="M0 46 Q150 62 300 46" stroke="#F59E0B" strokeWidth="3" />
-            <polygon
-              points="185,0 300,0 300,260 120,160"
-              fill="#3B82F6"
-              opacity="0.07"
-            />
-            <circle
-              cx="255"
-              cy="135"
-              r="52"
-              stroke="#1E3A8A"
-              strokeWidth="1.5"
-              strokeDasharray="4 4"
-              opacity="0.22"
-            />
-            <circle
-              cx="45"
-              cy="280"
-              r="38"
-              stroke="#D97706"
-              strokeWidth="1.5"
-              opacity="0.22"
-            />
-            <path d="M0 330 Q150 305 300 330 V420 H0 Z" fill="#0F172A" />
-            <path
-              d="M0 330 Q150 305 300 330"
-              stroke="#38BDF8"
-              strokeWidth="2.5"
-            />
-          </svg>
+          <div
+            style={{
+              background:
+                "radial-gradient(circle at 85% 15%, rgba(29,78,216,0.12), transparent 55%), radial-gradient(circle at 12% 82%, rgba(245,158,11,0.16), transparent 55%), #FFFDF7",
+            }}
+            className="pointer-events-none absolute inset-0 z-0"
+          ></div>
         )}
         {!theme &&
           !isNtrca &&
@@ -309,71 +222,13 @@ export default function BookReaderFrontCover({
           !isUniversity &&
           !isEngineering &&
           !isMedical && (
-            <svg
-              viewBox="0 0 300 420"
-              preserveAspectRatio="none"
-              className="default-layered-wave-bg pointer-events-none absolute inset-0 z-0 h-full w-full"
-              fill="none"
-            >
-              <defs>
-                <linearGradient id="defGold" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#FACC15" />
-                  <stop offset="100%" stopColor="#EAB308" />
-                </linearGradient>
-                <linearGradient id="defOrange" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#EA580C" />
-                  <stop offset="100%" stopColor="#F97316" />
-                </linearGradient>
-                <linearGradient id="defPurple" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#A21CAF" />
-                  <stop offset="100%" stopColor="#4C1D95" />
-                </linearGradient>
-                <linearGradient id="defRed" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#B91C1C" />
-                  <stop offset="100%" stopColor="#EF4444" />
-                </linearGradient>
-                <linearGradient id="defOlive" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#65A30D" />
-                  <stop offset="100%" stopColor="#84CC16" />
-                </linearGradient>
-              </defs>
-              <rect width="300" height="420" fill="url(#defGold)" />
-              <path
-                d="M0 0 H300 V46 C220 26, 120 62, 0 88 Z"
-                fill="url(#defOrange)"
-              />
-              <path
-                d="M0 84 C95 62, 185 24, 300 44 V82 C210 105, 115 138, 0 128 Z"
-                fill="url(#defPurple)"
-              />
-              <path
-                d="M0 84 C95 62, 185 24, 300 44"
-                stroke="#F5D0FE"
-                strokeWidth="1.5"
-                opacity="0.7"
-              />
-              <path
-                d="M0 124 C105 134, 195 42, 300 56 V88 C215 110, 120 154, 0 146 Z"
-                fill="url(#defRed)"
-              />
-              <path
-                d="M0 124 C105 134, 195 42, 300 56"
-                stroke="#FECACA"
-                strokeWidth="1.5"
-                opacity="0.75"
-              />
-              <path
-                d="M0 146 C95 116, 205 116, 300 148 V76 C215 62, 130 132, 0 136 Z"
-                fill="url(#defOlive)"
-                opacity="0.92"
-              />
-              <path
-                d="M0 146 C95 116, 205 116, 300 148"
-                stroke="#FEF08A"
-                strokeWidth="2"
-                opacity="0.85"
-              />
-            </svg>
+            <div
+              style={{
+                background:
+                  "radial-gradient(circle at 85% 15%, rgba(29,78,216,0.12), transparent 55%), radial-gradient(circle at 12% 82%, rgba(245,158,11,0.16), transparent 55%), #FFFDF7",
+              }}
+              className="pointer-events-none absolute inset-0 z-0"
+            ></div>
           )}
         <div className="relative z-10 px-5 pt-6 text-center sm:px-7 sm:pt-7">
           <div className="flex items-center justify-between gap-2 pr-5">
@@ -392,8 +247,20 @@ export default function BookReaderFrontCover({
                       : isMedical
                         ? "MEDICAL"
                         : theme
-                          ? "BCS"
-                          : "GUIDE"}
+                          ? isHsc
+                            ? "HSC"
+                            : isSsc
+                              ? "SSC"
+                              : isClass6to8
+                                ? "SCHOOL"
+                                : "BCS"
+                          : isHsc
+                            ? "HSC"
+                            : isSsc
+                              ? "SSC"
+                              : isClass6to8
+                                ? "SCHOOL"
+                                : "GUIDE"}
             </span>
             <span
               style={{ backgroundColor: activeTheme.accent }}
@@ -691,7 +558,9 @@ export default function BookReaderFrontCover({
                       ? "ইঞ্জিঃ মেধা সিরিজ"
                       : isMedical
                         ? "মেডি মেধা সিরিজ"
-                        : "প্রিলি মেধা সিরিজ"}
+                        : isAcademic
+                          ? "একাডেমিক মেধা সিরিজ"
+                          : "প্রিলি মেধা সিরিজ"}
             </div>
             <div className="flex items-center justify-between border-t border-white/25 pt-2.5 text-xs text-white/95">
               <span className="font-black tracking-wider uppercase">

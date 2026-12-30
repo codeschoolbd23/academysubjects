@@ -1,4 +1,5 @@
-﻿import { createPortal } from "react-dom";
+﻿import { getFunctions, httpsCallable } from "firebase/functions";
+import { createPortal } from "react-dom";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
@@ -8,6 +9,7 @@ import {
   doc,
   updateDoc,
   deleteDoc,
+  setDoc,
   writeBatch,
   getDocs,
 } from "firebase/firestore";
@@ -192,6 +194,44 @@ export default function AdminDatabaseControlPage() {
     };
   }, [navigate]);
 
+  useEffect(() => {
+    if (!users.length) return;
+    const validUids = new Set(users.map((u) => u.id));
+    const validEmails = new Set(
+      users
+        .map((u) =>
+          String(u.email || u.authLoginEmail || "")
+            .trim()
+            .toLowerCase(),
+        )
+        .filter(Boolean),
+    );
+    getDocs(collection(db, "roll_lookup"))
+      .then((snap) => {
+        snap.docs.forEach((d) => {
+          const rd = d.data() || {};
+          const rEm = String(rd.email || rd.authLoginEmail || "")
+            .trim()
+            .toLowerCase();
+          const hasUid = rd.uid && validUids.has(rd.uid);
+          const hasEm = rEm && validEmails.has(rEm);
+          if (!hasUid && !hasEm) {
+            setDoc(d.ref, {
+              deleted: true,
+              roll: "",
+              email: "",
+              authLoginEmail: "",
+              phone: "",
+              mobile: "",
+              name: "",
+            })
+              .then(() => deleteDoc(d.ref))
+              .catch(() => {});
+          }
+        });
+      })
+      .catch(() => {});
+  }, [users]);
   const studentsList = useMemo(
     () =>
       users.filter(
@@ -450,6 +490,121 @@ export default function AdminDatabaseControlPage() {
   };
   const handleToggleBlockUser = (uid, b) =>
     updateDoc(doc(db, "users", uid), { isBlocked: !b });
+
+  const handleDeleteUserAccount = async (st) => {
+    const label = st.name || st.fullName || st.rollNumber || st.email || st.id;
+    if (
+      !window.confirm(
+        `স্থায়ীভাবে "${label}" অ্যাকাউন্ট এবং ডাটাবেসে থাকা তার সব তথ্য (Roll, Results, Payments, Messages) ডিলিট করতে চান?`,
+      )
+    )
+      return;
+    setBusyAction("delUser_" + st.id);
+    try {
+      const uid = st.id;
+      const em = String(st.email || st.authLoginEmail || "")
+        .trim()
+        .toLowerCase();
+      const possibleRolls = [st.rollNumber, st.registrationNumber, st.roll]
+        .map((r) =>
+          String(r || "")
+            .trim()
+            .toUpperCase(),
+        )
+        .filter(Boolean);
+
+      await deleteDoc(doc(db, "users", uid)).catch(() => {});
+      await setDoc(doc(db, "deletedAuthQueue", uid), {
+        uid,
+        email: em,
+        deletedAt: Date.now(),
+      }).catch(() => {});
+      try {
+        const delFn = httpsCallable(getFunctions(), "deleteUserAuth");
+        await delFn({ uid });
+      } catch {}
+
+      for (const rId of [...new Set(possibleRolls)]) {
+        await deleteDoc(doc(db, "roll_lookup", rId)).catch(() => {});
+      }
+
+      const rlSnap = await getDocs(collection(db, "roll_lookup")).catch(() => ({
+        docs: [],
+      }));
+      for (const d of rlSnap.docs || []) {
+        const rd = d.data() || {};
+        const rEm = String(rd.email || rd.authLoginEmail || "")
+          .trim()
+          .toLowerCase();
+        if (rd.uid === uid || (em && rEm === em)) {
+          await deleteDoc(d.ref).catch(async () => {
+            await setDoc(
+              d.ref,
+              {
+                deleted: true,
+                roll: "",
+                email: "",
+                authLoginEmail: "",
+                phone: "",
+                mobile: "",
+                name: "",
+              },
+              { merge: true },
+            ).catch(() => {});
+          });
+        }
+      }
+
+      const targetCols = [
+        "results",
+        "payments",
+        "paymentRequests",
+        "supportMessages",
+      ];
+      for (const colName of targetCols) {
+        const cSnap = await getDocs(collection(db, colName)).catch(() => ({
+          docs: [],
+        }));
+        for (const d of cSnap.docs || []) {
+          const row = d.data() || {};
+          const rowEm = String(
+            row.userEmail || row.studentEmail || row.email || "",
+          )
+            .trim()
+            .toLowerCase();
+          if (
+            row.userId === uid ||
+            row.studentId === uid ||
+            row.uid === uid ||
+            (em && rowEm === em)
+          ) {
+            await deleteDoc(d.ref).catch(async () => {
+              await setDoc(
+                d.ref,
+                {
+                  deleted: true,
+                  roll: "",
+                  email: "",
+                  authLoginEmail: "",
+                  phone: "",
+                  mobile: "",
+                  name: "",
+                },
+                { merge: true },
+              ).catch(() => {});
+            });
+          }
+        }
+      }
+
+      setUsers((prev) => prev.filter((u) => u.id !== uid));
+      alert(`"${label}" এবং তার সব ডাটাবেস তথ্য সম্পূর্ণভাবে মুছে ফেলা হয়েছে।`);
+    } catch (err) {
+      alert("Delete failed: " + (err?.message || err));
+    } finally {
+      setBusyAction("");
+    }
+  };
   const handleResetCollection = async (col, lbl) => {
     if (window.prompt("Type RESET for " + lbl) !== "RESET") return;
     const s = await getDocs(collection(db, col));
@@ -474,6 +629,7 @@ export default function AdminDatabaseControlPage() {
       badge: `${subjects.length}/${questions.length}`,
     },
     { id: "media_info", label: "PDF, Video, YT & Books" },
+    { id: "book_preview", label: "Book Preview & PDF", badge: subjects.length },
     {
       id: "students",
       label: "Students & Progress",
@@ -834,6 +990,229 @@ export default function AdminDatabaseControlPage() {
             </div>
           )}
 
+          {activeSection === "book_preview" && (
+            <div className="card bg-base-100 border-primary/20 space-y-5 rounded-3xl border-2 p-5 shadow-md">
+              <h2 className="border-b pb-2.5 text-base font-semibold text-slate-900">
+                Medha Series Book Preview &amp; PDF Download ({subjects.length}{" "}
+                Books)
+              </h2>
+              {(() => {
+                const classifyBook = (s) => {
+                  const qb = quizBanks.find((q) => q.subjectId === s.id) || {};
+                  const raw = [
+                    s.class,
+                    Array.isArray(s.classes) ? s.classes.join(", ") : s.classes,
+                    s.targetClass,
+                    s.className,
+                    s.classLabel,
+                    s.grade,
+                    s.level,
+                    s.group,
+                    s.stream,
+                    s.section,
+                    s.sector,
+                    s.category,
+                    s.subCategory,
+                    s.course,
+                    s.track,
+                    qb.targetClass,
+                    qb.className,
+                    qb.class,
+                    qb.group,
+                    qb.sector,
+                    qb.category,
+                  ]
+                    .filter((v) => v && typeof v !== "object")
+                    .map((v) => String(v).trim());
+                  const uniq = [...new Set(raw)];
+                  const joined = uniq.join(" • ");
+                  if (!joined)
+                    return {
+                      order: 99,
+                      group: "সাধারণ / অন্যান্য",
+                      badge: "Academic / Guide",
+                    };
+                  if (
+                    joined.includes("\u09B7\u09B7\u09CD\u09A0") ||
+                    /\bclass\s*6\b|\bsix\b/i.test(joined)
+                  )
+                    return { order: 1, group: "ষষ্ঠ শ্রেণি", badge: joined };
+                  if (
+                    joined.includes("\u09B8\u09AA\u09CD\u09A4\u09AE") ||
+                    /\bclass\s*7\b|\bseven\b/i.test(joined)
+                  )
+                    return { order: 2, group: "সপ্তম শ্রেণি", badge: joined };
+                  if (
+                    joined.includes("\u0985\u09B7\u09CD\u099F\u09AE") ||
+                    /\bclass\s*8\b|\beight\b/i.test(joined)
+                  )
+                    return { order: 3, group: "অষ্টম শ্রেণি", badge: joined };
+                  if (
+                    joined.includes("\u09A8\u09AC\u09AE") ||
+                    /9-10|\bnine\b|\bten\b|\bssc\b/i.test(joined)
+                  )
+                    return { order: 4, group: "নবম-দশম", badge: joined };
+                  if (
+                    joined.includes("\u098F\u0995\u09BE\u09A6\u09B6") ||
+                    /11-12|\beleven\b|\btwelve\b|\bhsc\b/i.test(joined)
+                  )
+                    return { order: 5, group: "একাদশ-দ্বাদশ", badge: joined };
+                  if (joined.includes("মেডিকেল") || /medical/i.test(joined))
+                    return {
+                      order: 6,
+                      group: "ভর্তি পরীক্ষা — মেডিকেল (Medical)",
+                      badge: "ভর্তি পরীক্ষা — মেডিকেল (Medical)",
+                    };
+                  if (
+                    joined.includes("ইঞ্জিনিয়ারিং") ||
+                    /engineer/i.test(joined)
+                  )
+                    return {
+                      order: 7,
+                      group: "ভর্তি পরীক্ষা — ইঞ্জিনিয়ারিং (BUET/CKRUET)",
+                      badge: "ভর্তি পরীক্ষা — ইঞ্জিনিয়ারিং (BUET/CKRUET)",
+                    };
+                  if (
+                    joined.includes("বিশ্ববিদ্যালয়") ||
+                    joined.includes("ভর্তি পরীক্ষা") ||
+                    /varsity|university|admission/i.test(joined)
+                  ) {
+                    const subTrack =
+                      uniq.find(
+                        (x) => !/^ভর্তি পরীক্ষা\s*\(Admission\)$/i.test(x),
+                      ) || "ভর্তি পরীক্ষা — বিশ্ববিদ্যালয়";
+                    return {
+                      order: 8,
+                      group: "ভর্তি পরীক্ষা — বিশ্ববিদ্যালয়",
+                      badge: subTrack,
+                    };
+                  }
+                  if (
+                    /bcs|bank|ntrca|primary|job|\u09AC\u09BF\u09B8\u09BF\u098F\u09B8|\u09AC\u09CD\u09AF\u09BE\u0982\u0995|\u09A8\u09BF\u09AC\u09A8\u09CD\u09A7\u09A8|\u09AA\u09CD\u09B0\u09BE\u0987\u09AE\u09BE\u09B0\u09BF/i.test(
+                      joined,
+                    )
+                  )
+                    return {
+                      order: 9,
+                      group: "চাকরি প্রস্তুতি (BCS / Bank / NTRCA / Primary)",
+                      badge: joined,
+                    };
+                  return { order: 10, group: joined, badge: joined };
+                };
+
+                const sortedBooks = [...subjects]
+                  .map((s) => ({ s, meta: classifyBook(s) }))
+                  .sort((a, b) => {
+                    if (a.meta.order !== b.meta.order)
+                      return a.meta.order - b.meta.order;
+                    const bCmp = a.meta.badge.localeCompare(b.meta.badge, "bn");
+                    if (bCmp !== 0) return bCmp;
+                    return String(a.s.title || a.s.name || "").localeCompare(
+                      String(b.s.title || b.s.name || ""),
+                      "bn",
+                    );
+                  });
+
+                const sectionsMap = [];
+                sortedBooks.forEach((item) => {
+                  const last = sectionsMap[sectionsMap.length - 1];
+                  if (last && last.group === item.meta.group)
+                    last.items.push(item);
+                  else
+                    sectionsMap.push({ group: item.meta.group, items: [item] });
+                });
+
+                return sectionsMap.map((sec) => (
+                  <div key={sec.group} className="space-y-2.5">
+                    <div className="flex items-center justify-between rounded-xl bg-indigo-950 px-4 py-2 text-xs font-extrabold tracking-wide text-white">
+                      <span>{sec.group}</span>
+                      <span className="rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-[11px]">
+                        {sec.items.length}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                      {sec.items.map(({ s, meta }) => (
+                        <div
+                          key={s.id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 hover:border-indigo-300 hover:bg-indigo-50/40"
+                        >
+                          <div>
+                            <div className="text-xs font-extrabold text-slate-900">
+                              {s.title || s.name}
+                            </div>
+                            <div className="text-[11px] font-semibold text-slate-500">
+                              {meta.badge} &bull; Chapters:{" "}
+                              {
+                                quizBanks.filter((q) => q.subjectId === s.id)
+                                  .length
+                              }
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                window.open(
+                                  "/medhaseris-guide?subjectId=" +
+                                    s.id +
+                                    "&title=" +
+                                    encodeURIComponent(
+                                      s.title || s.name || "",
+                                    ) +
+                                    "&adminPreview=1",
+                                  "_blank",
+                                )
+                              }
+                              className="btn btn-xs rounded-lg border-slate-300 bg-white font-bold text-slate-800 hover:bg-slate-800 hover:text-white"
+                            >
+                              &#128065; Book Preview
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                window.open(
+                                  "/medhaseris-guide?subjectId=" +
+                                    s.id +
+                                    "&title=" +
+                                    encodeURIComponent(
+                                      s.title || s.name || "",
+                                    ) +
+                                    "&adminPreview=1&autoPrint=chapter",
+                                  "_blank",
+                                )
+                              }
+                              className="btn btn-xs rounded-lg border-emerald-600 bg-emerald-600 font-bold text-white hover:bg-emerald-700"
+                            >
+                              &#128229; অধ্যায় PDF
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                window.open(
+                                  "/medhaseris-guide?subjectId=" +
+                                    s.id +
+                                    "&title=" +
+                                    encodeURIComponent(
+                                      s.title || s.name || "",
+                                    ) +
+                                    "&adminPreview=1&autoPrint=full",
+                                  "_blank",
+                                )
+                              }
+                              className="btn btn-xs rounded-lg border-indigo-700 bg-indigo-700 font-bold text-white hover:bg-indigo-800"
+                            >
+                              &#128218; সম্পূর্ণ বই PDF
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ));
+              })()}
+            </div>
+          )}
+
           {activeSection === "media_info" && (
             <div className="card bg-base-100 border-primary/20 space-y-4 rounded-3xl border-2 p-5 shadow-md">
               <h2 className="border-b pb-2.5 text-base font-semibold text-slate-900">
@@ -958,15 +1337,27 @@ export default function AdminDatabaseControlPage() {
                             )}
                           </td>
                           <td>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleToggleBlockUser(st.id, st.isBlocked)
-                              }
-                              className="btn btn-xs btn-outline font-semibold"
-                            >
-                              {st.isBlocked ? "Unblock" : "Block"}
-                            </button>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleToggleBlockUser(st.id, st.isBlocked)
+                                }
+                                className="btn btn-xs btn-outline font-semibold"
+                              >
+                                {st.isBlocked ? "Unblock" : "Block"}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyAction === "delUser_" + st.id}
+                                onClick={() => handleDeleteUserAccount(st)}
+                                className="btn btn-xs btn-error font-semibold text-white"
+                              >
+                                {busyAction === "delUser_" + st.id
+                                  ? "..."
+                                  : "🗑 Delete"}
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );

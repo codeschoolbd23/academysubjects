@@ -456,14 +456,18 @@ function ActiveQuizRunnerBase({
               if (typeof onRestartQuiz === "function")
                 onRestartQuiz(selectedQuizBank);
             }}
-            className="btn btn-primary rounded-full px-5 font-semibold text-white"
+            style={{
+              background:
+                "linear-gradient(125deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
+            }}
+            className="btn rounded-full border-2 border-amber-400 px-5 font-semibold text-white shadow-md hover:brightness-110"
           >
             🔄 পুনরায় দিন
           </button>
           <button
             type="button"
             onClick={onExitQuiz}
-            className="btn btn-outline rounded-full px-5 font-semibold"
+            className="btn rounded-full border-2 border-slate-900 bg-white px-5 font-bold text-slate-950 hover:bg-slate-100"
           >
             ← ফিরে যান
           </button>
@@ -590,8 +594,14 @@ function ActiveQuizRunnerBase({
           </div>
 
           {/* 2-Column Printed Exam Questions (No rounded borders) */}
-          <div className="bg-white pt-2 text-center font-serif text-xs font-extrabold tracking-wider text-slate-900 sm:text-sm">
-            [বহুনির্বাচনি অভীক্ষা]
+          <div className="border-b border-slate-200 bg-white px-4 pt-3 pb-2 text-center font-serif text-slate-950">
+            <div className="text-sm font-black tracking-widest sm:text-base">
+              [বহুনির্বাচনি অভীক্ষা]
+            </div>
+            <p className="mt-0.5 text-[11px] leading-snug font-semibold text-slate-800 sm:text-xs">
+              [বিশেষ দ্রষ্টব্য: সঠিক উত্তরের বৃত্তটি নির্বাচন করো। প্রতিটি প্রশ্নের মান
+              ১।]
+            </p>
           </div>
           <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 bg-white px-4 pt-2 pb-4 sm:px-6 sm:pb-5 md:grid-cols-2">
             {activeQuestions.map((qItem, qIdx) => (
@@ -758,8 +768,14 @@ function ActiveQuizRunnerBase({
             </div>
           </div>
 
-          <div className="bg-white pt-2 text-center font-serif text-xs font-extrabold tracking-wider text-slate-900 sm:text-sm">
-            [বহুনির্বাচনি অভীক্ষা]
+          <div className="border-b border-slate-200 bg-white px-4 pt-3 pb-2 text-center font-serif text-slate-950">
+            <div className="text-sm font-black tracking-widest sm:text-base">
+              [বহুনির্বাচনি অভীক্ষা]
+            </div>
+            <p className="mt-0.5 text-[11px] leading-snug font-semibold text-slate-800 sm:text-xs">
+              [বিশেষ দ্রষ্টব্য: সঠিক উত্তরের বৃত্তটি নির্বাচন করো। প্রতিটি প্রশ্নের মান
+              ১।]
+            </p>
           </div>
 
           <div className="grid grid-cols-1 gap-x-8 gap-y-5 pt-1 md:grid-cols-2">

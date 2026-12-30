@@ -190,9 +190,7 @@ export default function App() {
   }, []);
 
   if (loading) {
-    return (
-      <MedhaPulseLoader text="à¦®à§‡à¦§à¦¾à¦ªà¦¾à¦²à¦¸ à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦² à¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡..." />
-    );
+    return <MedhaPulseLoader text="মেধাপালস পোর্টাল লোড হচ্ছে..." />;
   }
 
   const isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
@@ -219,18 +217,14 @@ export default function App() {
         <PublicFreeHeader />
         <GlobalSafetyWatcher />
         <Routes>
-          <Route path="/" element={<PublicDefaultHomePage />} />
+          <Route
+            path="/"
+            element={user ? <SmartHomePage /> : <PublicDefaultHomePage />}
+          />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/auth/action" element={<AuthActionPage />} />
           <Route path="/external-viewer" element={<ExternalViewerPage />} />
-          <Route
-            path="/home"
-            element={
-              <AuthGuard>
-                <SmartHomePage />
-              </AuthGuard>
-            }
-          />
+          <Route path="/home" element={<Navigate to="/" replace />} />
           <Route
             path="/quiz"
             element={
@@ -469,7 +463,7 @@ export default function App() {
             }
           />
 
-          {/* à¦…à§à¦¯à¦¾à¦¡à¦®à¦¿à¦¨ à¦®à§‹à¦¡à¦¾à¦² à¦ªà§‡à¦œ à¦°à¦¾à¦‰à¦Ÿà¦¸à¦®à§‚à¦¹ */}
+          {/* অ্যাডমিন মোডাল পেজ রাউটসমূহ */}
           <Route
             path="/admin/add-subject"
             element={
@@ -511,7 +505,7 @@ export default function App() {
             }
           />
 
-          {/* à¦…à§à¦¯à¦¾à¦¡à¦®à¦¿à¦¨ à¦¸à§à¦Ÿà§à¦¡à¦¿à¦“, à¦…à§à¦¯à¦¾à¦¨à¦¿à¦®à§‡à¦Ÿà§‡à¦¡ à¦­à¦¿à¦¡à¦¿à¦“, à¦ªà§à¦°à§‹à¦«à¦¾à¦‡à¦² à¦“ à¦…à¦¨à§à¦®à§‹à¦¦à¦¨ */}
+          {/* অ্যাডমিন মোডাল পেজ রাউটসমূহ */}
           <Route
             path="/admin/video-studio"
             element={
@@ -549,7 +543,7 @@ export default function App() {
             }
           />
 
-          {/* à§­. à§ªà§¦à§¦/à§ªà§¦à§ª à¦«à¦²à¦¬à§à¦¯à¦¾à¦• */}
+          {/* লেকচার পিডিএফ রাউটসমূহ */}
           <Route
             path="/lecture-pdfs"
             element={

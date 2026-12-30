@@ -1,4 +1,4 @@
-import ThemeModeToggle from "./ThemeModeToggle.jsx";
+﻿import ThemeModeToggle from "./ThemeModeToggle.jsx";
 import { useRef, useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db, auth } from "../../firebase";
@@ -44,7 +44,7 @@ export default function GlobalBrandWrapper({ children }) {
       const scopeKey = side + "::" + cls;
       if (prevScopeRef.current && prevScopeRef.current !== scopeKey) {
         prevScopeRef.current = scopeKey;
-        navigate("/home", { replace: true });
+        navigate("/", { replace: true });
       } else {
         prevScopeRef.current = scopeKey;
       }
@@ -59,8 +59,9 @@ export default function GlobalBrandWrapper({ children }) {
 
   const showStuHeader =
     uState &&
-    uState.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase() &&
-    !["/", "/auth-action", "/external"].includes(path) &&
+    (uState.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase() ||
+      path === "/") &&
+    !["/auth-action", "/external", "/login"].includes(path) &&
     !path.startsWith("/admin");
 
   const hasCustomHeader =
@@ -70,7 +71,7 @@ export default function GlobalBrandWrapper({ children }) {
     ? "/admin"
     : path.startsWith("/job")
       ? "/job"
-      : "/home";
+      : "/";
 
   return (
     <>
@@ -81,7 +82,7 @@ export default function GlobalBrandWrapper({ children }) {
               background:
                 "linear-gradient(90deg, #090d3a 0%, #3b0764 55%, #86198f 100%)",
             }}
-            className="navbar fixed top-0 right-0 left-0 z-50 min-h-[56px] w-full justify-between border-b border-amber-400/50 px-3 text-white shadow-md"
+            className="navbar fixed top-0 right-0 left-0 z-50 min-h-[56px] w-full justify-between border-amber-400/50 px-3 text-white shadow-md"
           >
             <div
               onClick={() => navigate(homePath)}
